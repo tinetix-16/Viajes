@@ -173,6 +173,14 @@
   .here .core{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(145deg,#ff9a3c,#e8611e);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:17px}
   .here .tag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:#e8611e;color:#fff;font:700 10px/1 -apple-system,sans-serif;padding:4px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   @keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+  .here2{position:relative;width:60px;height:60px}
+  .here2 .pulse{position:absolute;left:12px;right:12px;bottom:0;height:14px;border-radius:50%;background:rgba(232,97,30,.45);animation:pulse2 1.8s ease-out infinite}
+  .here2 .duo{position:absolute;inset:0;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  .here2 .duo svg,.duo-badge svg{width:100%;height:100%;display:block}
+  .here2 .tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#e8611e;color:#fff;font:700 10px/1 -apple-system,sans-serif;padding:4px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  @keyframes pulse2{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+  .duo-badge{display:inline-block;border-radius:50%;background:#fff;border:1.5px solid #e8611e;overflow:hidden;padding:1px;vertical-align:middle;flex:none}
+  .stop .n .duo-badge{border:none;padding:0}
   .gps{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25),0 1px 4px rgba(0,0,0,.4)}
   .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:-4px 0 10px}
   .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
@@ -238,9 +246,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Nuevo icono de los dos mochileros en el mapa',
   'Simulador del recorrido en el mapa (solo administrador)',
   'Simulador de vuelos: botón reproducir y arreglos',
   'App instalable en el iPhone y funciona sin conexión',
@@ -1118,9 +1127,9 @@ async function mapSheet(){
       const dateTxt = ds[0].day_date ? fmtDay(ds[0].day_date) + (ds.length>1 && ds[ds.length-1].day_date ? ' – ' + fmtDay(ds[ds.length-1].day_date) : '') : '';
       const hotel = ds.find(d => d.hotel_status !== 'no_necesario' && d.hotel_name && d.map_stops.stops.at(-1)?.name === s.name);
       const st = stateOf(k), isHere = phase==='during' && k===curK;
-      const html = `${isHere?'<b style="color:#e8611e">🧳 Estáis aquí</b><br>':''}<b>${k+1}. ${esc(s.name)}</b><br>${esc(dayTxt)} · ${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
+      const html = `${isHere?`<b style="color:#e8611e;display:flex;align-items:center;gap:6px">${duoBadge(26)} Estáis aquí</b>`:''}<b>${k+1}. ${esc(s.name)}</b><br>${esc(dayTxt)} · ${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
       const icon = isHere
-        ? L.divIcon({ className:'', html:`<div class="here"><div class="pulse"></div><div class="core">🧳</div><div class="tag">HOY</div></div>`, iconSize:[46,46], iconAnchor:[23,23] })
+        ? L.divIcon({ className:'', html:`<div class="here2"><div class="pulse"></div><div class="duo">${DUO_SVG}</div><div class="tag">HOY</div></div>`, iconSize:[60,60], iconAnchor:[30,54] })
         : L.divIcon({ className:'', html:`<div class="mk ${st==='past'?'done':(hotel && hotel.hotel_status==='pendiente'?'pend':'')}">${st==='past'?'✓':k+1}</div>`, iconSize:[26,26], iconAnchor:[13,13] });
       return L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).bindPopup(html);
     });
@@ -1132,7 +1141,7 @@ async function mapSheet(){
     } else map.fitBounds(L.latLngBounds(pts).pad(0.15));
     // leyenda y estado
     sh.querySelector('#m_legend').innerHTML = phase==='during'
-      ? '<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span>🧳 Dónde estáis</span>'
+      ? '<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span style="display:inline-flex;align-items:center;gap:4px">${duoBadge(18)} Dónde estáis</span>'
       : '<span><span class="mk" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel reservado</span><span><span class="mk pend" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel pendiente</span>';
     const left = first ? daysBetween(today, first) : 0;
     sh.querySelector('#m_msg').innerHTML = phase==='before' ? `El viaje empieza en <b>${left} día${left===1?'':'s'}</b>. Cuando empiece, la ruta se irá coloreando cada día.`
@@ -1142,7 +1151,7 @@ async function mapSheet(){
     sh.querySelector('#m_list').innerHTML = seq.map((s, k) => {
       const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
       const d0 = state.days[s.days[0]], st = stateOf(k), isHere = phase==='during' && k===curK;
-      return `<button class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?'🧳':k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}${d0.day_date?' · '+esc(fmtDay(d0.day_date)):''}</span></span></button>`;
+      return `<button class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?duoBadge(24):k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}${d0.day_date?' · '+esc(fmtDay(d0.day_date)):''}</span></span></button>`;
     }).join('');
     sh.querySelectorAll('.stop').forEach(b => b.onclick = () => { const m = markers[+b.dataset.k]; map.setView(m.getLatLng(), 11); m.openPopup(); sh.scrollTo({ top: 0, behavior: 'smooth' }); });
     return seq;
@@ -1955,6 +1964,8 @@ async function pushBoxHTML(box){
 }
 
 /* ---------- En vivo ---------- */
+const DUO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="24" ry="3.2" fill="#000" opacity=".15"/><g><rect x="7" y="23" width="12" height="18" rx="4" fill="#2f6f4f"/><rect x="8.5" y="20" width="9" height="5" rx="2.5" fill="#3f8a63"/><rect x="9" y="33" width="8" height="5" rx="1.5" fill="#285d43"/><rect x="6" y="40" width="14" height="3.6" rx="1.8" fill="#c9a26b"/><rect x="16" y="43" width="4.6" height="13" rx="2.2" fill="#3b4b6b"/><rect x="21.5" y="43" width="4.6" height="13" rx="2.2" fill="#34425f"/><rect x="15" y="54" width="6.5" height="3" rx="1.5" fill="#5a3a22"/><rect x="20.5" y="54" width="6.5" height="3" rx="1.5" fill="#5a3a22"/><rect x="15" y="25" width="12.5" height="20" rx="5" fill="#f4b23a"/><rect x="16.5" y="25" width="2.4" height="15" rx="1.2" fill="#2f6f4f"/><rect x="23.5" y="27" width="4" height="12" rx="2" fill="#e6a02a"/><circle cx="21.5" cy="18" r="6.2" fill="#f1c7a1"/><path d="M15.2 16.6c.2-4.4 3-7 6.4-7s6.3 2.5 6.4 6.6z" fill="#d9472b"/><rect x="25" y="14.6" width="6" height="2.2" rx="1.1" fill="#b83a22"/><circle cx="23.6" cy="18.8" r=".9" fill="#3a2a20"/></g><g><rect x="31" y="25" width="12.5" height="19" rx="4.2" fill="#1d6fa3"/><rect x="32.5" y="22" width="9.5" height="5" rx="2.5" fill="#2a86c2"/><rect x="33" y="36" width="8.5" height="5.5" rx="1.6" fill="#18608e"/><circle cx="37.2" cy="31" r="1.3" fill="#9fd3f5"/><rect x="40" y="45" width="4.8" height="12" rx="2.3" fill="#2d3a55"/><rect x="46" y="45" width="4.8" height="12" rx="2.3" fill="#26324b"/><rect x="39" y="55" width="7" height="3" rx="1.5" fill="#3a2a20"/><rect x="45" y="55" width="7" height="3" rx="1.5" fill="#3a2a20"/><rect x="39" y="27" width="13" height="20" rx="5.2" fill="#0f8a8a"/><rect x="40.5" y="27" width="2.5" height="16" rx="1.2" fill="#1d6fa3"/><path d="M50 31l5.5-7.5" stroke="#0c7676" stroke-width="4" stroke-linecap="round"/><circle cx="56.3" cy="22.6" r="2.4" fill="#e9b892"/><circle cx="45.5" cy="19.5" r="6.5" fill="#e9b892"/><path d="M39 18.5c0-4.8 3-7.4 6.6-7.4 3.8 0 6.6 2.4 6.6 6.2-2.4-.2-4.6-1.2-6-2.8-1.6 2-4.2 3.6-7.2 4z" fill="#4a2f1f"/><circle cx="47.8" cy="20.2" r=".95" fill="#3a2a20"/><path d="M46.3 23.1q1.5 1.1 3 0" stroke="#7a4a32" stroke-width=".9" fill="none" stroke-linecap="round"/></g></svg>';
+const duoBadge = (size=24) => `<span class="duo-badge" style="width:${size}px;height:${size}px">${DUO_SVG}</span>`;
 let liveTimers = [];
 let gpsStop = null;
 function stopGps(){ try{ gpsStop?.(); }catch(_){} gpsStop = null; }
