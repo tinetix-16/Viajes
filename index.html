@@ -161,6 +161,63 @@
     .iday{border:1px solid #ccc;box-shadow:none}
     body{background:#fff}
   }
+  html[data-theme=dark]{
+    --bg:#121416; --card:#1c1f23; --ink:#ecebe8; --muted:#9b9ca1; --line:#2d3136;
+    --accent:#45b8b3; --accent-soft:#163230; --ok:#5fd08a; --ok-bg:#163222;
+    --warn:#f1ab4c; --warn-bg:#3a2a13; --na:#9b9ca1; --na-bg:#2a2e33; --danger:#ff7b70; color-scheme:dark;
+  }
+  html[data-theme=dark] input, html[data-theme=dark] textarea, html[data-theme=dark] select{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+  html[data-theme=dark] .tr{background:#16191c}
+  html[data-theme=dark] .chip, html[data-theme=dark] .chk:not(.on){background:var(--card)}
+  html[data-theme=dark] .btn.danger{background:transparent;border-color:#5b2c28}
+  html[data-theme=dark] .btn.ghost{background:var(--card);color:var(--ink)}
+  html[data-theme=dark] .backdrop{background:rgba(0,0,0,.6)}
+  html[data-theme=dark] .toast{background:#3a3d42;color:#fff}
+  html[data-theme=dark] .tab.on{background:var(--ink);color:#121416}
+  html[data-theme=dark] .hoy{background:linear-gradient(160deg,#2b1e13,#1c1f23);border-color:#6d4626}
+  html[data-theme=dark] .hoyhead{color:#ffb27a}
+  html[data-theme=dark] .hrow{border-top-color:#3a2d21}
+  html[data-theme=dark] .hhotel{border-top-color:#5b3e23}
+  html[data-theme=dark] .stop.now{background:#2f2217}
+  html[data-theme=dark] .mapbox{background:#1d2024}
+  html[data-theme=dark] .leaflet-container{background:#1d2024}
+  html[data-theme=dark] .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.8)}
+  html[data-theme=dark] .leaflet-popup-content-wrapper, html[data-theme=dark] .leaflet-popup-tip{background:var(--card);color:var(--ink)}
+  html[data-theme=dark] .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
+  html[data-theme=dark] .leaflet-control-attribution{background:rgba(28,31,35,.8)!important;color:var(--muted)}
+  html[data-theme=dark] .leaflet-control-attribution a{color:var(--accent)}
+  html[data-theme=dark] .duo-badge{background:#2a2e33}
+  html[data-theme=dark] .flight{background:#0b2530}
+  html[data-theme=dark] .netb{background:#3a3d42}
+  html[data-theme=dark] .seg button.on.no_necesario{color:var(--ink)}
+  html[data-theme=dark] .pill.no_necesario{color:#b9bac0}
+  html[data-theme=dark] .ro{background:var(--accent-soft)}
+  .fx .fxrow{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 12px}
+  .fx .fxcur{font-weight:800;font-size:18px;min-width:48px;color:var(--accent)}
+  .fx .fxrow input{flex:1;min-width:0;border:none!important;background:transparent!important;font-size:30px;font-weight:700;text-align:right;padding:8px 0;outline:none}
+  .fxswap{display:block;margin:8px auto;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:50%;width:40px;height:40px;font-size:20px}
+  .wxbtn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:2px 8px;font-size:12px;color:var(--ink);margin-left:4px}
+  .wxbtn.on{border-color:var(--accent);color:var(--accent)}
+  .wxbtn .chev{font-size:10px;color:var(--muted)}
+  .wxd{background:linear-gradient(160deg,#eaf5fb,#f7fbfd);border:1px solid #cfe3ee;border-radius:14px;padding:12px;margin-top:8px}
+  html[data-theme=dark] .wxd{background:linear-gradient(160deg,#142430,#1a2229);border-color:#24394a}
+  .wxd-top{display:flex;align-items:center;gap:10px}
+  .wxd-ico{font-size:34px}
+  .wxd-t{margin-left:auto;font-size:22px}
+  .wxd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .wxd-grid>div{background:rgba(255,255,255,.6);border-radius:10px;padding:7px 9px;font-size:13px}
+  html[data-theme=dark] .wxd-grid>div{background:rgba(255,255,255,.05)}
+  .wxd-grid>div>span{display:block;color:var(--muted);font-size:11px}
+  .wxd-grid>div>span>span{display:inline}
+  .wxd-hours{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+  .wxd-hours::-webkit-scrollbar{display:none}
+  .wxd-hours>div{flex:none;min-width:48px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 4px}
+  html[data-theme=dark] .wxd-hours>div{background:rgba(255,255,255,.05)}
+  .wxd-hours .i{font-size:18px}.wxd-hours .p{font-size:10px;color:#2a7fb8}
+  .langs{display:flex;justify-content:center;gap:8px;margin-top:22px}
+  .langs button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}
+  .langs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media print{ html[data-theme=dark]{--bg:#fff;--card:#fff;--ink:#111;--muted:#555;--line:#ccc} }
   .inrow{display:flex;gap:8px;align-items:stretch}
   .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
   .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
@@ -236,6 +293,7 @@
   </form>
   <button class="link" id="authToggle" type="button">¿No tienes cuenta? Crear una</button><br>
   <button class="link" id="forgotBtn" type="button" style="color:var(--muted);font-weight:500">¿Has olvidado la contraseña?</button>
+  <div class="langs" id="authLangs" data-notr><button type="button" data-lang="ca">Català</button><button type="button" data-lang="es">Castellano</button><button type="button" data-lang="en">English</button></div>
 </section>
 
 <!-- App -->
@@ -246,9 +304,12 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.4.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Tiempo de cada día con detalle por horas',
+  'Conversor de moneda local ⇄ euros',
+  'Modo oscuro e idiomas: català, castellano, English',
   'Nuevo icono de los dos mochileros en el mapa',
   'Simulador del recorrido en el mapa (solo administrador)',
   'Simulador de vuelos: botón reproducir y arreglos',
@@ -277,6 +338,570 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: tr
 
 const $ = s => document.querySelector(s);
 const app = $('#appView');
+/* =====================================================================
+   Idiomas (català · castellano · English) y tema (claro / oscuro)
+   La app está escrita en castellano; aquí se traduce lo que se ve.
+   ===================================================================== */
+const LANGS = { ca: 'Català', es: 'Castellano', en: 'English' };
+const LOCALES = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' };
+let LANG = (() => {
+  const s = localStorage.getItem('lang'); if(s && LANGS[s]) return s;
+  const n = (navigator.language || 'es').slice(0,2).toLowerCase();
+  return n === 'ca' ? 'ca' : n === 'es' ? 'es' : n === 'en' ? 'en' : 'es';
+})();
+let LOCALE = LOCALES[LANG];
+document.documentElement.lang = LANG;
+
+/* [castellano, català, English] */
+const I18N_ROWS = [
+// --- entrada y cuenta
+['Entra con tu cuenta','Entra amb el teu compte','Sign in to your account'],
+['Crea tu cuenta','Crea el teu compte','Create your account'],
+['Entrar','Entra','Sign in'],
+['Crear cuenta','Crea el compte','Create account'],
+['¿No tienes cuenta? Crear una',"No tens compte? Crea'n un",'No account? Create one'],
+['¿Ya tienes cuenta? Entrar','Ja tens compte? Entra','Already have an account? Sign in'],
+['¿Has olvidado la contraseña?','Has oblidat la contrasenya?','Forgot your password?'],
+['Volver a entrar','Torna a entrar','Back to sign in'],
+['Email','Correu electrònic','Email'],
+['Contraseña','Contrasenya','Password'],
+['Contraseña nueva','Contrasenya nova','New password'],
+['Repítela','Repeteix-la','Repeat it'],
+['Tu nombre','El teu nom','Your name'],
+['Así aparecerás en las reservas','Així apareixeràs a les reserves',"This is how you'll appear on bookings"],
+['Código de invitación',"Codi d'invitació",'Invitation code'],
+['Código de recuperación','Codi de recuperació','Recovery code'],
+['Cambiar contraseña','Canvia la contrasenya','Change password'],
+['Pon el código de recuperación que te ha dado el administrador y elige una contraseña nueva',"Posa el codi de recuperació que t'ha donat l'administrador i tria una contrasenya nova",'Enter the recovery code the administrator gave you and choose a new password'],
+['Email o contraseña incorrectos','Correu o contrasenya incorrectes','Wrong email or password'],
+['Código de invitación no válido o ya usado',"Codi d'invitació no vàlid o ja utilitzat",'Invalid or already used invitation code'],
+['Cuenta creada. Revisa tu correo para confirmarla y luego entra.','Compte creat. Revisa el correu per confirmar-lo i després entra.','Account created. Check your email to confirm it, then sign in.'],
+['Contraseña cambiada','Contrasenya canviada','Password changed'],
+['Contraseña cambiada. Ya puedes entrar.','Contrasenya canviada. Ja pots entrar.','Password changed. You can sign in now.'],
+['El código no es correcto','El codi no és correcte','The code is not correct'],
+['Código no válido o caducado','Codi no vàlid o caducat','Invalid or expired code'],
+['Demasiados intentos. Pide un código nuevo','Massa intents. Demana un codi nou','Too many attempts. Ask for a new code'],
+['La contraseña debe tener al menos 6 caracteres','La contrasenya ha de tenir com a mínim 6 caràcters','The password must be at least 6 characters'],
+['Mínimo 6 caracteres','Mínim 6 caràcters','At least 6 characters'],
+['Las contraseñas no coinciden','Les contrasenyes no coincideixen',"Passwords don't match"],
+// --- lista de viajes y menú
+['Mis viajes','Els meus viatges','My trips'],
+['✈️ Mis viajes','✈️ Els meus viatges','✈️ My trips'],
+['＋ Nuevo viaje','＋ Viatge nou','＋ New trip'],
+['Nuevo viaje','Viatge nou','New trip'],
+['Aún no tienes viajes.','Encara no tens viatges.',"You don't have any trips yet."],
+['Crea el primero con el botón de abajo.','Crea el primer amb el botó de sota.','Create the first one with the button below.'],
+['Viajes pasados','Viatges passats','Past trips'],
+['En curso','En curs','In progress'],
+['🏨 Hoteles','🏨 Hotels','🏨 Hotels'],
+['🚆 Transportes','🚆 Transports','🚆 Transport'],
+['Cargando…','Carregant…','Loading…'],
+['Menú','Menú','Menu'],
+['Ajustes','Configuració','Settings'],
+['Tu nombre y contraseña','El teu nom i contrasenya','Your name and password'],
+['Invitaciones y accesos','Invitacions i accessos','Invitations and access'],
+['Códigos para crear cuentas y recuperar contraseñas','Codis per crear comptes i recuperar contrasenyes','Codes to create accounts and recover passwords'],
+['En vivo','En directe','Live'],
+['📡 En vivo','📡 En directe','📡 Live'],
+['Vuelo en curso o tu posición en el mapa','Vol en curs o la teva posició al mapa','Flight in progress or your position on the map'],
+['Instalar en el iPhone',"Instal·la a l'iPhone",'Install on iPhone'],
+['Icono en la pantalla de inicio, sin conexión y avisos',"Icona a la pantalla d'inici, sense connexió i avisos",'Home screen icon, offline and notifications'],
+['Acerca de','Quant a','About'],
+['Cerrar sesión','Tanca la sessió','Sign out'],
+['Cerrar','Tanca','Close'],
+['Cancelar','Cancel·la','Cancel'],
+['Guardar','Desa','Save'],
+['Guardado','Desat','Saved'],
+['Editar','Edita','Edit'],
+['Añadir','Afegeix','Add'],
+['＋ Añadir','＋ Afegeix','＋ Add'],
+['Copiar','Copia','Copy'],
+['Copiado','Copiat','Copied'],
+['Pegar','Enganxa','Paste'],
+['Generar','Genera','Generate'],
+['Opcional','Opcional','Optional'],
+['Reintentar','Torna-ho a provar','Retry'],
+// --- ajustes
+['👤 Tu cuenta','👤 El teu compte','👤 Your account'],
+['Tu nombre (así sales en "Reservado por")','El teu nom (així surts a "Reservat per")','Your name (shown in "Booked by")'],
+['Guardar nombre','Desa el nom','Save name'],
+['Nombre guardado','Nom desat','Name saved'],
+['Escribe tu nombre','Escriu el teu nom','Type your name'],
+['🔒 Cambiar contraseña','🔒 Canvia la contrasenya','🔒 Change password'],
+['🔔 Avisos','🔔 Avisos','🔔 Notifications'],
+['Comprobando…','Comprovant…','Checking…'],
+['🔔 Activar avisos','🔔 Activa els avisos','🔔 Turn on notifications'],
+['Enviar aviso de prueba',"Envia un avís de prova",'Send a test notification'],
+['Desactivar','Desactiva','Turn off'],
+['Avisos activados','Avisos activats','Notifications on'],
+['Avisos desactivados','Avisos desactivats','Notifications off'],
+['✓ Avisos activados en este dispositivo.','✓ Avisos activats en aquest dispositiu.','✓ Notifications are on for this device.'],
+['Te avisaré la víspera de cada trayecto reservado (20:00), de los plazos de pago y de las tareas con fecha.',"T'avisaré la vigília de cada trajecte reservat (20:00), dels terminis de pagament i de les tasques amb data.","I'll notify you the evening before each booked trip (20:00), and about payment deadlines and dated tasks."],
+['Este navegador no permite avisos.','Aquest navegador no permet avisos.',"This browser doesn't support notifications."],
+['Tienes los avisos bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → Viajes.',"Tens els avisos bloquejats. Activa'ls a Configuració de l'iPhone → Notificacions → Viatges.",'Notifications are blocked. Turn them on in iPhone Settings → Notifications → Trips.'],
+['No has dado permiso para los avisos','No has donat permís per als avisos',"You didn't allow notifications"],
+['Aviso enviado: te llegará en unos segundos',"Avís enviat: t'arribarà en uns segons","Notification sent: it'll arrive in a few seconds"],
+['No se ha podido enviar',"No s'ha pogut enviar",'Could not send it'],
+['🌐 Idioma','🌐 Idioma','🌐 Language'],
+['🌓 Apariencia','🌓 Aparença','🌓 Appearance'],
+['Automático (como el iPhone)',"Automàtic (com l'iPhone)",'Automatic (like the iPhone)'],
+['Claro','Clar','Light'],
+['Oscuro','Fosc','Dark'],
+// --- acerca de
+['Versión','Versió','Version'],
+['Novedades','Novetats','What’s new'],
+['Buscando actualizaciones…','Cercant actualitzacions…','Checking for updates…'],
+['Buscar actualizaciones','Cerca actualitzacions','Check for updates'],
+['✓ Tienes la última versión',"✓ Tens l'última versió",'✓ You have the latest version'],
+['Volver a cargar la app',"Torna a carregar l'app",'Reload the app'],
+['⬆️ Actualizar ahora','⬆️ Actualitza ara','⬆️ Update now'],
+['No se ha podido comprobar ahora mismo.',"No s'ha pogut comprovar ara mateix.",'Could not check right now.'],
+['📲 Instalar la app',"📲 Instal·la l'app",'📲 Install the app'],
+['✓ Ya la estás usando como app instalada.',"✓ Ja l'estàs fent servir com a app instal·lada.","✓ You're already using it as an installed app."],
+['Abre esta web en','Obre aquest web a','Open this site in'],
+['Pulsa el botón','Prem el botó','Tap the'],
+['(el cuadrado con la flecha ↑).','(el quadrat amb la fletxa ↑).','button (the square with the ↑ arrow).'],
+['Elige','Tria','Choose'],
+['Añadir a pantalla de inicio',"Afegeix a la pantalla d'inici",'Add to Home Screen'],
+['y pulsa','i prem','and tap'],
+['Compartir','Comparteix','Share'],
+['Ábrela siempre desde el icono ✈️: funciona sin conexión y puede enviarte avisos.',"Obre-la sempre des de la icona ✈️: funciona sense connexió i et pot enviar avisos.",'Always open it from the ✈️ icon: it works offline and can send you notifications.'],
+// --- invitaciones
+['Invitaciones y accesos','Invitacions i accessos','Invitations and access'],
+['Nuevo código','Codi nou','New code'],
+['Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.',"Cada codi serveix per crear un sol compte. Passa'l a qui vulguis que entri.",'Each code creates one account only. Give it to whoever you want to join.'],
+['Para quién (opcional)','Per a qui (opcional)','For whom (optional)'],
+['Enviar código','Envia el codi','Send code'],
+['Códigos','Codis','Codes'],
+['Todavía no hay códigos.','Encara no hi ha codis.','No codes yet.'],
+['Sin usar','Sense fer servir','Unused'],
+['Anular','Anul·la','Cancel'],
+['Código anulado','Codi anul·lat','Code cancelled'],
+['🔑 Recuperar contraseña','🔑 Recupera la contrasenya','🔑 Recover password'],
+['Genera un código para que alguien que ha olvidado su contraseña ponga una nueva. Vale 24 horas y una sola vez.','Genera un codi perquè algú que ha oblidat la contrasenya en posi una de nova. Val 24 hores i una sola vegada.','Generate a code so someone who forgot their password can set a new one. Valid for 24 hours, once.'],
+['email de la cuenta','correu del compte','account email'],
+['Escribe el email','Escriu el correu','Type the email'],
+['Solo el administrador puede crear códigos',"Només l'administrador pot crear codis",'Only the administrator can create codes'],
+['Solo el administrador puede crear códigos de recuperación',"Només l'administrador pot crear codis de recuperació",'Only the administrator can create recovery codes'],
+['No hay ninguna cuenta con ese email','No hi ha cap compte amb aquest correu','There is no account with that email'],
+// --- viaje
+['‹ Viajes','‹ Viatges','‹ Trips'],
+['🗺️ Mapa','🗺️ Mapa','🗺️ Map'],
+['✅ Tareas','✅ Tasques','✅ Tasks'],
+['💶 Gastos','💶 Despeses','💶 Expenses'],
+['📤 Exportar','📤 Exporta','📤 Export'],
+['⚙️ Ajustes','⚙️ Configuració','⚙️ Settings'],
+['🏨 Hoteles reservados','🏨 Hotels reservats','🏨 Hotels booked'],
+['🚆 Transportes reservados','🚆 Transports reservats','🚆 Transport booked'],
+['Pendientes','Pendents','Pending'],
+['Todos los días','Tots els dies','All days'],
+['Con pendientes','Amb pendents','With pending items'],
+['Hotel pendiente','Hotel pendent','Hotel pending'],
+['Transporte pendiente','Transport pendent','Transport pending'],
+['Nada pendiente aquí 🎉','Res pendent aquí 🎉','Nothing pending here 🎉'],
+['HOY','AVUI','TODAY'],
+['Hoy','Avui','Today'],
+['Mañana','Demà','Tomorrow'],
+['Sin título','Sense títol','Untitled'],
+['Alojamiento','Allotjament','Accommodation'],
+['＋ Trayecto','＋ Trajecte','＋ Trip leg'],
+['＋ Día','＋ Dia','＋ Day'],
+['Reservado','Reservat','Booked'],
+['Pendiente','Pendent','Pending'],
+['pendiente','pendent','pending'],
+['No hace falta','No cal','Not needed'],
+['✓ Reservado','✓ Reservat','✓ Booked'],
+['⏳ Pendiente','⏳ Pendent','⏳ Pending'],
+['— No hace falta','— No cal','— Not needed'],
+['📴 Sin conexión','📴 Sense connexió','📴 Offline'],
+['No se ha encontrado el viaje.',"No s'ha trobat el viatge.",'Trip not found.'],
+['A bordo','A bord','On board'],
+['Casa','Casa','Home'],
+['Vuelo','Vol','Flight'],['Tren','Tren','Train'],['Bus','Bus','Bus'],['Metro','Metro','Metro'],['Ferry','Ferri','Ferry'],['Taxi','Taxi','Taxi'],['Coche / conductor','Cotxe / conductor','Car / driver'],['Otro','Altre','Other'],
+['✈️ Vuelo','✈️ Vol','✈️ Flight'],['🚄 Tren','🚄 Tren','🚄 Train'],['🚌 Bus','🚌 Bus','🚌 Bus'],['🚇 Metro','🚇 Metro','🚇 Metro'],['⛴️ Ferry','⛴️ Ferri','⛴️ Ferry'],['🚕 Taxi','🚕 Taxi','🚕 Taxi'],['🚗 Coche / conductor','🚗 Cotxe / conductor','🚗 Car / driver'],['📍 Otro','📍 Altre','📍 Other'],
+// --- editor del día
+['Editar día','Edita el dia','Edit day'],
+['Nuevo día','Dia nou','New day'],
+['Fecha','Data','Date'],
+['Destino / título','Destinació / títol','Destination / title'],
+['Actividades y ruta','Activitats i ruta','Activities and route'],
+['Notas','Notes','Notes'],
+['Lugares en el mapa (separados por comas)','Llocs al mapa (separats per comes)','Places on the map (comma separated)'],
+['🏨 Hotel','🏨 Hotel','🏨 Hotel'],
+['Varias noches / enlace ›','Diverses nits / enllaç ›','Several nights / link ›'],
+['Pega aquí el enlace del hotel',"Enganxa aquí l'enllaç de l'hotel",'Paste the hotel link here'],
+['Extraer','Extreu','Extract'],
+['Nombre del alojamiento',"Nom de l'allotjament",'Accommodation name'],
+['Plataforma','Plataforma','Platform'],
+['Booking, Agoda…','Booking, Agoda…','Booking, Agoda…'],
+['Reservado por','Reservat per','Booked by'],
+['Quién lo reservó','Qui ho va reservar','Who booked it'],
+['Nº de reserva','Núm. de reserva','Booking no.'],
+['Precio','Preu','Price'],
+['Precio (€)','Preu (€)','Price (€)'],
+['Precio total (€)','Preu total (€)','Total price (€)'],
+['Dirección (en el idioma del país, para el taxi)','Adreça (en la llengua del país, per al taxi)',"Address (in the local language, for the taxi)"],
+['Teléfono','Telèfon','Phone'],
+['Pagar antes del','Pagar abans del','Pay by'],
+['📎 Adjuntar reserva del hotel',"📎 Adjunta la reserva de l'hotel",'📎 Attach hotel booking'],
+['📎 Adjuntar billete o documento','📎 Adjunta bitllet o document','📎 Attach ticket or document'],
+['Abrir enlace ↗','Obre l’enllaç ↗','Open link ↗'],
+['🚆 Transportes','🚆 Transports','🚆 Transport'],
+['Tipo','Tipus','Type'],
+['Salida · llegada','Sortida · arribada','Departure · arrival'],
+['Trayecto / descripción','Trajecte / descripció','Route / description'],
+['Tren Taipéi → Taichung','Tren Taipei → Taichung','Train Taipei → Taichung'],
+['Localizador / ref.','Localitzador / ref.','Booking ref.'],
+['Para adjuntar el billete, guarda primero el trayecto.','Per adjuntar el bitllet, primer desa el trajecte.','To attach the ticket, save the trip leg first.'],
+['Quitar este transporte','Treu aquest transport','Remove this transport'],
+['Ej. Shifen, Jiufen, Taipéi','Ex. Shifen, Jiufen, Taipei','E.g. Shifen, Jiufen, Taipei'],
+['Leyendo el enlace…',"Llegint l'enllaç…",'Reading the link…'],
+['Pega primero el enlace',"Primer enganxa l'enllaç",'Paste the link first'],
+['Eso no parece un enlace','Això no sembla un enllaç',"That doesn't look like a link"],
+['No he podido sacar el nombre de este enlace; escríbelo tú.',"No he pogut treure el nom d'aquest enllaç; escriu-lo tu.","I couldn't get the name from this link; type it yourself."],
+['Este enlace de Agoda es un "viaje compartido" y no incluye los datos del hotel. En Agoda abre la ficha del hotel (con tus fechas) y copia ese enlace.',"Aquest enllaç d'Agoda és un \"viatge compartit\" i no inclou les dades de l'hotel. A Agoda obre la fitxa de l'hotel (amb les teves dates) i copia aquest enllaç.",'This Agoda link is a "shared trip" and has no hotel details. In Agoda, open the hotel page (with your dates) and copy that link.'],
+['Este enlace de Booking es de tu reserva y solo se ve con sesión iniciada. Abre la ficha del hotel en Booking y copia ese enlace.',"Aquest enllaç de Booking és de la teva reserva i només es veu amb la sessió iniciada. Obre la fitxa de l'hotel a Booking i copia aquest enllaç.",'This Booking link is for your reservation and only works when signed in. Open the hotel page on Booking and copy that link.'],
+['El enlace no trae fechas: se guardará solo en este día.',"L'enllaç no porta dates: es desarà només en aquest dia.",'The link has no dates: it will be saved on this day only.'],
+['Mantén pulsado el campo y elige "Pegar"','Mantén premut el camp i tria "Enganxa"','Press and hold the field and choose "Paste"'],
+['No hay nada copiado','No hi ha res copiat','Nothing copied'],
+['Hotel desde enlace',"Hotel des d'enllaç",'Hotel from link'],
+// --- hoja de hotel por noches
+['Noches','Nits','Nights'],
+['Salida','Sortida','Check-out'],
+['Pega el enlace de la ficha del hotel y los datos se rellenan solos. También puedes escribirlos a mano.',"Enganxa l'enllaç de la fitxa de l'hotel i les dades s'omplen soles. També les pots escriure a mà.",'Paste the hotel page link and the details fill in by themselves. You can also type them.'],
+['Ponle nombre al alojamiento',"Posa nom a l'allotjament",'Give the accommodation a name'],
+['Del','Del','From'],
+['al','al','to'],
+// --- mapa
+['🗺️ Ruta del viaje','🗺️ Ruta del viatge','🗺️ Trip route'],
+['📍 Mostrar mi ubicación','📍 Mostra la meva ubicació','📍 Show my location'],
+['📍 Actualizar mi ubicación','📍 Actualitza la meva ubicació','📍 Update my location'],
+['Buscando tu ubicación…','Cercant la teva ubicació…','Finding your location…'],
+['Hecho','Fet','Done'],
+['Por hacer','Per fer','To do'],
+['Dónde estáis','On sou','Where you are'],
+['Estáis aquí','Sou aquí','You are here'],
+['Hotel reservado','Hotel reservat','Hotel booked'],
+['El viaje empieza en','El viatge comença d’aquí a','The trip starts in'],
+['. Cuando empiece, la ruta se irá coloreando cada día.','. Quan comenci, la ruta s’anirà pintant cada dia.','. Once it starts, the route will be coloured in day by day.'],
+['✓ Viaje completado.','✓ Viatge completat.','✓ Trip completed.'],
+['Toca un número para ver el día y su hotel. Los lugares se pueden cambiar en "Lugares en el mapa" al editar el día.','Toca un número per veure el dia i el seu hotel. Els llocs es poden canviar a "Llocs al mapa" en editar el dia.','Tap a number to see the day and its hotel. Places can be changed in "Places on the map" when editing the day.'],
+['Todavía no hay lugares que mostrar.','Encara no hi ha llocs per mostrar.','No places to show yet.'],
+['🧪 Simular el recorrido','🧪 Simula el recorregut','🧪 Simulate the route'],
+['SOLO ADMIN','NOMÉS ADMIN','ADMIN ONLY'],
+['SIMULACIÓN','SIMULACIÓ','SIMULATION'],
+['Mueve la barra o pulsa ▶︎ para ver cómo se verá el mapa cada día del viaje.','Mou la barra o prem ▶︎ per veure com es veurà el mapa cada dia del viatge.','Move the bar or press ▶︎ to see how the map will look each day of the trip.'],
+['🧪 Simulando:','🧪 Simulant:','🧪 Simulating:'],
+['antes de salir','abans de sortir','before leaving'],
+['viaje terminado','viatge acabat','trip finished'],
+['↺ Volver a hoy','↺ Torna a avui','↺ Back to today'],
+['No se ha podido cargar el mapa',"No s'ha pogut carregar el mapa",'The map could not be loaded'],
+['Has denegado el permiso de ubicación',"Has denegat el permís d'ubicació",'You denied location permission'],
+['No se ha podido obtener tu ubicación',"No s'ha pogut obtenir la teva ubicació",'Could not get your location'],
+['Tu navegador no permite ubicación',"El teu navegador no permet la ubicació","Your browser doesn't support location"],
+['📍 Estás aquí ahora','📍 Ara ets aquí','📍 You are here now'],
+// --- Hoy
+['Próximos trayectos','Propers trajectes','Next trip legs'],
+['Hoy no hay más trayectos.','Avui no hi ha més trajectes.','No more trip legs today.'],
+['hecho','fet','done'],
+['🚕 Taxi','🚕 Taxi','🚕 Taxi'],
+['🧭 Cómo llegar','🧭 Com arribar-hi','🧭 Directions'],
+['Sin dirección: añádela en Editar para el modo taxi.',"Sense adreça: afegeix-la a Edita per al mode taxi.",'No address: add it in Edit for taxi mode.'],
+['Enséñale esta pantalla al taxista · toca ✕ para cerrar','Ensenya aquesta pantalla al taxista · toca ✕ per tancar','Show this screen to the taxi driver · tap ✕ to close'],
+// --- En vivo
+['Estado','Estat','Status'],
+['Queda','Queda','Remaining'],
+['Distancia','Distància','Distance'],
+['En vuelo','En vol','In flight'],
+['Aterrizado','Aterrat','Landed'],
+['Mueve la barra','Mou la barra','Move the bar'],
+['o pulsa reproducir para ver el vuelo','o prem reprodueix per veure el vol','or press play to watch the flight'],
+['Hora simulada:','Hora simulada:','Simulated time:'],
+['‹ Elegir otro vuelo','‹ Tria un altre vol','‹ Choose another flight'],
+['📡 Ver la posición real en Flightradar24','📡 Mira la posició real a Flightradar24','📡 See the real position on Flightradar24'],
+['La posición del avión en este mapa es una',"La posició de l'avió en aquest mapa és una",'The plane position on this map is an'],
+['estimación','estimació','estimate'],
+['Localizador:','Localitzador:','Booking ref:'],
+['Próximo vuelo','Proper vol','Next flight'],
+['🧪 Simular un vuelo','🧪 Simula un vol','🧪 Simulate a flight'],
+['Mira cómo se verá esta pantalla durante cada vuelo.','Mira com es veurà aquesta pantalla durant cada vol.','See how this screen will look during each flight.'],
+['Sin trayectos hoy.','Sense trajectes avui.','No trip legs today.'],
+['Este dispositivo no da la ubicación.','Aquest dispositiu no dona la ubicació.',"This device doesn't provide location."],
+['Sin permiso de ubicación: actívalo para ver dónde estás.',"Sense permís d'ubicació: activa'l per veure on ets.",'No location permission: turn it on to see where you are.'],
+['No se ha podido obtener la ubicación.',"No s'ha pogut obtenir la ubicació.",'Could not get the location.'],
+['No tienes ningún viaje en curso ni próximo','No tens cap viatge en curs ni proper',"You don't have any current or upcoming trip"],
+// --- tareas
+['✅ Tareas antes del viaje','✅ Tasques abans del viatge','✅ Pre-trip tasks'],
+['Nueva tarea…','Tasca nova…','New task…'],
+['Quién','Qui','Who'],
+['Antes del','Abans del','By'],
+['hechas','fetes','done'],
+['Sin asignar','Sense assignar','Unassigned'],
+['Sin tareas todavía.','Encara no hi ha tasques.','No tasks yet.'],
+['Toca una tarea para editarla. Si tiene fecha y activas los avisos, te avisaré 2 días antes.',"Toca una tasca per editar-la. Si té data i actives els avisos, t'avisaré 2 dies abans.",'Tap a task to edit it. If it has a date and notifications are on, I’ll remind you 2 days before.'],
+['Tarea','Tasca','Task'],
+['Borrar tarea','Esborra la tasca','Delete task'],
+['¿Borrar esta tarea?','Vols esborrar aquesta tasca?','Delete this task?'],
+['Hecha','Feta','Done'],
+// --- gastos
+['💶 Gastos compartidos','💶 Despeses compartides','💶 Shared expenses'],
+['＋ Añadir gasto','＋ Afegeix despesa','＋ Add expense'],
+['Total del viaje','Total del viatge','Trip total'],
+['Aún no hay gastos','Encara no hi ha despeses','No expenses yet'],
+['debe','deu','owes'],
+['a','a','to'],
+['✓ Estáis en paz','✓ Esteu en pau',"✓ You're all square"],
+['a medias','a mitges','split equally'],
+['Sin fecha','Sense data','No date'],
+['Apunta aquí lo que pagáis durante el viaje y te diré quién debe a quién.',"Apunta aquí el que pagueu durant el viatge i et diré qui deu a qui.",'Log here what you pay during the trip and I’ll tell you who owes whom.'],
+['Nuevo gasto','Despesa nova','New expense'],
+['Editar gasto','Edita la despesa','Edit expense'],
+['Concepto','Concepte','Description'],
+['Cena en Raohe','Sopar a Raohe','Dinner at Raohe'],
+['Importe','Import','Amount'],
+['Moneda','Moneda','Currency'],
+['Otra…','Una altra…','Other…'],
+['Pagó','Va pagar','Paid by'],
+['Categoría','Categoria','Category'],
+['Se reparte entre','Es reparteix entre','Split between'],
+['Borrar gasto','Esborra la despesa','Delete expense'],
+['¿Borrar este gasto?','Vols esborrar aquesta despesa?','Delete this expense?'],
+['Gasto guardado','Despesa desada','Expense saved'],
+['Guardado sin conexión','Desat sense connexió','Saved offline'],
+['Escribe el concepto','Escriu el concepte','Type the description'],
+['Escribe el importe',"Escriu l'import",'Type the amount'],
+['Falta el tipo de cambio','Falta el tipus de canvi','The exchange rate is missing'],
+['Elige entre quién se reparte','Tria entre qui es reparteix','Choose who to split between'],
+['Sin conexión no tengo el cambio: escríbelo tú.',"Sense connexió no tinc el canvi: escriu-lo tu.","Offline I don't have the rate: type it yourself."],
+['Código de moneda (ej. JPY, THB):','Codi de moneda (p. ex. JPY, THB):','Currency code (e.g. JPY, THB):'],
+['🍜 Comida','🍜 Menjar','🍜 Food'],['🚆 Transporte','🚆 Transport','🚆 Transport'],['🏨 Alojamiento','🏨 Allotjament','🏨 Accommodation'],['🎟️ Entradas','🎟️ Entrades','🎟️ Tickets'],['🛍️ Compras','🛍️ Compres','🛍️ Shopping'],['📦 Otros','📦 Altres','📦 Other'],
+['Solo el administrador puede activar o desactivar los gastos',"Només l'administrador pot activar o desactivar les despeses",'Only the administrator can turn expenses on or off'],
+// --- exportar / compartir
+['📤 Exportar y compartir','📤 Exporta i comparteix','📤 Export and share'],
+['🖨️ Itinerario en PDF','🖨️ Itinerari en PDF','🖨️ Itinerary as PDF'],
+['Se abre la ventana de impresión: en el iPhone pulsa',"S'obre la finestra d'impressió: a l'iPhone prem",'The print window opens: on the iPhone tap'],
+['(o pellizca la vista previa) y elige','(o pessiga la previsualització) i tria','(or pinch the preview) and choose'],
+['Guardar en Archivos','Desa a Fitxers','Save to Files'],
+['o envíalo por WhatsApp. Incluye localizadores.',"o envia'l per WhatsApp. Inclou localitzadors.",'or send it via WhatsApp. It includes booking refs.'],
+['Exportar PDF','Exporta PDF','Export PDF'],
+['🔗 Enlace de solo lectura','🔗 Enllaç només de lectura','🔗 Read-only link'],
+['Cualquiera con el enlace verá el itinerario y el mapa, sin poder cambiar nada. No muestra localizadores, precios ni documentos.',"Qualsevol amb l'enllaç veurà l'itinerari i el mapa, sense poder canviar res. No mostra localitzadors, preus ni documents.",'Anyone with the link will see the itinerary and map without being able to change anything. It hides booking refs, prices and documents.'],
+['Crear enlace','Crea l’enllaç','Create link'],
+['Desactivar el enlace',"Desactiva l'enllaç",'Turn off the link'],
+['Enlace copiado','Enllaç copiat','Link copied'],
+['Copia el enlace:',"Copia l'enllaç:",'Copy the link:'],
+['Quien tenga el enlace dejará de ver el viaje. ¿Desactivar?',"Qui tingui l'enllaç deixarà de veure el viatge. Vols desactivar-lo?",'Whoever has the link will no longer see the trip. Turn it off?'],
+['👀 Solo lectura','👀 Només lectura','👀 Read only'],
+['Este enlace ya no está disponible.','Aquest enllaç ja no està disponible.','This link is no longer available.'],
+// --- ajustes del viaje
+['Ajustes del viaje','Configuració del viatge','Trip settings'],
+['Nombre','Nom','Name'],
+['Destino','Destinació','Destination'],
+['Desde','Des de','From'],
+['Hasta','Fins a','To'],
+['Notas generales','Notes generals','General notes'],
+['Moneda local (código de 3 letras)','Moneda local (codi de 3 lletres)','Local currency (3-letter code)'],
+['Se crearán automáticamente los días entre las dos fechas, listos para rellenar.',"Es crearan automàticament els dies entre les dues dates, a punt per omplir.",'The days between both dates will be created automatically, ready to fill in.'],
+['Activar los gastos en este viaje','Activa les despeses en aquest viatge','Turn on expenses for this trip'],
+['Solo tú (administrador) puedes activarlos o quitarlos. Si están activados, todos los del viaje pueden apuntar gastos.',"Només tu (administrador) els pots activar o treure. Si estan activats, tothom del viatge pot apuntar despeses.",'Only you (administrator) can turn them on or off. When on, everyone on the trip can log expenses.'],
+['👥 Compartido con','👥 Compartit amb','👥 Shared with'],
+['email de la otra persona',"correu de l'altra persona","the other person's email"],
+['Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.',"Si encara no té compte, el viatge li apareixerà quan es registri amb aquest correu.",'If they have no account yet, the trip will appear once they sign up with that email.'],
+['Propietario','Propietari','Owner'],
+['Puede editar','Pot editar','Can edit'],
+['Invitado (sin cuenta aún)','Convidat (encara sense compte)','Invited (no account yet)'],
+['Eliminar viaje','Elimina el viatge','Delete trip'],
+['Viaje eliminado','Viatge eliminat','Trip deleted'],
+['Viaje compartido','Viatge compartit','Trip shared'],
+['Invitación guardada','Invitació desada','Invitation saved'],
+['Ponle un nombre al viaje','Posa un nom al viatge','Give the trip a name'],
+['La fecha final es anterior a la inicial',"La data final és anterior a la inicial",'The end date is before the start date'],
+['Solo el propietario puede compartir el viaje','Només el propietari pot compartir el viatge','Only the owner can share the trip'],
+['Sin permiso','Sense permís','No permission'],
+// --- documentos
+['📎 Documentos','📎 Documents','📎 Documents'],
+['Abriendo…','Obrint…','Opening…'],
+['Abrir','Obre','Open'],
+['Compartir / Guardar','Comparteix / Desa','Share / Save'],
+['Vista previa no disponible.','Previsualització no disponible.','Preview not available.'],
+['Documento guardado','Document desat','Document saved'],
+['Necesitas conexión para subir documentos','Necessites connexió per pujar documents','You need a connection to upload documents'],
+['Este documento aún no está guardado en el móvil. Ábrelo una vez con conexión.',"Aquest document encara no està desat al mòbil. Obre'l un cop amb connexió.",'This document is not saved on the phone yet. Open it once while online.'],
+// --- sin conexión
+['✓ Cambios hechos sin conexión subidos','✓ Canvis fets sense connexió pujats','✓ Offline changes uploaded'],
+['Necesitas conexión','Necessites connexió','You need a connection'],
+// --- novedades (Acerca de)
+['• App instalable en el iPhone y funciona sin conexión',"• App instal·lable a l'iPhone i funciona sense connexió",'• Installable on iPhone and works offline'],
+['• Avisos en el iPhone',"• Avisos a l'iPhone",'• iPhone notifications'],
+['• Botón 📋 para pegar enlaces','• Botó 📋 per enganxar enllaços','• 📋 button to paste links'],
+['• Documentos y billetes adjuntos','• Documents i bitllets adjunts','• Attached documents and tickets'],
+['• En vivo: vuelo en curso, GPS y simulación de vuelos','• En directe: vol en curs, GPS i simulació de vols','• Live: flight in progress, GPS and flight simulation'],
+['• Exportar PDF y enlace de solo lectura','• Exportar PDF i enllaç només de lectura','• PDF export and read-only link'],
+['• Gastos compartidos (los activa el administrador)',"• Despeses compartides (les activa l'administrador)",'• Shared expenses (enabled by the administrator)'],
+['• Hotel desde enlace en cada día, con noches y salida',"• Hotel des d'enllaç a cada dia, amb nits i sortida",'• Hotel from link on each day, with nights and check-out'],
+['• Mapa con la ruta del viaje','• Mapa amb la ruta del viatge','• Map with the trip route'],
+['• Mapa: botón para ver tu ubicación real','• Mapa: botó per veure la teva ubicació real','• Map: button to see your real location'],
+['• Mapa: la ruta se colorea según el día del viaje e icono de dónde estáis','• Mapa: la ruta es pinta segons el dia del viatge i icona d’on sou','• Map: the route is coloured by trip day, with a where-you-are icon'],
+['• Menú con ajustes, acerca de y actualización','• Menú amb configuració, quant a i actualització','• Menu with settings, about and updates'],
+['• Nuevo icono de los dos mochileros en el mapa','• Nova icona dels dos motxillers al mapa','• New two-backpackers icon on the map'],
+['• Pantalla Hoy con modo taxi y cuenta atrás','• Pantalla Avui amb mode taxi i compte enrere','• Today screen with taxi mode and countdown'],
+['• Quién ha reservado cada hotel y transporte','• Qui ha reservat cada hotel i transport','• Who booked each hotel and transport'],
+['• Recuperar contraseña con código','• Recuperar la contrasenya amb codi','• Password recovery with a code'],
+['• Registro solo con código de invitación',"• Registre només amb codi d'invitació",'• Sign-up only with an invitation code'],
+['• Simulador de vuelos: botón reproducir y arreglos','• Simulador de vols: botó reprodueix i correccions','• Flight simulator: play button and fixes'],
+['• Simulador del recorrido en el mapa (solo administrador)','• Simulador del recorregut al mapa (només administrador)','• Route simulator on the map (admin only)'],
+['• Tareas antes del viaje','• Tasques abans del viatge','• Pre-trip tasks'],
+['• Tiempo previsto en cada día','• Previsió del temps a cada dia','• Weather forecast for each day'],
+['• Modo oscuro e idiomas: català, castellano, English','• Mode fosc i idiomes: català, castellano, English','• Dark mode and languages: català, castellano, English'],
+// --- varios
+['Generado con Mis viajes','Generat amb Els meus viatges','Made with My trips'],
+['Please take me to this address, thank you.','Please take me to this address, thank you.','Please take me to this address, thank you.'],
+['Zoom in','Apropa','Zoom in'],['Zoom out','Allunya','Zoom out'],
+['Error','Error','Error'],
+['💱 Cambio','💱 Canvi','💱 Currency'],
+['Despejado','Serè','Clear'],['Poco nuboso','Poc ennuvolat','Partly cloudy'],['Nublado','Ennuvolat','Cloudy'],['Niebla','Boira','Fog'],['Llovizna','Plugim','Drizzle'],['Lluvia','Pluja','Rain'],['Nieve','Neu','Snow'],['Chubascos','Ruixats','Showers'],['Tormenta','Tempesta','Thunderstorm'],
+['Viento','Vent','Wind'],['Sol','Sol','Sun'],['bajo','baix','low'],['moderado','moderat','moderate'],['alto','alt','high'],['muy alto','molt alt','very high'],['hora local','hora local','local time'],
+['Previsión desde el','Previsió a partir del','Forecast from'],
+['según el horario previsto; la real (con retrasos) está en Flightradar24. Localizador:',"segons l'horari previst; la real (amb retards) és a Flightradar24. Localitzador:",'based on the schedule; the real one (with delays) is on Flightradar24. Booking ref:'],
+['Japón 2027','Japó 2027','Japan 2027'],
+['Ferry','Ferri','Ferry'],
+['• Tiempo de cada día con detalle por horas','• Temps de cada dia amb detall per hores','• Weather for each day with hourly detail'],
+['💱 Conversor de moneda','💱 Conversor de moneda','💱 Currency converter'],
+['Cantidades rápidas','Quantitats ràpides','Quick amounts'],
+['Intercambiar','Intercanvia','Swap'],
+['Funciona sin conexión con el último cambio guardado. Para cambiar la moneda local del viaje, ve a ⚙️ Ajustes del viaje.',"Funciona sense connexió amb l'últim canvi desat. Per canviar la moneda local del viatge, ves a ⚙️ Configuració del viatge.",'Works offline with the last saved rate. To change the trip’s local currency, go to ⚙️ Trip settings.'],
+['• Conversor de moneda local ⇄ euros','• Conversor de moneda local ⇄ euros','• Local currency ⇄ euro converter'],
+];
+const I18N = { ca: {}, en: {} };
+for(const [es, ca, en] of I18N_ROWS){ I18N.ca[es] = ca; I18N.en[es] = en; }
+
+/* frases con datos dentro: [expresión, català, English] (funciones reciben el match y T para traducir partes) */
+const I18N_RULES = [
+  [/^Día (\d+)$/, m=>`Dia ${m[1]}`, m=>`Day ${m[1]}`],
+  [/^Días (\d+)–(\d+)$/, m=>`Dies ${m[1]}–${m[2]}`, m=>`Days ${m[1]}–${m[2]}`],
+  [/^Día (\d+) de (\d+)$/, m=>`Dia ${m[1]} de ${m[2]}`, m=>`Day ${m[1]} of ${m[2]}`],
+  [/^☀️ HOY · Día (\d+) de (\d+)$/, m=>`☀️ AVUI · Dia ${m[1]} de ${m[2]}`, m=>`☀️ TODAY · Day ${m[1]} of ${m[2]}`],
+  [/^Faltan (\d+) días?$/, m=>`Falten ${m[1]} dies`, m=>`${m[1]} days to go`],
+  [/^(\d+) días$/, m=>`${m[1]} dies`, m=>`${m[1]} days`],
+  [/^(\d+) día$/, m=>`${m[1]} dia`, m=>`${m[1]} day`],
+  [/^(\d+) noches$/, m=>`${m[1]} nits`, m=>`${m[1]} nights`],
+  [/^(\d+) noche$/, m=>`${m[1]} nit`, m=>`${m[1]} night`],
+  [/^Reservó (.+)$/, m=>`Ho va reservar ${m[1]}`, m=>`Booked by ${m[1]}`],
+  [/^Pagó (.+)$/, m=>`Va pagar ${m[1]}`, m=>`Paid by ${m[1]}`],
+  [/^(.+) ha pagado$/, m=>`${m[1]} ha pagat`, m=>`${m[1]} paid`],
+  [/^para (.+)$/, m=>`per a ${m[1]}`, m=>`for ${m[1]}`],
+  [/^💳 pagar antes del (.+)$/, m=>`💳 pagar abans del ${m[1]}`, m=>`💳 pay by ${m[1]}`],
+  [/^sale en (.+)$/, m=>`surt d'aquí a ${m[1]}`, m=>`departs in ${m[1]}`],
+  [/^mañana · sale en (.+)$/, m=>`demà · surt d'aquí a ${m[1]}`, m=>`tomorrow · departs in ${m[1]}`],
+  [/^Sale en (.+)$/, m=>`Surt d'aquí a ${m[1]}`, m=>`Departs in ${m[1]}`],
+  [/^en curso · llega en (.+)$/, m=>`en curs · arriba d'aquí a ${m[1]}`, m=>`in progress · arrives in ${m[1]}`],
+  [/^✈️ En vuelo · (.+) · aterriza en (.+) ›$/, m=>`✈️ En vol · ${m[1]} · aterra d'aquí a ${m[2]} ›`, m=>`✈️ In flight · ${m[1]} · lands in ${m[2]} ›`],
+  [/^Hotel guardado en (\d+) noches?$/, m=>`Hotel desat en ${m[1]} nit${m[1]==1?'':'s'}`, m=>`Hotel saved for ${m[1]} night${m[1]==1?'':'s'}`],
+  [/^Hotel: (.+)$/, (m,T)=>`Hotel: ${T(m[1])}`, (m,T)=>`Hotel: ${T(m[1])}`],
+  [/^Transporte: (.+)$/, (m,T)=>`Transport: ${T(m[1])}`, (m,T)=>`Transport: ${T(m[1])}`],
+  [/^Versión (.+) · buscar actualizaciones$/, m=>`Versió ${m[1]} · cerca actualitzacions`, m=>`Version ${m[1]} · check for updates`],
+  [/^Hay una versión nueva: (.+)$/, m=>`Hi ha una versió nova: ${m[1]}`, m=>`A new version is available: ${m[1]}`],
+  [/^⬆️ Hay una versión nueva \((.+)\) · Actualizar$/, m=>`⬆️ Hi ha una versió nova (${m[1]}) · Actualitza`, m=>`⬆️ New version available (${m[1]}) · Update`],
+  [/^📍 Tu ubicación en tiempo real · precisión (\d+) m · (.+)$/, m=>`📍 La teva ubicació en temps real · precisió ${m[1]} m · ${m[2]}`, m=>`📍 Your live location · accuracy ${m[1]} m · ${m[2]}`],
+  [/^⏫ Subiendo (\d+) cambios?…$/, m=>`⏫ Pujant ${m[1]} canvi${m[1]==1?'':'s'}…`, m=>`⏫ Uploading ${m[1]} change${m[1]==1?'':'s'}…`],
+  [/^📴 Sin conexión · datos guardados$/, ()=>`📴 Sense connexió · dades desades`, ()=>`📴 Offline · saved data`],
+  [/^📴 Sin conexión · datos guardados · (\d+) cambios? por subir$/, m=>`📴 Sense connexió · dades desades · ${m[1]} canvi${m[1]==1?'':'s'} per pujar`, m=>`📴 Offline · saved data · ${m[1]} change${m[1]==1?'':'s'} to upload`],
+  [/^· se guarda en (\d+) días?:$/, m=>`· es desa en ${m[1]} dia${m[1]==1?'':'s'}:`, m=>`· saved on ${m[1]} day${m[1]==1?'':'s'}:`],
+  [/^Usado por (.+) el (.+)$/, m=>`Utilitzat per ${m[1]} el ${m[2]}`, m=>`Used by ${m[1]} on ${m[2]}`],
+  [/^\(hora de (.+)\) · en (.+)$/, m=>`(hora de ${m[1]}) · d'aquí a ${m[2]}`, m=>`(${m[1]} time) · in ${m[2]}`],
+  [/^en (.+) · (\d{1,2}:\d{2}) en (.+)$/, m=>`a ${m[1]} · ${m[2]} a ${m[3]}`, m=>`in ${m[1]} · ${m[2]} in ${m[3]}`],
+  [/^Cambio: 1 € = \? (.+)$/, m=>`Canvi: 1 € = ? ${m[1]}`, m=>`Rate: 1 € = ? ${m[1]}`],
+  [/^Detectado: (.*)$/, m=>`Detectat: ${m[1]}`, m=>`Detected: ${m[1]}`],
+  [/^Entrada (.+), salida (.+)$/, m=>`Entrada ${m[1]}, sortida ${m[2]}`, m=>`Check-in ${m[1]}, check-out ${m[2]}`],
+  [/^se aplicará a (\d+) días? del viaje$/, m=>`s'aplicarà a ${m[1]} dia${m[1]==1?'':'s'} del viatge`, m=>`will be applied to ${m[1]} day${m[1]==1?'':'s'} of the trip`],
+  [/^ningún día del viaje coincide con esas fechas$/, ()=>`cap dia del viatge coincideix amb aquestes dates`, ()=>`no trip day matches those dates`],
+  [/^Aplicar también al otro día de la estancia$/, ()=>`Aplica-ho també a l'altre dia de l'estada`, ()=>`Also apply to the other day of the stay`],
+  [/^Aplicar también a los otros (\d+) días de la estancia$/, m=>`Aplica-ho també als altres ${m[1]} dies de l'estada`, m=>`Also apply to the other ${m[1]} days of the stay`],
+  [/^Subiendo (.+)…$/, m=>`Pujant ${m[1]}…`, m=>`Uploading ${m[1]}…`],
+  [/^(.+): máximo 15 MB$/, m=>`${m[1]}: màxim 15 MB`, m=>`${m[1]}: 15 MB max`],
+  [/^¿Quitar "(.+)"\?$/, m=>`Vols treure "${m[1]}"?`, m=>`Remove "${m[1]}"?`],
+  [/^¿Anular el código (.+)\?$/, m=>`Vols anul·lar el codi ${m[1]}?`, m=>`Cancel code ${m[1]}?`],
+  [/^¿Eliminar "(.+)" con todos sus días\? No se puede deshacer\.$/, m=>`Vols eliminar "${m[1]}" amb tots els dies? No es pot desfer.`, m=>`Delete "${m[1]}" with all its days? This can't be undone.`],
+  [/^No he encontrado en el mapa: (.+)\. Puedes corregirlo en "Lugares en el mapa" al editar el día\.$/, m=>`No he trobat al mapa: ${m[1]}. Ho pots corregir a "Llocs al mapa" en editar el dia.`, m=>`I couldn't find on the map: ${m[1]}. You can fix it in "Places on the map" when editing the day.`],
+  [/^Situando en el mapa: (.+) \((\d+)\/(\d+)\)…$/, m=>`Situant al mapa: ${m[1]} (${m[2]}/${m[3]})…`, m=>`Placing on the map: ${m[1]} (${m[2]}/${m[3]})…`],
+  [/^Hoy · (.+)$/, m=>`Avui · ${m[1]}`, m=>`Today · ${m[1]}`],
+  [/^Mañana · (.+)$/, m=>`Demà · ${m[1]}`, m=>`Tomorrow · ${m[1]}`],
+  [/^Error: (.+)$/, (m,T)=>`Error: ${T(m[1])}`, (m,T)=>`Error: ${T(m[1])}`],
+  [/^⚠️ Algo ha fallado: (.+)$/, m=>`⚠️ Alguna cosa ha fallat: ${m[1]}`, m=>`⚠️ Something went wrong: ${m[1]}`],
+  [/^Hotel · (.+)$/, m=>`Hotel · ${m[1]}`, m=>`Hotel · ${m[1]}`],
+  [/^Día (\d+) de (\d+) · (.+)$/, m=>`Dia ${m[1]} de ${m[2]} · ${m[3]}`, m=>`Day ${m[1]} of ${m[2]} · ${m[3]}`],
+  [/^Ej\. (.+)$/, m=>`Ex. ${m[1]}`, m=>`E.g. ${m[1]}`],
+  [/^(.+?) (\d[\d.,]* €)$/, (m,T)=>{ const t = T(m[1]); return t===m[1] ? m[0] : `${t} ${m[2]}`; }, (m,T)=>{ const t = T(m[1]); return t===m[1] ? m[0] : `${t} ${m[2]}`; }],
+  [/^No tengo el cambio de (.+)\. Conéctate a internet una vez para descargarlo\.$/, m=>`No tinc el canvi de ${m[1]}. Connecta't a internet un cop per descarregar-lo.`, m=>`I don't have the ${m[1]} rate. Go online once to download it.`],
+];
+
+function trCore(c){
+  if(LANG === 'es' || !c) return c;
+  const D = I18N[LANG];
+  if(D[c] != null) return D[c];
+  for(const r of I18N_RULES){ const m = c.match(r[0]); if(m) return (LANG==='ca' ? r[1] : r[2])(m, trCore); }
+  let m = c.match(/^([^\p{L}\p{N}¿¡"(]+)(.+)$/u);                 // prefijo con emoji o símbolos
+  if(m){ const t = trCore(m[2]); if(t !== m[2]) return m[1] + t; }
+  m = c.match(/^(.+?)([\s·:›.…,]+)$/u);                            // sufijo con símbolos
+  if(m){ const t = trCore(m[1]); if(t !== m[1]) return t + m[2]; }
+  if(c.includes(' · ')){                                             // piezas separadas por " · "
+    const parts = c.split(' · '), tp = parts.map(trCore);
+    if(tp.some((x,i)=>x!==parts[i])) return tp.join(' · ');
+  }
+  return c;
+}
+function tr(s){
+  if(LANG === 'es' || s == null) return s;
+  s = String(s);
+  const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
+  if(!core) return s;
+  const out = trCore(core);
+  return out === core ? s : lead + out + trail;
+}
+const TR_ATTRS = ['placeholder','title','aria-label'];
+function trNode(n){
+  if(n.nodeType === 3){
+    const p = n.parentElement; if(!p || p.closest('script,style,svg,textarea,[data-notr]')) return;
+    const v = n.nodeValue; if(!/[A-Za-zÀ-ÿ]/.test(v)) return;
+    const t = tr(v); if(t !== v) n.nodeValue = t;
+  } else if(n.nodeType === 1){
+    if(n.closest('script,style,svg,[data-notr]')) return;
+    for(const a of TR_ATTRS){ const v = n.getAttribute?.(a); if(v){ const t = tr(v); if(t !== v) n.setAttribute(a, t); } }
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    let x; while(x = w.nextNode()){
+      if(x.nodeType === 3) trNode(x);
+      else for(const a of TR_ATTRS){ const v = x.getAttribute(a); if(v){ const t = tr(v); if(t !== v) x.setAttribute(a, t); } }
+    }
+  }
+}
+const trObserver = new MutationObserver(muts => {
+  if(LANG === 'es') return;
+  for(const m of muts){
+    if(m.type === 'characterData') trNode(m.target);
+    else if(m.type === 'attributes') trNode(m.target);
+    else m.addedNodes.forEach(trNode);
+  }
+});
+trObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
+document.addEventListener('DOMContentLoaded', () => trNode(document.body));
+trNode(document.body);
+const _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(window);
+window.confirm = m => _confirm(tr(m));
+window.prompt = (m, d) => _prompt(tr(m), d);
+function setLang(l){ localStorage.setItem('lang', l); location.reload(); }
+
+/* ---------- tema claro / oscuro ---------- */
+let THEME = localStorage.getItem('theme') || 'auto';
+const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const dark = THEME === 'dark' || (THEME === 'auto' && darkMQ.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#121416' : '#f6f5f2');
+}
+darkMQ.addEventListener?.('change', applyTheme);
+applyTheme();
+function setTheme(t){ THEME = t; localStorage.setItem('theme', t); applyTheme(); }
+
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const STATUS = {
@@ -295,8 +920,8 @@ let state = { trips: [], trip: null, days: [], transports: [], filter: 'todo' };
 /* ---------- utilidades ---------- */
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1800); }
 function parseDate(d){ if(!d) return null; const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd); }
-function fmtDay(d){ const x=parseDate(d); if(!x) return ''; return x.toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'}); }
-function fmtRange(a,b){ const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); if(!x) return ''; return x.toLocaleDateString('es-ES',o)+(y?' – '+y.toLocaleDateString('es-ES',o):''); }
+function fmtDay(d){ const x=parseDate(d); if(!x) return ''; return x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}); }
+function fmtRange(a,b){ const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); if(!x) return ''; return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }
 function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
 function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
@@ -486,6 +1111,7 @@ function setAuthMode(m){
 }
 $('#authToggle').onclick = () => setAuthMode(authMode==='login' ? 'signup' : 'login');
 $('#forgotBtn').onclick = () => setAuthMode('reset');
+document.querySelectorAll('#authLangs [data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.onclick = () => setLang(b.dataset.lang); });
 $('#authForm').onsubmit = async (ev) => {
   ev.preventDefault();
   const email = $('#email').value.trim(), password = $('#password').value;
@@ -667,14 +1293,15 @@ function drawTrip(){
       </div>`).join('');
     return `<article class="day ${isToday?'today':''}" id="d-${d.id}">
       <div class="dayhead">
-        <div class="daynum">${x?`<span>${x.toLocaleDateString('es-ES',{weekday:'short'})}</span><b>${x.getDate()}</b><span>${x.toLocaleDateString('es-ES',{month:'short'})}</span>`:`<b>${i+1}</b>`}</div>
+        <div class="daynum">${x?`<span>${x.toLocaleDateString(LOCALE,{weekday:'short'})}</span><b>${x.getDate()}</b><span>${x.toLocaleDateString(LOCALE,{month:'short'})}</span>`:`<b>${i+1}</b>`}</div>
         <div class="daytitle">
-          <div class="muted small">Día ${i+1}${isToday?' · <b style="color:var(--accent)">HOY</b>':''} ${wxChip(state.wx?.[d.id])}</div>
+          <div class="muted small">Día ${i+1}${isToday?' · <b style="color:var(--accent)">HOY</b>':''} ${wxChip(state.wx?.[d.id], d)}</div>
           <h3>${esc(d.title || 'Sin título')}</h3>
           ${d.activities?`<p class="acts">${esc(d.activities)}</p>`:''}
         </div>
         <button class="edit" data-edit="${d.id}">Editar</button>
       </div>
+      ${state.wxOpen?.has(d.id) && !(isToday && document.querySelector('.hoy')) ? `<div style="padding:0 14px 10px">${wxDetail(state.wx?.[d.id])}</div>` : ''}
       ${d.notes?`<div class="note">📝 ${esc(d.notes)}</div>`:''}
       <div class="rows">${hotelRow}${trRows}
         <div class="row" style="padding:6px 14px"><button class="link" data-addtr="${d.id}" style="padding:4px 0;font-size:14px">＋ Trayecto</button></div>
@@ -694,6 +1321,7 @@ function drawTrip(){
       <button class="tool" id="openLive">📡 En vivo</button>
       <button class="tool" id="openTasks">✅ Tareas${(()=>{ const n=(state.tasks||[]).filter(t=>!t.done).length; return n?`<span class="n">${n}</span>`:''; })()}</button>
       ${trip.expenses_enabled?'<button class="tool" id="openExp">💶 Gastos</button>':''}
+      <button class="tool" id="openFx">💱 Cambio</button>
       <button class="tool" id="openShare">📤 Exportar</button>
       <button class="tool" id="editTrip">⚙️ Ajustes</button>
     </div>
@@ -723,9 +1351,11 @@ function drawTrip(){
   $('#openTasks').onclick = tasksSheet;
   $('#openShare').onclick = shareSheet;
   $('#openExp') && ($('#openExp').onclick = expensesSheet);
+  $('#openFx').onclick = fxSheet;
   app.querySelectorAll('[data-att-hotel]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a=>a.day_id===b.dataset.attHotel && a.kind==='hotel')));
   app.querySelectorAll('[data-att-tr]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a=>a.transport_id===b.dataset.attTr)));
   wireHoy();
+  app.querySelectorAll('[data-wx]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.wx; state.wxOpen ||= new Set(); state.wxOpen.has(id) ? state.wxOpen.delete(id) : state.wxOpen.add(id); drawTripKeep(); });
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d=>d.id===b.dataset.hlink)));
 }
 
@@ -1141,7 +1771,7 @@ async function mapSheet(){
     } else map.fitBounds(L.latLngBounds(pts).pad(0.15));
     // leyenda y estado
     sh.querySelector('#m_legend').innerHTML = phase==='during'
-      ? '<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span style="display:inline-flex;align-items:center;gap:4px">${duoBadge(18)} Dónde estáis</span>'
+      ? `<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span style="display:inline-flex;align-items:center;gap:4px">${duoBadge(18)} Dónde estáis</span>`
       : '<span><span class="mk" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel reservado</span><span><span class="mk pend" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel pendiente</span>';
     const left = first ? daysBetween(today, first) : 0;
     sh.querySelector('#m_msg').innerHTML = phase==='before' ? `El viaje empieza en <b>${left} día${left===1?'':'s'}</b>. Cuando empiece, la ruta se irá coloreando cada día.`
@@ -1260,6 +1890,12 @@ function settingsSheet(){
       <label class="field"><span>Tu nombre (así sales en "Reservado por")</span><input id="s_name" value="${esc(me.user_metadata?.name || '')}"></label>
       <button class="btn block" id="s_saveName" type="button">Guardar nombre</button>
     </div>
+    <div class="box"><h4>🌐 Idioma</h4>
+      <div class="seg" id="s_lang" data-notr>${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-v="${k}" class="${k===LANG?'on reservado':''}">${v}</button>`).join('')}</div>
+    </div>
+    <div class="box"><h4>🌓 Apariencia</h4>
+      <div class="seg" id="s_theme">${[['auto','Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
+    </div>
     <div class="box"><h4>🔔 Avisos</h4><div id="s_push" class="small muted">Comprobando…</div></div>
     <div class="box">
       <h4>🔒 Cambiar contraseña</h4>
@@ -1268,6 +1904,8 @@ function settingsSheet(){
       <button class="btn block" id="s_savePw" type="button">Cambiar contraseña</button>
     </div>`);
   pushBoxHTML(sh.querySelector('#s_push'));
+  sh.querySelectorAll('#s_lang button').forEach(b => b.onclick = () => { if(b.dataset.v !== LANG){ updatePushLang(b.dataset.v); setTimeout(() => setLang(b.dataset.v), 300); } });
+  sh.querySelectorAll('#s_theme button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_theme button').forEach(x=>x.classList.remove('on','reservado')); b.classList.add('on','reservado'); setTheme(b.dataset.v); });
   sh.querySelector('#s_saveName').onclick = async () => {
     const name = sh.querySelector('#s_name').value.trim(); if(!name) return toast('Escribe tu nombre');
     const { data, error } = await sb.auth.updateUser({ data: { name } });
@@ -1291,7 +1929,7 @@ async function aboutSheet(){
     <div class="box" style="text-align:center">
       <div style="font-size:40px">✈️</div>
       <h2 style="margin:4px 0 2px">Mis viajes</h2>
-      <div class="muted">Versión <b style="color:var(--ink)">${APP_VERSION}</b> · ${esc(new Date(APP_DATE+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}))}</div>
+      <div class="muted">Versión <b style="color:var(--ink)">${APP_VERSION}</b> · ${esc(new Date(APP_DATE+'T12:00:00').toLocaleDateString(LOCALE,{day:'numeric',month:'long',year:'numeric'}))}</div>
       <div id="ab_status" class="small" style="margin:14px 0 10px">Buscando actualizaciones…</div>
       <button class="btn block" id="ab_btn" type="button">Buscar actualizaciones</button>
     </div>
@@ -1345,7 +1983,7 @@ async function invitesSheet(){
     if(error) return sh.querySelector('#i_list').textContent = error.message;
     sh.querySelector('#i_list').innerHTML = data.length ? data.map(c => `<div class="member" style="align-items:center">
         <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''}<br>
-        <span class="muted">${c.used_by?'Usado por '+esc(c.used_email)+' el '+new Date(c.used_at).toLocaleDateString('es-ES'):'Sin usar'}</span></span>
+        <span class="muted">${c.used_by?'Usado por '+esc(c.used_email)+' el '+new Date(c.used_at).toLocaleDateString(LOCALE):'Sin usar'}</span></span>
         ${c.used_by?'':`<button class="link" style="color:var(--danger)" data-del="${esc(c.code)}">Anular</button>`}
       </div>`).join('') : 'Todavía no hay códigos.';
     sh.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -1500,32 +2138,56 @@ const PLANE_SVG = rot => `<div class="plane" style="transform:rotate(${rot}deg)"
 
 /* ---------- tiempo previsto (Open-Meteo) ---------- */
 const WX = c => c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':'⛈️';
+const WXTXT = c => c===0?'Despejado':c<=2?'Poco nuboso':c===3?'Nublado':c<=48?'Niebla':c<=57?'Llovizna':c<=67?'Lluvia':c<=77?'Nieve':c<=82?'Chubascos':'Tormenta';
 async function loadWeather(){
   const now = todayISO(), max = addDays(now, 15);
   const need = {};
   for(const d of state.days){
     if(!d.day_date || d.day_date < now || d.day_date > max) continue;
     const st = d.map_stops?.stops?.at(-1); if(!st) continue;
-    const k = st.lat.toFixed(2)+','+st.lng.toFixed(2); (need[k] ||= { lat: st.lat, lng: st.lng, days: [] }).days.push(d);
+    const k = st.lat.toFixed(2)+','+st.lng.toFixed(2); (need[k] ||= { lat: st.lat, lng: st.lng, name: st.name, days: [] }).days.push(d);
   }
   const out = {};
   await Promise.all(Object.entries(need).map(async ([k, g]) => {
-    const ck = 'wx:'+k; let c = LS.get(ck);
+    const ck = 'wx2:'+k; let c = LS.get(ck);
     if(!c || Date.now() - c.at > 3*3600e3){
       try{
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`);
-        const j = await r.json(); if(j.daily){ c = { at: Date.now(), d: j.daily }; LS.set(ck, c); }
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset&hourly=temperature_2m,precipitation_probability,weather_code,relative_humidity_2m&timezone=auto&forecast_days=16`);
+        const j = await r.json(); if(j.daily){ c = { at: Date.now(), d: j.daily, h: j.hourly }; LS.set(ck, c); }
       }catch(_){}
     }
     if(!c) return;
     for(const d of g.days){
       const i = c.d.time.indexOf(d.day_date); if(i < 0) continue;
-      out[d.id] = { code: c.d.weather_code[i], max: Math.round(c.d.temperature_2m_max[i]), min: Math.round(c.d.temperature_2m_min[i]), rain: c.d.precipitation_probability_max?.[i] };
+      const hours = [];
+      if(c.h) c.h.time.forEach((t, j) => { if(t.startsWith(d.day_date)) hours.push({ h: t.slice(11,16), t: Math.round(c.h.temperature_2m[j]), p: c.h.precipitation_probability?.[j], c: c.h.weather_code[j], hum: c.h.relative_humidity_2m?.[j] }); });
+      out[d.id] = { place: g.name, code: c.d.weather_code[i], max: Math.round(c.d.temperature_2m_max[i]), min: Math.round(c.d.temperature_2m_min[i]), rain: c.d.precipitation_probability_max?.[i],
+        mm: c.d.precipitation_sum?.[i], wind: Math.round(c.d.wind_speed_10m_max?.[i] ?? 0), uv: c.d.uv_index_max?.[i], sunrise: c.d.sunrise?.[i]?.slice(11,16), sunset: c.d.sunset?.[i]?.slice(11,16), hours, at: c.at };
     }
   }));
   return out;
 }
-const wxChip = w => w ? `<span class="wx">${WX(w.code)} ${w.max}°/${w.min}°${w.rain!=null && w.rain>=30 ? ` · 💧${w.rain}%` : ''}</span>` : '';
+const wxChip = (w, d) => {
+  if(w) return `<button class="wx wxbtn ${state.wxOpen?.has(d?.id)?'on':''}" type="button" data-wx="${d?.id||''}">${WX(w.code)} ${w.max}°/${w.min}°${w.rain!=null && w.rain>=30 ? ` · 💧${w.rain}%` : ''} <span class="chev">${state.wxOpen?.has(d?.id)?'▴':'▾'}</span></button>`;
+  if(d?.day_date && d.day_date > addDays(todayISO(), 15) && d.map_stops?.stops?.length) return `<span class="wx">🌤️ <span>Previsión desde el</span> ${esc(fmtDay(addDays(d.day_date, -15)))}</span>`;
+  return '';
+};
+function wxDetail(w){
+  if(!w) return '';
+  const uvTxt = w.uv == null ? '' : w.uv < 3 ? 'bajo' : w.uv < 6 ? 'moderado' : w.uv < 8 ? 'alto' : 'muy alto';
+  const hrs = w.hours.filter(h => +h.h.slice(0,2) >= 6 && +h.h.slice(0,2) % 2 === 0);
+  return `<div class="wxd">
+    <div class="wxd-top"><span class="wxd-ico">${WX(w.code)}</span><div><b>${WXTXT(w.code)}</b><div class="muted small">📍 ${esc(w.place||'')}</div></div><div class="wxd-t"><b>${w.max}°</b> <span class="muted">${w.min}°</span></div></div>
+    <div class="wxd-grid">
+      <div><span>💧 <span>Lluvia</span></span><b>${w.rain ?? '–'}%${w.mm ? ` · ${String(Math.round(w.mm*10)/10).replace('.', LANG==='en'?'.':',')} mm` : ''}</b></div>
+      <div><span>💨 <span>Viento</span></span><b>${w.wind} km/h</b></div>
+      <div><span>🌅 <span>Sol</span></span><b>${w.sunrise||'–'} – ${w.sunset||'–'}</b></div>
+      <div><span>🕶️ UV</span><b>${w.uv != null ? Math.round(w.uv) : '–'} <span class="muted small">${uvTxt}</span></b></div>
+    </div>
+    ${hrs.length ? `<div class="wxd-hours">${hrs.map(h => `<div><span class="muted">${h.h}</span><span class="i">${WX(h.c)}</span><b>${h.t}°</b><span class="p">${h.p!=null && h.p>=10 ? '💧'+h.p+'%' : '&nbsp;'}</span></div>`).join('')}</div>` : ''}
+    <div class="muted small" style="margin-top:6px">Open-Meteo · <span>hora local</span></div>
+  </div>`;
+}
 
 /* ---------- Hoy ---------- */
 let hoyTimer = null;
@@ -1565,7 +2227,8 @@ function hoyHTML(){
       </div>
     </div>` : '';
   return `<section class="hoy">
-    <div class="hoyhead"><span>☀️ HOY · Día ${P.idx+1} de ${state.days.length}</span><span>${esc(fmtDay(d.day_date))} ${wxChip(state.wx?.[d.id])}</span></div>
+    <div class="hoyhead"><span>☀️ HOY · Día ${P.idx+1} de ${state.days.length}</span><span>${esc(fmtDay(d.day_date))} ${wxChip(state.wx?.[d.id], d)}</span></div>
+    ${state.wxOpen?.has(d.id) ? wxDetail(state.wx?.[d.id]) : ''}
     <h2>${esc(d.title||'')}</h2>
     ${flying ? `<button class="flyban" id="goLive">✈️ En vuelo · ${esc(flying.no||'')} ${esc(flying.from.code)} → ${esc(flying.to.code)} · aterriza en ${fmtDur(flying.arrAt-now)} ›</button>` : ''}
     ${d.activities?`<div class="small" style="margin-bottom:10px">${esc(d.activities)}</div>`:''}
@@ -1752,7 +2415,7 @@ async function fxRates(){
   }
   return c?.rates || { EUR: 1 };
 }
-const money = (v, cur='EUR') => { try{ return new Intl.NumberFormat('es-ES',{ style:'currency', currency: cur, maximumFractionDigits: cur==='EUR'?2:0 }).format(v); }catch(_){ return `${Math.round(v*100)/100} ${cur}`; } };
+const money = (v, cur='EUR') => { try{ return new Intl.NumberFormat(LOCALE,{ style:'currency', currency: cur, maximumFractionDigits: cur==='EUR'?2:0 }).format(v); }catch(_){ return `${Math.round(v*100)/100} ${cur}`; } };
 function settle(exps, people){
   const bal = Object.fromEntries(people.map(p=>[p,0]));
   for(const e of exps){
@@ -1849,6 +2512,50 @@ async function expensesSheet(){
   }
 }
 
+/* ---------- conversor de moneda ---------- */
+async function fxSheet(){
+  const local = (state.trip.currency || 'USD').toUpperCase();
+  const sh = openSheet(`<div class="sheethead"><span></span><b>💱 Conversor de moneda</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box fx">
+      <label class="fxrow"><span class="fxcur" id="fx_c1">${esc(local)}</span><input id="fx_a" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <button class="fxswap" id="fx_swap" type="button" aria-label="Intercambiar">⇅</button>
+      <label class="fxrow"><span class="fxcur" id="fx_c2">EUR</span><input id="fx_b" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <div class="muted small" id="fx_rate" style="margin-top:10px">Cargando…</div>
+    </div>
+    <div class="box"><div class="small muted" style="margin-bottom:8px">Cantidades rápidas</div><div class="chips" id="fx_quick"></div></div>
+    <div class="box" id="fx_table"></div>
+    <p class="muted small">Funciona sin conexión con el último cambio guardado. Para cambiar la moneda local del viaje, ve a ⚙️ Ajustes del viaje.</p>`);
+  let rates = await fxRates();
+  const rate = () => rates[local] || null;      // unidades de moneda local por 1 €
+  const A = sh.querySelector('#fx_a'), B = sh.querySelector('#fx_b');
+  let top = local;                                // moneda del campo de arriba
+  const fmtN = (v, cur) => v == null || isNaN(v) ? '' : new Intl.NumberFormat(LOCALE, { maximumFractionDigits: cur==='EUR' ? 2 : (v < 100 ? 2 : 0) }).format(v);
+  const parse = v => { let x = String(v).replace(/\s/g,''); x = LANG==='en' ? x.replace(/,/g,'') : x.replace(/\.(?=\d{3}(\D|$))/g,''); return numOrNull(x); };
+  const conv = (v, from) => { const r = rate(); if(!r || v == null) return null; return from === 'EUR' ? v * r : v / r; };
+  const other = c => c === 'EUR' ? local : 'EUR';
+  const drawInfo = () => {
+    const r = rate(), c = LS.get('fx');
+    sh.querySelector('#fx_rate').innerHTML = r ? `1 € = <b>${fmtN(r, local)} ${esc(local)}</b> · 1 ${esc(local)} = <b>${fmtN(1/r, 'EUR')} €</b>${c?.at ? `<br>${esc(new Date(c.at).toLocaleString(LOCALE,{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}` : ''}`
+      : `No tengo el cambio de ${esc(local)}. Conéctate a internet una vez para descargarlo.`;
+    const qs = local === 'EUR' ? [] : (top === 'EUR' ? [5,10,20,50,100,200] : [100,500,1000,2000,5000,10000]);
+    sh.querySelector('#fx_quick').innerHTML = qs.map(q => `<button class="chip" type="button" data-q="${q}">${fmtN(q, top)} ${esc(top)}</button>`).join('');
+    sh.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { A.value = fmtN(+b.dataset.q, top); upd('a'); });
+    const rows = (top === 'EUR' ? [1,5,10,20,50,100,500] : [10,50,100,500,1000,5000,10000]).map(v => `<div class="member"><span>${fmtN(v, top)} ${esc(top)}</span><b>${fmtN(conv(v, top), other(top))} ${esc(other(top))}</b></div>`).join('');
+    sh.querySelector('#fx_table').innerHTML = r ? rows : '';
+  };
+  const upd = (from) => {
+    if(from === 'a'){ const v = conv(parse(A.value), top); B.value = v == null ? '' : fmtN(v, other(top)); }
+    else { const v = conv(parse(B.value), other(top)); A.value = v == null ? '' : fmtN(v, top); }
+  };
+  A.addEventListener('input', () => upd('a')); B.addEventListener('input', () => upd('b'));
+  sh.querySelector('#fx_swap').onclick = () => {
+    top = other(top);
+    sh.querySelector('#fx_c1').textContent = top; sh.querySelector('#fx_c2').textContent = other(top);
+    const t = A.value; A.value = B.value; B.value = t; drawInfo();
+  };
+  drawInfo(); setTimeout(() => A.focus(), 200);
+}
+
 /* ---------- exportar PDF y enlace de solo lectura ---------- */
 function itineraryHTML(trip, days, trs, opts={}){
   const byDay = {}; trs.forEach(t => (byDay[t.day_id] ||= []).push(t));
@@ -1862,7 +2569,7 @@ function itineraryHTML(trip, days, trs, opts={}){
       ${d.hotel_status!=='no_necesario' && d.hotel_name ? `<div class="iline">🏨 ${esc(d.hotel_name)}${d.hotel_address?` · ${esc(d.hotel_address)}`:''}${opts.refs&&d.hotel_ref?` · Ref. ${esc(d.hotel_ref)}`:''}${d.hotel_status==='pendiente'?' · <i>pendiente</i>':''}</div>`:''}
       ${d.notes?`<div class="iline">📝 ${esc(d.notes)}</div>`:''}
     </div>`).join('')}
-    <div class="muted small" style="margin-top:16px">Generado con Mis viajes · ${esc(new Date().toLocaleDateString('es-ES'))}</div>
+    <div class="muted small" style="margin-top:16px">Generado con Mis viajes · ${esc(new Date().toLocaleDateString(LOCALE))}</div>
   </div>`;
 }
 function exportPDF(){
@@ -1929,12 +2636,15 @@ async function enablePush(){
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
   const j = sub.toJSON();
-  const { error } = await sb.from('push_subscriptions').upsert({ user_id: session.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, { onConflict: 'endpoint' });
+  const { error } = await sb.from('push_subscriptions').upsert({ user_id: session.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: LANG }, { onConflict: 'endpoint' });
   if(error) throw error;
 }
 async function disablePush(){
   const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
   if(sub){ await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+}
+async function updatePushLang(l){
+  try{ const reg = await navigator.serviceWorker?.ready; const sub = await reg?.pushManager?.getSubscription(); if(sub) await sb.from('push_subscriptions').update({ lang: l }).eq('endpoint', sub.endpoint); }catch(_){}
 }
 async function refreshPushTz(){
   try{
@@ -1986,7 +2696,7 @@ function liveSheet(opts={}){
 async function flightView(sh, f, sim){
   const L = await loadLeaflet().catch(()=>null);
   const total = f.arrAt - f.depAt, km = distKm(f.from, f.to);
-  const fmtT = (d, tz) => d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', timeZone: tz });
+  const fmtT = (d, tz) => d.toLocaleTimeString(LOCALE, { hour:'2-digit', minute:'2-digit', timeZone: tz });
   sh.querySelector('#lv').innerHTML = `
     <div class="flight">
       <div class="fno">✈️ ${esc(f.no||'Vuelo')} ${sim?'<span class="simtag">SIMULACIÓN</span>':''}</div>
@@ -1995,7 +2705,7 @@ async function flightView(sh, f, sim){
         <div class="fmid"><div class="fbar"><div class="ffill" id="lv_fill"></div><div class="fplane" id="lv_pl">✈︎</div></div><span id="lv_pct"></span></div>
         <div style="text-align:right"><b>${esc(f.to.code)}</b><span>${esc(f.to.name)}</span><span class="ft">${fmtT(f.arrAt, f.to.tz)}</span></div>
       </div>
-      <div class="fstats"><div><span>Estado</span><b id="lv_state"></b></div><div><span>Queda</span><b id="lv_left"></b></div><div><span>Distancia</span><b>${km.toLocaleString('es-ES')} km</b></div></div>
+      <div class="fstats"><div><span>Estado</span><b id="lv_state"></b></div><div><span>Queda</span><b id="lv_left"></b></div><div><span>Distancia</span><b>${km.toLocaleString(LOCALE)} km</b></div></div>
     </div>
     <div class="mapbox" id="lv_map" style="height:46vh"></div>
     ${sim ? `<div class="box simbox">
@@ -2033,7 +2743,7 @@ async function flightView(sh, f, sim){
       plane.setLatLng(fixed); plane.setIcon(L.divIcon({ className:'', html: PLANE_SVG(bearing(pos, ahead)), iconSize:[34,34], iconAnchor:[17,17] }));
       done.setLatLngs(pathRef.slice(0, Math.max(1, Math.round(p*(pathRef.length-1))+1)).concat([fixed]));
     }
-    if(sim) sh.querySelector('#lv_simtime').innerHTML = `Hora simulada: <b>${t.toLocaleString('es-ES',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: f.from.tz })}</b> en ${esc(f.from.name)} · ${t.toLocaleTimeString('es-ES',{ hour:'2-digit', minute:'2-digit', timeZone: f.to.tz })} en ${esc(f.to.name)}`;
+    if(sim) sh.querySelector('#lv_simtime').innerHTML = `Hora simulada: <b>${t.toLocaleString(LOCALE,{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: f.from.tz })}</b> en ${esc(f.from.name)} · ${t.toLocaleTimeString(LOCALE,{ hour:'2-digit', minute:'2-digit', timeZone: f.to.tz })} en ${esc(f.to.name)}`;
   };
   if(sim){
     const sl = sh.querySelector('#lv_slider');
@@ -2060,7 +2770,7 @@ async function groundView(sh, flights){
     <div class="mapbox" id="lv_map" style="height:52vh"></div>
     <div class="muted small" id="lv_gps" style="margin:-4px 0 10px">Buscando tu ubicación…</div>
     ${day ? `<div class="box"><b>Hoy · ${esc(day.title||'')}</b>${todayTr.map(t=>`<div class="small">${KINDS[t.kind]||'📍'} ${esc(t.dep_time||'')} ${esc(t.description||'')}</div>`).join('') || '<div class="muted small">Sin trayectos hoy.</div>'}${day.hotel_name && day.hotel_status!=='no_necesario' ? `<div class="small">🏨 ${esc(day.hotel_name)}</div>`:''}</div>` : ''}
-    ${next ? `<div class="box"><div class="small muted">Próximo vuelo</div><b>✈️ ${esc(next.no||'')} ${esc(next.from.code)} → ${esc(next.to.code)}</b><div class="small">${esc(next.depAt.toLocaleString('es-ES',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: next.from.tz }))} (hora de ${esc(next.from.name)}) · en ${fmtDur(next.depAt - now)}</div></div>` : ''}
+    ${next ? `<div class="box"><div class="small muted">Próximo vuelo</div><b>✈️ ${esc(next.no||'')} ${esc(next.from.code)} → ${esc(next.to.code)}</b><div class="small">${esc(next.depAt.toLocaleString(LOCALE,{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: next.from.tz }))} (hora de ${esc(next.from.name)}) · en ${fmtDur(next.depAt - now)}</div></div>` : ''}
     ${flights.length && state.admin ? `<div class="box"><h4>🧪 Simular un vuelo <span class="simtag">SOLO ADMIN</span></h4><p class="muted small" style="margin:0 0 8px">Mira cómo se verá esta pantalla durante cada vuelo.</p>${flights.map((f,i)=>`<button class="stop" data-sim="${i}"><span style="font-size:18px">✈️</span><span><b>${esc(f.no||'')} ${esc(f.from.code)} → ${esc(f.to.code)}</b><br><span class="muted small">${esc(fmtDay(f.day.day_date))} · ${esc(f.t.dep_time||'')}${f.t.arr_time?'–'+esc(f.t.arr_time):''}</span></span></button>`).join('')}</div>` : ''}`;
   sh.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => { try{ stopGps(); liveSheet({ sim: flights[+b.dataset.sim] }); }catch(e){ logClientError(e.message, e.stack, 'sim-click'); toast('Error: ' + e.message); } });
   const L = await loadLeaflet().catch(()=>null); if(!L) return;
@@ -2080,7 +2790,7 @@ async function groundView(sh, flights){
     if(!me){ me = L.marker(ll, { icon: L.divIcon({ className:'', html:'<div class="gps"></div>', iconSize:[18,18], iconAnchor:[9,9] }), zIndexOffset: 2000 }).addTo(map); acc = L.circle(ll, { radius: pos.coords.accuracy, color:'#1a73e8', weight:1, fillOpacity:.08 }).addTo(map); }
     else { me.setLatLng(ll); acc.setLatLng(ll).setRadius(pos.coords.accuracy); }
     if(first){ map.setView(ll, 14); first = false; }
-    sh.querySelector('#lv_gps').textContent = `📍 Tu ubicación en tiempo real · precisión ${Math.round(pos.coords.accuracy)} m · ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+    sh.querySelector('#lv_gps').textContent = `📍 Tu ubicación en tiempo real · precisión ${Math.round(pos.coords.accuracy)} m · ${new Date().toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
   }, e => { sh.querySelector('#lv_gps').textContent = e.code===1 ? 'Sin permiso de ubicación: actívalo para ver dónde estás.' : 'No se ha podido obtener la ubicación.'; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   const stop = () => navigator.geolocation.clearWatch(id);
   gpsStop = stop;
@@ -2195,6 +2905,7 @@ function logClientError(message, stack, where_){
 window.addEventListener('error', e => logClientError(e.message, e.error?.stack, 'error ' + (e.filename||'') + ':' + (e.lineno||'')));
 window.addEventListener('unhandledrejection', e => logClientError(e.reason?.message || e.reason, e.reason?.stack, 'promise ' + location.hash));
 
+document.title = tr('Mis viajes');
 /* ---------- arranque ---------- */
 sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
 const { data: { session: s0 } } = await sb.auth.getSession();
