@@ -506,7 +506,9 @@ function drawTrip(){
         <button class="edit" data-edit="${d.id}">Editar</button>
       </div>
       ${d.notes?`<div class="note">📝 ${esc(d.notes)}</div>`:''}
-      <div class="rows">${hotelRow}${trRows}</div>
+      <div class="rows">${hotelRow}${trRows}
+        <div class="row" style="padding:6px 14px"><button class="link" data-addtr="${d.id}" style="padding:4px 0;font-size:14px">＋ Trayecto</button></div>
+      </div>
     </article>`;
   };
 
@@ -534,6 +536,7 @@ function drawTrip(){
   app.querySelectorAll('[data-hotel]').forEach(b => b.onclick = () => cycleHotel(b.dataset.hotel));
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d=>d.id===b.dataset.edit)));
+  app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => daySheet(state.days.find(d=>d.id===b.dataset.addtr), { addTransport: true }));
   $('#addDay').onclick = () => daySheet(null);
   $('#editTrip').onclick = () => tripSheet(state.trip);
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d=>d.id===b.dataset.hlink)));
@@ -593,7 +596,7 @@ function trBlock(t={}){
     <button type="button" class="link" style="color:var(--danger)" data-rm>Quitar este transporte</button>
   </div>`;
 }
-function daySheet(d){
+function daySheet(d, opts={}){
   const isNew = !d;
   const lastDate = state.days.length ? state.days[state.days.length-1].day_date : state.trip.start_date;
   d = d || { day_date: lastDate ? (state.days.length? addDays(lastDate,1) : lastDate) : todayISO(), hotel_status:'pendiente' };
@@ -659,6 +662,7 @@ function daySheet(d){
     const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
     sh.querySelector('#trList').appendChild(el); wireTr(el); el.querySelector('[data-k="description"]').focus();
   };
+  if(opts.addTransport){ sh.querySelector('#addTr').click(); setTimeout(()=>sh.querySelector('#trList').lastElementChild?.scrollIntoView({block:'center'}), 50); }
   if(!isNew) sh.querySelector('#delDay').onclick = async () => {
     if(!confirm('¿Eliminar este día y sus transportes?')) return;
     const { error } = await sb.from('trip_days').delete().eq('id', d.id);
