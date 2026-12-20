@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Viajes">
 <meta name="theme-color" content="#f6f5f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Mis viajes</title>
 <style>
   :root{
@@ -90,6 +93,72 @@
   .pill.reservado{background:var(--ok-bg);color:var(--ok)}
   .pill.pendiente{background:var(--warn-bg);color:var(--warn)}
   .pill.no_necesario{background:var(--na-bg);color:var(--na)}
+  .netb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%) translateY(-120%);background:#333;color:#fff;font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;z-index:50;transition:transform .25s;white-space:nowrap}
+  .netb.show{transform:translateX(-50%) translateY(0)}
+  .tools{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}
+  .tools::-webkit-scrollbar{display:none}
+  .tool{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+  .tool .n{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:0 6px;margin-left:4px;font-size:12px}
+  .wx{font-size:12px;color:var(--muted);white-space:nowrap}
+  .hoy{background:linear-gradient(160deg,#fff7ef,#fff);border:2px solid #f3c79d;border-radius:18px;padding:14px;margin-bottom:14px}
+  .hoyhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#c25a12;letter-spacing:.03em}
+  .hoy h2{margin:4px 0 8px;font-size:22px}
+  .htitle{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 2px}
+  .hrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f1e3d5;font-size:14px}
+  .hrow:first-of-type{border-top:none}
+  .grow{flex:1;min-width:0}
+  .cd{font-size:12px;font-weight:700;color:var(--accent)}
+  .cd.now{color:#c25a12}.cd.done{color:var(--muted);font-weight:500}
+  .hhotel{margin-top:10px;padding-top:10px;border-top:1px dashed #f0cfae;font-size:14px}
+  .hhotel .addr{font-size:16px;margin:6px 0;line-height:1.35}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .hbtns .btn{padding:9px 12px;text-decoration:none;font-size:14px}
+  .flyban{display:block;width:100%;text-align:left;border:none;border-radius:12px;background:#0f6e6e;color:#fff;font-weight:700;padding:10px 12px;margin-bottom:10px}
+  .taxi{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 22px}
+  .taxi .close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;border:none;background:#eee;border-radius:50%;width:44px;height:44px;font-size:20px}
+  .taxi .phrase{font-size:22px;color:#555;margin-bottom:22px}
+  .taxi .taddr{font-size:clamp(28px,8.5vw,46px);font-weight:800;line-height:1.25;word-break:break-word}
+  .taxi .tname{font-size:22px;margin-top:20px;font-weight:600}
+  .taxi .tphone{font-size:20px;margin-top:10px}
+  .taxi .thint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);font-size:13px;color:#999}
+  .attbox{margin-top:6px}.attrow{display:flex;justify-content:space-between;align-items:center}.attrow .link{text-align:left;padding:5px 0}
+  .task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .task:first-child{border-top:none}
+  .task.done .tt{text-decoration:line-through;color:var(--muted)}
+  .chk{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;color:#fff;font-weight:800;font-size:14px;padding:0}
+  .chk.on{background:var(--ok);border-color:var(--ok)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px}
+  .debt{background:var(--warn-bg);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}
+  .debt.ok{background:var(--ok-bg)}
+  .exday{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:10px 0 2px}
+  .flight{background:#0f2f3a;color:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+  .fno{font-weight:800;font-size:18px;margin-bottom:10px}
+  .simtag{font-size:10px;background:#e8611e;padding:3px 6px;border-radius:6px;vertical-align:middle;margin-left:6px}
+  .froute{display:flex;align-items:center;gap:10px}
+  .froute>div:first-child,.froute>div:last-child{display:flex;flex-direction:column;min-width:76px}
+  .froute b{font-size:26px;letter-spacing:.02em}.froute span{font-size:11px;opacity:.75}.froute .ft{font-size:15px;opacity:1;font-weight:700}
+  .fmid{flex:1;text-align:center;font-size:12px;opacity:.85}
+  .fbar{position:relative;height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin:12px 0 6px}
+  .ffill{position:absolute;left:0;top:0;bottom:0;background:#ff9a3c;border-radius:2px}
+  .fplane{position:absolute;top:-10px;font-size:18px;color:#ff9a3c}
+  .fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .fstats div{background:rgba(255,255,255,.08);border-radius:10px;padding:7px 9px}
+  .fstats span{display:block;font-size:11px;opacity:.7}.fstats b{font-size:14px}
+  .plane{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+  .apt{background:#0f2f3a;color:#fff;font:700 11px/22px -apple-system,sans-serif;text-align:center;border-radius:6px;border:2px solid #fff}
+  .sharelink{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;word-break:break-all;margin-bottom:10px}
+  .ro{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;border-radius:10px;padding:6px 10px;display:inline-block;margin-bottom:10px}
+  .itin h1{margin:0 0 4px;font-size:26px}
+  .iday{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;break-inside:avoid}
+  .ihead{margin-bottom:4px}.iline{margin-top:4px}
+  #printArea{display:none}
+  @media print{
+    body>*:not(#printArea){display:none!important}
+    #printArea{display:block!important;padding:0 6mm}
+    .iday{border:1px solid #ccc;box-shadow:none}
+    body{background:#fff}
+  }
   .inrow{display:flex;gap:8px;align-items:stretch}
   .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
   .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
@@ -167,9 +236,18 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '2.0.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'App instalable en el iPhone y funciona sin conexión',
+  'Pantalla Hoy con modo taxi y cuenta atrás',
+  'Documentos y billetes adjuntos',
+  'Gastos compartidos (los activa el administrador)',
+  'Avisos en el iPhone',
+  'Tareas antes del viaje',
+  'Tiempo previsto en cada día',
+  'Exportar PDF y enlace de solo lectura',
+  'En vivo: vuelo en curso, GPS y simulación de vuelos',
   'Mapa: la ruta se colorea según el día del viaje e icono de dónde estáis',
   'Mapa: botón para ver tu ubicación real',
   'Menú con ajustes, acerca de y actualización',
@@ -198,6 +276,7 @@ const KINDS = { vuelo:'✈️', tren:'🚄', bus:'🚌', metro:'🚇', ferry:'�
 const KIND_LABEL = { vuelo:'Vuelo', tren:'Tren', bus:'Bus', metro:'Metro', ferry:'Ferry', taxi:'Taxi', coche:'Coche / conductor', otro:'Otro' };
 
 let session = null;
+let firstRender = true;
 let state = { trips: [], trip: null, days: [], transports: [], filter: 'todo' };
 
 /* ---------- utilidades ---------- */
@@ -205,7 +284,7 @@ function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('sho
 function parseDate(d){ if(!d) return null; const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd); }
 function fmtDay(d){ const x=parseDate(d); if(!x) return ''; return x.toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'}); }
 function fmtRange(a,b){ const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); if(!x) return ''; return x.toLocaleDateString('es-ES',o)+(y?' – '+y.toLocaleDateString('es-ES',o):''); }
-function todayISO(){ const sim = new URLSearchParams(location.search).get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
 function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
@@ -423,15 +502,22 @@ $('#authForm').onsubmit = async (ev) => {
   finally{ $('#authBtn').disabled = false; }
 };
 
-sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
-const { data: { session: s0 } } = await sb.auth.getSession();
-session = s0; render();
-window.addEventListener('hashchange', render);
 
 async function render(){
+  const sh = location.hash.match(/^#\/compartido\/([0-9a-f-]{36})/);
+  if(sh) return showShared(sh[1]);
+  state.readOnly = false;
   if(!session){ $('#authView').classList.remove('hidden'); app.classList.add('hidden'); return; }
   $('#authView').classList.add('hidden'); app.classList.remove('hidden');
+  refreshPushTz();
   const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)/);
+  if(!m && firstRender){
+    firstRender = false;
+    const c = LS.get('cache:trips'); const t = todayISO();
+    const cur = (c?.trips||[]).filter(x => x.start_date && x.end_date && t >= x.start_date && t <= x.end_date);
+    if(cur.length === 1){ location.hash = '#/viaje/' + cur[0].id; return; }
+  }
+  firstRender = false;
   if(m) await showTrip(m[1]); else await showTrips();
 }
 
@@ -439,14 +525,18 @@ async function render(){
 async function showTrips(){
   app.innerHTML = `<header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="menu" title="Menú">☰</button></header><div class="empty">Cargando…</div>`;
   $('#menu').onclick = () => menuSheet(false);
-  const [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }] = await Promise.all([
+  let [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }] = await Promise.all([
     sb.from('trips').select('*').order('start_date', { ascending: true }),
     sb.from('trip_days').select('trip_id,hotel_status'),
     sb.from('trip_transports').select('trip_id,status'),
     sb.rpc('is_admin'),
   ]);
-  if(error) return err(error);
-  state.trips = trips;
+  if(error){
+    const c = LS.get('cache:trips');
+    if(!c) return err(error);
+    ({ trips, days, trs, admin } = c);
+  } else LS.set('cache:trips', { trips, days, trs, admin, at: Date.now() });
+  state.trips = trips; state.admin = !!admin;
   const stats = id => {
     const h = (days||[]).filter(d=>d.trip_id===id && d.hotel_status!=='no_necesario');
     const t = (trs||[]).filter(d=>d.trip_id===id && d.status!=='no_necesario');
@@ -478,6 +568,7 @@ async function showTrips(){
     <button class="fab" id="newTrip">＋ Nuevo viaje</button>`;
   $('#newTrip').onclick = () => tripSheet(null);
   $('#menu').onclick = () => menuSheet(!!admin);
+  flushOutbox();
   checkUpdate().then(v => { if(v && $('#updBanner')) $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">⬆️ Hay una versión nueva (${esc(v)}) · Actualizar</button>`, $('#doUpd') && ($('#doUpd').onclick = () => doUpdate(v)); });
   app.querySelectorAll('.tripcard').forEach(b => b.onclick = () => location.hash = '#/viaje/'+b.dataset.id);
 }
@@ -485,18 +576,36 @@ async function logout(){ await sb.auth.signOut(); location.hash=''; }
 
 /* ---------- vista de un viaje ---------- */
 async function loadTrip(id){
-  const [{ data: trip, error }, { data: days }, { data: trs }] = await Promise.all([
+  const [{ data: trip, error }, { data: days }, { data: trs }, { data: atts }, { data: tasks }, { data: admin }, { data: members0 }] = await Promise.all([
     sb.from('trips').select('*').eq('id', id).single(),
     sb.from('trip_days').select('*').eq('trip_id', id).order('position').order('day_date'),
     sb.from('trip_transports').select('*').eq('trip_id', id).order('position'),
+    sb.from('attachments').select('*').eq('trip_id', id).order('created_at'),
+    sb.from('trip_tasks').select('*').eq('trip_id', id).order('position'),
+    sb.rpc('is_admin'),
+    sb.rpc('trip_member_list', { tid: id }),
   ]);
-  if(error) throw error;
-  state.trip = trip; state.days = days||[]; state.transports = trs||[];
-  const { data: members } = await sb.rpc('trip_member_list', { tid: id });
+  let members = members0;
+  if(error){
+    const c = LS.get('cache:trip:'+id);
+    if(!c || !isNetErr(error)) throw error;
+    Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports, atts: c.atts||[], tasks: c.tasks||[], admin: c.admin });
+    members = c.members || [];
+    state.offline = true;
+  } else {
+    Object.assign(state, { trip, days: days||[], transports: trs||[], atts: atts||[], tasks: tasks||[], admin: !!admin, offline: false });
+  }
+  // aplicar cambios hechos sin conexión que aún no se han subido
+  for(const it of outbox()){
+    if(it.op==='update'){ const o = it.table==='trip_days' ? state.days.find(x=>x.id===it.match) : it.table==='trip_transports' ? state.transports.find(x=>x.id===it.match) : it.table==='trip_tasks' ? state.tasks.find(x=>x.id===it.match) : null; if(o) Object.assign(o, it.values); }
+    if(it.op==='insert' && it.table==='trip_tasks' && it.values.trip_id===id && !state.tasks.some(x=>x.id===it.values.id)) state.tasks.push(it.values);
+  }
+  state.members = members || [];
   const nm = m => m.name || (m.email||'').split('@')[0];
   const me = (members||[]).find(m => m.user_id === session.user.id);
   state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
   state.names = [...new Set([...(members||[]).filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)].filter(Boolean))];
+  if(!state.offline){ cacheTrip(); setTimeout(prefetchDocs, 2500); }
 }
 async function showTrip(id, keepScroll=false){
   const y = window.scrollY;
@@ -504,7 +613,7 @@ async function showTrip(id, keepScroll=false){
   try{ await loadTrip(id); }catch(e){ app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
   drawTrip();
   if(keepScroll) window.scrollTo(0,y);
-  else { const t = document.querySelector('.day.today'); if(t) t.scrollIntoView({block:'start'}); }
+  loadWeather().then(w => { state.wx = w; if(Object.keys(w).length && location.hash.includes(id)) drawTripKeep(); }).catch(()=>{});
 }
 function drawTrip(){
   const { trip, days, transports, filter } = state;
@@ -533,19 +642,21 @@ function drawTrip(){
     const hotelRow = `<div class="row">
         <div class="ico">🏨</div>
         <div class="txt">${d.hotel_link?`<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || 'Alojamiento')} ↗</a>`:esc(d.hotel_name || 'Alojamiento')}${subLine([d.hotel_platform, d.hotel_ref&&'Ref. '+d.hotel_ref, d.hotel_price!=null&&d.hotel_price+' €', d.hotel_status==='reservado'&&d.hotel_booked_by&&'Reservó '+d.hotel_booked_by])}</div>
+        ${(()=>{ const n = (state.atts||[]).filter(a=>a.day_id===d.id && a.kind==='hotel').length; return n?`<button class="hbtn" data-att-hotel="${d.id}">📎${n>1?n:''}</button>`:''; })()}
         ${d.hotel_status!=='no_necesario'?`<button class="hbtn" data-hlink="${d.id}" title="Hotel desde enlace">🔗</button>`:''}
         <button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
       </div>`;
     const trRows = list.map(t => `<div class="row">
         <div class="ico">${KINDS[t.kind]||'📍'}</div>
-        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${subLine([t.ref&&'Ref. '+t.ref, t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by])}</div>
+        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${subLine([t.ref&&'Ref. '+t.ref, t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by, t.pay_by&&t.status!=='no_necesario'&&'💳 pagar antes del '+fmtDay(t.pay_by)])}</div>
+        ${(()=>{ const n = (state.atts||[]).filter(a=>a.transport_id===t.id).length; return n?`<button class="hbtn" data-att-tr="${t.id}">📎${n>1?n:''}</button>`:''; })()}
         <button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>
       </div>`).join('');
     return `<article class="day ${isToday?'today':''}" id="d-${d.id}">
       <div class="dayhead">
         <div class="daynum">${x?`<span>${x.toLocaleDateString('es-ES',{weekday:'short'})}</span><b>${x.getDate()}</b><span>${x.toLocaleDateString('es-ES',{month:'short'})}</span>`:`<b>${i+1}</b>`}</div>
         <div class="daytitle">
-          <div class="muted small">Día ${i+1}${isToday?' · <b style="color:var(--accent)">HOY</b>':''}</div>
+          <div class="muted small">Día ${i+1}${isToday?' · <b style="color:var(--accent)">HOY</b>':''} ${wxChip(state.wx?.[d.id])}</div>
           <h3>${esc(d.title || 'Sin título')}</h3>
           ${d.activities?`<p class="acts">${esc(d.activities)}</p>`:''}
         </div>
@@ -561,10 +672,19 @@ function drawTrip(){
   app.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button class="back" onclick="location.hash=''">‹ Viajes</button>
-      <span><button class="edit" id="openMap" style="margin-right:14px">🗺️ Mapa</button><button class="edit" id="editTrip">Ajustes</button></span>
+      ${state.offline?'<span class="small muted">📴 Sin conexión</span>':''}
     </div>
     <header class="top" style="margin-bottom:4px"><h1>${esc(trip.name)}</h1></header>
-    <div class="muted small" style="margin-bottom:14px">${esc(fmtRange(trip.start_date,trip.end_date))} · ${days.length} días</div>
+    <div class="muted small" style="margin-bottom:12px">${esc(fmtRange(trip.start_date,trip.end_date))} · ${days.length} días</div>
+    <div class="tools">
+      <button class="tool" id="openMap">🗺️ Mapa</button>
+      <button class="tool" id="openLive">📡 En vivo</button>
+      <button class="tool" id="openTasks">✅ Tareas${(()=>{ const n=(state.tasks||[]).filter(t=>!t.done).length; return n?`<span class="n">${n}</span>`:''; })()}</button>
+      ${trip.expenses_enabled?'<button class="tool" id="openExp">💶 Gastos</button>':''}
+      <button class="tool" id="openShare">📤 Exportar</button>
+      <button class="tool" id="editTrip">⚙️ Ajustes</button>
+    </div>
+    ${hoyHTML()}
     <div class="summary">
       <div class="stat"><b>${hOk}/${hotels.length}</b><span>🏨 Hoteles reservados</span></div>
       <div class="stat"><b>${tOk}/${trs.length}</b><span>🚆 Transportes reservados</span></div>
@@ -586,6 +706,13 @@ function drawTrip(){
   $('#addDay').onclick = () => daySheet(null);
   $('#editTrip').onclick = () => tripSheet(state.trip);
   $('#openMap').onclick = mapSheet;
+  $('#openLive').onclick = () => liveSheet();
+  $('#openTasks').onclick = tasksSheet;
+  $('#openShare').onclick = shareSheet;
+  $('#openExp') && ($('#openExp').onclick = expensesSheet);
+  app.querySelectorAll('[data-att-hotel]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a=>a.day_id===b.dataset.attHotel && a.kind==='hotel')));
+  app.querySelectorAll('[data-att-tr]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a=>a.transport_id===b.dataset.attTr)));
+  wireHoy();
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d=>d.id===b.dataset.hlink)));
 }
 
@@ -594,15 +721,15 @@ async function cycleHotel(id){
   const d = state.days.find(x=>x.id===id); const next = NEXT[d.hotel_status];
   const upd = { hotel_status: next }; if(next==='reservado' && !d.hotel_booked_by) upd.hotel_booked_by = state.myName;
   Object.assign(d, upd); drawTripKeep();
-  const { error } = await sb.from('trip_days').update(upd).eq('id', id);
-  if(error){ err(error); showTrip(state.trip.id, true); } else toast('Hotel: '+STATUS[next].label);
+  const { error, queued } = await saveOrQueue('trip_days','update', upd, id); cacheTrip();
+  if(error){ err(error); showTrip(state.trip.id, true); } else toast('Hotel: '+STATUS[next].label + (queued?' (sin conexión)':''));
 }
 async function cycleTransport(id){
   const t = state.transports.find(x=>x.id===id); const next = NEXT[t.status];
   const upd = { status: next }; if(next==='reservado' && !t.booked_by) upd.booked_by = state.myName;
   Object.assign(t, upd); drawTripKeep();
-  const { error } = await sb.from('trip_transports').update(upd).eq('id', id);
-  if(error){ err(error); showTrip(state.trip.id, true); } else toast('Transporte: '+STATUS[next].label);
+  const { error, queued } = await saveOrQueue('trip_transports','update', upd, id); cacheTrip();
+  if(error){ err(error); showTrip(state.trip.id, true); } else toast('Transporte: '+STATUS[next].label + (queued?' (sin conexión)':''));
 }
 function subLine(arr){ const a = arr.filter(Boolean); return a.length ? `<div class="sub">${a.map(esc).join(' · ')}</div>` : ''; }
 function drawTripKeep(){ const y=window.scrollY; drawTrip(); window.scrollTo(0,y); }
@@ -631,7 +758,7 @@ function trBlock(t={}){
   return `<div class="tr" data-trid="${t.id||''}">
     <div class="grid2">
       <label class="field"><span>Tipo</span><select data-k="kind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${t.kind===k?'selected':''}>${KINDS[k]} ${KIND_LABEL[k]}</option>`).join('')}</select></label>
-      <label class="field"><span>Hora</span><input data-k="dep_time" value="${esc(t.dep_time)}" placeholder="08:30"></label>
+      <label class="field"><span>Salida · llegada</span><span class="inrow" style="gap:6px"><input data-k="dep_time" value="${esc(t.dep_time)}" placeholder="08:30" style="padding:10px"><input data-k="arr_time" value="${esc(t.arr_time)}" placeholder="09:18" style="padding:10px"></span></label>
     </div>
     <label class="field"><span>Trayecto / descripción</span><input data-k="description" value="${esc(t.description)}" placeholder="Tren Taipéi → Taichung"></label>
     <div class="grid2">
@@ -639,7 +766,11 @@ function trBlock(t={}){
       <label class="field"><span>Precio</span><input data-k="price" inputmode="decimal" value="${t.price??''}"></label>
     </div>
     ${seg('tr', t.status||'pendiente')}
-    <label class="field"><span>Reservado por</span><input data-k="booked_by" list="peopleList" value="${esc(t.booked_by)}" placeholder="Quién lo reservó"></label>
+    <div class="grid2">
+      <label class="field"><span>Reservado por</span><input data-k="booked_by" list="peopleList" value="${esc(t.booked_by)}" placeholder="Quién lo reservó"></label>
+      <label class="field"><span>Pagar antes del</span><input data-k="pay_by" type="date" value="${esc(t.pay_by)}"></label>
+    </div>
+    ${t.id ? attBoxHTML() : '<div class="muted small">Para adjuntar el billete, guarda primero el trayecto.</div>'}
     <button type="button" class="link" style="color:var(--danger)" data-rm>Quitar este transporte</button>
   </div>`;
 }
@@ -673,6 +804,12 @@ function daySheet(d, opts={}){
         <label class="field"><span>Nº de reserva</span><input id="f_href" value="${esc(d.hotel_ref)}"></label>
         <label class="field"><span>Precio (€)</span><input id="f_hprice" inputmode="decimal" value="${d.hotel_price??''}"></label>
       </div>
+      <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea id="f_haddr" style="min-height:56px" placeholder="Ej. 台北市中正區忠孝西路一段3號">${esc(d.hotel_address)}</textarea></label>
+      <div class="grid2">
+        <label class="field"><span>Teléfono</span><input id="f_hphone" type="tel" value="${esc(d.hotel_phone)}"></label>
+        <label class="field"><span>Pagar antes del</span><input id="f_hpay" type="date" value="${esc(d.hotel_pay_by)}"></label>
+      </div>
+      ${isNew ? '' : attBoxHTML('📎 Adjuntar reserva del hotel')}
       ${d.hotel_link?`<a class="link" href="${esc(d.hotel_link)}" target="_blank" rel="noopener">Abrir enlace ↗</a>`:''}
     </div>
     <div class="box">
@@ -701,8 +838,9 @@ function daySheet(d, opts={}){
     }catch(e){ info.textContent = e.message; }
   };
   const removed = [];
-  const wireTr = el => { wireSegs(el); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
+  const wireTr = el => { wireSegs(el); const ab = el.querySelector('.attbox'); if(ab && el.dataset.trid) wireAttBox(sh, ab, () => state.atts.filter(a=>a.transport_id===el.dataset.trid), () => ({ transport_id: el.dataset.trid, day_id: d.id, kind:'transporte' })); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
   wireSegs(sh.querySelector('#hotelBox'));
+  const hab = sh.querySelector('#hotelBox .attbox'); if(hab) wireAttBox(sh, hab, () => state.atts.filter(a=>a.day_id===d.id && a.kind==='hotel'), () => ({ day_id: d.id, kind:'hotel' }));
   sh.querySelectorAll('.tr').forEach(wireTr);
   sh.querySelector('#addTr').onclick = () => {
     const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
@@ -727,6 +865,9 @@ function daySheet(d, opts={}){
         hotel_link: sh.querySelector('#f_paste').value.trim() || null,
         hotel_platform: sh.querySelector('#f_hplat').value.trim() || null,
         hotel_booked_by: sh.querySelector('#f_hby').value.trim() || null,
+        hotel_address: sh.querySelector('#f_haddr').value.trim() || null,
+        hotel_phone: sh.querySelector('#f_hphone').value.trim() || null,
+        hotel_pay_by: sh.querySelector('#f_hpay').value || null,
       };
       if(row.hotel_status==='reservado' && !row.hotel_booked_by) row.hotel_booked_by = state.myName;
       let dayId = d.id;
@@ -742,7 +883,7 @@ function daySheet(d, opts={}){
         const ids = daysInStay(stay.checkin, stay.checkout).map(x=>x.id).filter(x=>x!==dayId);
         if(ids.length){
           const { error } = await sb.from('trip_days').update({ hotel_name: row.hotel_name, hotel_platform: row.hotel_platform, hotel_link: row.hotel_link,
-            hotel_ref: row.hotel_ref, hotel_status: row.hotel_status, hotel_booked_by: row.hotel_booked_by }).in('id', ids);
+            hotel_ref: row.hotel_ref, hotel_status: row.hotel_status, hotel_booked_by: row.hotel_booked_by, hotel_address: row.hotel_address, hotel_phone: row.hotel_phone }).in('id', ids);
           if(error) throw error;
         }
       }
@@ -751,7 +892,8 @@ function daySheet(d, opts={}){
       for(let i=0;i<blocks.length;i++){
         const el = blocks[i]; const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
         const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
-          description: g('description')||null, ref: g('ref')||null, price: numOrNull(g('price')), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null };
+          description: g('description')||null, ref: g('ref')||null, price: numOrNull(g('price')), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null,
+          arr_time: g('arr_time')||null, pay_by: g('pay_by')||null };
         if(tr.status==='reservado' && !tr.booked_by) tr.booked_by = state.myName;
         const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
         const { error } = await q; if(error) throw error;
@@ -783,6 +925,11 @@ function hotelLinkSheet(day){
       <div class="grid2">
         <label class="field"><span>Nº de reserva</span><input id="h_ref" value="${esc(day.hotel_ref)}"></label>
         <label class="field"><span>Precio total (€)</span><input id="h_price" inputmode="decimal" value="${day.hotel_price??''}"></label>
+      </div>
+      <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea id="h_addr" style="min-height:56px">${esc(day.hotel_address)}</textarea></label>
+      <div class="grid2">
+        <label class="field"><span>Teléfono</span><input id="h_phone" type="tel" value="${esc(day.hotel_phone)}"></label>
+        <label class="field"><span>Pagar antes del</span><input id="h_pay" type="date" value="${esc(day.hotel_pay_by)}"></label>
       </div>
       ${seg('h', day.hotel_status==='pendiente' ? 'reservado' : day.hotel_status)}
       <div id="h_days" class="small"></div>
@@ -843,14 +990,15 @@ function hotelLinkSheet(day){
     const status = sh.querySelector('[data-seg="h"]').dataset.val;
     const upd = { hotel_name: name, hotel_platform: sh.querySelector('#h_plat').value.trim()||null, hotel_link: sh.querySelector('#h_url').value.trim() ? link || sh.querySelector('#h_url').value.trim() : null,
       hotel_ref: sh.querySelector('#h_ref').value.trim()||null, hotel_status: status,
-      hotel_booked_by: sh.querySelector('#h_by').value.trim() || (status==='reservado' ? state.myName : null) };
+      hotel_booked_by: sh.querySelector('#h_by').value.trim() || (status==='reservado' ? state.myName : null),
+      hotel_address: sh.querySelector('#h_addr').value.trim() || null, hotel_phone: sh.querySelector('#h_phone').value.trim() || null };
     const btn = sh.querySelector('#save'); btn.disabled = true;
     try{
       const ids = ds.map(d=>d.id), first = ds[0].id;
       const rest = ids.filter(x=>x!==first);
       let r;
       if(rest.length){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null }).in('id', rest); if(r.error) throw r.error; }
-      r = await sb.from('trip_days').update({ ...upd, hotel_price: numOrNull(sh.querySelector('#h_price').value) }).eq('id', first); if(r.error) throw r.error;
+      r = await sb.from('trip_days').update({ ...upd, hotel_price: numOrNull(sh.querySelector('#h_price').value), hotel_pay_by: sh.querySelector('#h_pay').value || null }).eq('id', first); if(r.error) throw r.error;
       closeSheet(); toast(`Hotel guardado en ${ids.length} noche${ids.length===1?'':'s'}`); showTrip(state.trip.id, true);
     }catch(e){ err(e); btn.disabled=false; }
   };
@@ -1002,7 +1150,7 @@ async function mapSheet(){
   };
   setTimeout(() => map.invalidateSize(), 150);
   draw();
-  const pending = state.days.some(d => { const q = derivePlaces(d); return q && (!d.map_stops || d.map_stops.q !== q); });
+  const pending = !state.readOnly && navigator.onLine && state.days.some(d => { const q = derivePlaces(d); return q && (!d.map_stops || d.map_stops.q !== q); });
   if(pending){
     const missing = await ensureStops(t => msg.textContent = t);
     draw();
@@ -1037,12 +1185,24 @@ function menuSheet(admin){
     <div class="box" style="padding:4px 12px">
       <button class="stop" id="mu_settings"><span style="font-size:20px">⚙️</span><span><b>Ajustes</b><br><span class="muted small">Tu nombre y contraseña</span></span></button>
       ${admin?'<button class="stop" id="mu_inv"><span style="font-size:20px">🎟️</span><span><b>Invitaciones y accesos</b><br><span class="muted small">Códigos para crear cuentas y recuperar contraseñas</span></span></button>':''}
+      <button class="stop" id="mu_live"><span style="font-size:20px">📡</span><span><b>En vivo</b><br><span class="muted small">Vuelo en curso o tu posición en el mapa</span></span></button>
+      ${isStandalone()?'':'<button class="stop" id="mu_install"><span style="font-size:20px">📲</span><span><b>Instalar en el iPhone</b><br><span class="muted small">Icono en la pantalla de inicio, sin conexión y avisos</span></span></button>'}
       <button class="stop" id="mu_about"><span style="font-size:20px">ℹ️</span><span><b>Acerca de</b><br><span class="muted small">Versión ${APP_VERSION} · buscar actualizaciones</span></span></button>
       <button class="stop" id="mu_out"><span style="font-size:20px">⎋</span><span><b style="color:var(--danger)">Cerrar sesión</b><br><span class="muted small">${esc(me.email)}</span></span></button>
     </div>`);
   sh.querySelector('#mu_settings').onclick = () => { closeSheet(); settingsSheet(); };
   if(admin) sh.querySelector('#mu_inv').onclick = () => { closeSheet(); invitesSheet(); };
   sh.querySelector('#mu_about').onclick = () => { closeSheet(); aboutSheet(); };
+  sh.querySelector('#mu_install') && (sh.querySelector('#mu_install').onclick = () => { closeSheet(); installSheet(); });
+  sh.querySelector('#mu_live').onclick = async () => {
+    closeSheet();
+    const t = todayISO(); const ts = state.trips || [];
+    const pick = ts.find(x => x.start_date && x.end_date && t >= x.start_date && t <= x.end_date) || ts.filter(x => x.end_date && x.end_date >= t).sort((a,b)=>(a.start_date||'').localeCompare(b.start_date||''))[0];
+    if(!pick) return toast('No tienes ningún viaje en curso ni próximo');
+    location.hash = '#/viaje/' + pick.id;
+    const wait = () => new Promise(r => { const i = setInterval(() => { if(state.trip?.id === pick.id && $('#openLive')){ clearInterval(i); r(); } }, 100); setTimeout(() => { clearInterval(i); r(); }, 8000); });
+    await wait(); liveSheet();
+  };
   sh.querySelector('#mu_out').onclick = () => { closeSheet(); logout(); };
 }
 function settingsSheet(){
@@ -1055,12 +1215,14 @@ function settingsSheet(){
       <label class="field"><span>Tu nombre (así sales en "Reservado por")</span><input id="s_name" value="${esc(me.user_metadata?.name || '')}"></label>
       <button class="btn block" id="s_saveName" type="button">Guardar nombre</button>
     </div>
+    <div class="box"><h4>🔔 Avisos</h4><div id="s_push" class="small muted">Comprobando…</div></div>
     <div class="box">
       <h4>🔒 Cambiar contraseña</h4>
       <label class="field"><span>Contraseña nueva</span><input id="s_pw1" type="password" autocomplete="new-password" minlength="6"></label>
       <label class="field"><span>Repítela</span><input id="s_pw2" type="password" autocomplete="new-password" minlength="6"></label>
       <button class="btn block" id="s_savePw" type="button">Cambiar contraseña</button>
     </div>`);
+  pushBoxHTML(sh.querySelector('#s_push'));
   sh.querySelector('#s_saveName').onclick = async () => {
     const name = sh.querySelector('#s_name').value.trim(); if(!name) return toast('Escribe tu nombre');
     const { data, error } = await sb.auth.updateUser({ data: { name } });
@@ -1165,6 +1327,717 @@ async function invitesSheet(){
   };
 }
 
+/* =====================================================================
+   v2 · sin conexión, Hoy, documentos, gastos, tareas, tiempo,
+        exportar/compartir, avisos y En vivo
+   ===================================================================== */
+
+/* ---------- almacenamiento local y cola sin conexión ---------- */
+const LS = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} },
+};
+function isNetErr(e){ return !navigator.onLine || /failed to fetch|load failed|network|fetch/i.test(e?.message || String(e||'')); }
+const outbox = () => LS.get('outbox') || [];
+async function runOp(it){
+  let q = sb.from(it.table);
+  if(it.op==='insert') q = q.insert(it.values);
+  else if(it.op==='upsert') q = q.upsert(it.values);
+  else if(it.op==='update') q = q.update(it.values).eq('id', it.match);
+  else if(it.op==='delete') q = q.delete().eq('id', it.match);
+  try{ return await q; }catch(e){ return { error: e }; }
+}
+/* Ejecuta el cambio; si no hay conexión lo guarda y lo sube después */
+async function saveOrQueue(table, op, values, match){
+  const it = { table, op, values, match, at: Date.now() };
+  if(navigator.onLine){
+    const r = await runOp(it);
+    if(!r.error || !isNetErr(r.error)) return r;
+  }
+  const q = outbox(); q.push(it); LS.set('outbox', q); updateNetBanner();
+  return { error: null, queued: true };
+}
+let flushing = false;
+async function flushOutbox(){
+  if(flushing || !navigator.onLine) return;
+  const q = outbox(); if(!q.length) return;
+  flushing = true;
+  const rest = [];
+  for(const it of q){ const r = await runOp(it); if(r.error && isNetErr(r.error)) rest.push(it); }
+  LS.set('outbox', rest); flushing = false; updateNetBanner();
+  if(rest.length < q.length) toast('✓ Cambios hechos sin conexión subidos');
+}
+function updateNetBanner(){
+  let b = $('#netBanner');
+  if(!b){ b = document.createElement('div'); b.id = 'netBanner'; b.className = 'netb'; document.body.appendChild(b); }
+  const n = outbox().length;
+  if(!navigator.onLine){ b.textContent = '📴 Sin conexión · datos guardados' + (n ? ` · ${n} cambio${n===1?'':'s'} por subir` : ''); b.classList.add('show'); }
+  else if(n){ b.textContent = `⏫ Subiendo ${n} cambio${n===1?'':'s'}…`; b.classList.add('show'); }
+  else b.classList.remove('show');
+}
+window.addEventListener('online', () => { updateNetBanner(); flushOutbox(); });
+window.addEventListener('offline', updateNetBanner);
+setTimeout(() => { updateNetBanner(); flushOutbox(); }, 1500);
+
+/* ---------- hora actual (con ?ahora=AAAA-MM-DDTHH:MM para simular) ---------- */
+function nowDate(){
+  const sim = new URLSearchParams(location.search).get('ahora');
+  if(sim){ const d = new Date(sim); if(!isNaN(d)) return d; }
+  return new Date();
+}
+function parseHM(s){ const m = String(s||'').match(/(\d{1,2})[:.h](\d{2})(?:\s*\+\s*(\d))?/); return m ? { h:+m[1], m:+m[2], plus:+(m[3]||0) } : null; }
+function localAt(dateISO, hm){ const [y,mo,d] = dateISO.split('-').map(Number); return new Date(y, mo-1, d + (hm.plus||0), hm.h, hm.m); }
+function tzOffsetMin(tz, date){
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US',{ timeZone: tz, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit' }).formatToParts(date).map(x=>[x.type,x.value]));
+  return (Date.UTC(+p.year, +p.month-1, +p.day, +p.hour, +p.minute, +p.second) - date.getTime()) / 60000;
+}
+function zonedAt(dateISO, hm, tz){
+  const [y,mo,d] = dateISO.split('-').map(Number);
+  const guess = new Date(Date.UTC(y, mo-1, d + (hm.plus||0), hm.h, hm.m));
+  return new Date(guess.getTime() - tzOffsetMin(tz, guess) * 60000);
+}
+function fmtDur(ms){
+  const m = Math.round(Math.abs(ms) / 60000), h = Math.floor(m/60), mm = m % 60;
+  if(h >= 48) return `${Math.round(h/24)} días`;
+  return h ? `${h} h ${String(mm).padStart(2,'0')} min` : `${mm} min`;
+}
+function tripPhase(){
+  const today = todayISO();
+  const ds = state.days.filter(d=>d.day_date).map(d=>d.day_date).sort();
+  if(!ds.length) return { phase:'none', today };
+  const phase = today < ds[0] ? 'before' : today > ds[ds.length-1] ? 'after' : 'during';
+  return { phase, today, first: ds[0], last: ds[ds.length-1], idx: state.days.findIndex(d=>d.day_date===today) };
+}
+
+/* ---------- aeropuertos y vuelos ---------- */
+const AIRPORTS = {
+  BCN:[41.2974,2.0833,'Europe/Madrid','Barcelona'], MAD:[40.4983,-3.5676,'Europe/Madrid','Madrid'], PMI:[39.5517,2.7388,'Europe/Madrid','Palma'],
+  AGP:[36.6749,-4.4991,'Europe/Madrid','Málaga'], SVQ:[37.418,-5.8931,'Europe/Madrid','Sevilla'], VLC:[39.4893,-0.4816,'Europe/Madrid','Valencia'],
+  BIO:[43.3011,-2.9106,'Europe/Madrid','Bilbao'], TFN:[28.4827,-16.3415,'Atlantic/Canary','Tenerife Norte'], LPA:[27.9319,-15.3866,'Atlantic/Canary','Gran Canaria'],
+  PVG:[31.1443,121.8083,'Asia/Shanghai','Shanghái Pudong'], SHA:[31.1979,121.3363,'Asia/Shanghai','Shanghái Hongqiao'], PEK:[40.0799,116.6031,'Asia/Shanghai','Pekín'],
+  PKX:[39.5098,116.4105,'Asia/Shanghai','Pekín Daxing'], CAN:[23.3924,113.2988,'Asia/Shanghai','Cantón'], HKG:[22.308,113.9185,'Asia/Hong_Kong','Hong Kong'],
+  TPE:[25.0797,121.2342,'Asia/Taipei','Taipéi Taoyuan'], TSA:[25.0694,121.5525,'Asia/Taipei','Taipéi Songshan'], KHH:[22.5771,120.35,'Asia/Taipei','Kaohsiung'],
+  RMQ:[24.2647,120.6206,'Asia/Taipei','Taichung'], NRT:[35.772,140.3929,'Asia/Tokyo','Tokio Narita'], HND:[35.5494,139.7798,'Asia/Tokyo','Tokio Haneda'],
+  KIX:[34.432,135.2304,'Asia/Tokyo','Osaka Kansai'], ICN:[37.4602,126.4407,'Asia/Seoul','Seúl Incheon'], BKK:[13.69,100.7501,'Asia/Bangkok','Bangkok'],
+  SIN:[1.3644,103.9915,'Asia/Singapore','Singapur'], DOH:[25.2731,51.6081,'Asia/Qatar','Doha'], DXB:[25.2532,55.3657,'Asia/Dubai','Dubái'],
+  IST:[41.2753,28.7519,'Europe/Istanbul','Estambul'], FRA:[50.0379,8.5622,'Europe/Berlin','Fráncfort'], MUC:[48.3538,11.7861,'Europe/Berlin','Múnich'],
+  CDG:[49.0097,2.5479,'Europe/Paris','París CDG'], AMS:[52.3105,4.7683,'Europe/Amsterdam','Ámsterdam'], LHR:[51.47,-0.4543,'Europe/London','Londres Heathrow'],
+  FCO:[41.8003,12.2389,'Europe/Rome','Roma'], LIS:[38.7742,-9.1342,'Europe/Lisbon','Lisboa'], ZRH:[47.4582,8.5555,'Europe/Zurich','Zúrich'],
+  HEL:[60.3172,24.9633,'Europe/Helsinki','Helsinki'], JFK:[40.6413,-73.7781,'America/New_York','Nueva York JFK'], EWR:[40.6895,-74.1745,'America/New_York','Newark'],
+  LAX:[33.9416,-118.4085,'America/Los_Angeles','Los Ángeles'], SFO:[37.6213,-122.379,'America/Los_Angeles','San Francisco'], MEX:[19.4361,-99.0719,'America/Mexico_City','Ciudad de México'],
+};
+function flightInfo(t, day){
+  if(t.kind !== 'vuelo' || !day?.day_date) return null;
+  const txt = t.description || '';
+  const codes = [...txt.matchAll(/\b([A-Z]{3})\b/g)].map(m=>m[1]).filter(c => AIRPORTS[c]);
+  const no = (txt.match(/\b([A-Z0-9]{2}\s?\d{1,4})\b/) || [])[1]?.replace(/\s/g,'') || null;
+  const dep = parseHM(t.dep_time), arr = parseHM(t.arr_time);
+  if(codes.length < 2 || !dep) return { no, from:null, to:null };
+  const A = AIRPORTS[codes[0]], B = AIRPORTS[codes[1]];
+  const depAt = zonedAt(day.day_date, dep, A[2]);
+  let arrAt = arr ? zonedAt(day.day_date, arr, B[2]) : null;
+  if(arrAt && arrAt <= depAt) arrAt = new Date(arrAt.getTime() + 86400000);
+  return { no, t, day, from:{ code:codes[0], lat:A[0], lng:A[1], tz:A[2], name:A[3] }, to:{ code:codes[1], lat:B[0], lng:B[1], tz:B[2], name:B[3] }, depAt, arrAt };
+}
+function allFlights(){ return state.transports.map(t => flightInfo(t, state.days.find(d=>d.id===t.day_id))).filter(f => f && f.from && f.arrAt).sort((a,b)=>a.depAt-b.depAt); }
+function gcPoint(a, b, f){
+  const r = Math.PI/180, toV = p => [Math.cos(p.lat*r)*Math.cos(p.lng*r), Math.cos(p.lat*r)*Math.sin(p.lng*r), Math.sin(p.lat*r)];
+  const A = toV(a), B = toV(b), dot = Math.min(1, Math.max(-1, A[0]*B[0]+A[1]*B[1]+A[2]*B[2])), w = Math.acos(dot);
+  if(w < 1e-9) return [a.lat, a.lng];
+  const s1 = Math.sin((1-f)*w)/Math.sin(w), s2 = Math.sin(f*w)/Math.sin(w);
+  const x = s1*A[0]+s2*B[0], y = s1*A[1]+s2*B[1], z = s1*A[2]+s2*B[2];
+  return [Math.atan2(z, Math.hypot(x,y))/r, Math.atan2(y,x)/r];
+}
+function gcPath(a, b, n=64){ const pts = []; for(let i=0;i<=n;i++) pts.push(gcPoint(a,b,i/n)); for(let i=1;i<pts.length;i++){ while(pts[i][1]-pts[i-1][1] > 180) pts[i][1] -= 360; while(pts[i][1]-pts[i-1][1] < -180) pts[i][1] += 360; } return pts; }
+function bearing(p, q){ const r = Math.PI/180; const y = Math.sin((q[1]-p[1])*r)*Math.cos(q[0]*r), x = Math.cos(p[0]*r)*Math.sin(q[0]*r) - Math.sin(p[0]*r)*Math.cos(q[0]*r)*Math.cos((q[1]-p[1])*r); return (Math.atan2(y,x)/r + 360) % 360; }
+function distKm(a, b){ const r = Math.PI/180, d = Math.acos(Math.min(1, Math.sin(a.lat*r)*Math.sin(b.lat*r)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r))); return Math.round(d*6371); }
+const PLANE_SVG = rot => `<div class="plane" style="transform:rotate(${rot}deg)"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#e8611e" stroke="#fff" stroke-width="1.2" d="M12 1.5c.9 0 1.4 1.1 1.4 2.4v5.2l8.1 4.6v2.2l-8.1-2.4v4.6l2.4 1.8v1.9l-3.8-1.1-3.8 1.1v-1.9l2.4-1.8v-4.6l-8.1 2.4v-2.2l8.1-4.6V3.9c0-1.3.5-2.4 1.4-2.4z"/></svg></div>`;
+
+/* ---------- tiempo previsto (Open-Meteo) ---------- */
+const WX = c => c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':'⛈️';
+async function loadWeather(){
+  const now = todayISO(), max = addDays(now, 15);
+  const need = {};
+  for(const d of state.days){
+    if(!d.day_date || d.day_date < now || d.day_date > max) continue;
+    const st = d.map_stops?.stops?.at(-1); if(!st) continue;
+    const k = st.lat.toFixed(2)+','+st.lng.toFixed(2); (need[k] ||= { lat: st.lat, lng: st.lng, days: [] }).days.push(d);
+  }
+  const out = {};
+  await Promise.all(Object.entries(need).map(async ([k, g]) => {
+    const ck = 'wx:'+k; let c = LS.get(ck);
+    if(!c || Date.now() - c.at > 3*3600e3){
+      try{
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`);
+        const j = await r.json(); if(j.daily){ c = { at: Date.now(), d: j.daily }; LS.set(ck, c); }
+      }catch(_){}
+    }
+    if(!c) return;
+    for(const d of g.days){
+      const i = c.d.time.indexOf(d.day_date); if(i < 0) continue;
+      out[d.id] = { code: c.d.weather_code[i], max: Math.round(c.d.temperature_2m_max[i]), min: Math.round(c.d.temperature_2m_min[i]), rain: c.d.precipitation_probability_max?.[i] };
+    }
+  }));
+  return out;
+}
+const wxChip = w => w ? `<span class="wx">${WX(w.code)} ${w.max}°/${w.min}°${w.rain!=null && w.rain>=30 ? ` · 💧${w.rain}%` : ''}</span>` : '';
+
+/* ---------- Hoy ---------- */
+let hoyTimer = null;
+function hoyHTML(){
+  const P = tripPhase(); if(P.phase !== 'during' || P.idx < 0) return '';
+  const d = state.days[P.idx], nx = state.days[P.idx+1];
+  const now = nowDate();
+  const trsOf = day => state.transports.filter(t=>t.day_id===day.id).map(t => {
+    const f = flightInfo(t, day); const hm = parseHM(t.dep_time); const hma = parseHM(t.arr_time);
+    const dep = f?.depAt || (hm ? localAt(day.day_date, hm) : null), arr = f?.arrAt || (hma ? localAt(day.day_date, hma) : null);
+    return { t, dep, arr, f };
+  }).sort((a,b)=>(a.dep?.getTime()||9e15)-(b.dep?.getTime()||9e15));
+  const today = trsOf(d), tomorrow = nx ? trsOf(nx) : [];
+  const flying = allFlights().find(f => now >= f.depAt && now <= f.arrAt);
+  const line = (x, when) => {
+    let cd = '';
+    if(x.dep){
+      if(x.arr && now >= x.dep && now <= x.arr) cd = `<span class="cd now">en curso · llega en ${fmtDur(x.arr-now)}</span>`;
+      else if(now < x.dep) cd = `<span class="cd">${when==='mañana'?'mañana · ':''}sale en ${fmtDur(x.dep-now)}</span>`;
+      else cd = '<span class="cd done">hecho</span>';
+    }
+    const n = (state.atts||[]).filter(a=>a.transport_id===x.t.id).length;
+    return `<div class="hrow"><span class="ico">${KINDS[x.t.kind]||'📍'}</span><span class="grow"><b>${esc(x.t.dep_time||'')}${x.t.arr_time?'–'+esc(x.t.arr_time):''}</b> ${esc(x.t.description||KIND_LABEL[x.t.kind])}<br>${cd} <span class="pill ${x.t.status}" style="padding:2px 7px;font-size:11px">${STATUS[x.t.status].label}</span>${x.t.ref?` <span class="muted small">Ref. ${esc(x.t.ref)}</span>`:''}</span>${n?`<button class="hbtn" data-att-tr="${x.t.id}">📎${n>1?n:''}</button>`:''}</div>`;
+  };
+  const pending = today.filter(x => !x.dep || !x.arr || now <= x.arr);
+  const list = pending.length ? pending.map(x=>line(x,'hoy')).join('') : (tomorrow.length ? tomorrow.slice(0,2).map(x=>line(x,'mañana')).join('') : '<div class="muted small">Hoy no hay más trayectos.</div>');
+  const hn = (state.atts||[]).filter(a=>a.day_id===d.id && a.kind==='hotel').length;
+  const hotel = d.hotel_status !== 'no_necesario' && d.hotel_name ? `
+    <div class="hhotel">
+      <div><span class="ico">🏨</span> <b>${esc(d.hotel_name)}</b> <span class="pill ${d.hotel_status}" style="padding:2px 7px;font-size:11px">${STATUS[d.hotel_status].label}</span></div>
+      ${d.hotel_address?`<div class="addr">${esc(d.hotel_address)}</div>`:'<div class="muted small">Sin dirección: añádela en Editar para el modo taxi.</div>'}
+      <div class="hbtns">
+        <button class="btn" data-taxi="${d.id}">🚕 Taxi</button>
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.hotel_address || d.hotel_name)}">🧭 Cómo llegar</a>
+        ${d.hotel_phone?`<a class="btn ghost" href="tel:${esc(d.hotel_phone.replace(/[^\d+]/g,''))}">📞</a>`:''}
+        ${hn?`<button class="btn ghost" data-att-hotel="${d.id}">📎${hn>1?' '+hn:''}</button>`:''}
+      </div>
+    </div>` : '';
+  return `<section class="hoy">
+    <div class="hoyhead"><span>☀️ HOY · Día ${P.idx+1} de ${state.days.length}</span><span>${esc(fmtDay(d.day_date))} ${wxChip(state.wx?.[d.id])}</span></div>
+    <h2>${esc(d.title||'')}</h2>
+    ${flying ? `<button class="flyban" id="goLive">✈️ En vuelo · ${esc(flying.no||'')} ${esc(flying.from.code)} → ${esc(flying.to.code)} · aterriza en ${fmtDur(flying.arrAt-now)} ›</button>` : ''}
+    ${d.activities?`<div class="small" style="margin-bottom:10px">${esc(d.activities)}</div>`:''}
+    <div class="htitle">${pending.length?'Próximos trayectos':'Mañana'}</div>
+    ${list}
+    ${hotel}
+  </section>`;
+}
+function wireHoy(){
+  app.querySelectorAll('[data-taxi]').forEach(b => b.onclick = () => taxiMode(state.days.find(d=>d.id===b.dataset.taxi)));
+  $('#goLive') && ($('#goLive').onclick = () => liveSheet());
+  clearInterval(hoyTimer);
+  if(document.querySelector('.hoy')) hoyTimer = setInterval(() => { if(document.querySelector('.hoy') && !document.querySelector('.backdrop')) drawTripKeep(); }, 60000);
+}
+function taxiMode(d){
+  const addr = d.hotel_address || d.hotel_name || '';
+  const cjk = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(addr);
+  const phrase = cjk ? (/[\uac00-\ud7af]/.test(addr) ? '이 주소로 가 주세요. 감사합니다.' : /[\u3040-\u30ff]/.test(addr) ? 'この住所までお願いします。' : '請帶我到這個地址，謝謝。') : 'Please take me to this address, thank you.';
+  const el = document.createElement('div'); el.className = 'taxi';
+  el.innerHTML = `<button class="close" aria-label="Cerrar">✕</button>
+    <div class="phrase">${esc(phrase)}</div>
+    <div class="taddr">${esc(addr)}</div>
+    <div class="tname">${esc(d.hotel_name||'')}</div>
+    ${d.hotel_phone?`<div class="tphone">☎ ${esc(d.hotel_phone)}</div>`:''}
+    <div class="thint">Enséñale esta pantalla al taxista · toca ✕ para cerrar</div>`;
+  document.body.appendChild(el);
+  let lock = null;
+  try{ navigator.wakeLock?.request('screen').then(w => lock = w).catch(()=>{}); }catch(_){}
+  el.querySelector('.close').onclick = () => { try{ lock?.release(); }catch(_){} el.remove(); };
+}
+
+/* ---------- documentos adjuntos ---------- */
+function attsFor(f){ return (state.atts||[]).filter(f); }
+async function uploadAttachment(file, meta){
+  const safe = file.name.normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-80) || 'archivo';
+  const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
+  const { error } = await sb.storage.from('docs').upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+  if(error) throw error;
+  const row = { trip_id: state.trip.id, path, name: file.name, mime: file.type, size: file.size, ...meta };
+  const { data, error: e2 } = await sb.from('attachments').insert(row).select().single();
+  if(e2) throw e2;
+  (state.atts ||= []).push(data);
+  return data;
+}
+async function attBlob(a){
+  const base = `${SUPABASE_URL}/storage/v1/object/sign/docs/${a.path.split('/').map(encodeURIComponent).join('/')}`;
+  if(navigator.onLine){
+    const { data } = await sb.storage.from('docs').createSignedUrl(a.path, 3600);
+    if(data?.signedUrl){ const r = await fetch(data.signedUrl); if(r.ok) return r.blob(); }
+  }
+  const r = await fetch(base);            // el service worker lo sirve desde la copia guardada
+  if(!r.ok) throw new Error('Este documento aún no está guardado en el móvil. Ábrelo una vez con conexión.');
+  return r.blob();
+}
+async function prefetchDocs(){
+  if(!navigator.onLine || !navigator.serviceWorker?.controller || !state.atts?.length) return;
+  try{
+    const c = await caches.open('viajes-docs');
+    const missing = [];
+    for(const a of state.atts){ const key = `${SUPABASE_URL}/storage/v1/object/sign/docs/${a.path.split('/').map(encodeURIComponent).join('/')}`; if(!(await c.match(key))) missing.push(a); }
+    if(!missing.length) return;
+    const { data } = await sb.storage.from('docs').createSignedUrls(missing.map(a=>a.path), 3600);
+    for(const s of data || []) if(s.signedUrl) await fetch(s.signedUrl).catch(()=>{});
+  }catch(_){}
+}
+async function openAttachments(list){
+  if(list.length === 1) return viewAttachment(list[0]);
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📎 Documentos</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box" style="padding:4px 12px">${list.map((a,i)=>`<button class="stop" data-i="${i}"><span style="font-size:20px">${/pdf/.test(a.mime)?'📄':/image/.test(a.mime)?'🖼️':'📎'}</span><span><b>${esc(a.name)}</b><br><span class="muted small">${a.size?Math.round(a.size/1024)+' KB':''}</span></span></button>`).join('')}</div>`);
+  sh.querySelectorAll('[data-i]').forEach(b => b.onclick = () => viewAttachment(list[+b.dataset.i]));
+}
+async function viewAttachment(a){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(a.name)}</b><button class="link" data-close>Cerrar</button></div><div id="av" class="muted small">Abriendo…</div>`);
+  try{
+    const blob = await attBlob(a);
+    const url = URL.createObjectURL(blob);
+    const isImg = /image/.test(a.mime || blob.type), isPdf = /pdf/.test(a.mime || blob.type);
+    sh.querySelector('#av').innerHTML = `${isImg?`<img src="${url}" style="width:100%;border-radius:12px;background:#fff">`: isPdf ? `<iframe src="${url}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>` : '<div class="box">Vista previa no disponible.</div>'}
+      <div class="actions" style="margin-top:10px"><button class="btn" id="av_open" type="button">Abrir</button><button class="btn ghost" id="av_share" type="button">Compartir / Guardar</button></div>`;
+    sh.querySelector('#av_open').onclick = () => window.open(url, '_blank');
+    sh.querySelector('#av_share').onclick = async () => {
+      const file = new File([blob], a.name, { type: blob.type || a.mime || 'application/octet-stream' });
+      if(navigator.canShare?.({ files:[file] })) { try{ await navigator.share({ files:[file], title: a.name }); }catch(_){} }
+      else { const l = document.createElement('a'); l.href = url; l.download = a.name; l.click(); }
+    };
+  }catch(e){ sh.querySelector('#av').textContent = e.message; }
+}
+function attListHTML(list){
+  return list.map(a => `<div class="attrow"><button class="link" type="button" data-view="${a.id}">${/pdf/.test(a.mime)?'📄':/image/.test(a.mime)?'🖼️':'📎'} ${esc(a.name)}</button><button class="link" type="button" data-delatt="${a.id}" style="color:var(--danger)">✕</button></div>`).join('');
+}
+function wireAttBox(root, box, getList, meta){
+  const draw = () => { box.querySelector('.attlist').innerHTML = attListHTML(getList()); wire(); };
+  const wire = () => {
+    box.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { const a = state.atts.find(x=>x.id===b.dataset.view); a && viewAttachment(a); });
+    box.querySelectorAll('[data-delatt]').forEach(b => b.onclick = async () => {
+      const a = state.atts.find(x=>x.id===b.dataset.delatt); if(!a || !confirm(`¿Quitar "${a.name}"?`)) return;
+      await sb.storage.from('docs').remove([a.path]);
+      const { error } = await sb.from('attachments').delete().eq('id', a.id); if(error) return err(error);
+      state.atts = state.atts.filter(x=>x.id!==a.id); draw();
+    });
+  };
+  const input = box.querySelector('input[type=file]');
+  box.querySelector('.attbtn').onclick = () => { if(!navigator.onLine) return toast('Necesitas conexión para subir documentos'); input.click(); };
+  input.onchange = async () => {
+    const files = [...input.files]; input.value = '';
+    for(const f of files){
+      if(f.size > 15*1024*1024){ toast(`${f.name}: máximo 15 MB`); continue; }
+      toast('Subiendo ' + f.name + '…');
+      try{ await uploadAttachment(f, meta()); }catch(e){ err(e); }
+    }
+    draw(); toast('Documento guardado');
+  };
+  draw();
+}
+const attBoxHTML = (label='📎 Adjuntar billete o documento') => `<div class="attbox"><div class="attlist"></div><button class="link attbtn" type="button">${label}</button><input type="file" accept="image/*,application/pdf" multiple hidden></div>`;
+
+/* ---------- tareas ---------- */
+function tasksSheet(){
+  const draw = () => {
+    const ts = [...(state.tasks||[])].sort((a,b)=>(a.done-b.done) || ((a.due_date||'9')>(b.due_date||'9')?1:-1) || a.position-b.position);
+    const done = ts.filter(t=>t.done).length;
+    sh.querySelector('#tk_prog').innerHTML = `<b>${done}/${ts.length}</b> hechas<div class="track" style="margin-top:6px"><div class="fill" style="width:${ts.length?Math.round(done/ts.length*100):0}%"></div></div>`;
+    sh.querySelector('#tk_list').innerHTML = ts.length ? ts.map(t => {
+      const late = !t.done && t.due_date && t.due_date < todayISO();
+      return `<div class="task ${t.done?'done':''}">
+        <button class="chk ${t.done?'on':''}" data-tog="${t.id}" aria-label="Hecha">${t.done?'✓':''}</button>
+        <div class="grow" data-edtask="${t.id}"><div class="tt">${esc(t.title)}</div>
+          <div class="muted small">${t.assignee?`👤 ${esc(t.assignee)}`:'Sin asignar'}${t.due_date?` · <span style="${late?'color:var(--danger);font-weight:700':''}">📅 ${esc(fmtDay(t.due_date))}</span>`:''}</div></div>
+      </div>`;
+    }).join('') : '<div class="muted small" style="padding:8px 0">Sin tareas todavía.</div>';
+    sh.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => {
+      const t = state.tasks.find(x=>x.id===b.dataset.tog); t.done = !t.done; t.done_at = t.done ? new Date().toISOString() : null;
+      draw(); cacheTrip();
+      const r = await saveOrQueue('trip_tasks','update',{ done: t.done, done_at: t.done_at }, t.id);
+      if(r.error) err(r.error);
+    });
+    sh.querySelectorAll('[data-edtask]').forEach(b => b.onclick = () => editTask(state.tasks.find(x=>x.id===b.dataset.edtask)));
+  };
+  const sh = openSheet(`<div class="sheethead"><span></span><b>✅ Tareas antes del viaje</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box" id="tk_prog"></div>
+    <div class="box">
+      <div class="inrow"><input id="tk_new" placeholder="Nueva tarea…"><button class="btn" id="tk_add" type="button">Añadir</button></div>
+      <div class="grid2" style="margin-top:8px">
+        <label class="field" style="margin:0"><span>Quién</span><input id="tk_who" list="peopleList" placeholder="Opcional"></label>
+        <label class="field" style="margin:0"><span>Antes del</span><input id="tk_due" type="date"></label>
+      </div>
+    </div>
+    <div class="box" id="tk_list" style="padding:4px 12px"></div>
+    <p class="muted small">Toca una tarea para editarla. Si tiene fecha y activas los avisos, te avisaré 2 días antes.</p>
+    ${peopleDatalist()}`);
+  const editTask = t => {
+    const e = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>Tarea</b><button class="link" id="te_save">Guardar</button></div>
+      <div class="box"><label class="field"><span>Tarea</span><input id="te_title" value="${esc(t.title)}"></label>
+      <div class="grid2"><label class="field"><span>Quién</span><input id="te_who" list="peopleList" value="${esc(t.assignee)}"></label>
+      <label class="field"><span>Antes del</span><input id="te_due" type="date" value="${esc(t.due_date)}"></label></div></div>
+      <button class="btn danger block" id="te_del" type="button">Borrar tarea</button>${peopleDatalist()}`);
+    e.querySelector('#te_save').onclick = async () => {
+      Object.assign(t, { title: e.querySelector('#te_title').value.trim() || t.title, assignee: e.querySelector('#te_who').value.trim() || null, due_date: e.querySelector('#te_due').value || null });
+      const r = await saveOrQueue('trip_tasks','update',{ title: t.title, assignee: t.assignee, due_date: t.due_date }, t.id); if(r.error) return err(r.error);
+      cacheTrip(); tasksSheet();
+    };
+    e.querySelector('#te_del').onclick = async () => {
+      if(!confirm('¿Borrar esta tarea?')) return;
+      const r = await saveOrQueue('trip_tasks','delete',null,t.id); if(r.error) return err(r.error);
+      state.tasks = state.tasks.filter(x=>x.id!==t.id); cacheTrip(); tasksSheet();
+    };
+  };
+  sh.querySelector('#tk_add').onclick = async () => {
+    const title = sh.querySelector('#tk_new').value.trim(); if(!title) return;
+    const t = { id: crypto.randomUUID(), trip_id: state.trip.id, title, assignee: sh.querySelector('#tk_who').value.trim() || null, due_date: sh.querySelector('#tk_due').value || null, done:false, position: (state.tasks||[]).length+1 };
+    (state.tasks ||= []).push(t); sh.querySelector('#tk_new').value=''; draw(); cacheTrip();
+    const r = await saveOrQueue('trip_tasks','insert', t); if(r.error) err(r.error);
+  };
+  sh.querySelector('#tk_new').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); sh.querySelector('#tk_add').click(); } });
+  draw();
+}
+
+/* ---------- gastos compartidos ---------- */
+const CATS = { comida:'🍜 Comida', transporte:'🚆 Transporte', alojamiento:'🏨 Alojamiento', entradas:'🎟️ Entradas', compras:'🛍️ Compras', otros:'📦 Otros' };
+async function fxRates(){
+  let c = LS.get('fx');
+  if(!c || Date.now() - c.at > 12*3600e3){
+    try{ const r = await fetch('https://open.er-api.com/v6/latest/EUR'); const j = await r.json(); if(j.rates){ c = { at: Date.now(), rates: j.rates }; LS.set('fx', c); } }catch(_){}
+  }
+  return c?.rates || { EUR: 1 };
+}
+const money = (v, cur='EUR') => { try{ return new Intl.NumberFormat('es-ES',{ style:'currency', currency: cur, maximumFractionDigits: cur==='EUR'?2:0 }).format(v); }catch(_){ return `${Math.round(v*100)/100} ${cur}`; } };
+function settle(exps, people){
+  const bal = Object.fromEntries(people.map(p=>[p,0]));
+  for(const e of exps){
+    const eur = e.amount / (e.rate || 1); const who = e.split_between?.length ? e.split_between : people;
+    bal[e.paid_by] = (bal[e.paid_by]||0) + eur;
+    for(const p of who) bal[p] = (bal[p]||0) - eur / who.length;
+  }
+  const deb = Object.entries(bal).filter(([,v])=>v < -0.005).map(([p,v])=>[p,-v]).sort((a,b)=>b[1]-a[1]);
+  const cre = Object.entries(bal).filter(([,v])=>v > 0.005).sort((a,b)=>b[1]-a[1]);
+  const out = [];
+  let i=0, j=0;
+  while(i<deb.length && j<cre.length){ const x = Math.min(deb[i][1], cre[j][1]); out.push({ from: deb[i][0], to: cre[j][0], eur: x }); deb[i][1]-=x; cre[j][1]-=x; if(deb[i][1]<0.005) i++; if(cre[j][1]<0.005) j++; }
+  return { bal, out };
+}
+async function expensesSheet(){
+  const ck = 'cache:exp:'+state.trip.id;
+  let exps = LS.get(ck) || [];
+  const people = state.names.length ? state.names : [state.myName];
+  const sh = openSheet(`<div class="sheethead"><span></span><b>💶 Gastos compartidos</b><button class="link" data-close>Cerrar</button></div>
+    <button class="btn block" id="ex_add" type="button" style="margin-bottom:12px">＋ Añadir gasto</button>
+    <div class="box" id="ex_sum"></div>
+    <div class="box" id="ex_list" style="padding:4px 12px"></div>`);
+  const draw = () => {
+    const total = exps.reduce((s,e)=>s + e.amount/(e.rate||1), 0);
+    const { bal, out } = settle(exps, people);
+    const paid = Object.fromEntries(people.map(p=>[p,0])); exps.forEach(e => paid[e.paid_by] = (paid[e.paid_by]||0) + e.amount/(e.rate||1));
+    const byCat = {}; exps.forEach(e => byCat[e.category] = (byCat[e.category]||0) + e.amount/(e.rate||1));
+    sh.querySelector('#ex_sum').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="muted">Total del viaje</span><b style="font-size:22px">${money(total)}</b></div>
+      <div class="small muted" style="margin:2px 0 10px">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${CATS[c]||c} ${money(v)}`).join(' · ') || 'Aún no hay gastos'}</div>
+      ${Object.keys(paid).map(p=>`<div class="member"><span>${esc(p)} ha pagado</span><b>${money(paid[p])}</b></div>`).join('')}
+      <div style="margin-top:10px">${out.length ? out.map(o=>`<div class="debt">💸 <b>${esc(o.from)}</b> debe <b>${money(o.eur)}</b> a <b>${esc(o.to)}</b></div>`).join('') : (exps.length?'<div class="debt ok">✓ Estáis en paz</div>':'')}</div>`;
+    const groups = {}; [...exps].sort((a,b)=>(b.spent_on||'').localeCompare(a.spent_on||'') || (b.created_at||'').localeCompare(a.created_at||'')).forEach(e => (groups[e.spent_on||''] ||= []).push(e));
+    sh.querySelector('#ex_list').innerHTML = Object.keys(groups).length ? Object.entries(groups).map(([d,list]) => `<div class="exday">${d?esc(fmtDay(d)):'Sin fecha'}</div>` + list.map(e => `
+      <button class="stop" data-ex="${e.id}"><span style="font-size:18px">${(CATS[e.category]||'📦').split(' ')[0]}</span>
+        <span class="grow" style="flex:1"><b>${esc(e.description)}</b><br><span class="muted small">Pagó ${esc(e.paid_by)} · ${e.split_between?.length && e.split_between.length < people.length ? 'para '+esc(e.split_between.join(', ')) : 'a medias'}</span></span>
+        <span style="text-align:right"><b>${money(e.amount, e.currency)}</b>${e.currency!=='EUR'?`<br><span class="muted small">${money(e.amount/(e.rate||1))}</span>`:''}</span></button>`).join('')).join('') : '<div class="muted small" style="padding:8px 0">Apunta aquí lo que pagáis durante el viaje y te diré quién debe a quién.</div>';
+    sh.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => form(exps.find(x=>x.id===b.dataset.ex)));
+  };
+  const form = async (e) => {
+    const isNew = !e; const rates = await fxRates();
+    const curs = [...new Set([state.trip.currency, 'EUR', 'USD'].filter(Boolean))];
+    e = e || { id: crypto.randomUUID(), trip_id: state.trip.id, currency: state.trip.currency || 'EUR', paid_by: state.myName, split_between: [...people], category: 'comida', spent_on: todayISO() };
+    const f = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo gasto':'Editar gasto'}</b><button class="link" id="ef_save">Guardar</button></div>
+      <div class="box">
+        <label class="field"><span>Concepto</span><input id="ef_desc" value="${esc(e.description)}" placeholder="Cena en Raohe"></label>
+        <div class="grid2">
+          <label class="field"><span>Importe</span><input id="ef_amt" inputmode="decimal" value="${e.amount??''}"></label>
+          <label class="field"><span>Moneda</span><select id="ef_cur">${[...new Set([...curs, e.currency])].map(c=>`<option ${c===e.currency?'selected':''}>${c}</option>`).join('')}<option value="__">Otra…</option></select></label>
+        </div>
+        <label class="field" id="ef_ratebox"><span id="ef_ratelbl">Cambio: 1 € = ? </span><input id="ef_rate" inputmode="decimal" value="${e.rate ?? ''}"></label>
+        <div class="muted small" id="ef_eur" style="margin:-4px 0 10px"></div>
+        <div class="grid2">
+          <label class="field"><span>Pagó</span><select id="ef_by">${[...new Set([...people, e.paid_by])].map(p=>`<option ${p===e.paid_by?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+          <label class="field"><span>Fecha</span><input id="ef_date" type="date" value="${esc(e.spent_on)}"></label>
+        </div>
+        <label class="field"><span>Categoría</span><select id="ef_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===e.category?'selected':''}>${v}</option>`).join('')}</select></label>
+        <div class="field"><span>Se reparte entre</span><div class="chips">${people.map(p=>`<label class="chip"><input type="checkbox" value="${esc(p)}" ${(e.split_between||people).includes(p)?'checked':''}> ${esc(p)}</label>`).join('')}</div></div>
+      </div>
+      ${isNew?'':'<button class="btn danger block" id="ef_del" type="button">Borrar gasto</button>'}`);
+    const cur = f.querySelector('#ef_cur'), rate = f.querySelector('#ef_rate');
+    const upd = (setRate) => {
+      if(cur.value === '__'){ const c = prompt('Código de moneda (ej. JPY, THB):'); if(c){ const o = document.createElement('option'); o.textContent = c.toUpperCase(); cur.insertBefore(o, cur.lastElementChild); cur.value = c.toUpperCase(); } else cur.value = 'EUR'; }
+      const c = cur.value; f.querySelector('#ef_ratebox').classList.toggle('hidden', c==='EUR');
+      f.querySelector('#ef_ratelbl').textContent = `Cambio: 1 € = ? ${c}`;
+      if(setRate) rate.value = c==='EUR' ? 1 : (rates[c] ? Math.round(rates[c]*100)/100 : '');
+      const a = numOrNull(f.querySelector('#ef_amt').value), r = c==='EUR' ? 1 : numOrNull(rate.value);
+      f.querySelector('#ef_eur').textContent = a && r ? `≈ ${money(a/r)}` : (c!=='EUR' && !r ? 'Sin conexión no tengo el cambio: escríbelo tú.' : '');
+    };
+    cur.onchange = () => upd(true); rate.oninput = () => upd(false); f.querySelector('#ef_amt').oninput = () => upd(false);
+    upd(isNew || !e.rate);
+    f.querySelector('#ef_save').onclick = async () => {
+      const amount = numOrNull(f.querySelector('#ef_amt').value), desc = f.querySelector('#ef_desc').value.trim();
+      const r = cur.value==='EUR' ? 1 : numOrNull(rate.value);
+      if(!desc) return toast('Escribe el concepto'); if(!amount) return toast('Escribe el importe'); if(!r) return toast('Falta el tipo de cambio');
+      const split = [...f.querySelectorAll('.chips input:checked')].map(x=>x.value); if(!split.length) return toast('Elige entre quién se reparte');
+      const row = { id: e.id, trip_id: state.trip.id, description: desc, amount, currency: cur.value, rate: r, paid_by: f.querySelector('#ef_by').value, split_between: split, category: f.querySelector('#ef_cat').value, spent_on: f.querySelector('#ef_date').value || null };
+      const res = await saveOrQueue('expenses','upsert', row); if(res.error) return err(res.error);
+      exps = exps.filter(x=>x.id!==row.id).concat([{ ...e, ...row, created_at: e.created_at || new Date().toISOString() }]); LS.set(ck, exps);
+      toast(res.queued ? 'Guardado sin conexión' : 'Gasto guardado'); expensesSheetReopen();
+    };
+    if(!isNew) f.querySelector('#ef_del').onclick = async () => {
+      if(!confirm('¿Borrar este gasto?')) return;
+      const res = await saveOrQueue('expenses','delete',null,e.id); if(res.error) return err(res.error);
+      exps = exps.filter(x=>x.id!==e.id); LS.set(ck, exps); expensesSheetReopen();
+    };
+  };
+  const expensesSheetReopen = () => expensesSheet();
+  sh.querySelector('#ex_add').onclick = () => form(null);
+  draw();
+  if(navigator.onLine){
+    const { data, error } = await sb.from('expenses').select('*').eq('trip_id', state.trip.id);
+    if(!error){ const queued = outbox().filter(o=>o.table==='expenses').map(o=>o.values?.id || o.match); exps = (data||[]).concat(exps.filter(x=>queued.includes(x.id) && !(data||[]).some(d=>d.id===x.id))); LS.set(ck, exps); if(document.body.contains(sh)) draw(); }
+  }
+}
+
+/* ---------- exportar PDF y enlace de solo lectura ---------- */
+function itineraryHTML(trip, days, trs, opts={}){
+  const byDay = {}; trs.forEach(t => (byDay[t.day_id] ||= []).push(t));
+  return `<div class="itin">
+    <h1>${esc(trip.name)}</h1>
+    <div class="muted">${esc(fmtRange(trip.start_date, trip.end_date))}${trip.destination?' · '+esc(trip.destination):''} · ${days.length} días</div>
+    ${days.map((d,i) => `<div class="iday">
+      <div class="ihead"><b>Día ${i+1}</b> · ${esc(fmtDay(d.day_date))} · <b>${esc(d.title||'')}</b></div>
+      ${d.activities?`<div>${esc(d.activities)}</div>`:''}
+      ${(byDay[d.id]||[]).sort((a,b)=>a.position-b.position).map(t=>`<div class="iline">${KINDS[t.kind]||'📍'} ${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> `:''}${esc(t.description||KIND_LABEL[t.kind])}${opts.refs&&t.ref?` · Ref. ${esc(t.ref)}`:''}${t.status==='pendiente'?' · <i>pendiente</i>':''}</div>`).join('')}
+      ${d.hotel_status!=='no_necesario' && d.hotel_name ? `<div class="iline">🏨 ${esc(d.hotel_name)}${d.hotel_address?` · ${esc(d.hotel_address)}`:''}${opts.refs&&d.hotel_ref?` · Ref. ${esc(d.hotel_ref)}`:''}${d.hotel_status==='pendiente'?' · <i>pendiente</i>':''}</div>`:''}
+      ${d.notes?`<div class="iline">📝 ${esc(d.notes)}</div>`:''}
+    </div>`).join('')}
+    <div class="muted small" style="margin-top:16px">Generado con Mis viajes · ${esc(new Date().toLocaleDateString('es-ES'))}</div>
+  </div>`;
+}
+function exportPDF(){
+  let pa = $('#printArea'); if(!pa){ pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
+  pa.innerHTML = itineraryHTML(state.trip, state.days, state.transports, { refs: true });
+  closeSheet();
+  setTimeout(() => window.print(), 150);
+}
+async function shareSheet(){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📤 Exportar y compartir</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box">
+      <h4>🖨️ Itinerario en PDF</h4>
+      <p class="muted small" style="margin:0 0 10px">Se abre la ventana de impresión: en el iPhone pulsa <b>Compartir</b> (o pellizca la vista previa) y elige <b>Guardar en Archivos</b> o envíalo por WhatsApp. Incluye localizadores.</p>
+      <button class="btn block" id="sh_pdf" type="button">Exportar PDF</button>
+    </div>
+    <div class="box">
+      <h4>🔗 Enlace de solo lectura</h4>
+      <p class="muted small" style="margin:0 0 10px">Cualquiera con el enlace verá el itinerario y el mapa, sin poder cambiar nada. No muestra localizadores, precios ni documentos.</p>
+      <div id="sh_link"></div>
+    </div>`);
+  sh.querySelector('#sh_pdf').onclick = exportPDF;
+  const box = sh.querySelector('#sh_link');
+  const draw = tok => {
+    const url = tok ? `${location.origin}${location.pathname}#/compartido/${tok}` : null;
+    box.innerHTML = url ? `<div class="sharelink">${esc(url)}</div>
+      <div class="actions"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(`✈️ ${state.trip.name}: ${url}`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" id="sh_copy" type="button">Copiar</button></div>
+      <button class="link" id="sh_off" type="button" style="color:var(--danger)">Desactivar el enlace</button>`
+      : `<button class="btn block" id="sh_on" type="button">Crear enlace</button>`;
+    box.querySelector('#sh_copy') && (box.querySelector('#sh_copy').onclick = async () => { try{ await navigator.clipboard.writeText(url); toast('Enlace copiado'); }catch(_){ prompt('Copia el enlace:', url); } });
+    box.querySelector('#sh_on') && (box.querySelector('#sh_on').onclick = () => setLink(true));
+    box.querySelector('#sh_off') && (box.querySelector('#sh_off').onclick = () => { if(confirm('Quien tenga el enlace dejará de ver el viaje. ¿Desactivar?')) setLink(false); });
+  };
+  const setLink = async on => {
+    const { data, error } = await sb.rpc('set_share_link', { tid: state.trip.id, enabled: on });
+    if(error) return err(error); state.trip.share_token = data; draw(data);
+  };
+  draw(state.trip.share_token);
+}
+async function showShared(tok){
+  $('#authView').classList.add('hidden'); app.classList.remove('hidden');
+  app.innerHTML = '<div class="empty">Cargando…</div>';
+  const { data, error } = await sb.rpc('get_shared_trip', { tok });
+  if(error || !data){ app.innerHTML = '<div class="empty">Este enlace ya no está disponible.</div>'; return; }
+  state.trip = { ...data.trip, id: null }; state.days = data.days; state.transports = data.transports; state.readOnly = true; state.atts = [];
+  app.innerHTML = `<div class="ro">👀 Solo lectura</div>
+    <div class="tools"><button class="tool" id="ro_map">🗺️ Mapa</button></div>
+    ${itineraryHTML(data.trip, data.days, data.transports)}`;
+  $('#ro_map').onclick = mapSheet;
+}
+
+/* ---------- avisos (push) ---------- */
+const VAPID_PUBLIC = 'BIJqv3R62si2ZO8MDpfn5d4OcFdVLOGv0cH84p9MelykywMpOEehB132SSOv9rNP3gVhTigYQPlQcZhdysYCvUE';
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function pushState(){
+  if(!('serviceWorker' in navigator) || !('PushManager' in window)) return isIOS && !isStandalone() ? 'install' : 'unsupported';
+  if(Notification.permission === 'denied') return 'denied';
+  const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+  return sub ? 'on' : 'off';
+}
+async function enablePush(){
+  const perm = await Notification.requestPermission(); if(perm !== 'granted') throw new Error('No has dado permiso para los avisos');
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+  const j = sub.toJSON();
+  const { error } = await sb.from('push_subscriptions').upsert({ user_id: session.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, { onConflict: 'endpoint' });
+  if(error) throw error;
+}
+async function disablePush(){
+  const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+  if(sub){ await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+}
+async function refreshPushTz(){
+  try{
+    if(!('serviceWorker' in navigator) || !navigator.onLine || !session) return;
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager?.getSubscription(); if(!sub) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if(LS.get('pushtz') === tz) return;
+    await sb.from('push_subscriptions').update({ tz }).eq('endpoint', sub.endpoint); LS.set('pushtz', tz);
+  }catch(_){}
+}
+async function pushBoxHTML(box){
+  const st = await pushState();
+  const msg = {
+    install: 'En el iPhone los avisos solo funcionan con la app instalada: pulsa <b>Compartir</b> → <b>Añadir a pantalla de inicio</b> y ábrela desde el icono.',
+    unsupported: 'Este navegador no permite avisos.',
+    denied: 'Tienes los avisos bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → Viajes.',
+    on: '✓ Avisos activados en este dispositivo.',
+    off: 'Te avisaré la víspera de cada trayecto reservado (20:00), de los plazos de pago y de las tareas con fecha.',
+  }[st];
+  box.innerHTML = `<p class="small" style="margin:0 0 10px">${msg}</p>` + (st==='off' ? '<button class="btn block" id="pu_on" type="button">🔔 Activar avisos</button>'
+    : st==='on' ? '<div class="actions"><button class="btn" id="pu_test" type="button">Enviar aviso de prueba</button><button class="btn ghost" id="pu_off" type="button">Desactivar</button></div>' : '');
+  box.querySelector('#pu_on') && (box.querySelector('#pu_on').onclick = async () => { try{ await enablePush(); toast('Avisos activados'); pushBoxHTML(box); }catch(e){ err(e); } });
+  box.querySelector('#pu_off') && (box.querySelector('#pu_off').onclick = async () => { await disablePush(); toast('Avisos desactivados'); pushBoxHTML(box); });
+  box.querySelector('#pu_test') && (box.querySelector('#pu_test').onclick = async () => {
+    const { data, error } = await sb.functions.invoke('send-reminders', { body: { test: true } });
+    if(error) return err(error); toast(data?.sent ? 'Aviso enviado: te llegará en unos segundos' : 'No se ha podido enviar');
+  });
+}
+
+/* ---------- En vivo ---------- */
+let liveTimers = [];
+function liveSheet(opts={}){
+  liveTimers.forEach(clearInterval); liveTimers = [];
+  const flights = allFlights();
+  const now = nowDate();
+  const active = opts.sim ? null : flights.find(f => now >= new Date(f.depAt.getTime() - 3*3600e3) && now <= new Date(f.arrAt.getTime() + 30*60e3));
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📡 En vivo</b><button class="link" data-close id="lv_close">Cerrar</button></div><div id="lv"></div>`);
+  sh.querySelector('#lv_close').addEventListener('click', () => { liveTimers.forEach(clearInterval); liveTimers = []; });
+  if(opts.sim) return flightView(sh, opts.sim, true);
+  if(active) return flightView(sh, active, false);
+  groundView(sh, flights);
+}
+async function flightView(sh, f, sim){
+  const L = await loadLeaflet().catch(()=>null);
+  const total = f.arrAt - f.depAt, km = distKm(f.from, f.to);
+  const fmtT = (d, tz) => d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', timeZone: tz });
+  sh.querySelector('#lv').innerHTML = `
+    <div class="flight">
+      <div class="fno">✈️ ${esc(f.no||'Vuelo')} ${sim?'<span class="simtag">SIMULACIÓN</span>':''}</div>
+      <div class="froute">
+        <div><b>${esc(f.from.code)}</b><span>${esc(f.from.name)}</span><span class="ft">${fmtT(f.depAt, f.from.tz)}</span></div>
+        <div class="fmid"><div class="fbar"><div class="ffill" id="lv_fill"></div><div class="fplane" id="lv_pl">✈︎</div></div><span id="lv_pct"></span></div>
+        <div style="text-align:right"><b>${esc(f.to.code)}</b><span>${esc(f.to.name)}</span><span class="ft">${fmtT(f.arrAt, f.to.tz)}</span></div>
+      </div>
+      <div class="fstats"><div><span>Estado</span><b id="lv_state"></b></div><div><span>Queda</span><b id="lv_left"></b></div><div><span>Distancia</span><b>${km.toLocaleString('es-ES')} km</b></div></div>
+    </div>
+    <div class="mapbox" id="lv_map" style="height:46vh"></div>
+    ${sim ? `<div class="box"><div class="small" style="margin-bottom:6px"><b>Mueve la barra</b> para ver el vuelo en cada momento</div><input type="range" id="lv_slider" min="-10" max="105" value="35" style="width:100%"><div class="muted small" id="lv_simtime"></div></div>` : ''}
+    <a class="btn block" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${esc((f.no||'').toLowerCase())}" style="margin-bottom:8px">📡 Ver la posición real en Flightradar24</a>
+    <p class="muted small">La posición del avión en este mapa es una <b>estimación</b> según el horario previsto; la real (con retrasos) está en Flightradar24. ${f.t.ref?`Localizador: <b>${esc(f.t.ref)}</b>.`:''}</p>`;
+  let map, plane;
+  if(L){
+    map = L.map(sh.querySelector('#lv_map'), { zoomControl: true, worldCopyJump: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+    const path = gcPath(f.from, f.to);
+    L.polyline(path, { color:'#0f6e6e', weight:3, opacity:.5, dashArray:'6 7' }).addTo(map);
+    var done = L.polyline([], { color:'#e8611e', weight:4 }).addTo(map);
+    const apt = (p, lbl) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className:'', html:`<div class="apt">${lbl}</div>`, iconSize:[44,22], iconAnchor:[22,11] }) }).addTo(map).bindPopup(`<b>${esc(p.name)}</b> (${p.code})`);
+    apt(f.from, f.from.code); apt(f.to, f.to.code);
+    plane = L.marker(path[0], { icon: L.divIcon({ className:'', html: PLANE_SVG(0), iconSize:[34,34], iconAnchor:[17,17] }), zIndexOffset: 1000 }).addTo(map);
+    map.fitBounds(L.latLngBounds(path).pad(0.15));
+    setTimeout(() => map.invalidateSize(), 150);
+    var pathRef = path;
+  }
+  const update = (t) => {
+    const p = Math.max(0, Math.min(1, (t - f.depAt) / total));
+    const state_ = t < f.depAt ? `Sale en ${fmtDur(f.depAt - t)}` : t > f.arrAt ? 'Aterrizado' : 'En vuelo';
+    sh.querySelector('#lv_state').textContent = state_;
+    sh.querySelector('#lv_left').textContent = t > f.arrAt ? '—' : t < f.depAt ? fmtDur(total) : fmtDur(f.arrAt - t);
+    sh.querySelector('#lv_fill').style.width = (p*100)+'%'; sh.querySelector('#lv_pl').style.left = `calc(${p*100}% - 9px)`;
+    sh.querySelector('#lv_pct').textContent = `${Math.round(p*100)} %`;
+    if(map){
+      const pos = gcPoint(f.from, f.to, p), ahead = gcPoint(f.from, f.to, Math.min(1, p + 0.01));
+      const fixed = [...pos]; const ref = pathRef[Math.round(p*(pathRef.length-1))]; while(fixed[1]-ref[1] > 180) fixed[1]-=360; while(fixed[1]-ref[1] < -180) fixed[1]+=360;
+      plane.setLatLng(fixed); plane.setIcon(L.divIcon({ className:'', html: PLANE_SVG(bearing(pos, ahead)), iconSize:[34,34], iconAnchor:[17,17] }));
+      done.setLatLngs(pathRef.slice(0, Math.max(1, Math.round(p*(pathRef.length-1))+1)).concat([fixed]));
+    }
+    if(sim) sh.querySelector('#lv_simtime').innerHTML = `Hora simulada: <b>${t.toLocaleString('es-ES',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: f.from.tz })}</b> en ${esc(f.from.name)} · ${t.toLocaleTimeString('es-ES',{ hour:'2-digit', minute:'2-digit', timeZone: f.to.tz })} en ${esc(f.to.name)}`;
+  };
+  if(sim){
+    const sl = sh.querySelector('#lv_slider');
+    const at = () => new Date(f.depAt.getTime() + total * (+sl.value/100));
+    sl.oninput = () => update(at()); update(at());
+  } else { update(nowDate()); liveTimers.push(setInterval(() => update(nowDate()), 20000)); }
+}
+async function groundView(sh, flights){
+  const P = tripPhase(), now = nowDate();
+  const next = flights.find(f => f.depAt > now);
+  const day = P.phase==='during' ? state.days[P.idx] : null;
+  const todayTr = day ? state.transports.filter(t=>t.day_id===day.id) : [];
+  sh.querySelector('#lv').innerHTML = `
+    <div class="mapbox" id="lv_map" style="height:52vh"></div>
+    <div class="muted small" id="lv_gps" style="margin:-4px 0 10px">Buscando tu ubicación…</div>
+    ${day ? `<div class="box"><b>Hoy · ${esc(day.title||'')}</b>${todayTr.map(t=>`<div class="small">${KINDS[t.kind]||'📍'} ${esc(t.dep_time||'')} ${esc(t.description||'')}</div>`).join('') || '<div class="muted small">Sin trayectos hoy.</div>'}${day.hotel_name && day.hotel_status!=='no_necesario' ? `<div class="small">🏨 ${esc(day.hotel_name)}</div>`:''}</div>` : ''}
+    ${next ? `<div class="box"><div class="small muted">Próximo vuelo</div><b>✈️ ${esc(next.no||'')} ${esc(next.from.code)} → ${esc(next.to.code)}</b><div class="small">${esc(next.depAt.toLocaleString('es-ES',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: next.from.tz }))} (hora de ${esc(next.from.name)}) · en ${fmtDur(next.depAt - now)}</div></div>` : ''}
+    ${flights.length ? `<div class="box"><h4>🧪 Simular un vuelo</h4><p class="muted small" style="margin:0 0 8px">Mira cómo se verá esta pantalla durante cada vuelo.</p>${flights.map((f,i)=>`<button class="stop" data-sim="${i}"><span style="font-size:18px">✈️</span><span><b>${esc(f.no||'')} ${esc(f.from.code)} → ${esc(f.to.code)}</b><br><span class="muted small">${esc(fmtDay(f.day.day_date))} · ${esc(f.t.dep_time||'')}${f.t.arr_time?'–'+esc(f.t.arr_time):''}</span></span></button>`).join('')}</div>` : ''}`;
+  sh.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => liveSheet({ sim: flights[+b.dataset.sim] }));
+  const L = await loadLeaflet().catch(()=>null); if(!L) return;
+  const map = L.map(sh.querySelector('#lv_map'));
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  const seq = buildRoute();
+  if(seq.length) L.polyline(seq.map(s=>[s.lat,s.lng]), { color:'#0f6e6e', weight:3, opacity:.45, dashArray:'6 7' }).addTo(map);
+  const todays = day ? (day.map_stops?.stops||[]) : [];
+  todays.forEach(s => L.marker([s.lat,s.lng], { icon: L.divIcon({ className:'', html:`<div class="mk">${esc(s.name[0])}</div>`, iconSize:[26,26], iconAnchor:[13,13] }) }).addTo(map).bindPopup(esc(s.name)));
+  if(todays.length) map.setView([todays.at(-1).lat, todays.at(-1).lng], 11); else if(seq.length) map.fitBounds(L.latLngBounds(seq.map(s=>[s.lat,s.lng])).pad(.15)); else map.setView([40,0],3);
+  setTimeout(() => map.invalidateSize(), 150);
+  let me = null, acc = null, first = true;
+  if(!navigator.geolocation){ sh.querySelector('#lv_gps').textContent = 'Este dispositivo no da la ubicación.'; return; }
+  const id = navigator.geolocation.watchPosition(pos => {
+    const ll = [pos.coords.latitude, pos.coords.longitude];
+    if(!me){ me = L.marker(ll, { icon: L.divIcon({ className:'', html:'<div class="gps"></div>', iconSize:[18,18], iconAnchor:[9,9] }), zIndexOffset: 2000 }).addTo(map); acc = L.circle(ll, { radius: pos.coords.accuracy, color:'#1a73e8', weight:1, fillOpacity:.08 }).addTo(map); }
+    else { me.setLatLng(ll); acc.setLatLng(ll).setRadius(pos.coords.accuracy); }
+    if(first){ map.setView(ll, 14); first = false; }
+    sh.querySelector('#lv_gps').textContent = `📍 Tu ubicación en tiempo real · precisión ${Math.round(pos.coords.accuracy)} m · ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+  }, e => { sh.querySelector('#lv_gps').textContent = e.code===1 ? 'Sin permiso de ubicación: actívalo para ver dónde estás.' : 'No se ha podido obtener la ubicación.'; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  const stop = () => navigator.geolocation.clearWatch(id);
+  sh.closest('.backdrop')?.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) stop(); });
+  sh.querySelector('#lv_close').addEventListener('click', stop);
+}
+
+/* ---------- guardar copia del viaje para usar sin conexión ---------- */
+function cacheTrip(){
+  if(!state.trip?.id) return;
+  LS.set('cache:trip:'+state.trip.id, { trip: state.trip, days: state.days, transports: state.transports, members: state.members, atts: state.atts, tasks: state.tasks, admin: state.admin, at: Date.now() });
+}
+
+/* ---------- instalar en el iPhone ---------- */
+function installSheet(){
+  openSheet(`<div class="sheethead"><span></span><b>📲 Instalar la app</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box">${isStandalone() ? '✓ Ya la estás usando como app instalada.' : `
+      <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
+        <li>Abre esta web en <b>Safari</b>.</li>
+        <li>Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha ↑).</li>
+        <li>Elige <b>Añadir a pantalla de inicio</b> y pulsa <b>Añadir</b>.</li>
+        <li>Ábrela siempre desde el icono ✈️: funciona sin conexión y puede enviarte avisos.</li>
+      </ol>`}</div>`);
+}
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 /* --- crear / editar viaje --- */
 async function tripSheet(t){
   const isNew = !t; t = t || {};
@@ -1179,8 +2052,12 @@ async function tripSheet(t){
         <label class="field"><span>Hasta</span><input type="date" id="t_end" value="${esc(t.end_date)}"></label>
       </div>
       <label class="field"><span>Notas generales</span><textarea id="t_notes">${esc(t.notes)}</textarea></label>
+      <label class="field"><span>Moneda local (código de 3 letras)</span><input id="t_cur" value="${esc(t.currency)}" placeholder="TWD, JPY, USD…" maxlength="3" style="text-transform:uppercase"></label>
       ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
     </div>
+    ${state.admin ? `<div class="box"><h4>💶 Gastos compartidos</h4>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="t_exp" ${t.expenses_enabled?'checked':''} style="width:22px;height:22px"> Activar los gastos en este viaje</label>
+      <p class="muted small" style="margin:6px 0 0">Solo tú (administrador) puedes activarlos o quitarlos. Si están activados, todos los del viaje pueden apuntar gastos.</p></div>` : ''}
     ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
       ${isOwner?`<div class="inrow" style="margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona"><button class="btn" id="m_add" type="button">Añadir</button></div>
       <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
@@ -1215,7 +2092,9 @@ async function tripSheet(t){
       start_date: sh.querySelector('#t_start').value || null,
       end_date: sh.querySelector('#t_end').value || null,
       notes: sh.querySelector('#t_notes').value.trim() || null,
+      currency: sh.querySelector('#t_cur').value.trim().toUpperCase() || null,
     };
+    if(state.admin) row.expenses_enabled = sh.querySelector('#t_exp').checked;
     if(!row.name) return toast('Ponle un nombre al viaje');
     if(row.start_date && row.end_date && row.end_date < row.start_date) return toast('La fecha final es anterior a la inicial');
     const btn = sh.querySelector('#save'); btn.disabled = true;
@@ -1237,6 +2116,12 @@ async function tripSheet(t){
     }catch(e){ err(e); btn.disabled=false; }
   };
 }
+
+/* ---------- arranque ---------- */
+sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
+const { data: { session: s0 } } = await sb.auth.getSession();
+session = s0; render();
+window.addEventListener('hashchange', render);
 </script>
 </body>
 </html>

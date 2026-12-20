@@ -1,0 +1,70 @@
+/* Mis viajes · service worker: funciona sin conexión y recibe avisos */
+const V = 'viajes-app-2.0.0';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !KEEP.includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.pathname.includes('/storage/v1/object/')) { e.respondWith(docFetch(r, u)); return; }   // documentos adjuntos
+  if (u.hostname.endsWith('supabase.co')) return;                                              // datos: la app guarda su copia
+  if (u.hostname.endsWith('tile.openstreetmap.org')) { e.respondWith(cacheFirst(r, 'viajes-tiles')); return; }
+  if (u.hostname === 'cdn.jsdelivr.net') { e.respondWith(cacheFirst(r, 'viajes-lib')); return; }
+  if (u.origin === location.origin) { e.respondWith(networkFirst(r)); return; }                 // la web: siempre la última si hay red
+});
+
+async function networkFirst(r) {
+  try {
+    const res = await fetch(r);
+    if (res.ok) { const c = await caches.open(V); c.put(r, res.clone()); }
+    return res;
+  } catch (_) {
+    return (await caches.match(r, { ignoreSearch: true })) || (await caches.match('./index.html')) || Response.error();
+  }
+}
+async function cacheFirst(r, name) {
+  const hit = await caches.match(r);
+  if (hit) return hit;
+  try {
+    const res = await fetch(r);
+    if (res.ok || res.type === 'opaque') { const c = await caches.open(name); c.put(r, res.clone()); }
+    return res;
+  } catch (_) { return Response.error(); }
+}
+// Un documento se guarda por su ruta (sin el token de acceso), así se puede abrir sin conexión
+async function docFetch(r, u) {
+  const key = new Request(u.origin + u.pathname);
+  const c = await caches.open('viajes-docs');
+  try {
+    const res = await fetch(r);
+    if (res.ok) c.put(key, res.clone());
+    else { const hit = await c.match(key); if (hit) return hit; }
+    return res;
+  } catch (_) {
+    return (await c.match(key)) || Response.error();
+  }
+}
+
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) { d = { title: 'Mis viajes', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Mis viajes', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if ('focus' in w) { w.navigate(url); return w.focus(); } }
+    return clients.openWindow(url);
+  }));
+});
