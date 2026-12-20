@@ -156,6 +156,17 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+const APP_VERSION = '1.7.0';
+const APP_DATE = '2026-12-20';
+const CHANGELOG = [
+  'Menú con ajustes, acerca de y actualización',
+  'Mapa con la ruta del viaje',
+  'Botón 📋 para pegar enlaces',
+  'Hotel desde enlace en cada día, con noches y salida',
+  'Quién ha reservado cada hotel y transporte',
+  'Recuperar contraseña con código',
+  'Registro solo con código de invitación',
+];
 const SUPABASE_URL = 'https://ckzpmfcavfwbevmkqtlj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_rhQKV0UXI3WXS2Fubb_cfg_LWrn2Yq7';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -413,8 +424,8 @@ async function render(){
 
 /* ---------- lista de viajes ---------- */
 async function showTrips(){
-  app.innerHTML = `<header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header><div class="empty">Cargando…</div>`;
-  $('#logout').onclick = logout;
+  app.innerHTML = `<header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="menu" title="Menú">☰</button></header><div class="empty">Cargando…</div>`;
+  $('#menu').onclick = () => menuSheet(false);
   const [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }] = await Promise.all([
     sb.from('trips').select('*').order('start_date', { ascending: true }),
     sb.from('trip_days').select('trip_id,hotel_status'),
@@ -446,14 +457,15 @@ async function showTrips(){
   const upcoming = trips.filter(t=>!t.end_date || t.end_date>=today);
   const past = trips.filter(t=>t.end_date && t.end_date<today).reverse();
   app.innerHTML = `
-    <header class="top"><h1>Mis viajes</h1>${admin?'<button class="iconbtn" id="invites" title="Invitaciones">🎟️</button>':''}<button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header>
+    <header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="menu" title="Menú">☰</button></header>
+    <div id="updBanner"></div>
     ${trips.length? '' : '<div class="empty">Aún no tienes viajes.<br>Crea el primero con el botón de abajo.</div>'}
     ${upcoming.map(card).join('')}
     ${past.length? '<h3 class="muted small" style="margin:20px 0 8px;text-transform:uppercase;letter-spacing:.05em">Viajes pasados</h3>'+past.map(card).join(''):''}
     <button class="fab" id="newTrip">＋ Nuevo viaje</button>`;
-  $('#logout').onclick = logout;
   $('#newTrip').onclick = () => tripSheet(null);
-  if(admin) $('#invites').onclick = invitesSheet;
+  $('#menu').onclick = () => menuSheet(!!admin);
+  checkUpdate().then(v => { if(v && $('#updBanner')) $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">⬆️ Hay una versión nueva (${esc(v)}) · Actualizar</button>`, $('#doUpd') && ($('#doUpd').onclick = () => doUpdate(v)); });
   app.querySelectorAll('.tripcard').forEach(b => b.onclick = () => location.hash = '#/viaje/'+b.dataset.id);
 }
 async function logout(){ await sb.auth.signOut(); location.hash=''; }
@@ -933,6 +945,96 @@ async function mapSheet(){
     msg.textContent = missing.length ? `No he encontrado en el mapa: ${[...new Set(missing)].join(', ')}. Puedes corregirlo en "Lugares en el mapa" al editar el día.` : '';
   }
   msg.textContent ||= 'Verde: hotel reservado · Naranja: hotel pendiente. Toca un número para ver el día y su hotel. Los lugares salen del destino de cada día; puedes cambiarlos en "Lugares en el mapa" al editar el día.';
+}
+
+/* --- menú, ajustes, acerca de y actualización --- */
+const verNum = v => String(v||'0').split('.').map(n=>parseInt(n)||0).reduce((a,n)=>a*1000+n,0);
+let updCache = null;
+async function checkUpdate(force=false){
+  if(updCache && !force) return updCache.newer;
+  try{
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    updCache = { remote: j.version, newer: verNum(j.version) > verNum(APP_VERSION) ? j.version : null };
+    return updCache.newer;
+  }catch(_){ return null; }
+}
+async function doUpdate(v){
+  try{
+    if('caches' in window){ for(const k of await caches.keys()) await caches.delete(k); }
+    if(navigator.serviceWorker){ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }
+  }catch(_){}
+  location.replace(location.pathname + '?v=' + encodeURIComponent(v || Date.now()) + location.hash);
+}
+function menuSheet(admin){
+  const me = session.user;
+  const sh = openSheet(`
+    <div class="sheethead"><span></span><b>Menú</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box" style="padding:4px 12px">
+      <button class="stop" id="mu_settings"><span style="font-size:20px">⚙️</span><span><b>Ajustes</b><br><span class="muted small">Tu nombre y contraseña</span></span></button>
+      ${admin?'<button class="stop" id="mu_inv"><span style="font-size:20px">🎟️</span><span><b>Invitaciones y accesos</b><br><span class="muted small">Códigos para crear cuentas y recuperar contraseñas</span></span></button>':''}
+      <button class="stop" id="mu_about"><span style="font-size:20px">ℹ️</span><span><b>Acerca de</b><br><span class="muted small">Versión ${APP_VERSION} · buscar actualizaciones</span></span></button>
+      <button class="stop" id="mu_out"><span style="font-size:20px">⎋</span><span><b style="color:var(--danger)">Cerrar sesión</b><br><span class="muted small">${esc(me.email)}</span></span></button>
+    </div>`);
+  sh.querySelector('#mu_settings').onclick = () => { closeSheet(); settingsSheet(); };
+  if(admin) sh.querySelector('#mu_inv').onclick = () => { closeSheet(); invitesSheet(); };
+  sh.querySelector('#mu_about').onclick = () => { closeSheet(); aboutSheet(); };
+  sh.querySelector('#mu_out').onclick = () => { closeSheet(); logout(); };
+}
+function settingsSheet(){
+  const me = session.user;
+  const sh = openSheet(`
+    <div class="sheethead"><span></span><b>Ajustes</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box">
+      <h4>👤 Tu cuenta</h4>
+      <div class="muted small" style="margin-bottom:10px">${esc(me.email)}</div>
+      <label class="field"><span>Tu nombre (así sales en "Reservado por")</span><input id="s_name" value="${esc(me.user_metadata?.name || '')}"></label>
+      <button class="btn block" id="s_saveName" type="button">Guardar nombre</button>
+    </div>
+    <div class="box">
+      <h4>🔒 Cambiar contraseña</h4>
+      <label class="field"><span>Contraseña nueva</span><input id="s_pw1" type="password" autocomplete="new-password" minlength="6"></label>
+      <label class="field"><span>Repítela</span><input id="s_pw2" type="password" autocomplete="new-password" minlength="6"></label>
+      <button class="btn block" id="s_savePw" type="button">Cambiar contraseña</button>
+    </div>`);
+  sh.querySelector('#s_saveName').onclick = async () => {
+    const name = sh.querySelector('#s_name').value.trim(); if(!name) return toast('Escribe tu nombre');
+    const { data, error } = await sb.auth.updateUser({ data: { name } });
+    if(error) return err(error);
+    if(data?.user) session.user = data.user;
+    toast('Nombre guardado');
+  };
+  sh.querySelector('#s_savePw').onclick = async () => {
+    const a = sh.querySelector('#s_pw1').value, b = sh.querySelector('#s_pw2').value;
+    if(a.length < 6) return toast('Mínimo 6 caracteres');
+    if(a !== b) return toast('Las contraseñas no coinciden');
+    const { error } = await sb.auth.updateUser({ password: a });
+    if(error) return err(error);
+    sh.querySelector('#s_pw1').value = sh.querySelector('#s_pw2').value = '';
+    toast('Contraseña cambiada');
+  };
+}
+async function aboutSheet(){
+  const sh = openSheet(`
+    <div class="sheethead"><span></span><b>Acerca de</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box" style="text-align:center">
+      <div style="font-size:40px">✈️</div>
+      <h2 style="margin:4px 0 2px">Mis viajes</h2>
+      <div class="muted">Versión <b style="color:var(--ink)">${APP_VERSION}</b> · ${esc(new Date(APP_DATE+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}))}</div>
+      <div id="ab_status" class="small" style="margin:14px 0 10px">Buscando actualizaciones…</div>
+      <button class="btn block" id="ab_btn" type="button">Buscar actualizaciones</button>
+    </div>
+    <div class="box"><h4>Novedades</h4><div class="small">${CHANGELOG.map(c=>'• '+esc(c)).join('<br>')}</div></div>`);
+  const st = sh.querySelector('#ab_status'), btn = sh.querySelector('#ab_btn');
+  const run = async () => {
+    st.textContent = 'Buscando actualizaciones…'; btn.disabled = true;
+    const v = await checkUpdate(true);
+    btn.disabled = false;
+    if(v){ st.innerHTML = `<b style="color:var(--accent)">Hay una versión nueva: ${esc(v)}</b>`; btn.textContent = '⬆️ Actualizar ahora'; btn.onclick = () => doUpdate(v); }
+    else if(updCache){ st.innerHTML = '<span style="color:var(--ok)">✓ Tienes la última versión</span>'; btn.textContent = 'Volver a cargar la app'; btn.onclick = () => doUpdate(APP_VERSION + '-' + Date.now()); }
+    else { st.textContent = 'No se ha podido comprobar ahora mismo.'; btn.textContent = 'Reintentar'; btn.onclick = run; }
+  };
+  run();
 }
 
 /* --- códigos de invitación (solo administrador) --- */
