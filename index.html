@@ -96,6 +96,17 @@
   .mapbox{height:58vh;min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:#e8e6e1}
   .mk{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/26px -apple-system,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .mk.pend{background:#c47a12}
+  .mk.done{background:#9bb8a5;width:22px;height:22px;font-size:11px;line-height:22px;opacity:.9}
+  .here{position:relative;width:46px;height:46px}
+  .here .pulse{position:absolute;inset:0;border-radius:50%;background:rgba(232,120,30,.35);animation:pulse 1.8s ease-out infinite}
+  .here .core{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(145deg,#ff9a3c,#e8611e);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;font-size:17px}
+  .here .tag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:#e8611e;color:#fff;font:700 10px/1 -apple-system,sans-serif;padding:4px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  @keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+  .gps{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25),0 1px 4px rgba(0,0,0,.4)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:-4px 0 10px}
+  .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+  .stop.past b{color:var(--muted);font-weight:600}
+  .stop.now{background:#fff4ea;border-radius:10px;padding-left:6px}
   .stop{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:none;border-right:none;border-bottom:none}
   .stop:first-child{border-top:none}
   .stop .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
@@ -156,9 +167,11 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Mapa: la ruta se colorea según el día del viaje e icono de dónde estáis',
+  'Mapa: botón para ver tu ubicación real',
   'Menú con ajustes, acerca de y actualización',
   'Mapa con la ruta del viaje',
   'Botón 📋 para pegar enlaces',
@@ -192,7 +205,7 @@ function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('sho
 function parseDate(d){ if(!d) return null; const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd); }
 function fmtDay(d){ const x=parseDate(d); if(!x) return ''; return x.toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'}); }
 function fmtRange(a,b){ const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); if(!x) return ''; return x.toLocaleDateString('es-ES',o)+(y?' – '+y.toLocaleDateString('es-ES',o):''); }
-function todayISO(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function todayISO(){ const sim = new URLSearchParams(location.search).get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
 function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
@@ -903,6 +916,8 @@ async function mapSheet(){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
     <div class="mapbox" id="map"></div>
+    <div class="legend" id="m_legend"></div>
+    <button class="btn ghost block" id="m_gps" type="button" style="margin-bottom:10px">📍 Mostrar mi ubicación</button>
     <div id="m_msg" class="small muted" style="margin-bottom:8px"></div>
     <div class="box" id="m_list" style="padding:6px 12px"></div>`);
   const msg = sh.querySelector('#m_msg');
@@ -911,30 +926,79 @@ async function mapSheet(){
   const map = L.map(sh.querySelector('#map'), { zoomControl: true, attributionControl: true });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.setView([20, 0], 2);
+  let gpsMarker = null;
   const draw = () => {
     const seq = buildRoute();
-    map.eachLayer(l => { if(!(l instanceof L.TileLayer)) map.removeLayer(l); });
+    map.eachLayer(l => { if(!(l instanceof L.TileLayer) && l !== gpsMarker) map.removeLayer(l); });
     if(!seq.length){ sh.querySelector('#m_list').innerHTML = '<div class="muted small" style="padding:8px 0">Todavía no hay lugares que mostrar.</div>'; return []; }
-    const pts = seq.map(s => [s.lat, s.lng]);
-    L.polyline(pts, { color: '#0f6e6e', weight: 3, opacity: .75, dashArray: '6 6' }).addTo(map);
+    // ¿en qué punto del viaje estamos?
+    const today = todayISO();
+    const tIdx = state.days.findIndex(d => d.day_date === today);
+    const first = state.days.find(d=>d.day_date)?.day_date, last = [...state.days].reverse().find(d=>d.day_date)?.day_date;
+    const phase = !first ? 'none' : today < first ? 'before' : today > last ? 'after' : 'during';
+    let firstNow = -1, curK = -1;
+    if(phase==='during'){
+      seq.forEach((st,k) => { if(st.days.includes(tIdx)){ if(firstNow<0) firstNow = k; curK = k; } });
+      if(curK < 0){ // hoy no hay parada (p. ej. día de avión): la última anterior
+        seq.forEach((st,k) => { if(Math.max(...st.days) < tIdx) curK = k; });
+        firstNow = curK;
+      }
+    } else if(phase==='after'){ firstNow = curK = seq.length; }
+    const stateOf = k => phase==='before'||phase==='none' ? 'next' : k < firstNow ? 'past' : k <= curK ? 'now' : 'next';
+    // tramos
+    for(let k=0;k<seq.length-1;k++){
+      const to = stateOf(k+1), from = stateOf(k);
+      const style = to==='past' || (phase==='after') ? { color:'#1f7a3f', weight:4, opacity:.85 }
+                  : to==='now' && from!=='next' ? { color:'#e8611e', weight:5, opacity:.95 }
+                  : { color:'#0f6e6e', weight:3, opacity:.6, dashArray:'6 7' };
+      L.polyline([[seq[k].lat,seq[k].lng],[seq[k+1].lat,seq[k+1].lng]], style).addTo(map);
+    }
+    // marcadores
     const markers = seq.map((s, k) => {
       const ds = s.days.map(i => state.days[i]);
-      const pend = ds.some(d => d.hotel_status === 'pendiente');
       const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
       const dateTxt = ds[0].day_date ? fmtDay(ds[0].day_date) + (ds.length>1 && ds[ds.length-1].day_date ? ' – ' + fmtDay(ds[ds.length-1].day_date) : '') : '';
       const hotel = ds.find(d => d.hotel_status !== 'no_necesario' && d.hotel_name && d.map_stops.stops.at(-1)?.name === s.name);
-      const html = `<b>${k+1}. ${esc(s.name)}</b><br>${esc(dayTxt)} · ${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
-      return L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="mk ${pend && hotel ? 'pend':''}">${k+1}</div>`, iconSize: [26,26], iconAnchor: [13,13] }) })
-        .addTo(map).bindPopup(html);
+      const st = stateOf(k), isHere = phase==='during' && k===curK;
+      const html = `${isHere?'<b style="color:#e8611e">🧳 Estáis aquí</b><br>':''}<b>${k+1}. ${esc(s.name)}</b><br>${esc(dayTxt)} · ${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
+      const icon = isHere
+        ? L.divIcon({ className:'', html:`<div class="here"><div class="pulse"></div><div class="core">🧳</div><div class="tag">HOY</div></div>`, iconSize:[46,46], iconAnchor:[23,23] })
+        : L.divIcon({ className:'', html:`<div class="mk ${st==='past'?'done':(hotel && hotel.hotel_status==='pendiente'?'pend':'')}">${st==='past'?'✓':k+1}</div>`, iconSize:[26,26], iconAnchor:[13,13] });
+      return L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).bindPopup(html);
     });
-    map.fitBounds(L.latLngBounds(pts).pad(0.15));
+    // vista: durante el viaje, centrado en hoy; si no, todo el recorrido
+    const pts = seq.map(s => [s.lat, s.lng]);
+    if(phase==='during' && curK>=0){
+      const near = seq.slice(Math.max(0,curK-1), curK+2).map(s=>[s.lat,s.lng]);
+      map.fitBounds(L.latLngBounds(near).pad(0.6), { maxZoom: 10 });
+    } else map.fitBounds(L.latLngBounds(pts).pad(0.15));
+    // leyenda y estado
+    sh.querySelector('#m_legend').innerHTML = phase==='during'
+      ? '<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span>🧳 Dónde estáis</span>'
+      : '<span><span class="mk" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel reservado</span><span><span class="mk pend" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel pendiente</span>';
+    const left = first ? daysBetween(today, first) : 0;
+    sh.querySelector('#m_msg').innerHTML = phase==='before' ? `El viaje empieza en <b>${left} día${left===1?'':'s'}</b>. Cuando empiece, la ruta se irá coloreando cada día.`
+      : phase==='after' ? '✓ Viaje completado.'
+      : phase==='during' ? `Día ${tIdx+1} de ${state.days.length} · ${esc(fmtDay(today))}` : '';
+    // lista
     sh.querySelector('#m_list').innerHTML = seq.map((s, k) => {
       const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
-      const d0 = state.days[s.days[0]];
-      return `<button class="stop" data-k="${k}"><span class="n">${k+1}</span><span><b>${esc(s.name)}</b><br><span class="muted small">${esc(dayTxt)}${d0.day_date?' · '+esc(fmtDay(d0.day_date)):''}</span></span></button>`;
+      const d0 = state.days[s.days[0]], st = stateOf(k), isHere = phase==='during' && k===curK;
+      return `<button class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?'🧳':k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}${d0.day_date?' · '+esc(fmtDay(d0.day_date)):''}</span></span></button>`;
     }).join('');
     sh.querySelectorAll('.stop').forEach(b => b.onclick = () => { const m = markers[+b.dataset.k]; map.setView(m.getLatLng(), 11); m.openPopup(); sh.scrollTo({ top: 0, behavior: 'smooth' }); });
     return seq;
+  };
+  sh.querySelector('#m_gps').onclick = () => {
+    const btn = sh.querySelector('#m_gps');
+    if(!navigator.geolocation) return toast('Tu navegador no permite ubicación');
+    btn.textContent = 'Buscando tu ubicación…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      const ll = [pos.coords.latitude, pos.coords.longitude];
+      if(gpsMarker) map.removeLayer(gpsMarker);
+      gpsMarker = L.marker(ll, { icon: L.divIcon({ className:'', html:'<div class="gps"></div>', iconSize:[18,18], iconAnchor:[9,9] }), zIndexOffset: 2000 }).addTo(map).bindPopup('📍 Estás aquí ahora');
+      map.setView(ll, 13); btn.textContent = '📍 Actualizar mi ubicación';
+    }, e => { btn.textContent = '📍 Mostrar mi ubicación'; toast(e.code===1 ? 'Has denegado el permiso de ubicación' : 'No se ha podido obtener tu ubicación'); }, { enableHighAccuracy: true, timeout: 15000 });
   };
   setTimeout(() => map.invalidateSize(), 150);
   draw();
@@ -942,9 +1006,9 @@ async function mapSheet(){
   if(pending){
     const missing = await ensureStops(t => msg.textContent = t);
     draw();
-    msg.textContent = missing.length ? `No he encontrado en el mapa: ${[...new Set(missing)].join(', ')}. Puedes corregirlo en "Lugares en el mapa" al editar el día.` : '';
+    if(missing.length) msg.textContent = `No he encontrado en el mapa: ${[...new Set(missing)].join(', ')}. Puedes corregirlo en "Lugares en el mapa" al editar el día.`;
   }
-  msg.textContent ||= 'Verde: hotel reservado · Naranja: hotel pendiente. Toca un número para ver el día y su hotel. Los lugares salen del destino de cada día; puedes cambiarlos en "Lugares en el mapa" al editar el día.';
+  if(!msg.textContent) msg.textContent = 'Toca un número para ver el día y su hotel. Los lugares se pueden cambiar en "Lugares en el mapa" al editar el día.';
 }
 
 /* --- menú, ajustes, acerca de y actualización --- */
