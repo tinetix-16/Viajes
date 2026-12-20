@@ -145,6 +145,7 @@
   .fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
   .fstats div{background:rgba(255,255,255,.08);border-radius:10px;padding:7px 9px}
   .fstats span{display:block;font-size:11px;opacity:.7}.fstats b{font-size:14px}
+  .simbox input[type=range]{flex:1;height:36px;accent-color:#e8611e;touch-action:pan-x}
   .plane{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
   .apt{background:#0f2f3a;color:#fff;font:700 11px/22px -apple-system,sans-serif;text-align:center;border-radius:6px;border:2px solid #fff}
   .sharelink{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;word-break:break-all;margin-bottom:10px}
@@ -236,9 +237,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Simulador de vuelos: botón reproducir y arreglos',
   'App instalable en el iPhone y funciona sin conexión',
   'Pantalla Hoy con modo taxi y cuenta atrás',
   'Documentos y billetes adjuntos',
@@ -1920,6 +1922,8 @@ async function pushBoxHTML(box){
 
 /* ---------- En vivo ---------- */
 let liveTimers = [];
+let gpsStop = null;
+function stopGps(){ try{ gpsStop?.(); }catch(_){} gpsStop = null; }
 function liveSheet(opts={}){
   liveTimers.forEach(clearInterval); liveTimers = [];
   const flights = allFlights();
@@ -1927,9 +1931,12 @@ function liveSheet(opts={}){
   const active = opts.sim ? null : flights.find(f => now >= new Date(f.depAt.getTime() - 3*3600e3) && now <= new Date(f.arrAt.getTime() + 30*60e3));
   const sh = openSheet(`<div class="sheethead"><span></span><b>📡 En vivo</b><button class="link" data-close id="lv_close">Cerrar</button></div><div id="lv"></div>`);
   sh.querySelector('#lv_close').addEventListener('click', () => { liveTimers.forEach(clearInterval); liveTimers = []; });
-  if(opts.sim) return flightView(sh, opts.sim, true);
-  if(active) return flightView(sh, active, false);
-  groundView(sh, flights);
+  const fail = e => { logClientError(e?.message || e, e?.stack, opts.sim ? 'sim' : 'live'); const box = sh.querySelector('#lv'); if(box) box.insertAdjacentHTML('afterbegin', `<div class="debt">⚠️ Algo ha fallado: ${esc(e?.message || e)}</div>`); };
+  try{
+    if(opts.sim) return flightView(sh, opts.sim, true).catch(fail);
+    if(active) return flightView(sh, active, false).catch(fail);
+    groundView(sh, flights).catch(fail);
+  }catch(e){ fail(e); }
 }
 async function flightView(sh, f, sim){
   const L = await loadLeaflet().catch(()=>null);
@@ -1946,7 +1953,12 @@ async function flightView(sh, f, sim){
       <div class="fstats"><div><span>Estado</span><b id="lv_state"></b></div><div><span>Queda</span><b id="lv_left"></b></div><div><span>Distancia</span><b>${km.toLocaleString('es-ES')} km</b></div></div>
     </div>
     <div class="mapbox" id="lv_map" style="height:46vh"></div>
-    ${sim ? `<div class="box"><div class="small" style="margin-bottom:6px"><b>Mueve la barra</b> para ver el vuelo en cada momento</div><input type="range" id="lv_slider" min="-10" max="105" value="35" style="width:100%"><div class="muted small" id="lv_simtime"></div></div>` : ''}
+    ${sim ? `<div class="box simbox">
+      <div class="small" style="margin-bottom:8px"><b>Mueve la barra</b> o pulsa reproducir para ver el vuelo</div>
+      <div class="inrow" style="align-items:center"><button class="btn" id="lv_play" type="button" style="min-width:56px">▶︎</button><input type="range" id="lv_slider" min="-10" max="105" step="0.5" value="35"></div>
+      <div class="muted small" id="lv_simtime" style="margin-top:8px"></div>
+      <button class="link" id="lv_back" type="button">‹ Elegir otro vuelo</button>
+    </div>` : ''}
     <a class="btn block" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${esc((f.no||'').toLowerCase())}" style="margin-bottom:8px">📡 Ver la posición real en Flightradar24</a>
     <p class="muted small">La posición del avión en este mapa es una <b>estimación</b> según el horario previsto; la real (con retrasos) está en Flightradar24. ${f.t.ref?`Localizador: <b>${esc(f.t.ref)}</b>.`:''}</p>`;
   let map, plane;
@@ -1981,7 +1993,17 @@ async function flightView(sh, f, sim){
   if(sim){
     const sl = sh.querySelector('#lv_slider');
     const at = () => new Date(f.depAt.getTime() + total * (+sl.value/100));
-    sl.oninput = () => update(at()); update(at());
+    const go = () => { try{ update(at()); }catch(e){ logClientError(e.message, e.stack, 'sim-update'); } };
+    sl.addEventListener('input', go); sl.addEventListener('change', go); go();
+    let playing = null;
+    const play = sh.querySelector('#lv_play');
+    play.onclick = () => {
+      if(playing){ clearInterval(playing); playing = null; play.textContent = '▶︎'; return; }
+      if(+sl.value >= 104) sl.value = -10;
+      play.textContent = '⏸'; playing = setInterval(() => { sl.value = Math.min(105, +sl.value + 0.6); go(); if(+sl.value >= 105){ clearInterval(playing); playing = null; play.textContent = '▶︎'; } }, 60);
+      liveTimers.push(playing);
+    };
+    sh.querySelector('#lv_back').onclick = () => { clearInterval(playing); liveSheet(); };
   } else { update(nowDate()); liveTimers.push(setInterval(() => update(nowDate()), 20000)); }
 }
 async function groundView(sh, flights){
@@ -1995,7 +2017,7 @@ async function groundView(sh, flights){
     ${day ? `<div class="box"><b>Hoy · ${esc(day.title||'')}</b>${todayTr.map(t=>`<div class="small">${KINDS[t.kind]||'📍'} ${esc(t.dep_time||'')} ${esc(t.description||'')}</div>`).join('') || '<div class="muted small">Sin trayectos hoy.</div>'}${day.hotel_name && day.hotel_status!=='no_necesario' ? `<div class="small">🏨 ${esc(day.hotel_name)}</div>`:''}</div>` : ''}
     ${next ? `<div class="box"><div class="small muted">Próximo vuelo</div><b>✈️ ${esc(next.no||'')} ${esc(next.from.code)} → ${esc(next.to.code)}</b><div class="small">${esc(next.depAt.toLocaleString('es-ES',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: next.from.tz }))} (hora de ${esc(next.from.name)}) · en ${fmtDur(next.depAt - now)}</div></div>` : ''}
     ${flights.length ? `<div class="box"><h4>🧪 Simular un vuelo</h4><p class="muted small" style="margin:0 0 8px">Mira cómo se verá esta pantalla durante cada vuelo.</p>${flights.map((f,i)=>`<button class="stop" data-sim="${i}"><span style="font-size:18px">✈️</span><span><b>${esc(f.no||'')} ${esc(f.from.code)} → ${esc(f.to.code)}</b><br><span class="muted small">${esc(fmtDay(f.day.day_date))} · ${esc(f.t.dep_time||'')}${f.t.arr_time?'–'+esc(f.t.arr_time):''}</span></span></button>`).join('')}</div>` : ''}`;
-  sh.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => liveSheet({ sim: flights[+b.dataset.sim] }));
+  sh.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => { try{ stopGps(); liveSheet({ sim: flights[+b.dataset.sim] }); }catch(e){ logClientError(e.message, e.stack, 'sim-click'); toast('Error: ' + e.message); } });
   const L = await loadLeaflet().catch(()=>null); if(!L) return;
   const map = L.map(sh.querySelector('#lv_map'));
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
@@ -2006,8 +2028,9 @@ async function groundView(sh, flights){
   if(todays.length) map.setView([todays.at(-1).lat, todays.at(-1).lng], 11); else if(seq.length) map.fitBounds(L.latLngBounds(seq.map(s=>[s.lat,s.lng])).pad(.15)); else map.setView([40,0],3);
   setTimeout(() => map.invalidateSize(), 150);
   let me = null, acc = null, first = true;
-  if(!navigator.geolocation){ sh.querySelector('#lv_gps').textContent = 'Este dispositivo no da la ubicación.'; return; }
+  if(!navigator.geolocation || !document.body.contains(sh)){ sh.querySelector('#lv_gps').textContent = 'Este dispositivo no da la ubicación.'; return; }
   const id = navigator.geolocation.watchPosition(pos => {
+    if(!document.body.contains(sh)){ navigator.geolocation.clearWatch(id); return; }
     const ll = [pos.coords.latitude, pos.coords.longitude];
     if(!me){ me = L.marker(ll, { icon: L.divIcon({ className:'', html:'<div class="gps"></div>', iconSize:[18,18], iconAnchor:[9,9] }), zIndexOffset: 2000 }).addTo(map); acc = L.circle(ll, { radius: pos.coords.accuracy, color:'#1a73e8', weight:1, fillOpacity:.08 }).addTo(map); }
     else { me.setLatLng(ll); acc.setLatLng(ll).setRadius(pos.coords.accuracy); }
@@ -2015,6 +2038,7 @@ async function groundView(sh, flights){
     sh.querySelector('#lv_gps').textContent = `📍 Tu ubicación en tiempo real · precisión ${Math.round(pos.coords.accuracy)} m · ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
   }, e => { sh.querySelector('#lv_gps').textContent = e.code===1 ? 'Sin permiso de ubicación: actívalo para ver dónde estás.' : 'No se ha podido obtener la ubicación.'; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   const stop = () => navigator.geolocation.clearWatch(id);
+  gpsStop = stop;
   sh.closest('.backdrop')?.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) stop(); });
   sh.querySelector('#lv_close').addEventListener('click', stop);
 }
@@ -2116,6 +2140,15 @@ async function tripSheet(t){
     }catch(e){ err(e); btn.disabled=false; }
   };
 }
+
+/* ---------- registro de errores (para poder arreglarlos) ---------- */
+let errSent = 0;
+function logClientError(message, stack, where_){
+  if(errSent++ > 15 || !session) return;
+  sb.from('client_errors').insert({ version: APP_VERSION, message: String(message).slice(0,500), stack: String(stack||'').slice(0,2000), where_: (where_||location.hash).slice(0,200), ua: navigator.userAgent.slice(0,300) }).then(()=>{}, ()=>{});
+}
+window.addEventListener('error', e => logClientError(e.message, e.error?.stack, 'error ' + (e.filename||'') + ':' + (e.lineno||'')));
+window.addEventListener('unhandledrejection', e => logClientError(e.reason?.message || e.reason, e.reason?.stack, 'promise ' + location.hash));
 
 /* ---------- arranque ---------- */
 sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
