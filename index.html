@@ -145,6 +145,7 @@
   .fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
   .fstats div{background:rgba(255,255,255,.08);border-radius:10px;padding:7px 9px}
   .fstats span{display:block;font-size:11px;opacity:.7}.fstats b{font-size:14px}
+  .simtag{font-size:10px;background:#e8611e;color:#fff;padding:3px 6px;border-radius:6px;vertical-align:middle;margin-left:6px;font-weight:700}
   .simbox input[type=range]{flex:1;height:36px;accent-color:#e8611e;touch-action:pan-x}
   .plane{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
   .apt{background:#0f2f3a;color:#fff;font:700 11px/22px -apple-system,sans-serif;text-align:center;border-radius:6px;border:2px solid #fff}
@@ -237,9 +238,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.1.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Simulador del recorrido en el mapa (solo administrador)',
   'Simulador de vuelos: botón reproducir y arreglos',
   'App instalable en el iPhone y funciona sin conexión',
   'Pantalla Hoy con modo taxi y cuenta atrás',
@@ -1066,6 +1068,12 @@ async function mapSheet(){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
     <div class="mapbox" id="map"></div>
+    ${state.admin && !state.readOnly && state.days.some(d=>d.day_date) ? `<div class="box simbox" id="m_sim">
+      <h4 style="margin-bottom:6px">🧪 Simular el recorrido <span class="simtag">SOLO ADMIN</span></h4>
+      <div class="inrow" style="align-items:center"><button class="btn" id="m_play" type="button" style="min-width:56px">▶︎</button><input type="range" id="m_slider" min="0" max="${state.days.length+1}" step="1" value="0"></div>
+      <div class="small" id="m_simday" style="margin-top:8px">Mueve la barra o pulsa ▶︎ para ver cómo se verá el mapa cada día del viaje.</div>
+      <button class="link hidden" id="m_simoff" type="button">↺ Volver a hoy</button>
+    </div>` : ''}
     <div class="legend" id="m_legend"></div>
     <button class="btn ghost block" id="m_gps" type="button" style="margin-bottom:10px">📍 Mostrar mi ubicación</button>
     <div id="m_msg" class="small muted" style="margin-bottom:8px"></div>
@@ -1077,12 +1085,12 @@ async function mapSheet(){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.setView([20, 0], 2);
   let gpsMarker = null;
-  const draw = () => {
+  const draw = (simDay) => {
     const seq = buildRoute();
     map.eachLayer(l => { if(!(l instanceof L.TileLayer) && l !== gpsMarker) map.removeLayer(l); });
     if(!seq.length){ sh.querySelector('#m_list').innerHTML = '<div class="muted small" style="padding:8px 0">Todavía no hay lugares que mostrar.</div>'; return []; }
-    // ¿en qué punto del viaje estamos?
-    const today = todayISO();
+    // ¿en qué punto del viaje estamos? (o el día simulado)
+    const today = simDay || todayISO();
     const tIdx = state.days.findIndex(d => d.day_date === today);
     const first = state.days.find(d=>d.day_date)?.day_date, last = [...state.days].reverse().find(d=>d.day_date)?.day_date;
     const phase = !first ? 'none' : today < first ? 'before' : today > last ? 'after' : 'during';
@@ -1120,7 +1128,7 @@ async function mapSheet(){
     const pts = seq.map(s => [s.lat, s.lng]);
     if(phase==='during' && curK>=0){
       const near = seq.slice(Math.max(0,curK-1), curK+2).map(s=>[s.lat,s.lng]);
-      map.fitBounds(L.latLngBounds(near).pad(0.6), { maxZoom: 10 });
+      map.fitBounds(L.latLngBounds(near).pad(0.6), { maxZoom: 10, animate: !!simDay });
     } else map.fitBounds(L.latLngBounds(pts).pad(0.15));
     // leyenda y estado
     sh.querySelector('#m_legend').innerHTML = phase==='during'
@@ -1152,6 +1160,32 @@ async function mapSheet(){
   };
   setTimeout(() => map.invalidateSize(), 150);
   draw();
+  // simulador del recorrido (solo administrador)
+  const simBox = sh.querySelector('#m_sim');
+  if(simBox){
+    const dated = state.days.map(d=>d.day_date).filter(Boolean).sort();
+    const first = dated[0], last = dated[dated.length-1], N = state.days.length;
+    const sl = sh.querySelector('#m_slider'), play = sh.querySelector('#m_play'), lbl = sh.querySelector('#m_simday'), off = sh.querySelector('#m_simoff');
+    const dateFor = v => v <= 0 ? addDays(first, -1) : v > N ? addDays(last, 1) : (state.days[v-1].day_date || first);
+    const show = () => {
+      const v = +sl.value, d = dateFor(v);
+      draw(d);
+      lbl.innerHTML = `🧪 Simulando: <b>${v<=0 ? 'antes de salir' : v>N ? 'viaje terminado' : `Día ${v} · ${esc(fmtDay(d))} · ${esc(state.days[v-1].title||'')}`}</b>`;
+      off.classList.remove('hidden');
+    };
+    let timer = null;
+    const stop = () => { clearInterval(timer); timer = null; play.textContent = '▶︎'; };
+    sl.addEventListener('input', () => { stop(); show(); });
+    play.onclick = () => {
+      if(timer) return stop();
+      if(+sl.value > N) sl.value = 0;
+      play.textContent = '⏸'; show();
+      timer = setInterval(() => { sl.value = +sl.value + 1; show(); if(+sl.value > N) stop(); }, 1100);
+    };
+    off.onclick = () => { stop(); sl.value = 0; draw(); off.classList.add('hidden'); lbl.textContent = 'Mueve la barra o pulsa ▶︎ para ver cómo se verá el mapa cada día del viaje.'; };
+    sh.querySelector('[data-close]').addEventListener('click', stop);
+    sh.closest('.backdrop')?.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) stop(); });
+  }
   const pending = !state.readOnly && navigator.onLine && state.days.some(d => { const q = derivePlaces(d); return q && (!d.map_stops || d.map_stops.q !== q); });
   if(pending){
     const missing = await ensureStops(t => msg.textContent = t);
@@ -2016,7 +2050,7 @@ async function groundView(sh, flights){
     <div class="muted small" id="lv_gps" style="margin:-4px 0 10px">Buscando tu ubicación…</div>
     ${day ? `<div class="box"><b>Hoy · ${esc(day.title||'')}</b>${todayTr.map(t=>`<div class="small">${KINDS[t.kind]||'📍'} ${esc(t.dep_time||'')} ${esc(t.description||'')}</div>`).join('') || '<div class="muted small">Sin trayectos hoy.</div>'}${day.hotel_name && day.hotel_status!=='no_necesario' ? `<div class="small">🏨 ${esc(day.hotel_name)}</div>`:''}</div>` : ''}
     ${next ? `<div class="box"><div class="small muted">Próximo vuelo</div><b>✈️ ${esc(next.no||'')} ${esc(next.from.code)} → ${esc(next.to.code)}</b><div class="small">${esc(next.depAt.toLocaleString('es-ES',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: next.from.tz }))} (hora de ${esc(next.from.name)}) · en ${fmtDur(next.depAt - now)}</div></div>` : ''}
-    ${flights.length ? `<div class="box"><h4>🧪 Simular un vuelo</h4><p class="muted small" style="margin:0 0 8px">Mira cómo se verá esta pantalla durante cada vuelo.</p>${flights.map((f,i)=>`<button class="stop" data-sim="${i}"><span style="font-size:18px">✈️</span><span><b>${esc(f.no||'')} ${esc(f.from.code)} → ${esc(f.to.code)}</b><br><span class="muted small">${esc(fmtDay(f.day.day_date))} · ${esc(f.t.dep_time||'')}${f.t.arr_time?'–'+esc(f.t.arr_time):''}</span></span></button>`).join('')}</div>` : ''}`;
+    ${flights.length && state.admin ? `<div class="box"><h4>🧪 Simular un vuelo <span class="simtag">SOLO ADMIN</span></h4><p class="muted small" style="margin:0 0 8px">Mira cómo se verá esta pantalla durante cada vuelo.</p>${flights.map((f,i)=>`<button class="stop" data-sim="${i}"><span style="font-size:18px">✈️</span><span><b>${esc(f.no||'')} ${esc(f.from.code)} → ${esc(f.to.code)}</b><br><span class="muted small">${esc(fmtDay(f.day.day_date))} · ${esc(f.t.dep_time||'')}${f.t.arr_time?'–'+esc(f.t.arr_time):''}</span></span></button>`).join('')}</div>` : ''}`;
   sh.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => { try{ stopGps(); liveSheet({ sim: flights[+b.dataset.sim] }); }catch(e){ logClientError(e.message, e.stack, 'sim-click'); toast('Error: ' + e.message); } });
   const L = await loadLeaflet().catch(()=>null); if(!L) return;
   const map = L.map(sh.querySelector('#lv_map'));
