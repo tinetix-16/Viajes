@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Viajes">
+<meta name="theme-color" content="#f6f5f2">
+<title>Mis viajes</title>
+<style>
+  :root{
+    --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --line:#e6e4df;
+    --accent:#0f6e6e; --accent-soft:#e3f1f0;
+    --ok:#1f7a3f; --ok-bg:#e4f4e9;
+    --warn:#a35b00; --warn-bg:#fdf0dc;
+    --na:#6e6e73; --na-bg:#efeeea;
+    --danger:#b3261e;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+  header.top{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+  header.top h1{font-size:26px;margin:0;flex:1;letter-spacing:-.02em}
+  .iconbtn{border:none;background:var(--card);border:1px solid var(--line);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+  .back{border:none;background:none;color:var(--accent);font-weight:600;padding:6px 0;font-size:16px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .hidden{display:none!important}
+
+  /* Auth */
+  .auth{max-width:380px;margin:12vh auto 0;padding:0 20px}
+  .auth h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}
+  .auth p{margin:0 0 24px;color:var(--muted)}
+  .field{display:block;margin-bottom:12px}
+  .field span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  .field input,.field textarea,.field select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+  .field textarea{min-height:76px;resize:vertical}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--accent);color:#fff}
+  .btn.block{width:100%}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:#fff;color:var(--danger);border:1px solid #efc9c6}
+  .link{background:none;border:none;color:var(--accent);font-weight:600;padding:8px 0}
+  .msg{min-height:20px;font-size:14px;margin:8px 0;color:var(--danger)}
+  .msg.ok{color:var(--ok)}
+
+  /* Trips list */
+  .tripcard{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+  .tripcard h2{margin:0 0 2px;font-size:19px}
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .bar label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+  .bar .track{height:6px;border-radius:3px;background:var(--na-bg);overflow:hidden;margin-top:4px}
+  .bar .fill{height:100%;background:var(--ok)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+  /* Trip view */
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 13px;font-size:14px}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+  .day.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .dayhead{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 8px}
+  .daynum{min-width:46px;text-align:center;border-radius:10px;background:var(--bg);padding:6px 4px}
+  .daynum b{display:block;font-size:18px;line-height:1.1}
+  .daynum span{font-size:11px;color:var(--muted);text-transform:uppercase}
+  .daytitle{flex:1;min-width:0}
+  .daytitle h3{margin:0;font-size:17px}
+  .daytitle p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+  .daytitle .acts{color:var(--ink);opacity:.85}
+  .edit{border:none;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:4px 0}
+  .rows{border-top:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+  .row:first-child{border-top:none}
+  .row .ico{width:26px;text-align:center;font-size:17px}
+  .row .txt{flex:1;min-width:0;font-size:14px}
+  .row .txt .sub{font-size:12px;color:var(--muted)}
+  .pill{border:none;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .pill.reservado{background:var(--ok-bg);color:var(--ok)}
+  .pill.pendiente{background:var(--warn-bg);color:var(--warn)}
+  .pill.no_necesario{background:var(--na-bg);color:var(--na)}
+  .note{padding:0 14px 12px 72px;font-size:13px;color:var(--warn)}
+  .tripnotes{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;color:var(--muted)}
+
+  .fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);border:none;border-radius:28px;padding:14px 20px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(15,110,110,.35)}
+
+  /* Sheet */
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+  .sheet h2{margin:4px 0 14px;font-size:20px}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:var(--bg);padding:6px 0 8px;z-index:1}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+  .seg button{flex:1;border:none;background:none;border-radius:9px;padding:8px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+  .seg button.on.reservado{background:var(--ok-bg);color:var(--ok)}
+  .seg button.on.pendiente{background:var(--warn-bg);color:var(--warn)}
+  .seg button.on.no_necesario{background:var(--na-bg);color:var(--ink)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+  .box h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .tr{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
+  .tr .field input,.tr .field select{background:#fff}
+  .actions{display:flex;gap:10px;margin-top:6px}
+  .actions .btn{flex:1}
+  .member{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<section id="authView" class="auth hidden">
+  <h1>✈️ Mis viajes</h1>
+  <p id="authSub">Entra con tu cuenta</p>
+  <form id="authForm">
+    <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" required></label>
+    <label class="field"><span>Contraseña</span><input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div id="authMsg" class="msg"></div>
+    <button class="btn block" id="authBtn" type="submit">Entrar</button>
+  </form>
+  <button class="link" id="authToggle" type="button">¿No tienes cuenta? Crear una</button>
+</section>
+
+<!-- App -->
+<main id="appView" class="wrap hidden"></main>
+<div id="sheetRoot"></div>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://ckzpmfcavfwbevmkqtlj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_rhQKV0UXI3WXS2Fubb_cfg_LWrn2Yq7';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const $ = s => document.querySelector(s);
+const app = $('#appView');
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const STATUS = {
+  reservado:   { label:'Reservado',    short:'✓ Reservado' },
+  pendiente:   { label:'Pendiente',    short:'⏳ Pendiente' },
+  no_necesario:{ label:'No hace falta',short:'— No hace falta' },
+};
+const NEXT = { pendiente:'reservado', reservado:'no_necesario', no_necesario:'pendiente' };
+const KINDS = { vuelo:'✈️', tren:'🚄', bus:'🚌', metro:'🚇', ferry:'⛴️', taxi:'🚕', coche:'🚗', otro:'📍' };
+const KIND_LABEL = { vuelo:'Vuelo', tren:'Tren', bus:'Bus', metro:'Metro', ferry:'Ferry', taxi:'Taxi', coche:'Coche / conductor', otro:'Otro' };
+
+let session = null;
+let state = { trips: [], trip: null, days: [], transports: [], filter: 'todo' };
+
+/* ---------- utilidades ---------- */
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1800); }
+function parseDate(d){ if(!d) return null; const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd); }
+function fmtDay(d){ const x=parseDate(d); if(!x) return ''; return x.toLocaleDateString('es-ES',{weekday:'short', day:'numeric', month:'short'}); }
+function fmtRange(a,b){ const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); if(!x) return ''; return x.toLocaleDateString('es-ES',o)+(y?' – '+y.toLocaleDateString('es-ES',o):''); }
+function todayISO(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
+function err(e){ console.error(e); toast(e?.message || 'Error'); }
+
+/* ---------- autenticación ---------- */
+let signupMode = false;
+$('#authToggle').onclick = () => {
+  signupMode = !signupMode;
+  $('#authSub').textContent = signupMode ? 'Crea tu cuenta' : 'Entra con tu cuenta';
+  $('#authBtn').textContent = signupMode ? 'Crear cuenta' : 'Entrar';
+  $('#authToggle').textContent = signupMode ? '¿Ya tienes cuenta? Entrar' : '¿No tienes cuenta? Crear una';
+  $('#password').autocomplete = signupMode ? 'new-password' : 'current-password';
+  $('#authMsg').textContent = '';
+};
+$('#authForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const email = $('#email').value.trim(), password = $('#password').value;
+  const msg = $('#authMsg'); msg.className='msg'; msg.textContent='';
+  $('#authBtn').disabled = true;
+  try{
+    if(signupMode){
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if(error) throw error;
+      if(!data.session){ msg.className='msg ok'; msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.'; }
+    }else{
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+    }
+  }catch(e){ msg.textContent = e.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos' : e.message; }
+  finally{ $('#authBtn').disabled = false; }
+};
+
+sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
+const { data: { session: s0 } } = await sb.auth.getSession();
+session = s0; render();
+window.addEventListener('hashchange', render);
+
+async function render(){
+  if(!session){ $('#authView').classList.remove('hidden'); app.classList.add('hidden'); return; }
+  $('#authView').classList.add('hidden'); app.classList.remove('hidden');
+  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)/);
+  if(m) await showTrip(m[1]); else await showTrips();
+}
+
+/* ---------- lista de viajes ---------- */
+async function showTrips(){
+  app.innerHTML = `<header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header><div class="empty">Cargando…</div>`;
+  $('#logout').onclick = logout;
+  const [{ data: trips, error }, { data: days }, { data: trs }] = await Promise.all([
+    sb.from('trips').select('*').order('start_date', { ascending: true }),
+    sb.from('trip_days').select('trip_id,hotel_status'),
+    sb.from('trip_transports').select('trip_id,status'),
+  ]);
+  if(error) return err(error);
+  state.trips = trips;
+  const stats = id => {
+    const h = (days||[]).filter(d=>d.trip_id===id && d.hotel_status!=='no_necesario');
+    const t = (trs||[]).filter(d=>d.trip_id===id && d.status!=='no_necesario');
+    return { h: h.filter(x=>x.hotel_status==='reservado').length, ht:h.length, t: t.filter(x=>x.status==='reservado').length, tt:t.length };
+  };
+  const today = todayISO();
+  const card = t => {
+    const s = stats(t.id);
+    const now = t.start_date && t.end_date && today>=t.start_date && today<=t.end_date;
+    const soon = t.start_date && today < t.start_date ? daysBetween(today, t.start_date) : null;
+    const tag = now ? '<span class="badge">En curso</span>' : soon!=null ? `<span class="badge">Faltan ${soon} días</span>` : '';
+    const pct = (a,b)=> b? Math.round(a/b*100):0;
+    return `<button class="tripcard" data-id="${t.id}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>${esc(t.name)}</h2>${tag}</div>
+      <div class="muted small">${esc(fmtRange(t.start_date,t.end_date))}${t.destination?' · '+esc(t.destination):''}</div>
+      <div class="bars">
+        <div class="bar"><label><span>🏨 Hoteles</span><span>${s.h}/${s.ht}</span></label><div class="track"><div class="fill" style="width:${pct(s.h,s.ht)}%"></div></div></div>
+        <div class="bar"><label><span>🚆 Transportes</span><span>${s.t}/${s.tt}</span></label><div class="track"><div class="fill" style="width:${pct(s.t,s.tt)}%"></div></div></div>
+      </div></button>`;
+  };
+  const upcoming = trips.filter(t=>!t.end_date || t.end_date>=today);
+  const past = trips.filter(t=>t.end_date && t.end_date<today).reverse();
+  app.innerHTML = `
+    <header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header>
+    ${trips.length? '' : '<div class="empty">Aún no tienes viajes.<br>Crea el primero con el botón de abajo.</div>'}
+    ${upcoming.map(card).join('')}
+    ${past.length? '<h3 class="muted small" style="margin:20px 0 8px;text-transform:uppercase;letter-spacing:.05em">Viajes pasados</h3>'+past.map(card).join(''):''}
+    <button class="fab" id="newTrip">＋ Nuevo viaje</button>`;
+  $('#logout').onclick = logout;
+  $('#newTrip').onclick = () => tripSheet(null);
+  app.querySelectorAll('.tripcard').forEach(b => b.onclick = () => location.hash = '#/viaje/'+b.dataset.id);
+}
+async function logout(){ await sb.auth.signOut(); location.hash=''; }
+
+/* ---------- vista de un viaje ---------- */
+async function loadTrip(id){
+  const [{ data: trip, error }, { data: days }, { data: trs }] = await Promise.all([
+    sb.from('trips').select('*').eq('id', id).single(),
+    sb.from('trip_days').select('*').eq('trip_id', id).order('position').order('day_date'),
+    sb.from('trip_transports').select('*').eq('trip_id', id).order('position'),
+  ]);
+  if(error) throw error;
+  state.trip = trip; state.days = days||[]; state.transports = trs||[];
+}
+async function showTrip(id, keepScroll=false){
+  const y = window.scrollY;
+  if(!keepScroll) app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">Cargando…</div>`;
+  try{ await loadTrip(id); }catch(e){ app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
+  drawTrip();
+  if(keepScroll) window.scrollTo(0,y);
+  else { const t = document.querySelector('.day.today'); if(t) t.scrollIntoView({block:'start'}); }
+}
+function drawTrip(){
+  const { trip, days, transports, filter } = state;
+  const today = todayISO();
+  const hotels = days.filter(d=>d.hotel_status!=='no_necesario');
+  const trs = transports.filter(t=>t.status!=='no_necesario');
+  const hOk = hotels.filter(d=>d.hotel_status==='reservado').length;
+  const tOk = trs.filter(t=>t.status==='reservado').length;
+  const pend = hotels.filter(d=>d.hotel_status==='pendiente').length + trs.filter(t=>t.status==='pendiente').length;
+
+  const trByDay = {};
+  transports.forEach(t => (trByDay[t.day_id] ||= []).push(t));
+
+  const visible = days.filter(d => {
+    if(filter==='hotel') return d.hotel_status==='pendiente';
+    if(filter==='transporte') return (trByDay[d.id]||[]).some(t=>t.status==='pendiente');
+    if(filter==='pendiente') return d.hotel_status==='pendiente' || (trByDay[d.id]||[]).some(t=>t.status==='pendiente');
+    return true;
+  });
+
+  const dayHTML = (d) => {
+    const i = days.indexOf(d);
+    const isToday = d.day_date === today;
+    const list = trByDay[d.id] || [];
+    const x = parseDate(d.day_date);
+    const hotelRow = `<div class="row">
+        <div class="ico">🏨</div>
+        <div class="txt">${esc(d.hotel_name || 'Alojamiento')}${(d.hotel_ref||d.hotel_price!=null)?`<div class="sub">${d.hotel_ref?'Ref. '+esc(d.hotel_ref):''}${d.hotel_ref&&d.hotel_price!=null?' · ':''}${d.hotel_price!=null?esc(d.hotel_price)+' €':''}</div>`:''}</div>
+        <button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
+      </div>`;
+    const trRows = list.map(t => `<div class="row">
+        <div class="ico">${KINDS[t.kind]||'📍'}</div>
+        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${t.ref?`<div class="sub">Ref. ${esc(t.ref)}</div>`:''}</div>
+        <button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>
+      </div>`).join('');
+    return `<article class="day ${isToday?'today':''}" id="d-${d.id}">
+      <div class="dayhead">
+        <div class="daynum">${x?`<span>${x.toLocaleDateString('es-ES',{weekday:'short'})}</span><b>${x.getDate()}</b><span>${x.toLocaleDateString('es-ES',{month:'short'})}</span>`:`<b>${i+1}</b>`}</div>
+        <div class="daytitle">
+          <div class="muted small">Día ${i+1}${isToday?' · <b style="color:var(--accent)">HOY</b>':''}</div>
+          <h3>${esc(d.title || 'Sin título')}</h3>
+          ${d.activities?`<p class="acts">${esc(d.activities)}</p>`:''}
+        </div>
+        <button class="edit" data-edit="${d.id}">Editar</button>
+      </div>
+      ${d.notes?`<div class="note">📝 ${esc(d.notes)}</div>`:''}
+      <div class="rows">${hotelRow}${trRows}</div>
+    </article>`;
+  };
+
+  app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="back" onclick="location.hash=''">‹ Viajes</button>
+      <button class="edit" id="editTrip">Ajustes del viaje</button>
+    </div>
+    <header class="top" style="margin-bottom:4px"><h1>${esc(trip.name)}</h1></header>
+    <div class="muted small" style="margin-bottom:14px">${esc(fmtRange(trip.start_date,trip.end_date))} · ${days.length} días</div>
+    <div class="summary">
+      <div class="stat"><b>${hOk}/${hotels.length}</b><span>🏨 Hoteles reservados</span></div>
+      <div class="stat"><b>${tOk}/${trs.length}</b><span>🚆 Transportes reservados</span></div>
+      <div class="stat"><b style="color:${pend?'var(--warn)':'var(--ok)'}">${pend}</b><span>Pendientes</span></div>
+    </div>
+    ${trip.notes?`<div class="tripnotes">${esc(trip.notes)}</div>`:''}
+    <div class="tabs">
+      ${[['todo','Todos los días'],['pendiente','Con pendientes'],['hotel','Hotel pendiente'],['transporte','Transporte pendiente']]
+        .map(([k,l])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${l}</button>`).join('')}
+    </div>
+    ${visible.length? visible.map(dayHTML).join('') : '<div class="empty">Nada pendiente aquí 🎉</div>'}
+    <button class="fab" id="addDay">＋ Día</button>`;
+
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { state.filter=b.dataset.f; drawTrip(); });
+  app.querySelectorAll('[data-hotel]').forEach(b => b.onclick = () => cycleHotel(b.dataset.hotel));
+  app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d=>d.id===b.dataset.edit)));
+  $('#addDay').onclick = () => daySheet(null);
+  $('#editTrip').onclick = () => tripSheet(state.trip);
+}
+
+/* cambio rápido de estado tocando la etiqueta */
+async function cycleHotel(id){
+  const d = state.days.find(x=>x.id===id); const next = NEXT[d.hotel_status];
+  d.hotel_status = next; drawTripKeep();
+  const { error } = await sb.from('trip_days').update({ hotel_status: next }).eq('id', id);
+  if(error){ err(error); showTrip(state.trip.id, true); } else toast('Hotel: '+STATUS[next].label);
+}
+async function cycleTransport(id){
+  const t = state.transports.find(x=>x.id===id); const next = NEXT[t.status];
+  t.status = next; drawTripKeep();
+  const { error } = await sb.from('trip_transports').update({ status: next }).eq('id', id);
+  if(error){ err(error); showTrip(state.trip.id, true); } else toast('Transporte: '+STATUS[next].label);
+}
+function drawTripKeep(){ const y=window.scrollY; drawTrip(); window.scrollTo(0,y); }
+
+/* ---------- hojas (formularios) ---------- */
+function openSheet(html){
+  const root = $('#sheetRoot');
+  root.innerHTML = `<div class="backdrop"><div class="sheet">${html}</div></div>`;
+  document.body.style.overflow='hidden';
+  root.querySelector('.backdrop').addEventListener('click', e => { if(e.target.classList.contains('backdrop')) closeSheet(); });
+  root.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
+  return root.querySelector('.sheet');
+}
+function closeSheet(){ $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; }
+const seg = (name, val) => `<div class="seg" data-seg="${name}">${Object.keys(STATUS).map(k=>`<button type="button" class="${k} ${val===k?'on':''}" data-v="${k}">${STATUS[k].label}</button>`).join('')}</div>`;
+function wireSegs(root){
+  root.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => {
+    s.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); s.dataset.val = b.dataset.v;
+  }));
+  root.querySelectorAll('.seg').forEach(s => { const on=s.querySelector('.on'); s.dataset.val = on?on.dataset.v:'pendiente'; });
+}
+const numOrNull = v => v===''||v==null ? null : Number(String(v).replace(',','.'));
+
+/* --- editar / crear día --- */
+function trBlock(t={}){
+  return `<div class="tr" data-trid="${t.id||''}">
+    <div class="grid2">
+      <label class="field"><span>Tipo</span><select data-k="kind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${t.kind===k?'selected':''}>${KINDS[k]} ${KIND_LABEL[k]}</option>`).join('')}</select></label>
+      <label class="field"><span>Hora</span><input data-k="dep_time" value="${esc(t.dep_time)}" placeholder="08:30"></label>
+    </div>
+    <label class="field"><span>Trayecto / descripción</span><input data-k="description" value="${esc(t.description)}" placeholder="Tren Taipéi → Taichung"></label>
+    <div class="grid2">
+      <label class="field"><span>Localizador / ref.</span><input data-k="ref" value="${esc(t.ref)}"></label>
+      <label class="field"><span>Precio</span><input data-k="price" inputmode="decimal" value="${t.price??''}"></label>
+    </div>
+    ${seg('tr', t.status||'pendiente')}
+    <button type="button" class="link" style="color:var(--danger)" data-rm>Quitar este transporte</button>
+  </div>`;
+}
+function daySheet(d){
+  const isNew = !d;
+  const lastDate = state.days.length ? state.days[state.days.length-1].day_date : state.trip.start_date;
+  d = d || { day_date: lastDate ? (state.days.length? addDays(lastDate,1) : lastDate) : todayISO(), hotel_status:'pendiente' };
+  const trs = isNew ? [] : state.transports.filter(t=>t.day_id===d.id);
+  const sh = openSheet(`
+    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
+    <div class="box">
+      <div class="grid2">
+        <label class="field"><span>Fecha</span><input type="date" id="f_date" value="${esc(d.day_date)}"></label>
+        <label class="field"><span>Destino / título</span><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label>
+      </div>
+      <label class="field"><span>Actividades y ruta</span><textarea id="f_acts">${esc(d.activities)}</textarea></label>
+      <label class="field"><span>Notas</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></label>
+    </div>
+    <div class="box">
+      <h4>🏨 Hotel</h4>
+      ${seg('hotel', d.hotel_status)}
+      <label class="field"><span>Nombre del alojamiento</span><input id="f_hname" value="${esc(d.hotel_name)}"></label>
+      <div class="grid2">
+        <label class="field"><span>Nº de reserva</span><input id="f_href" value="${esc(d.hotel_ref)}"></label>
+        <label class="field"><span>Precio (€)</span><input id="f_hprice" inputmode="decimal" value="${d.hotel_price??''}"></label>
+      </div>
+      <label class="field"><span>Enlace (Booking, mapa…)</span><input id="f_hlink" type="url" value="${esc(d.hotel_link)}"></label>
+      ${d.hotel_link?`<a class="link" href="${esc(d.hotel_link)}" target="_blank" rel="noopener">Abrir enlace ↗</a>`:''}
+    </div>
+    <div class="box">
+      <h4>🚆 Transportes <button type="button" class="link" id="addTr">＋ Añadir</button></h4>
+      <div id="trList">${trs.map(trBlock).join('')}</div>
+    </div>
+    ${isNew?'':'<button class="btn danger block" id="delDay">Eliminar este día</button>'}
+  `);
+  const removed = [];
+  const wireTr = el => { wireSegs(el); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
+  wireSegs(sh.querySelector('.box:nth-of-type(2)'));
+  sh.querySelectorAll('.tr').forEach(wireTr);
+  sh.querySelector('#addTr').onclick = () => {
+    const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
+    sh.querySelector('#trList').appendChild(el); wireTr(el); el.querySelector('[data-k="description"]').focus();
+  };
+  if(!isNew) sh.querySelector('#delDay').onclick = async () => {
+    if(!confirm('¿Eliminar este día y sus transportes?')) return;
+    const { error } = await sb.from('trip_days').delete().eq('id', d.id);
+    if(error) return err(error);
+    closeSheet(); toast('Día eliminado'); showTrip(state.trip.id, true);
+  };
+  sh.querySelector('#save').onclick = async () => {
+    const btn = sh.querySelector('#save'); btn.disabled = true;
+    try{
+      const row = {
+        trip_id: state.trip.id,
+        day_date: sh.querySelector('#f_date').value || null,
+        title: sh.querySelector('#f_title').value.trim() || null,
+        activities: sh.querySelector('#f_acts').value.trim() || null,
+        notes: sh.querySelector('#f_notes').value.trim() || null,
+        hotel_status: sh.querySelector('[data-seg="hotel"]').dataset.val,
+        hotel_name: sh.querySelector('#f_hname').value.trim() || null,
+        hotel_ref: sh.querySelector('#f_href').value.trim() || null,
+        hotel_price: numOrNull(sh.querySelector('#f_hprice').value),
+        hotel_link: sh.querySelector('#f_hlink').value.trim() || null,
+      };
+      let dayId = d.id;
+      if(isNew){
+        row.position = (state.days.reduce((m,x)=>Math.max(m,x.position||0),0)) + 1;
+        const { data, error } = await sb.from('trip_days').insert(row).select().single();
+        if(error) throw error; dayId = data.id;
+      }else{
+        const { error } = await sb.from('trip_days').update(row).eq('id', d.id);
+        if(error) throw error;
+      }
+      if(removed.length){ const { error } = await sb.from('trip_transports').delete().in('id', removed); if(error) throw error; }
+      const blocks = [...sh.querySelectorAll('.tr')];
+      for(let i=0;i<blocks.length;i++){
+        const el = blocks[i]; const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
+        const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
+          description: g('description')||null, ref: g('ref')||null, price: numOrNull(g('price')), status: el.querySelector('.seg').dataset.val };
+        const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
+        const { error } = await q; if(error) throw error;
+      }
+      closeSheet(); toast('Guardado'); showTrip(state.trip.id, !isNew);
+    }catch(e){ err(e); btn.disabled=false; }
+  };
+}
+
+/* --- crear / editar viaje --- */
+async function tripSheet(t){
+  const isNew = !t; t = t || {};
+  const isOwner = isNew || t.owner_id === session.user.id;
+  const sh = openSheet(`
+    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo viaje':'Ajustes del viaje'}</b><button class="link" id="save">Guardar</button></div>
+    <div class="box">
+      <label class="field"><span>Nombre</span><input id="t_name" value="${esc(t.name)}" placeholder="Japón 2027"></label>
+      <label class="field"><span>Destino</span><input id="t_dest" value="${esc(t.destination)}"></label>
+      <div class="grid2">
+        <label class="field"><span>Desde</span><input type="date" id="t_start" value="${esc(t.start_date)}"></label>
+        <label class="field"><span>Hasta</span><input type="date" id="t_end" value="${esc(t.end_date)}"></label>
+      </div>
+      <label class="field"><span>Notas generales</span><textarea id="t_notes">${esc(t.notes)}</textarea></label>
+      ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
+    </div>
+    ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
+      ${isOwner?`<div style="display:flex;gap:8px;margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="m_add" type="button">Añadir</button></div>
+      <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
+      ${isOwner?'<button class="btn danger block" id="delTrip">Eliminar viaje</button>':''}`}
+  `);
+  if(!isNew){
+    const loadMembers = async () => {
+      const { data, error } = await sb.rpc('trip_member_list', { tid: t.id });
+      if(error) return sh.querySelector('#members').textContent = error.message;
+      sh.querySelector('#members').innerHTML = data.map(m=>`<div class="member"><span>${esc(m.email)}</span><span class="muted">${m.is_owner?'Propietario':m.pending?'Invitado (sin cuenta aún)':'Puede editar'}</span></div>`).join('');
+    };
+    loadMembers();
+    if(isOwner){
+      sh.querySelector('#m_add').onclick = async () => {
+        const email = sh.querySelector('#m_email').value.trim(); if(!email) return;
+        const { data: res, error } = await sb.rpc('add_trip_member', { tid: t.id, member_email: email });
+        if(error) return toast(error.message);
+        sh.querySelector('#m_email').value=''; toast(res==='invitado'?'Invitación guardada':'Viaje compartido'); loadMembers();
+      };
+      sh.querySelector('#delTrip').onclick = async () => {
+        if(!confirm(`¿Eliminar "${t.name}" con todos sus días? No se puede deshacer.`)) return;
+        const { error } = await sb.from('trips').delete().eq('id', t.id);
+        if(error) return err(error);
+        closeSheet(); location.hash=''; toast('Viaje eliminado');
+      };
+    }
+  }
+  sh.querySelector('#save').onclick = async () => {
+    const row = {
+      name: sh.querySelector('#t_name').value.trim(),
+      destination: sh.querySelector('#t_dest').value.trim() || null,
+      start_date: sh.querySelector('#t_start').value || null,
+      end_date: sh.querySelector('#t_end').value || null,
+      notes: sh.querySelector('#t_notes').value.trim() || null,
+    };
+    if(!row.name) return toast('Ponle un nombre al viaje');
+    if(row.start_date && row.end_date && row.end_date < row.start_date) return toast('La fecha final es anterior a la inicial');
+    const btn = sh.querySelector('#save'); btn.disabled = true;
+    try{
+      if(isNew){
+        const { data, error } = await sb.from('trips').insert(row).select().single();
+        if(error) throw error;
+        if(row.start_date && row.end_date){
+          const n = daysBetween(row.start_date, row.end_date) + 1;
+          const days = Array.from({length: Math.min(n, 120)}, (_,i)=>({ trip_id: data.id, position: i+1, day_date: addDays(row.start_date,i) }));
+          const { error: e2 } = await sb.from('trip_days').insert(days); if(e2) throw e2;
+        }
+        closeSheet(); location.hash = '#/viaje/'+data.id;
+      }else{
+        const { error } = await sb.from('trips').update(row).eq('id', t.id);
+        if(error) throw error;
+        closeSheet(); toast('Guardado'); showTrip(t.id, true);
+      }
+    }catch(e){ err(e); btn.disabled=false; }
+  };
+}
+</script>
+</body>
+</html>
