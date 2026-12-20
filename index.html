@@ -123,12 +123,13 @@
   <p id="authSub">Entra con tu cuenta</p>
   <form id="authForm">
     <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" required></label>
-    <label class="field"><span>Contraseña</span><input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
-    <label class="field hidden" id="codeField"><span>Código de invitación</span><input id="invite" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. 5K2BHD9V" style="text-transform:uppercase;letter-spacing:.1em"></label>
+    <label class="field"><span id="pwLabel">Contraseña</span><input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label class="field hidden" id="codeField"><span id="codeLabel">Código de invitación</span><input id="invite" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. 5K2BHD9V" style="text-transform:uppercase;letter-spacing:.1em"></label>
     <div id="authMsg" class="msg"></div>
     <button class="btn block" id="authBtn" type="submit">Entrar</button>
   </form>
-  <button class="link" id="authToggle" type="button">¿No tienes cuenta? Crear una</button>
+  <button class="link" id="authToggle" type="button">¿No tienes cuenta? Crear una</button><br>
+  <button class="link" id="forgotBtn" type="button" style="color:var(--muted);font-weight:500">¿Has olvidado la contraseña?</button>
 </section>
 
 <!-- App -->
@@ -170,24 +171,35 @@ function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/8640000
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
 
 /* ---------- autenticación ---------- */
-let signupMode = false;
-$('#authToggle').onclick = () => {
-  signupMode = !signupMode;
-  $('#authSub').textContent = signupMode ? 'Crea tu cuenta' : 'Entra con tu cuenta';
-  $('#authBtn').textContent = signupMode ? 'Crear cuenta' : 'Entrar';
-  $('#authToggle').textContent = signupMode ? '¿Ya tienes cuenta? Entrar' : '¿No tienes cuenta? Crear una';
-  $('#password').autocomplete = signupMode ? 'new-password' : 'current-password';
-  $('#codeField').classList.toggle('hidden', !signupMode);
-  $('#invite').required = signupMode;
+let authMode = 'login'; // login | signup | reset
+function setAuthMode(m){
+  authMode = m;
+  const cfg = {
+    login:  { sub:'Entra con tu cuenta', btn:'Entrar', toggle:'¿No tienes cuenta? Crear una', pw:'Contraseña', code:null },
+    signup: { sub:'Crea tu cuenta', btn:'Crear cuenta', toggle:'¿Ya tienes cuenta? Entrar', pw:'Contraseña', code:'Código de invitación' },
+    reset:  { sub:'Pon el código de recuperación que te ha dado el administrador y elige una contraseña nueva', btn:'Cambiar contraseña', toggle:'Volver a entrar', pw:'Contraseña nueva', code:'Código de recuperación' },
+  }[m];
+  $('#authSub').textContent = cfg.sub;
+  $('#authBtn').textContent = cfg.btn;
+  $('#authToggle').textContent = cfg.toggle;
+  $('#pwLabel').textContent = cfg.pw;
+  $('#password').autocomplete = m==='login' ? 'current-password' : 'new-password';
+  $('#codeField').classList.toggle('hidden', !cfg.code);
+  if(cfg.code) $('#codeLabel').textContent = cfg.code;
+  $('#invite').required = !!cfg.code;
+  $('#invite').value = '';
+  $('#forgotBtn').classList.toggle('hidden', m!=='login');
   $('#authMsg').textContent = '';
-};
+}
+$('#authToggle').onclick = () => setAuthMode(authMode==='login' ? 'signup' : 'login');
+$('#forgotBtn').onclick = () => setAuthMode('reset');
 $('#authForm').onsubmit = async (ev) => {
   ev.preventDefault();
   const email = $('#email').value.trim(), password = $('#password').value;
   const msg = $('#authMsg'); msg.className='msg'; msg.textContent='';
   $('#authBtn').disabled = true;
   try{
-    if(signupMode){
+    if(authMode==='signup'){
       const code = $('#invite').value.trim().toUpperCase();
       const { data: ok, error: e1 } = await sb.rpc('check_invite', { c: code });
       if(e1) throw e1;
@@ -195,6 +207,13 @@ $('#authForm').onsubmit = async (ev) => {
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { invite_code: code } } });
       if(error) throw new Error(/database error/i.test(error.message) ? 'Código de invitación no válido o ya usado' : error.message);
       if(!data.session){ msg.className='msg ok'; msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.'; }
+    }else if(authMode==='reset'){
+      const code = $('#invite').value.trim().toUpperCase();
+      const { data: res, error } = await sb.rpc('reset_password_with_code', { member_email: email, reset_code: code, new_password: password });
+      if(error) throw error;
+      if(res !== 'ok') throw new Error('El código no es correcto');
+      const { error: e2 } = await sb.auth.signInWithPassword({ email, password });
+      if(e2){ setAuthMode('login'); $('#authMsg').className='msg ok'; $('#authMsg').textContent='Contraseña cambiada. Ya puedes entrar.'; }
     }else{
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if(error) throw error;
@@ -494,14 +513,35 @@ function daySheet(d){
 /* --- códigos de invitación (solo administrador) --- */
 async function invitesSheet(){
   const sh = openSheet(`
-    <div class="sheethead"><span></span><b>Invitaciones</b><button class="link" data-close>Cerrar</button></div>
+    <div class="sheethead"><span></span><b>Invitaciones y accesos</b><button class="link" data-close>Cerrar</button></div>
     <div class="box">
       <h4>Nuevo código</h4>
       <p class="muted small" style="margin:0 0 10px">Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.</p>
       <div style="display:flex;gap:8px"><input id="i_note" placeholder="Para quién (opcional)" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="i_new" type="button">Generar</button></div>
       <div id="i_result"></div>
     </div>
-    <div class="box"><h4>Códigos</h4><div id="i_list" class="small muted">Cargando…</div></div>`);
+    <div class="box"><h4>Códigos</h4><div id="i_list" class="small muted">Cargando…</div></div>
+    <div class="box">
+      <h4>🔑 Recuperar contraseña</h4>
+      <p class="muted small" style="margin:0 0 10px">Genera un código para que alguien que ha olvidado su contraseña ponga una nueva. Vale 24 horas y una sola vez.</p>
+      <div style="display:flex;gap:8px"><input id="r_email" type="email" placeholder="email de la cuenta" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="r_new" type="button">Generar</button></div>
+      <div id="r_result"></div>
+    </div>`);
+  sh.querySelector('#r_new').onclick = async () => {
+    const email = sh.querySelector('#r_email').value.trim(); if(!email) return toast('Escribe el email');
+    const { data: code, error } = await sb.rpc('create_reset_code', { member_email: email });
+    if(error) return toast(error.message);
+    const url = location.origin + location.pathname;
+    const text = `Para recuperar tu contraseña de la web de viajes: entra en ${url}, pulsa "¿Has olvidado la contraseña?" y usa este código: ${code} (vale 24 horas)`;
+    sh.querySelector('#r_result').innerHTML = `<div style="margin-top:12px;text-align:center">
+      <div class="muted small">${esc(email)}</div>
+      <div style="font-size:28px;font-weight:800;letter-spacing:.15em">${esc(code)}</div>
+      <button class="btn block" id="r_share" type="button" style="margin-top:10px">Enviar código</button></div>`;
+    sh.querySelector('#r_share').onclick = async () => {
+      if(navigator.share){ try{ await navigator.share({ text }); }catch(_){} }
+      else { await navigator.clipboard.writeText(text); toast('Copiado'); }
+    };
+  };
   const load = async () => {
     const { data, error } = await sb.from('invite_codes').select('*').order('created_at', { ascending:false });
     if(error) return sh.querySelector('#i_list').textContent = error.message;
