@@ -124,6 +124,7 @@
   <form id="authForm">
     <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" required></label>
     <label class="field"><span id="pwLabel">Contraseña</span><input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label class="field hidden" id="nameField"><span>Tu nombre</span><input id="uname" autocomplete="given-name" placeholder="Así aparecerás en las reservas"></label>
     <label class="field hidden" id="codeField"><span id="codeLabel">Código de invitación</span><input id="invite" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. 5K2BHD9V" style="text-transform:uppercase;letter-spacing:.1em"></label>
     <div id="authMsg" class="msg"></div>
     <button class="btn block" id="authBtn" type="submit">Entrar</button>
@@ -170,6 +171,132 @@ function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); retur
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
 
+/* Lee un enlace de hotel y saca plataforma, nombre y fechas */
+const PLATFORMS = [
+  [/(^|\.)booking\.com$/, 'Booking'],
+  [/(^|\.)agoda\.(com|net)$/, 'Agoda'],
+  [/(^|\.)airbnb\.[a-z.]+$/, 'Airbnb'],
+  [/(^|\.)hotels\.com$/, 'Hotels.com'],
+  [/(^|\.)expedia\.[a-z.]+$/, 'Expedia'],
+  [/(^|\.)(trip|ctrip)\.com$/, 'Trip.com'],
+  [/(^|\.)kayak\.[a-z.]+$/, 'Kayak'],
+  [/(^|\.)trivago\.[a-z.]+$/, 'Trivago'],
+  [/(^|\.)hostelworld\.com$/, 'Hostelworld'],
+  [/(^|\.)tripadvisor\.[a-z.]+$/, 'Tripadvisor'],
+  [/(^|\.)google\.[a-z.]+$/, 'Google'],
+  [/(^|\.)marriott\.com$/, 'Marriott'],
+  [/(^|\.)hilton\.com$/, 'Hilton'],
+  [/(^|\.)ihg\.com$/, 'IHG'],
+  [/(^|\.)all\.accor\.com$|(^|\.)accor\.com$/, 'Accor'],
+  [/(^|\.)hyatt\.com$/, 'Hyatt'],
+];
+const SHORT_HOSTS = /(^|\.)(booking\.com|agoda\.com|airbnb\.[a-z.]+|trip\.com|expedia\.[a-z.]+|hotels\.com|goo\.gl|maps\.app\.goo\.gl|bit\.ly|tinyurl\.com|t\.co)$/;
+
+function titleCase(s){
+  return s.split(' ').filter(Boolean).map(w => w.length<=2 && /^(de|la|el|of|by|and|y)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase()+w.slice(1)).join(' ');
+}
+function slugToName(slug){
+  if(!slug) return null;
+  slug = decodeURIComponent(slug).replace(/\.[a-z]{2}(-[a-z]{2})?\.html$/i,'').replace(/\.html?$/i,'').replace(/[-_+]+/g,' ').trim();
+  if(!slug || /^\d+$/.test(slug)) return null;
+  return titleCase(slug);
+}
+function normDate(v){
+  if(!v) return null;
+  v = decodeURIComponent(v).trim();
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); // MM/DD/YYYY (Expedia, Hotels.com)
+  if(m) return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return null;
+}
+function addDaysISO(iso,n){ const [y,mo,d]=iso.split('-').map(Number); const x=new Date(Date.UTC(y,mo-1,d+n)); return x.toISOString().slice(0,10); }
+
+function parseHotelLink(raw){
+  let u; try{ u = new URL(String(raw).trim()); }catch{ return null; }
+  const host = u.hostname.toLowerCase().replace(/^www\./,'');
+  const q = k => { for(const [kk,v] of u.searchParams) if(kk.toLowerCase()===k.toLowerCase()) return v; return null; };
+  const out = { url: u.toString(), platform: null, name: null, checkin: null, checkout: null, ref: null };
+  for(const [re,name] of PLATFORMS) if(re.test(host)){ out.platform = name; break; }
+  if(!out.platform) out.platform = host.split('.').slice(-2,-1)[0]?.replace(/^./,c=>c.toUpperCase()) || host;
+  const parts = u.pathname.split('/').filter(Boolean);
+
+  // fechas: nombres de parámetro habituales
+  out.checkin = normDate(q('checkin') || q('check_in') || q('checkIn') || q('chkin') || q('startDate') || q('arrival') || q('arrivalDate') || q('fromDate') || q('d1') || q('cin'));
+  out.checkout = normDate(q('checkout') || q('check_out') || q('checkOut') || q('chkout') || q('endDate') || q('departure') || q('departureDate') || q('toDate') || q('d2') || q('cout'));
+  if(!out.checkin && q('checkin_year')) out.checkin = normDate(`${q('checkin_year')}-${q('checkin_month')}-${q('checkin_monthday')}`);
+  if(!out.checkout && q('checkout_year')) out.checkout = normDate(`${q('checkout_year')}-${q('checkout_month')}-${q('checkout_monthday')}`);
+  const los = Number(q('los') || q('nights') || q('lengthOfStay') || 0);
+  if(out.checkin && !out.checkout && los>0) out.checkout = addDaysISO(out.checkin, los);
+
+  // nombre según la plataforma
+  if(out.platform==='Booking'){
+    const i = parts.indexOf('hotel'); if(i>=0) out.name = slugToName(parts[i+2]);
+    out.ref = q('confirmation') || q('booking_number') || q('bn') || null;
+  }else if(out.platform==='Agoda'){
+    const i = parts.indexOf('hotel'); if(i>0) out.name = slugToName(parts[i-1]);
+    out.ref = q('bookingId') || q('BookingId') || null;
+  }else if(out.platform==='Expedia'){
+    const m = u.pathname.match(/\/[^/]*?-Hotels-(.+?)\.h\d+\.Hotel-Information/i); if(m) out.name = slugToName(m[1]);
+  }else if(out.platform==='Hotels.com'){
+    const i = parts.findIndex(p=>/^ho\d+$/i.test(p)); if(i>=0 && parts[i+1]) out.name = slugToName(parts[i+1]);
+  }else if(out.platform==='Trip.com'){
+    const i = parts.findIndex(p=>/hotel-detail-\d+/.test(p)); if(i>=0 && parts[i+1]) out.name = slugToName(parts[i+1]);
+  }else if(out.platform==='Tripadvisor'){
+    const m = u.pathname.match(/Hotel_Review-g\d+-d\d+-Reviews-(.+?)-[^-]+\.html/); if(m) out.name = slugToName(m[1]);
+  }else if(out.platform==='Hostelworld'){
+    const i = parts.findIndex(p=>p==='hostels' || p==='pwa'); const last = parts.filter(p=>!/^\d+$/.test(p)).pop(); if(i>=0) out.name = slugToName(last);
+  }else if(out.platform==='Google'){
+    const m = u.pathname.match(/\/(?:maps\/place|travel\/hotels\/[^/]+\/entity)\/([^/]+)/); if(m && !/^[A-Za-z0-9_-]{20,}$/.test(m[1])) out.name = slugToName(m[1]);
+  }
+  out.isShort = !out.name && !out.checkin && (SHORT_HOSTS.test(host) || parts.length<=2);
+  return out;
+}
+
+/* limpia el título de una página: "Hotel X, Taipéi – precios actualizados 2027" → "Hotel X" */
+function cleanTitle(t, platform){
+  if(!t) return null;
+  t = t.replace(/\s*[|–—·•]\s*(booking\.com|agoda|airbnb|expedia|hotels\.com|trip\.com|tripadvisor).*$/i,'')
+       .replace(/\s*[-|–—]\s*(Booking\.com|Agoda|Airbnb|Expedia|Hotels\.com|Trip\.com|Tripadvisor)\s*$/i,'')
+       .replace(/\s*\((?:updated|actualizado|precios|prices).*?\)\s*$/i,'')
+       .replace(/\s*[–—|]\s*(?:updated|actualizado|precios|prices|ofertas|deals|reserva|book).*$/i,'');
+  if(platform==='Booking' || platform==='Agoda' || platform==='Expedia' || platform==='Hotels.com' || platform==='Trip.com') t = t.split(/,\s/)[0];
+  if(platform==='Airbnb') t = t.replace(/\s*-\s*(?:Apartamentos|Casas|Lofts|Rentals|Houses|Apartments|Condos|Pisos|Habitaciones)[^-]*$/i,'');
+  t = t.trim();
+  return t.length>1 && t.length<120 ? t : null;
+}
+
+
+async function readHotelLink(url){
+  let p = parseHotelLink(url);
+  if(!p) throw new Error('Eso no parece un enlace');
+  const needServer = p.isShort || !p.name || ['Airbnb','Hotels.com','Google','Tripadvisor'].includes(p.platform) || !['Booking','Agoda','Expedia','Trip.com'].includes(p.platform);
+  if(needServer){
+    try{
+      const { data, error } = await sb.functions.invoke('resolve-link', { body: { url: p.url } });
+      if(!error && data && !data.error){
+        if(data.finalUrl && data.finalUrl !== p.url){
+          const q = parseHotelLink(data.finalUrl);
+          if(q){ p = { ...q, name: q.name || p.name, checkin: q.checkin || p.checkin, checkout: q.checkout || p.checkout, ref: q.ref || p.ref }; }
+        }
+        const t = data.ldName || cleanTitle(data.ogTitle || data.title, p.platform);
+        if(t && (!p.name || ['Airbnb','Hotels.com','Google','Tripadvisor'].includes(p.platform) || !['Booking','Agoda','Expedia','Trip.com'].includes(p.platform))) p.name = t;
+      }
+    }catch(_){ /* si el servidor no responde nos quedamos con lo que dice el enlace */ }
+  }
+  return p;
+}
+function nightsOf(a,b){ return a&&b ? daysBetween(a,b) : 0; }
+function daysInStay(checkin, checkout){ return state.days.filter(d => d.day_date && d.day_date >= checkin && d.day_date < checkout); }
+function stayText(p){
+  if(!p.checkin || !p.checkout) return 'El enlace no trae fechas: se guardará solo en este día.';
+  const n = nightsOf(p.checkin,p.checkout); const ds = daysInStay(p.checkin,p.checkout);
+  return `Entrada ${fmtDay(p.checkin)}, salida ${fmtDay(p.checkout)} · ${n} noche${n===1?'':'s'}` + (ds.length? ` · se aplicará a ${ds.length} día${ds.length===1?'':'s'} del viaje` : ' · ningún día del viaje coincide con esas fechas');
+}
+function peopleDatalist(){ return `<datalist id="peopleList">${state.names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`; }
+
 /* ---------- autenticación ---------- */
 let authMode = 'login'; // login | signup | reset
 function setAuthMode(m){
@@ -189,6 +316,8 @@ function setAuthMode(m){
   $('#invite').required = !!cfg.code;
   $('#invite').value = '';
   $('#forgotBtn').classList.toggle('hidden', m!=='login');
+  $('#nameField').classList.toggle('hidden', m!=='signup');
+  $('#uname').required = m==='signup';
   $('#authMsg').textContent = '';
 }
 $('#authToggle').onclick = () => setAuthMode(authMode==='login' ? 'signup' : 'login');
@@ -204,7 +333,7 @@ $('#authForm').onsubmit = async (ev) => {
       const { data: ok, error: e1 } = await sb.rpc('check_invite', { c: code });
       if(e1) throw e1;
       if(!ok) throw new Error('Código de invitación no válido o ya usado');
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { invite_code: code } } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { invite_code: code, name: $('#uname').value.trim() } } });
       if(error) throw new Error(/database error/i.test(error.message) ? 'Código de invitación no válido o ya usado' : error.message);
       if(!data.session){ msg.className='msg ok'; msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.'; }
     }else if(authMode==='reset'){
@@ -290,6 +419,11 @@ async function loadTrip(id){
   ]);
   if(error) throw error;
   state.trip = trip; state.days = days||[]; state.transports = trs||[];
+  const { data: members } = await sb.rpc('trip_member_list', { tid: id });
+  const nm = m => m.name || (m.email||'').split('@')[0];
+  const me = (members||[]).find(m => m.user_id === session.user.id);
+  state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
+  state.names = [...new Set([...(members||[]).filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)].filter(Boolean))];
 }
 async function showTrip(id, keepScroll=false){
   const y = window.scrollY;
@@ -325,12 +459,12 @@ function drawTrip(){
     const x = parseDate(d.day_date);
     const hotelRow = `<div class="row">
         <div class="ico">🏨</div>
-        <div class="txt">${esc(d.hotel_name || 'Alojamiento')}${(d.hotel_ref||d.hotel_price!=null)?`<div class="sub">${d.hotel_ref?'Ref. '+esc(d.hotel_ref):''}${d.hotel_ref&&d.hotel_price!=null?' · ':''}${d.hotel_price!=null?esc(d.hotel_price)+' €':''}</div>`:''}</div>
+        <div class="txt">${d.hotel_link?`<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || 'Alojamiento')} ↗</a>`:esc(d.hotel_name || 'Alojamiento')}${subLine([d.hotel_platform, d.hotel_ref&&'Ref. '+d.hotel_ref, d.hotel_price!=null&&d.hotel_price+' €', d.hotel_status==='reservado'&&d.hotel_booked_by&&'Reservó '+d.hotel_booked_by])}</div>
         <button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
       </div>`;
     const trRows = list.map(t => `<div class="row">
         <div class="ico">${KINDS[t.kind]||'📍'}</div>
-        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${t.ref?`<div class="sub">Ref. ${esc(t.ref)}</div>`:''}</div>
+        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${subLine([t.ref&&'Ref. '+t.ref, t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by])}</div>
         <button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>
       </div>`).join('');
     return `<article class="day ${isToday?'today':''}" id="d-${d.id}">
@@ -361,6 +495,7 @@ function drawTrip(){
       <div class="stat"><b style="color:${pend?'var(--warn)':'var(--ok)'}">${pend}</b><span>Pendientes</span></div>
     </div>
     ${trip.notes?`<div class="tripnotes">${esc(trip.notes)}</div>`:''}
+    <button class="btn ghost block" id="hotelLink" style="margin-bottom:12px">🔗 Añadir hotel desde un enlace</button>
     <div class="tabs">
       ${[['todo','Todos los días'],['pendiente','Con pendientes'],['hotel','Hotel pendiente'],['transporte','Transporte pendiente']]
         .map(([k,l])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${l}</button>`).join('')}
@@ -374,21 +509,25 @@ function drawTrip(){
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d=>d.id===b.dataset.edit)));
   $('#addDay').onclick = () => daySheet(null);
   $('#editTrip').onclick = () => tripSheet(state.trip);
+  $('#hotelLink').onclick = hotelLinkSheet;
 }
 
 /* cambio rápido de estado tocando la etiqueta */
 async function cycleHotel(id){
   const d = state.days.find(x=>x.id===id); const next = NEXT[d.hotel_status];
-  d.hotel_status = next; drawTripKeep();
-  const { error } = await sb.from('trip_days').update({ hotel_status: next }).eq('id', id);
+  const upd = { hotel_status: next }; if(next==='reservado' && !d.hotel_booked_by) upd.hotel_booked_by = state.myName;
+  Object.assign(d, upd); drawTripKeep();
+  const { error } = await sb.from('trip_days').update(upd).eq('id', id);
   if(error){ err(error); showTrip(state.trip.id, true); } else toast('Hotel: '+STATUS[next].label);
 }
 async function cycleTransport(id){
   const t = state.transports.find(x=>x.id===id); const next = NEXT[t.status];
-  t.status = next; drawTripKeep();
-  const { error } = await sb.from('trip_transports').update({ status: next }).eq('id', id);
+  const upd = { status: next }; if(next==='reservado' && !t.booked_by) upd.booked_by = state.myName;
+  Object.assign(t, upd); drawTripKeep();
+  const { error } = await sb.from('trip_transports').update(upd).eq('id', id);
   if(error){ err(error); showTrip(state.trip.id, true); } else toast('Transporte: '+STATUS[next].label);
 }
+function subLine(arr){ const a = arr.filter(Boolean); return a.length ? `<div class="sub">${a.map(esc).join(' · ')}</div>` : ''; }
 function drawTripKeep(){ const y=window.scrollY; drawTrip(); window.scrollTo(0,y); }
 
 /* ---------- hojas (formularios) ---------- */
@@ -423,6 +562,7 @@ function trBlock(t={}){
       <label class="field"><span>Precio</span><input data-k="price" inputmode="decimal" value="${t.price??''}"></label>
     </div>
     ${seg('tr', t.status||'pendiente')}
+    <label class="field"><span>Reservado por</span><input data-k="booked_by" list="peopleList" value="${esc(t.booked_by)}" placeholder="Quién lo reservó"></label>
     <button type="button" class="link" style="color:var(--danger)" data-rm>Quitar este transporte</button>
   </div>`;
 }
@@ -441,10 +581,16 @@ function daySheet(d){
       <label class="field"><span>Actividades y ruta</span><textarea id="f_acts">${esc(d.activities)}</textarea></label>
       <label class="field"><span>Notas</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></label>
     </div>
-    <div class="box">
+    <div class="box" id="hotelBox">
       <h4>🏨 Hotel</h4>
+      <div style="display:flex;gap:8px;margin-bottom:6px"><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff"><button class="btn" type="button" id="f_read">Leer</button></div>
+      <div id="f_readinfo" class="small muted" style="margin-bottom:10px"></div>
       ${seg('hotel', d.hotel_status)}
       <label class="field"><span>Nombre del alojamiento</span><input id="f_hname" value="${esc(d.hotel_name)}"></label>
+      <div class="grid2">
+        <label class="field"><span>Plataforma</span><input id="f_hplat" value="${esc(d.hotel_platform)}" placeholder="Booking, Agoda…"></label>
+        <label class="field"><span>Reservado por</span><input id="f_hby" list="peopleList" value="${esc(d.hotel_booked_by)}" placeholder="Quién lo reservó"></label>
+      </div>
       <div class="grid2">
         <label class="field"><span>Nº de reserva</span><input id="f_href" value="${esc(d.hotel_ref)}"></label>
         <label class="field"><span>Precio (€)</span><input id="f_hprice" inputmode="decimal" value="${d.hotel_price??''}"></label>
@@ -457,10 +603,27 @@ function daySheet(d){
       <div id="trList">${trs.map(trBlock).join('')}</div>
     </div>
     ${isNew?'':'<button class="btn danger block" id="delDay">Eliminar este día</button>'}
+    ${peopleDatalist()}
   `);
+  let stay = null;
+  sh.querySelector('#f_read').onclick = async () => {
+    const url = sh.querySelector('#f_paste').value.trim(); if(!url) return toast('Pega primero el enlace');
+    const info = sh.querySelector('#f_readinfo'); info.textContent = 'Leyendo el enlace…';
+    try{
+      const p = await readHotelLink(url);
+      if(p.name) sh.querySelector('#f_hname').value = p.name;
+      sh.querySelector('#f_hplat').value = p.platform || '';
+      sh.querySelector('#f_hlink').value = p.url;
+      if(p.ref) sh.querySelector('#f_href').value = p.ref;
+      stay = (p.checkin && p.checkout) ? p : null;
+      const others = stay ? daysInStay(p.checkin,p.checkout).filter(x=>x.id!==d.id) : [];
+      info.innerHTML = `<b style="color:var(--ink)">${esc(p.platform)}</b>${p.name?'':' · no he podido sacar el nombre, escríbelo tú'}<br>${esc(stayText(p))}` +
+        (others.length ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--ink)"><input type="checkbox" id="f_applyall" checked> Aplicar también a los otros ${others.length} día${others.length===1?'':'s'} de la estancia</label>` : '');
+    }catch(e){ info.textContent = e.message; }
+  };
   const removed = [];
   const wireTr = el => { wireSegs(el); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
-  wireSegs(sh.querySelector('.box:nth-of-type(2)'));
+  wireSegs(sh.querySelector('#hotelBox'));
   sh.querySelectorAll('.tr').forEach(wireTr);
   sh.querySelector('#addTr').onclick = () => {
     const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
@@ -486,7 +649,10 @@ function daySheet(d){
         hotel_ref: sh.querySelector('#f_href').value.trim() || null,
         hotel_price: numOrNull(sh.querySelector('#f_hprice').value),
         hotel_link: sh.querySelector('#f_hlink').value.trim() || null,
+        hotel_platform: sh.querySelector('#f_hplat').value.trim() || null,
+        hotel_booked_by: sh.querySelector('#f_hby').value.trim() || null,
       };
+      if(row.hotel_status==='reservado' && !row.hotel_booked_by) row.hotel_booked_by = state.myName;
       let dayId = d.id;
       if(isNew){
         row.position = (state.days.reduce((m,x)=>Math.max(m,x.position||0),0)) + 1;
@@ -496,16 +662,101 @@ function daySheet(d){
         const { error } = await sb.from('trip_days').update(row).eq('id', d.id);
         if(error) throw error;
       }
+      if(stay && sh.querySelector('#f_applyall')?.checked){
+        const ids = daysInStay(stay.checkin, stay.checkout).map(x=>x.id).filter(x=>x!==dayId);
+        if(ids.length){
+          const { error } = await sb.from('trip_days').update({ hotel_name: row.hotel_name, hotel_platform: row.hotel_platform, hotel_link: row.hotel_link,
+            hotel_ref: row.hotel_ref, hotel_status: row.hotel_status, hotel_booked_by: row.hotel_booked_by }).in('id', ids);
+          if(error) throw error;
+        }
+      }
       if(removed.length){ const { error } = await sb.from('trip_transports').delete().in('id', removed); if(error) throw error; }
       const blocks = [...sh.querySelectorAll('.tr')];
       for(let i=0;i<blocks.length;i++){
         const el = blocks[i]; const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
         const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
-          description: g('description')||null, ref: g('ref')||null, price: numOrNull(g('price')), status: el.querySelector('.seg').dataset.val };
+          description: g('description')||null, ref: g('ref')||null, price: numOrNull(g('price')), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null };
+        if(tr.status==='reservado' && !tr.booked_by) tr.booked_by = state.myName;
         const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
         const { error } = await q; if(error) throw error;
       }
       closeSheet(); toast('Guardado'); showTrip(state.trip.id, !isNew);
+    }catch(e){ err(e); btn.disabled=false; }
+  };
+}
+
+/* --- añadir hotel desde un enlace (rellena todas las noches) --- */
+function hotelLinkSheet(){
+  const sh = openSheet(`
+    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>Hotel desde enlace</b><button class="link" id="save" disabled>Guardar</button></div>
+    <div class="box">
+      <p class="muted small" style="margin:0 0 10px">Pega el enlace del hotel (Booking, Agoda, Airbnb, Expedia, Trip.com…). Si lleva fechas, se rellenan todas las noches de la estancia.</p>
+      <div style="display:flex;gap:8px"><input id="h_url" type="url" placeholder="https://…" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="h_read" type="button">Leer</button></div>
+      <div id="h_msg" class="small muted" style="margin-top:8px"></div>
+    </div>
+    <div id="h_form" class="hidden">
+      <div class="box" id="h_box">
+        <label class="field"><span>Nombre del alojamiento</span><input id="h_name"></label>
+        <div class="grid2">
+          <label class="field"><span>Plataforma</span><input id="h_plat"></label>
+          <label class="field"><span>Reservado por</span><input id="h_by" list="peopleList"></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Entrada</span><input type="date" id="h_in"></label>
+          <label class="field"><span>Salida</span><input type="date" id="h_out"></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Nº de reserva</span><input id="h_ref"></label>
+          <label class="field"><span>Precio total (€)</span><input id="h_price" inputmode="decimal"></label>
+        </div>
+        ${seg('h','reservado')}
+        <div id="h_days" class="small"></div>
+      </div>
+    </div>
+    ${peopleDatalist()}`);
+  wireSegs(sh.querySelector('#h_box'));
+  let link = null;
+  const refreshDays = () => {
+    const a = sh.querySelector('#h_in').value, b = sh.querySelector('#h_out').value;
+    const box = sh.querySelector('#h_days'); const save = sh.querySelector('#save');
+    if(!a || !b || b<=a){ box.innerHTML = '<span style="color:var(--warn)">Pon la fecha de entrada y de salida.</span>'; save.disabled = true; return; }
+    const ds = daysInStay(a,b);
+    if(!ds.length){ box.innerHTML = '<span style="color:var(--warn)">Ningún día del viaje cae entre esas fechas.</span>'; save.disabled = true; return; }
+    box.innerHTML = `<b>${nightsOf(a,b)} noche${nightsOf(a,b)===1?'':'s'}</b> · se guardará en:<br>` + ds.map(d=>`• ${esc(fmtDay(d.day_date))} — ${esc(d.title||'')}${d.hotel_name&&d.hotel_status==='reservado'?` <span style="color:var(--warn)">(sustituye a ${esc(d.hotel_name)})</span>`:''}`).join('<br>');
+    save.disabled = false;
+  };
+  sh.querySelector('#h_in').onchange = refreshDays; sh.querySelector('#h_out').onchange = refreshDays;
+  sh.querySelector('#h_read').onclick = async () => {
+    const url = sh.querySelector('#h_url').value.trim(); if(!url) return toast('Pega primero el enlace');
+    const msg = sh.querySelector('#h_msg'); msg.textContent = 'Leyendo el enlace…';
+    try{
+      const p = await readHotelLink(url); link = p.url;
+      sh.querySelector('#h_name').value = p.name || '';
+      sh.querySelector('#h_plat').value = p.platform || '';
+      sh.querySelector('#h_by').value = state.myName || '';
+      sh.querySelector('#h_in').value = p.checkin || '';
+      sh.querySelector('#h_out').value = p.checkout || '';
+      sh.querySelector('#h_ref').value = p.ref || '';
+      msg.innerHTML = `Detectado: <b style="color:var(--ink)">${esc(p.platform)}</b>` + (p.name?'':' · escribe tú el nombre') + (p.checkin?'':' · el enlace no trae fechas, ponlas tú');
+      sh.querySelector('#h_form').classList.remove('hidden');
+      refreshDays();
+    }catch(e){ msg.textContent = e.message; }
+  };
+  sh.querySelector('#save').onclick = async () => {
+    const a = sh.querySelector('#h_in').value, b = sh.querySelector('#h_out').value;
+    const ds = daysInStay(a,b); if(!ds.length) return;
+    const name = sh.querySelector('#h_name').value.trim(); if(!name) return toast('Ponle nombre al alojamiento');
+    const status = sh.querySelector('[data-seg="h"]').dataset.val;
+    const upd = { hotel_name: name, hotel_platform: sh.querySelector('#h_plat').value.trim()||null, hotel_link: link,
+      hotel_ref: sh.querySelector('#h_ref').value.trim()||null, hotel_status: status,
+      hotel_booked_by: sh.querySelector('#h_by').value.trim() || (status==='reservado' ? state.myName : null) };
+    const btn = sh.querySelector('#save'); btn.disabled = true;
+    try{
+      const ids = ds.map(d=>d.id);
+      let r;
+      if(ids.length>1){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null }).in('id', ids.slice(1)); if(r.error) throw r.error; }
+      r = await sb.from('trip_days').update({ ...upd, hotel_price: numOrNull(sh.querySelector('#h_price').value) }).eq('id', ids[0]); if(r.error) throw r.error;
+      closeSheet(); toast(`Hotel guardado en ${ids.length} noche${ids.length===1?'':'s'}`); showTrip(state.trip.id, true);
     }catch(e){ err(e); btn.disabled=false; }
   };
 }
