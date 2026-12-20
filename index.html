@@ -262,6 +262,7 @@ function parseHotelLink(raw){
 /* limpia el título de una página: "Hotel X, Taipéi – precios actualizados 2027" → "Hotel X" */
 function cleanTitle(t, platform){
   if(!t) return null;
+  if(/trip planner|^agoda(\.com)?$|^booking\.com$|^airbnb$|^expedia|^hotels\.com$|^trip\.com$|iniciar sesi|sign in|log ?in|just a moment|access denied|attention required|are you a robot|captcha|página no encontrada|page not found|^error/i.test(t.trim())) return null;
   t = t.replace(/\s*[|–—·•]\s*(booking\.com|agoda|airbnb|expedia|hotels\.com|trip\.com|tripadvisor).*$/i,'')
        .replace(/\s*[-|–—]\s*(Booking\.com|Agoda|Airbnb|Expedia|Hotels\.com|Trip\.com|Tripadvisor)\s*$/i,'')
        .replace(/\s*\((?:updated|actualizado|precios|prices).*?\)\s*$/i,'')
@@ -273,7 +274,22 @@ function cleanTitle(t, platform){
 }
 
 
-async function readHotelLink(url){
+function splitShared(text){
+  const m = String(text).match(/https?:\/\/[^\s"'<>]+/i);
+  if(!m) return { url: String(text).trim(), extra: '' };
+  const extra = String(text).replace(m[0],' ').replace(/\s+/g,' ')
+    .replace(/^(mira|echa un vistazo a|check out|look at|te comparto|comparto)\s+(este|esta|this)?\s*(hotel|alojamiento|property|alojamiento en agoda|on agoda|en booking\.com)?\s*[:\-–]?\s*/i,'')
+    .replace(/\s*(en|on)\s+(agoda|booking\.com|airbnb)\.?\s*$/i,'').replace(/[!:\-–\s]+$/,'').trim();
+  return { url: m[0].replace(/[).,;]+$/,''), extra: extra.length>2 && extra.length<100 ? extra : '' };
+}
+function linkHint(p){
+  const u = p.url || '';
+  if(/agoda\.[a-z]+\/trips\//i.test(u) || /agoda\.[a-z]+\/account\//i.test(u)) return 'Este enlace de Agoda es un "viaje compartido" y no incluye los datos del hotel. En Agoda abre la ficha del hotel (con tus fechas) y copia ese enlace.';
+  if(/booking\.com\/(mybooking|myreservations|confirmation)/i.test(u)) return 'Este enlace de Booking es de tu reserva y solo se ve con sesión iniciada. Abre la ficha del hotel en Booking y copia ese enlace.';
+  return 'No he podido sacar el nombre de este enlace; escríbelo tú.';
+}
+async function readHotelLink(raw){
+  const { url, extra } = splitShared(raw);
   let p = parseHotelLink(url);
   if(!p) throw new Error('Eso no parece un enlace');
   const needServer = p.isShort || !p.name || ['Airbnb','Hotels.com','Google','Tripadvisor'].includes(p.platform) || !['Booking','Agoda','Expedia','Trip.com'].includes(p.platform);
@@ -290,7 +306,14 @@ async function readHotelLink(url){
       }
     }catch(_){ /* si el servidor no responde nos quedamos con lo que dice el enlace */ }
   }
+  if(!p.name && extra) p.name = extra;
   return p;
+}
+function autoExtract(input, run){
+  let last = '';
+  const go = () => { const v = input.value.trim(); if(v && v!==last && /https?:\/\//i.test(v)){ last = v; run(); } };
+  input.addEventListener('paste', () => setTimeout(go, 50));
+  input.addEventListener('change', go);
 }
 function nightsOf(a,b){ return a&&b ? daysBetween(a,b) : 0; }
 function daysInStay(checkin, checkout){ return state.days.filter(d => d.day_date && d.day_date >= checkin && d.day_date < checkout); }
@@ -587,7 +610,7 @@ function daySheet(d){
     </div>
     <div class="box" id="hotelBox">
       <h4>🏨 Hotel ${isNew?'':'<button type="button" class="link" id="f_multi">Varias noches / enlace ›</button>'}</h4>
-      <div style="display:flex;gap:8px;margin-bottom:6px"><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff"><button class="btn" type="button" id="f_read">Leer</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:6px"><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff"><button class="btn" type="button" id="f_read" style="white-space:nowrap">Extraer datos</button></div>
       <div id="f_readinfo" class="small muted" style="margin-bottom:10px"></div>
       ${seg('hotel', d.hotel_status)}
       <label class="field"><span>Nombre del alojamiento</span><input id="f_hname" value="${esc(d.hotel_name)}"></label>
@@ -610,6 +633,7 @@ function daySheet(d){
     ${peopleDatalist()}
   `);
   let stay = null;
+  autoExtract(sh.querySelector('#f_paste'), () => sh.querySelector('#f_read').click());
   if(!isNew) sh.querySelector('#f_multi').onclick = () => { closeSheet(); hotelLinkSheet(d); };
   sh.querySelector('#f_read').onclick = async () => {
     const url = sh.querySelector('#f_paste').value.trim(); if(!url) return toast('Pega primero el enlace');
@@ -622,8 +646,9 @@ function daySheet(d){
       if(p.ref) sh.querySelector('#f_href').value = p.ref;
       stay = (p.checkin && p.checkout) ? p : null;
       const others = stay ? daysInStay(p.checkin,p.checkout).filter(x=>x.id!==d.id) : [];
-      info.innerHTML = `<b style="color:var(--ink)">${esc(p.platform)}</b>${p.name?'':' · no he podido sacar el nombre, escríbelo tú'}<br>${esc(stayText(p))}` +
-        (others.length ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--ink)"><input type="checkbox" id="f_applyall" checked> Aplicar también a los otros ${others.length} día${others.length===1?'':'s'} de la estancia</label>` : '');
+      sh.querySelector('#f_paste').value = p.url;
+      info.innerHTML = (p.name||p.checkin ? `✓ <b style="color:var(--ink)">${esc(p.platform)}</b>${p.name?' · '+esc(p.name):''}<br>${esc(stayText(p))}` : `<span style="color:var(--warn)">${esc(linkHint(p))}</span>`) +
+        (others.length ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--ink)"><input type="checkbox" id="f_applyall" checked> Aplicar también ${others.length===1?'al otro día':'a los otros '+others.length+' días'} de la estancia</label>` : '');
     }catch(e){ info.textContent = e.message; }
   };
   const removed = [];
@@ -696,8 +721,8 @@ function hotelLinkSheet(day){
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>Hotel · ${esc(fmtDay(start))}</b><button class="link" id="save">Guardar</button></div>
     <div class="box">
-      <div style="display:flex;gap:8px"><input id="h_url" type="url" placeholder="Pega el enlace (Booking, Agoda, Airbnb…)" value="${esc(day.hotel_link)}" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="h_read" type="button">Leer</button></div>
-      <div id="h_msg" class="small muted" style="margin-top:8px">El enlace es opcional: también puedes escribir los datos a mano.</div>
+      <div style="display:flex;gap:8px"><input id="h_url" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(day.hotel_link)}" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="h_read" type="button" style="white-space:nowrap">Extraer datos</button></div>
+      <div id="h_msg" class="small muted" style="margin-top:8px">Pega el enlace de la ficha del hotel y los datos se rellenan solos. También puedes escribirlos a mano.</div>
     </div>
     <div class="box" id="h_box">
       <label class="field"><span>Nombre del alojamiento</span><input id="h_name" value="${esc(day.hotel_status==='reservado' ? day.hotel_name : '')}" placeholder="${esc(day.hotel_name||'Nombre del hotel')}"></label>
@@ -757,9 +782,13 @@ function hotelLinkSheet(day){
         if(p.checkin === start){ setN(nights); }
         else { setN(nights); note = ` · el enlace es para el ${fmtDay(p.checkin)}, lo pongo desde este día con las mismas ${nights} noche${nights===1?'':'s'}`; }
       } else setN(n);
-      msg.innerHTML = `Detectado: <b style="color:var(--ink)">${esc(p.platform||'')}</b>${p.name?' · '+esc(p.name):' · escribe tú el nombre'}${esc(note)}`;
+      sh.querySelector('#h_url').value = p.url;
+      msg.innerHTML = p.name || p.checkin
+        ? `✓ <b style="color:var(--ink)">${esc(p.platform||'')}</b>${p.name?' · '+esc(p.name):''}${p.checkin?'':' · sin fechas en el enlace'}${esc(note)}`
+        : `<span style="color:var(--warn)">${esc(linkHint(p))}</span>`;
     }catch(e){ msg.textContent = e.message; }
   };
+  autoExtract(sh.querySelector('#h_url'), () => sh.querySelector('#h_read').click());
 
   sh.querySelector('#save').onclick = async () => {
     const name = sh.querySelector('#h_name').value.trim(); if(!name) return toast('Ponle nombre al alojamiento');
