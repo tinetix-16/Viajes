@@ -19,6 +19,8 @@
     --r:14px;
   }
   *{box-sizing:border-box}
+  input,textarea,select,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+  .daytitle,.daytitle *,.row .txt,.row .txt *,.tripnotes,.note,.stop span,.leaflet-popup-content,.msg,#h_msg,#f_readinfo{-webkit-user-select:text;user-select:text}
   html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
   button,input,textarea,select{font:inherit;color:inherit}
   button{cursor:pointer}
@@ -91,6 +93,12 @@
   .inrow{display:flex;gap:8px;align-items:stretch}
   .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
   .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
+  .mapbox{height:58vh;min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:#e8e6e1}
+  .mk{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/26px -apple-system,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .mk.pend{background:#c47a12}
+  .stop{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:none;border-right:none;border-bottom:none}
+  .stop:first-child{border-top:none}
+  .stop .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
   .hbtn{border:1px solid var(--line);background:var(--bg);border-radius:20px;height:30px;min-width:38px;font-size:15px}
   .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
   .stepper button{border:none;background:none;width:44px;height:44px;font-size:20px;color:var(--accent)}
@@ -312,6 +320,16 @@ async function readHotelLink(raw){
   if(!p.name && extra) p.name = extra;
   return p;
 }
+function wirePasteButtons(root){
+  root.querySelectorAll('[data-paste]').forEach(b => b.onclick = async () => {
+    const input = root.querySelector(b.dataset.paste);
+    try{
+      const t = await navigator.clipboard.readText();
+      if(!t) return toast('No hay nada copiado');
+      input.value = t.trim(); input.dispatchEvent(new Event('change'));
+    }catch(_){ input.focus(); toast('Mantén pulsado el campo y elige "Pegar"'); }
+  });
+}
 function autoExtract(input, run){
   let last = '';
   const go = () => { const v = input.value.trim(); if(v && v!==last && /https?:\/\//i.test(v)){ last = v; run(); } };
@@ -518,7 +536,7 @@ function drawTrip(){
   app.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button class="back" onclick="location.hash=''">‹ Viajes</button>
-      <button class="edit" id="editTrip">Ajustes del viaje</button>
+      <span><button class="edit" id="openMap" style="margin-right:14px">🗺️ Mapa</button><button class="edit" id="editTrip">Ajustes</button></span>
     </div>
     <header class="top" style="margin-bottom:4px"><h1>${esc(trip.name)}</h1></header>
     <div class="muted small" style="margin-bottom:14px">${esc(fmtRange(trip.start_date,trip.end_date))} · ${days.length} días</div>
@@ -542,6 +560,7 @@ function drawTrip(){
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => daySheet(state.days.find(d=>d.id===b.dataset.addtr), { addTransport: true }));
   $('#addDay').onclick = () => daySheet(null);
   $('#editTrip').onclick = () => tripSheet(state.trip);
+  $('#openMap').onclick = mapSheet;
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d=>d.id===b.dataset.hlink)));
 }
 
@@ -613,10 +632,11 @@ function daySheet(d, opts={}){
       </div>
       <label class="field"><span>Actividades y ruta</span><textarea id="f_acts">${esc(d.activities)}</textarea></label>
       <label class="field"><span>Notas</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></label>
+      <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
     </div>
     <div class="box" id="hotelBox">
       <h4>🏨 Hotel ${isNew?'':'<button type="button" class="link" id="f_multi">Varias noches / enlace ›</button>'}</h4>
-      <div class="inrow" style="margin-bottom:6px"><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(d.hotel_link)}"><button class="btn" type="button" id="f_read" >Extraer</button></div>
+      <div class="inrow" style="margin-bottom:6px"><button class="btn ghost" type="button" data-paste="#f_paste" title="Pegar">📋</button><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(d.hotel_link)}"><button class="btn" type="button" id="f_read" >Extraer</button></div>
       <div id="f_readinfo" class="small muted" style="margin-bottom:10px"></div>
       ${seg('hotel', d.hotel_status)}
       <label class="field"><span>Nombre del alojamiento</span><input id="f_hname" value="${esc(d.hotel_name)}"></label>
@@ -638,6 +658,7 @@ function daySheet(d, opts={}){
   `);
   let stay = null;
   autoExtract(sh.querySelector('#f_paste'), () => sh.querySelector('#f_read').click());
+  wirePasteButtons(sh);
   if(!isNew) sh.querySelector('#f_multi').onclick = () => { closeSheet(); hotelLinkSheet(d); };
   sh.querySelector('#f_read').onclick = async () => {
     const url = sh.querySelector('#f_paste').value.trim(); if(!url) return toast('Pega primero el enlace');
@@ -673,6 +694,7 @@ function daySheet(d, opts={}){
         title: sh.querySelector('#f_title').value.trim() || null,
         activities: sh.querySelector('#f_acts').value.trim() || null,
         notes: sh.querySelector('#f_notes').value.trim() || null,
+        map_places: sh.querySelector('#f_places').value.trim() || null,
         hotel_status: sh.querySelector('[data-seg="hotel"]').dataset.val,
         hotel_name: sh.querySelector('#f_hname').value.trim() || null,
         hotel_ref: sh.querySelector('#f_href').value.trim() || null,
@@ -720,7 +742,7 @@ function hotelLinkSheet(day){
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>Hotel · ${esc(fmtDay(start))}</b><button class="link" id="save">Guardar</button></div>
     <div class="box">
-      <div class="inrow"><input id="h_url" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(day.hotel_link)}"><button class="btn" id="h_read" type="button" >Extraer</button></div>
+      <div class="inrow"><button class="btn ghost" type="button" data-paste="#h_url" title="Pegar">📋</button><input id="h_url" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(day.hotel_link)}"><button class="btn" id="h_read" type="button" >Extraer</button></div>
       <div id="h_msg" class="small muted" style="margin-top:8px">Pega el enlace de la ficha del hotel y los datos se rellenan solos. También puedes escribirlos a mano.</div>
     </div>
     <div class="box" id="h_box">
@@ -788,6 +810,7 @@ function hotelLinkSheet(day){
     }catch(e){ msg.textContent = e.message; }
   };
   autoExtract(sh.querySelector('#h_url'), () => sh.querySelector('#h_read').click());
+  wirePasteButtons(sh);
 
   sh.querySelector('#save').onclick = async () => {
     const name = sh.querySelector('#h_name').value.trim(); if(!name) return toast('Ponle nombre al alojamiento');
@@ -806,6 +829,110 @@ function hotelLinkSheet(day){
       closeSheet(); toast(`Hotel guardado en ${ids.length} noche${ids.length===1?'':'s'}`); showTrip(state.trip.id, true);
     }catch(e){ err(e); btn.disabled=false; }
   };
+}
+
+/* --- mapa del recorrido --- */
+function derivePlaces(d){
+  if(d.map_places != null) return d.map_places.trim() === '-' ? '' : d.map_places.split(',').map(x=>x.trim()).filter(Boolean).join(', ');
+  if(d.hotel_status === 'no_necesario' || !d.title) return '';
+  if(/a bordo|^casa$/i.test(d.title)) return '';
+  return d.title.replace(/\([^)]*\)/g,' ').split(/\s*(?:→|->|–|—| - |\/|,)\s*/).map(x=>x.trim()).filter(Boolean).join(', ');
+}
+let leafletReady = null;
+function loadLeaflet(){
+  if(leafletReady) return leafletReady;
+  leafletReady = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel='stylesheet'; css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; js.onload=()=>res(window.L); js.onerror=()=>{ leafletReady=null; rej(new Error('No se ha podido cargar el mapa')); }; document.head.appendChild(js);
+  });
+  return leafletReady;
+}
+const geoCache = {};
+let lastGeo = 0;
+async function geocode(place){
+  const key = (place + '|' + (state.trip.destination||'')).toLowerCase();
+  if(key in geoCache) return geoCache[key];
+  const wait = 1100 - (Date.now() - lastGeo); if(wait > 0) await new Promise(r=>setTimeout(r, wait));
+  lastGeo = Date.now();
+  const tryQ = async q => {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=' + encodeURIComponent(q));
+    const j = await r.json(); return j[0] ? { name: place, lat: +j[0].lat, lng: +j[0].lon } : null;
+  };
+  let hit = state.trip.destination ? await tryQ(`${place}, ${state.trip.destination}`) : null;
+  if(!hit){ await new Promise(r=>setTimeout(r, 1100)); lastGeo = Date.now(); hit = await tryQ(place); }
+  return geoCache[key] = hit;
+}
+async function ensureStops(onProgress){
+  const todo = state.days.filter(d => { const q = derivePlaces(d); return q && (!d.map_stops || d.map_stops.q !== q); });
+  const missing = [];
+  for(let i=0;i<todo.length;i++){
+    const d = todo[i], q = derivePlaces(d);
+    onProgress && onProgress(`Situando en el mapa: ${d.title || q} (${i+1}/${todo.length})…`);
+    const stops = [];
+    for(const name of q.split(', ')){ const g = await geocode(name).catch(()=>null); if(g) stops.push(g); else missing.push(name); }
+    d.map_stops = { q, stops };
+    await sb.from('trip_days').update({ map_stops: d.map_stops }).eq('id', d.id);
+  }
+  return missing;
+}
+function buildRoute(){
+  const seq = [];
+  state.days.forEach((d, i) => {
+    const q = derivePlaces(d); if(!q || !d.map_stops || d.map_stops.q !== q) return;
+    for(const st of d.map_stops.stops || []){
+      const last = seq[seq.length-1];
+      if(last && last.name === st.name){ if(!last.days.includes(i)) last.days.push(i); continue; }
+      seq.push({ ...st, days: [i] });
+    }
+  });
+  return seq;
+}
+async function mapSheet(){
+  const sh = openSheet(`
+    <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
+    <div class="mapbox" id="map"></div>
+    <div id="m_msg" class="small muted" style="margin-bottom:8px"></div>
+    <div class="box" id="m_list" style="padding:6px 12px"></div>`);
+  const msg = sh.querySelector('#m_msg');
+  let L;
+  try{ L = await loadLeaflet(); }catch(e){ msg.textContent = e.message; return; }
+  const map = L.map(sh.querySelector('#map'), { zoomControl: true, attributionControl: true });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  map.setView([20, 0], 2);
+  const draw = () => {
+    const seq = buildRoute();
+    map.eachLayer(l => { if(!(l instanceof L.TileLayer)) map.removeLayer(l); });
+    if(!seq.length){ sh.querySelector('#m_list').innerHTML = '<div class="muted small" style="padding:8px 0">Todavía no hay lugares que mostrar.</div>'; return []; }
+    const pts = seq.map(s => [s.lat, s.lng]);
+    L.polyline(pts, { color: '#0f6e6e', weight: 3, opacity: .75, dashArray: '6 6' }).addTo(map);
+    const markers = seq.map((s, k) => {
+      const ds = s.days.map(i => state.days[i]);
+      const pend = ds.some(d => d.hotel_status === 'pendiente');
+      const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
+      const dateTxt = ds[0].day_date ? fmtDay(ds[0].day_date) + (ds.length>1 && ds[ds.length-1].day_date ? ' – ' + fmtDay(ds[ds.length-1].day_date) : '') : '';
+      const hotel = ds.find(d => d.hotel_status !== 'no_necesario' && d.hotel_name && d.map_stops.stops.at(-1)?.name === s.name);
+      const html = `<b>${k+1}. ${esc(s.name)}</b><br>${esc(dayTxt)} · ${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
+      return L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="mk ${pend && hotel ? 'pend':''}">${k+1}</div>`, iconSize: [26,26], iconAnchor: [13,13] }) })
+        .addTo(map).bindPopup(html);
+    });
+    map.fitBounds(L.latLngBounds(pts).pad(0.15));
+    sh.querySelector('#m_list').innerHTML = seq.map((s, k) => {
+      const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
+      const d0 = state.days[s.days[0]];
+      return `<button class="stop" data-k="${k}"><span class="n">${k+1}</span><span><b>${esc(s.name)}</b><br><span class="muted small">${esc(dayTxt)}${d0.day_date?' · '+esc(fmtDay(d0.day_date)):''}</span></span></button>`;
+    }).join('');
+    sh.querySelectorAll('.stop').forEach(b => b.onclick = () => { const m = markers[+b.dataset.k]; map.setView(m.getLatLng(), 11); m.openPopup(); sh.scrollTo({ top: 0, behavior: 'smooth' }); });
+    return seq;
+  };
+  setTimeout(() => map.invalidateSize(), 150);
+  draw();
+  const pending = state.days.some(d => { const q = derivePlaces(d); return q && (!d.map_stops || d.map_stops.q !== q); });
+  if(pending){
+    const missing = await ensureStops(t => msg.textContent = t);
+    draw();
+    msg.textContent = missing.length ? `No he encontrado en el mapa: ${[...new Set(missing)].join(', ')}. Puedes corregirlo en "Lugares en el mapa" al editar el día.` : '';
+  }
+  msg.textContent ||= 'Verde: hotel reservado · Naranja: hotel pendiente. Toca un número para ver el día y su hotel. Los lugares salen del destino de cada día; puedes cambiarlos en "Lugares en el mapa" al editar el día.';
 }
 
 /* --- códigos de invitación (solo administrador) --- */
