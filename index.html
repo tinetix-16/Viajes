@@ -88,6 +88,9 @@
   .pill.reservado{background:var(--ok-bg);color:var(--ok)}
   .pill.pendiente{background:var(--warn-bg);color:var(--warn)}
   .pill.no_necesario{background:var(--na-bg);color:var(--na)}
+  .inrow{display:flex;gap:8px;align-items:stretch}
+  .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+  .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
   .hbtn{border:1px solid var(--line);background:var(--bg);border-radius:20px;height:30px;min-width:38px;font-size:15px}
   .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
   .stepper button{border:none;background:none;width:44px;height:44px;font-size:20px;color:var(--accent)}
@@ -613,7 +616,7 @@ function daySheet(d, opts={}){
     </div>
     <div class="box" id="hotelBox">
       <h4>🏨 Hotel ${isNew?'':'<button type="button" class="link" id="f_multi">Varias noches / enlace ›</button>'}</h4>
-      <div style="display:flex;gap:8px;margin-bottom:6px"><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff"><button class="btn" type="button" id="f_read" style="white-space:nowrap">Extraer datos</button></div>
+      <div class="inrow" style="margin-bottom:6px"><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(d.hotel_link)}"><button class="btn" type="button" id="f_read" >Extraer</button></div>
       <div id="f_readinfo" class="small muted" style="margin-bottom:10px"></div>
       ${seg('hotel', d.hotel_status)}
       <label class="field"><span>Nombre del alojamiento</span><input id="f_hname" value="${esc(d.hotel_name)}"></label>
@@ -625,14 +628,12 @@ function daySheet(d, opts={}){
         <label class="field"><span>Nº de reserva</span><input id="f_href" value="${esc(d.hotel_ref)}"></label>
         <label class="field"><span>Precio (€)</span><input id="f_hprice" inputmode="decimal" value="${d.hotel_price??''}"></label>
       </div>
-      <label class="field"><span>Enlace (Booking, mapa…)</span><input id="f_hlink" type="url" value="${esc(d.hotel_link)}"></label>
       ${d.hotel_link?`<a class="link" href="${esc(d.hotel_link)}" target="_blank" rel="noopener">Abrir enlace ↗</a>`:''}
     </div>
     <div class="box">
       <h4>🚆 Transportes <button type="button" class="link" id="addTr">＋ Añadir</button></h4>
       <div id="trList">${trs.map(trBlock).join('')}</div>
     </div>
-    ${isNew?'':'<button class="btn danger block" id="delDay">Eliminar este día</button>'}
     ${peopleDatalist()}
   `);
   let stay = null;
@@ -645,7 +646,6 @@ function daySheet(d, opts={}){
       const p = await readHotelLink(url);
       if(p.name) sh.querySelector('#f_hname').value = p.name;
       sh.querySelector('#f_hplat').value = p.platform || '';
-      sh.querySelector('#f_hlink').value = p.url;
       if(p.ref) sh.querySelector('#f_href').value = p.ref;
       stay = (p.checkin && p.checkout) ? p : null;
       const others = stay ? daysInStay(p.checkin,p.checkout).filter(x=>x.id!==d.id) : [];
@@ -663,12 +663,7 @@ function daySheet(d, opts={}){
     sh.querySelector('#trList').appendChild(el); wireTr(el); el.querySelector('[data-k="description"]').focus();
   };
   if(opts.addTransport){ sh.querySelector('#addTr').click(); setTimeout(()=>sh.querySelector('#trList').lastElementChild?.scrollIntoView({block:'center'}), 50); }
-  if(!isNew) sh.querySelector('#delDay').onclick = async () => {
-    if(!confirm('¿Eliminar este día y sus transportes?')) return;
-    const { error } = await sb.from('trip_days').delete().eq('id', d.id);
-    if(error) return err(error);
-    closeSheet(); toast('Día eliminado'); showTrip(state.trip.id, true);
-  };
+
   sh.querySelector('#save').onclick = async () => {
     const btn = sh.querySelector('#save'); btn.disabled = true;
     try{
@@ -682,7 +677,7 @@ function daySheet(d, opts={}){
         hotel_name: sh.querySelector('#f_hname').value.trim() || null,
         hotel_ref: sh.querySelector('#f_href').value.trim() || null,
         hotel_price: numOrNull(sh.querySelector('#f_hprice').value),
-        hotel_link: sh.querySelector('#f_hlink').value.trim() || null,
+        hotel_link: sh.querySelector('#f_paste').value.trim() || null,
         hotel_platform: sh.querySelector('#f_hplat').value.trim() || null,
         hotel_booked_by: sh.querySelector('#f_hby').value.trim() || null,
       };
@@ -725,7 +720,7 @@ function hotelLinkSheet(day){
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>Hotel · ${esc(fmtDay(start))}</b><button class="link" id="save">Guardar</button></div>
     <div class="box">
-      <div style="display:flex;gap:8px"><input id="h_url" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(day.hotel_link)}" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="h_read" type="button" style="white-space:nowrap">Extraer datos</button></div>
+      <div class="inrow"><input id="h_url" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(day.hotel_link)}"><button class="btn" id="h_read" type="button" >Extraer</button></div>
       <div id="h_msg" class="small muted" style="margin-top:8px">Pega el enlace de la ficha del hotel y los datos se rellenan solos. También puedes escribirlos a mano.</div>
     </div>
     <div class="box" id="h_box">
@@ -820,14 +815,14 @@ async function invitesSheet(){
     <div class="box">
       <h4>Nuevo código</h4>
       <p class="muted small" style="margin:0 0 10px">Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.</p>
-      <div style="display:flex;gap:8px"><input id="i_note" placeholder="Para quién (opcional)" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="i_new" type="button">Generar</button></div>
+      <div class="inrow"><input id="i_note" placeholder="Para quién (opcional)"><button class="btn" id="i_new" type="button">Generar</button></div>
       <div id="i_result"></div>
     </div>
     <div class="box"><h4>Códigos</h4><div id="i_list" class="small muted">Cargando…</div></div>
     <div class="box">
       <h4>🔑 Recuperar contraseña</h4>
       <p class="muted small" style="margin:0 0 10px">Genera un código para que alguien que ha olvidado su contraseña ponga una nueva. Vale 24 horas y una sola vez.</p>
-      <div style="display:flex;gap:8px"><input id="r_email" type="email" placeholder="email de la cuenta" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="r_new" type="button">Generar</button></div>
+      <div class="inrow"><input id="r_email" type="email" placeholder="email de la cuenta"><button class="btn" id="r_new" type="button">Generar</button></div>
       <div id="r_result"></div>
     </div>`);
   sh.querySelector('#r_new').onclick = async () => {
@@ -894,7 +889,7 @@ async function tripSheet(t){
       ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
     </div>
     ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
-      ${isOwner?`<div style="display:flex;gap:8px;margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="m_add" type="button">Añadir</button></div>
+      ${isOwner?`<div class="inrow" style="margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona"><button class="btn" id="m_add" type="button">Añadir</button></div>
       <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
       ${isOwner?'<button class="btn danger block" id="delTrip">Eliminar viaje</button>':''}`}
   `);
