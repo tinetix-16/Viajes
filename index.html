@@ -124,6 +124,7 @@
   <form id="authForm">
     <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" required></label>
     <label class="field"><span>Contraseña</span><input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label class="field hidden" id="codeField"><span>Código de invitación</span><input id="invite" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. 5K2BHD9V" style="text-transform:uppercase;letter-spacing:.1em"></label>
     <div id="authMsg" class="msg"></div>
     <button class="btn block" id="authBtn" type="submit">Entrar</button>
   </form>
@@ -176,6 +177,8 @@ $('#authToggle').onclick = () => {
   $('#authBtn').textContent = signupMode ? 'Crear cuenta' : 'Entrar';
   $('#authToggle').textContent = signupMode ? '¿Ya tienes cuenta? Entrar' : '¿No tienes cuenta? Crear una';
   $('#password').autocomplete = signupMode ? 'new-password' : 'current-password';
+  $('#codeField').classList.toggle('hidden', !signupMode);
+  $('#invite').required = signupMode;
   $('#authMsg').textContent = '';
 };
 $('#authForm').onsubmit = async (ev) => {
@@ -185,8 +188,12 @@ $('#authForm').onsubmit = async (ev) => {
   $('#authBtn').disabled = true;
   try{
     if(signupMode){
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if(error) throw error;
+      const code = $('#invite').value.trim().toUpperCase();
+      const { data: ok, error: e1 } = await sb.rpc('check_invite', { c: code });
+      if(e1) throw e1;
+      if(!ok) throw new Error('Código de invitación no válido o ya usado');
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { invite_code: code } } });
+      if(error) throw new Error(/database error/i.test(error.message) ? 'Código de invitación no válido o ya usado' : error.message);
       if(!data.session){ msg.className='msg ok'; msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.'; }
     }else{
       const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -212,10 +219,11 @@ async function render(){
 async function showTrips(){
   app.innerHTML = `<header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header><div class="empty">Cargando…</div>`;
   $('#logout').onclick = logout;
-  const [{ data: trips, error }, { data: days }, { data: trs }] = await Promise.all([
+  const [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }] = await Promise.all([
     sb.from('trips').select('*').order('start_date', { ascending: true }),
     sb.from('trip_days').select('trip_id,hotel_status'),
     sb.from('trip_transports').select('trip_id,status'),
+    sb.rpc('is_admin'),
   ]);
   if(error) return err(error);
   state.trips = trips;
@@ -242,13 +250,14 @@ async function showTrips(){
   const upcoming = trips.filter(t=>!t.end_date || t.end_date>=today);
   const past = trips.filter(t=>t.end_date && t.end_date<today).reverse();
   app.innerHTML = `
-    <header class="top"><h1>Mis viajes</h1><button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header>
+    <header class="top"><h1>Mis viajes</h1>${admin?'<button class="iconbtn" id="invites" title="Invitaciones">🎟️</button>':''}<button class="iconbtn" id="logout" title="Cerrar sesión">⎋</button></header>
     ${trips.length? '' : '<div class="empty">Aún no tienes viajes.<br>Crea el primero con el botón de abajo.</div>'}
     ${upcoming.map(card).join('')}
     ${past.length? '<h3 class="muted small" style="margin:20px 0 8px;text-transform:uppercase;letter-spacing:.05em">Viajes pasados</h3>'+past.map(card).join(''):''}
     <button class="fab" id="newTrip">＋ Nuevo viaje</button>`;
   $('#logout').onclick = logout;
   $('#newTrip').onclick = () => tripSheet(null);
+  if(admin) $('#invites').onclick = invitesSheet;
   app.querySelectorAll('.tripcard').forEach(b => b.onclick = () => location.hash = '#/viaje/'+b.dataset.id);
 }
 async function logout(){ await sb.auth.signOut(); location.hash=''; }
@@ -479,6 +488,49 @@ function daySheet(d){
       }
       closeSheet(); toast('Guardado'); showTrip(state.trip.id, !isNew);
     }catch(e){ err(e); btn.disabled=false; }
+  };
+}
+
+/* --- códigos de invitación (solo administrador) --- */
+async function invitesSheet(){
+  const sh = openSheet(`
+    <div class="sheethead"><span></span><b>Invitaciones</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box">
+      <h4>Nuevo código</h4>
+      <p class="muted small" style="margin:0 0 10px">Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.</p>
+      <div style="display:flex;gap:8px"><input id="i_note" placeholder="Para quién (opcional)" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="i_new" type="button">Generar</button></div>
+      <div id="i_result"></div>
+    </div>
+    <div class="box"><h4>Códigos</h4><div id="i_list" class="small muted">Cargando…</div></div>`);
+  const load = async () => {
+    const { data, error } = await sb.from('invite_codes').select('*').order('created_at', { ascending:false });
+    if(error) return sh.querySelector('#i_list').textContent = error.message;
+    sh.querySelector('#i_list').innerHTML = data.length ? data.map(c => `<div class="member" style="align-items:center">
+        <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''}<br>
+        <span class="muted">${c.used_by?'Usado por '+esc(c.used_email)+' el '+new Date(c.used_at).toLocaleDateString('es-ES'):'Sin usar'}</span></span>
+        ${c.used_by?'':`<button class="link" style="color:var(--danger)" data-del="${esc(c.code)}">Anular</button>`}
+      </div>`).join('') : 'Todavía no hay códigos.';
+    sh.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      if(!confirm('¿Anular el código '+b.dataset.del+'?')) return;
+      const { error } = await sb.from('invite_codes').delete().eq('code', b.dataset.del);
+      if(error) return err(error); toast('Código anulado'); load();
+    });
+  };
+  load();
+  sh.querySelector('#i_new').onclick = async () => {
+    const { data: code, error } = await sb.rpc('create_invite', { note: sh.querySelector('#i_note').value });
+    if(error) return err(error);
+    sh.querySelector('#i_note').value = '';
+    const url = location.origin + location.pathname;
+    const text = `Te invito a mi web de viajes: ${url}\nPulsa "Crear una" y usa este código de invitación: ${code}`;
+    sh.querySelector('#i_result').innerHTML = `<div style="margin-top:12px;text-align:center">
+      <div style="font-size:28px;font-weight:800;letter-spacing:.15em">${esc(code)}</div>
+      <button class="btn block" id="i_share" type="button" style="margin-top:10px">Enviar código</button></div>`;
+    sh.querySelector('#i_share').onclick = async () => {
+      if(navigator.share){ try{ await navigator.share({ text }); }catch(_){} }
+      else { await navigator.clipboard.writeText(text); toast('Copiado'); }
+    };
+    load();
   };
 }
 
