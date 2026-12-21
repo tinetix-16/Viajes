@@ -872,6 +872,10 @@
   .egrp[open]>summary>svg{transform:rotate(90deg)}
   .egrp>summary .ic svg{width:18px;height:18px}
   .egrp>.box{margin:0;border:none;border-top:1px solid var(--line);border-radius:0}
+  .dprow,.plrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s}
+  .dprow.drag,.plrow.drag{box-shadow:0 10px 24px rgba(0,0,0,.22);border-radius:12px;position:relative;z-index:3;background:var(--card)}
+  .sorting{touch-action:none}
+  .plrow .dph{margin-left:2px}
 </style>
 </head>
 <body>
@@ -901,9 +905,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.7.1';
+const APP_VERSION = '5.7.2';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.7.2', date: '2026-12-21', items: [ '↕️ Ordena los sitios arrastrándolos con el dedo: mantén pulsado y mueve (también en Editar día)' ] },
   { v: '5.7.1', date: '2026-12-21', items: [ '📂 Editar día con cajas plegables: el día, sitios, hotel y transportes' ] },
   { v: '5.7.0', date: '2026-12-21', items: [
   '🗺️ Sitios y ruta de cada día: la IA busca restaurantes, sitios de interés, mercados, naturaleza o lo que le pidas',
@@ -1427,6 +1432,7 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Mantén pulsado un sitio y arrástralo con el dedo (o usa las flechas). El mapa y Google Maps siguen este orden.','Mantén premut un lloc i arrossega\'l amb el dit (o fes servir les fletxes). El mapa i Google Maps segueixen aquest ordre.','Press and hold a place and drag it with your finger (or use the arrows). The map and Google Maps follow this order.'],
 ['El día','El dia','The day'],
 ['Fecha, destino, actividades y notas','Data, destinació, activitats i notes','Date, destination, activities and notes'],
 ['Sitios del día','Llocs del dia','Places for the day'],
@@ -4156,7 +4162,7 @@ function placesBoxHTML(d){
   </div>`;
 }
 function placeRowHTML(p){
-  return `<div class="plrow" data-pid="${p.id}"><button class="pltick" data-pdone title="Hecho">${p.done ? '✅' : '⬜'}</button><select data-pkind>${Object.entries(PLACE_KINDS).map(([k,e]) => `<option value="${k}" ${k===p.kind?'selected':''}>${e}</option>`).join('')}</select><span class="grow"><b>${esc(p.name)}</b>${p.name_local ? `<br><span class="small muted">${esc(p.name_local)}</span>` : ''}</span><a class="hbtn" href="${esc(placeMapUrl(p))}" target="_blank" rel="noopener">🗺️</a><button class="hbtn" data-pdel>✕</button></div>`;
+  return `<div class="plrow" data-pid="${p.id}"><button class="pltick" data-pdone title="Hecho">${p.done ? '✅' : '⬜'}</button><select data-pkind>${Object.entries(PLACE_KINDS).map(([k,e]) => `<option value="${k}" ${k===p.kind?'selected':''}>${e}</option>`).join('')}</select><span class="grow"><b>${esc(p.name)}</b>${p.name_local ? `<br><span class="small muted">${esc(p.name_local)}</span>` : ''}</span><a class="hbtn" href="${esc(placeMapUrl(p))}" target="_blank" rel="noopener">🗺️</a><button class="hbtn" data-pdel>✕</button><span class="dph" aria-hidden="true">⠿</span></div>`;
 }
 function wirePlaces(sh, d){
   const box = sh.querySelector('#plBox'); if(!box) return;
@@ -4183,6 +4189,10 @@ function wirePlaces(sh, d){
     }
     toast(names.length === 1 ? 'Lugar añadido' : `${names.length} lugares añadidos`);
   };
+  makeSortable(box.querySelector('#plList'), '.plrow', async () => {
+    const rows = [...box.querySelectorAll('#plList .plrow')].map(r => state.places.find(p => p.id === r.dataset.pid)).filter(Boolean);
+    for(let k = 0; k < rows.length; k++) if(rows[k].position !== k + 1){ rows[k].position = k + 1; await saveOrQueue('trip_places', 'update', { position: k + 1 }, rows[k].id); }
+  });
   box.querySelector('#pl_add').onclick = add;
   box.querySelector('#pl_name').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } };
   box.querySelector('#pl_name').addEventListener('input', e => { if(e.inputType === undefined && e.target.value.trim()) add(); });   // tras dictar con 🎤
@@ -6390,6 +6400,38 @@ function grpSumT(d, list, nPend){
   else if(d.hotel_status === 'pendiente') parts.push('🏨 ' + tr('hotel pendiente'));
   return esc(parts.join(' · ') || tr('Sin trayectos'));
 }
+/* ---------- ↕️ Ordenar listas arrastrando con el dedo (pulsación larga o asa ⠿) o con el ratón ---------- */
+function makeSortable(box, rowSel, onDone){
+  let drag = null, timer = null, sy = 0, cand = null;
+  const start = (row, y) => { drag = { row, y }; row.classList.add('drag'); box.classList.add('sorting'); try{ navigator.vibrate?.(15); }catch(_){} };
+  const move = y => {
+    const r = drag.row; r.style.transform = '';
+    const over = [...box.querySelectorAll(rowSel)].find(x => { if(x === r) return false; const b = x.getBoundingClientRect(); return y >= b.top && y <= b.bottom; });
+    if(over){ const b = over.getBoundingClientRect(); box.insertBefore(r, y > b.top + b.height / 2 ? over.nextSibling : over); }
+    const rb = r.getBoundingClientRect(); r.style.transform = `translateY(${Math.max(-rb.height, Math.min(rb.height, y - (rb.top + rb.height / 2)))}px)`;
+  };
+  const end = () => { clearTimeout(timer); timer = null; cand = null; if(!drag) return; drag.row.classList.remove('drag'); drag.row.style.transform = ''; box.classList.remove('sorting'); drag = null; onDone(); };
+  const skip = t => t.closest('button,select,input,a,textarea') && !t.closest('.dph');
+  box.addEventListener('touchstart', e => {
+    const row = e.target.closest(rowSel); if(!row || skip(e.target) || e.touches.length > 1) return;
+    sy = e.touches[0].clientY;
+    if(e.target.closest('.dph')){ start(row, sy); return; }
+    cand = row; timer = setTimeout(() => { if(cand) start(cand, sy); }, 380);
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    const y = e.touches[0].clientY;
+    if(drag){ e.preventDefault(); move(y); return; }
+    if(timer && Math.abs(y - sy) > 8){ clearTimeout(timer); timer = null; cand = null; }
+  }, { passive: false });
+  box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+  box.addEventListener('contextmenu', e => { if(e.target.closest(rowSel)) e.preventDefault(); });
+  box.addEventListener('mousedown', e => {
+    if(!e.target.closest('.dph')) return; const row = e.target.closest(rowSel); if(!row) return;
+    e.preventDefault(); start(row, e.clientY);
+    const mm = ev => move(ev.clientY); const mu = () => { document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); end(); };
+    document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu);
+  });
+}
 /* ---------- ✨ Ruta del día: sugerencias de la IA, orden a mano, mapa y exportar a Google Maps ---------- */
 const dayCity = d => String(d.map_stops?.stops?.at(-1)?.name || derivePlaces(d).split(',').slice(-1)[0] || d.title || '').replace(/\(.*?\)/g, '').trim();
 const dayPlaces = d => (state.places || []).filter(p => p.day_id === d.id).sort((a, b) => a.position - b.position);
@@ -6434,7 +6476,7 @@ async function dayPlanSheet(d){
     <div class="dp-h"><div class="hdate">${d.day_date ? esc(longDay(d.day_date)) : ''}</div><h2>${txs(d.title || '')}</h2></div>
     <div class="box" id="dp_ai"></div>
     <div class="box"><div class="dp-sech"><h4>🗺️ ${esc(tr('Tu ruta'))}</h4><button class="link small" id="dp_near" type="button">🧭 ${esc(tr('Ordenar por cercanía'))}</button></div>
-      <p class="small muted" style="margin:0 0 8px">${esc(tr('Arrastra ⠿ o usa las flechas para cambiar el orden. El mapa y Google Maps siguen este orden.'))}</p>
+      <p class="small muted" style="margin:0 0 8px">${esc(tr('Mantén pulsado un sitio y arrástralo con el dedo (o usa las flechas). El mapa y Google Maps siguen este orden.'))}</p>
       <div id="dp_list"></div>
       <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio (p. ej. Templo Longshan)'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div></div>
     <div class="mapbox" id="dp_map" style="height:42vh"></div>
@@ -6477,15 +6519,6 @@ async function dayPlanSheet(d){
       r.querySelector('[data-down]').onclick = () => move(p.id, 1);
       r.querySelector('[data-done]').onclick = async () => { p.done = !p.done; drawList(); drawMap(); await saveOrQueue('trip_places', 'update', { done: p.done }, p.id); };
       r.querySelector('[data-del]').onclick = async () => { state.places = state.places.filter(x => x.id !== p.id); drawList(); drawMap(); drawAI(); await saveOrQueue('trip_places', 'delete', null, p.id); };
-      // arrastrar con el asa ⠿ (dedo o ratón)
-      const h = r.querySelector('.dph');
-      h.onpointerdown = e => {
-        e.preventDefault(); r.classList.add('drag');
-        const mv = ev => { ev.preventDefault(); const over = [...box.querySelectorAll('.dprow')].find(x => { if(x === r) return false; const b = x.getBoundingClientRect(); return ev.clientY >= b.top && ev.clientY <= b.bottom; });
-          if(over){ const b = over.getBoundingClientRect(); box.insertBefore(r, ev.clientY > b.top + b.height / 2 ? over.nextSibling : over); } };
-        const up = async () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); r.classList.remove('drag'); await savePositions(); drawList(); drawMap(); };
-        document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-      };
     });
   };
   const CATS = [['', '✨ ' + tr('De todo')], ['restaurantes y comida local típica (di el plato a pedir)', '🍜 ' + tr('Restaurantes')], ['sitios de interés: templos, museos, miradores y barrios con encanto', '⛩️ ' + tr('Sitios de interés')],
@@ -6532,6 +6565,7 @@ async function dayPlanSheet(d){
       await saveOrQueue('trip_days', 'update', { ai_tips: d.ai_tips }, d.id);
     }catch(e){ busyFocus = null; drawAI(); err(e); }
   };
+  makeSortable(sh.querySelector('#dp_list'), '.dprow', async () => { await savePositions(); drawList(); drawMap(); });
   sh.querySelector('#dp_near').onclick = async () => { const ps = orderByNearest(dayPlaces(d)); ps.forEach((p, k) => p.position = k + 1); drawList(); drawMap(); for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id); toast(tr('Ordenado por cercanía')); };
   const addTyped = async () => { const inp = sh.querySelector('#dp_name'); const v = inp.value.trim(); if(!v) return inp.focus(); inp.value = ''; await addPlaceToDay(d, v); drawList(); drawMap(); drawAI(); };
   sh.querySelector('#dp_add').onclick = addTyped; sh.querySelector('#dp_name').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); addTyped(); } };
