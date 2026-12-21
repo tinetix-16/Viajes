@@ -832,6 +832,39 @@
   .demoopts{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
   .demoopts button{flex:0 0 auto;border:none;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600}
   .demoopts button.on{background:#FACC15;color:#111827}
+  /* 5.7 · sitios y ruta del día */
+  .dplan{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);margin:4px 16px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:left}
+  .dplan.card{width:100%;margin:0;border:none}
+  .dplan svg{width:18px;height:18px}
+  .dp-h{padding:0 4px 8px}.dp-h h2{font-family:var(--hfont);font-size:26px;margin:2px 0 0}
+  .dp-sech{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .dpcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
+  .dpcats button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
+  .dpcats button.on{background:#7C3AED;border-color:#7C3AED;color:#fff}
+  .dpsug{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .dpsug .btn{flex:none}
+  .dporder{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+  .dptips{margin-top:10px}.dptips summary{font-weight:700;cursor:pointer;padding:6px 0}.dptips ul{margin:4px 0 0;padding-left:20px}.dptips li{margin:6px 0;font-size:15px;line-height:1.4}
+  .dprow{display:flex;gap:4px;align-items:center;padding:8px 4px;border-top:1px solid var(--line);background:var(--card)}
+  .dprow.done .grow b{text-decoration:line-through;opacity:.6}
+  .dprow.drag{box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:12px;position:relative;z-index:2}
+  .dpn{flex:none;width:26px;height:26px;border-radius:13px;background:#F25C3B;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .dpb{flex:none;width:31px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0;font-size:15px}
+  .dpb:disabled{opacity:.3}
+  .dph{flex:none;width:30px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted);touch-action:none;cursor:grab}
+  .dpin{width:100%;height:100%;border-radius:50%;background:#F25C3B;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .dpin.done{background:#0D9488}
+  .gmbtn{display:block;text-align:center;text-decoration:none;background:#1A73E8!important;color:#fff!important;margin-top:8px}
+  .dgrp{margin:0 16px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+  .dgrp>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;list-style:none;cursor:pointer}
+  .dgrp>summary::-webkit-details-marker{display:none}
+  .dgrp>summary>svg{width:18px;height:18px;transition:transform .2s;color:var(--muted)}
+  .dgrp[open]>summary>svg{transform:rotate(90deg)}
+  .dgrp>summary .ic svg{width:18px;height:18px}
+  .dgrp .tl{margin:0 4px}.dgrp .dayfoot{margin:0 0 4px}
+  .dgrp .pchips{padding:0 14px}
+  .dplan.in{width:calc(100% - 28px);margin:6px 14px 14px;background:var(--bg);border:none}
+  .dgall{display:flex;justify-content:flex-end;gap:14px;margin:-4px 0 6px}
 </style>
 </head>
 <body>
@@ -861,9 +894,15 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.6.1';
+const APP_VERSION = '5.7.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.7.0', date: '2026-12-21', items: [
+  '🗺️ Sitios y ruta de cada día: la IA busca restaurantes, sitios de interés, mercados, naturaleza o lo que le pidas',
+  '↕️ Ordena tu ruta arrastrando o con flechas, y mírala en el mapa en ese orden',
+  '📍 Abre la ruta en Google Maps andando, en transporte o en coche, saliendo del hotel',
+  '💡 Consejos de la IA para cada día y orden recomendado',
+  '📂 Cada día con cajas plegables (trayectos y hotel, sitios y ruta) para hacer menos scroll' ] },
   { v: '5.6.1', date: '2026-12-21', items: [ '🎬 Simulación de la página de la familia para ver cómo quedará en cada momento del viaje' ] },
   { v: '5.6.0', date: '2026-12-21', items: [
   '🌐 Cada uno ve en su idioma lo que escribe el otro (días, trayectos y diario), con opción de ver el original',
@@ -1380,6 +1419,53 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Trayectos y hotel','Trajectes i hotel','Journeys & hotel'],
+['Sitios y ruta','Llocs i ruta','Places & route'],
+['Desplegar todo','Desplega-ho tot','Expand all'],
+['Plegar todo','Plega-ho tot','Collapse all'],
+['trayecto','trajecte','journey'],
+['trayectos','trajectes','journeys'],
+['hotel pendiente','hotel pendent','hotel pending'],
+['Sin trayectos','Sense trajectes','No journeys'],
+['Ruta del día','Ruta del dia','Day route'],
+['Tu ruta','La teva ruta','Your route'],
+['Ordenar por cercanía','Ordena per proximitat','Sort by distance'],
+['Arrastra ⠿ o usa las flechas para cambiar el orden. El mapa y Google Maps siguen este orden.','Arrossega ⠿ o fes servir les fletxes per canviar l\'ordre. El mapa i Google Maps segueixen aquest ordre.','Drag ⠿ or use the arrows to change the order. The map and Google Maps follow this order.'],
+['Añadir un sitio (p. ej. Templo Longshan)','Afegeix un lloc (p. ex. Temple Longshan)','Add a place (e.g. Longshan Temple)'],
+['Andando','A peu','Walking'],
+['Transporte','Transport','Transit'],
+['Coche','Cotxe','Car'],
+['Salir desde el hotel','Sortir de l\'hotel','Start from the hotel'],
+['sitios','llocs','places'],
+['sitio','lloc','place'],
+['andando','a peu','walking'],
+['Abrir la ruta en Google Maps','Obre la ruta a Google Maps','Open the route in Google Maps'],
+['tramo','tram','leg'],
+['Los sitios sin ubicación se buscan por su nombre en Google Maps.','Els llocs sense ubicació es busquen pel nom a Google Maps.','Places without a location are searched by name in Google Maps.'],
+['Añade sitios a tu ruta para verla en el mapa y abrirla en Google Maps.','Afegeix llocs a la ruta per veure-la al mapa i obrir-la a Google Maps.','Add places to your route to see it on the map and open it in Google Maps.'],
+['Subir','Puja','Move up'],
+['Bajar','Baixa','Move down'],
+['Aún no hay sitios en la ruta. Añade los que te sugiere la IA o escribe uno.','Encara no hi ha llocs a la ruta. Afegeix els que et suggereix la IA o escriu-ne un.','No places in the route yet. Add the AI\'s suggestions or type one.'],
+['De todo','De tot','Everything'],
+['Restaurantes','Restaurants','Restaurants'],
+['Sitios de interés','Llocs d\'interès','Sights'],
+['Mercados y compras','Mercats i compres','Markets & shopping'],
+['Naturaleza','Natura','Nature'],
+['Cafés y té','Cafès i te','Cafés & tea'],
+['Buscar sitios con la IA','Cerca llocs amb la IA','Find places with AI'],
+['O busca algo concreto: café con vistas, ramen, templo tranquilo…','O cerca alguna cosa concreta: cafè amb vistes, ramen, temple tranquil…','Or search for something specific: café with a view, ramen, quiet temple…'],
+['Buscar','Cerca','Search'],
+['Buscando sitios cerca de donde estaréis…','Cercant llocs a prop d\'on sereu…','Finding places near where you\'ll be…'],
+['Elige qué buscar y la IA te propone sitios cerca de donde estaréis ese día, con el mejor momento para ir.','Tria què cercar i la IA et proposa llocs a prop d\'on sereu aquell dia, amb el millor moment per anar-hi.','Choose what to look for and the AI suggests places near where you\'ll be that day, with the best time to go.'],
+['Otras ideas','Altres idees','More ideas'],
+['Orden que recomienda','Ordre que recomana','Recommended order'],
+['Usar este orden','Fes servir aquest ordre','Use this order'],
+['Consejos para el día','Consells per al dia','Tips for the day'],
+['Orden aplicado','Ordre aplicat','Order applied'],
+['Ordenado por cercanía','Ordenat per proximitat','Sorted by distance'],
+['Sitios y ruta del día','Llocs i ruta del dia','Places & route for the day'],
+['mapa y Google Maps','mapa i Google Maps','map & Google Maps'],
+['Sugerencias de la IA, orden y mapa','Suggeriments de la IA, ordre i mapa','AI suggestions, order and map'],
 ['Antes del viaje','Abans del viatge','Before the trip'],
 ['En pleno vuelo','En ple vol','Mid-flight'],
 ['Al aterrizar','En aterrar','On landing'],
@@ -5914,10 +6000,14 @@ function drawTrip(){
       </div>
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
-      ${placesChips(d)}
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
-      <div class="tl">${trItems}${hotelItem}</div>
-      <div class="dayfoot"><button data-addtr="${d.id}">${ico('plus')} ${esc(tr('Trayecto'))}</button><button data-import="${d.id}">${ico('download')} ${esc(tr('Leer reserva'))}</button></div>
+      <details class="dgrp" data-g="${d.id}:t" ${grpOpen(d.id + ':t', isToday || filter !== 'todo') ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Trayectos y hotel'))}</b><br><span class="small ${nPend || d.hotel_status === 'pendiente' ? '' : 'muted'}" ${nPend || d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${grpSumT(d, list, nPend)}</span></span>${ico('chev')}</summary>
+        <div class="tl">${trItems}${hotelItem}</div>
+        <div class="dayfoot"><button data-addtr="${d.id}">${ico('plus')} ${esc(tr('Trayecto'))}</button><button data-import="${d.id}">${ico('download')} ${esc(tr('Leer reserva'))}</button></div></details>
+      <details class="dgrp" data-g="${d.id}:p" ${grpOpen(d.id + ':p', isToday) ? 'open' : ''}><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</summary>
+        ${placesChips(d)}
+      <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
+      </details>
     </article>`;
   };
   const curDay = P.phase === 'during' ? state.days[P.idx] : null;
@@ -5932,6 +6022,7 @@ function drawTrip(){
     ${(() => { const r = reviewTrip().filter(x => x.lvl === 'err'); return r.length ? `<button class="revbanner" id="revBanner">⛔ <b>${r.length === 1 ? '1 problema' : r.length + ' problemas'}</b> <span>en el itinerario</span>: ${esc(tr(r[0].title).toLowerCase())}… <u>Revisar</u></button>` : ''; })()}
     <div class="statrow"><span style="color:var(--ok)">${esc(tr('Hoteles'))} ${hOk}/${hotels.length}</span><span style="color:var(--ok)">${esc(tr('Transportes'))} ${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}">${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}</span></div>
     ${trip.notes ? `<div class="tripnotes">${esc(trip.notes)}</div>` : ''}
+    <div class="dgall"><button class="link small" id="grpOpenAll" type="button">${esc(tr('Desplegar todo'))}</button><button class="link small" id="grpCloseAll" type="button">${esc(tr('Plegar todo'))}</button></div>
     <div class="tabs">
       ${[['todo', 'Todos los días'], ['pendiente', 'Con pendientes'], ['hotel', 'Hotel pendiente'], ['transporte', 'Transporte pendiente']]
         .map(([k, l]) => `<button class="tab ${filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}
@@ -5943,6 +6034,10 @@ function drawTrip(){
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.addtr), { addTransport: true }));
+  app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
+  app.querySelectorAll('details.dgrp').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
+  const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll('details.dgrp').forEach(g => { g.open = open; m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
+  $('#grpOpenAll') && ($('#grpOpenAll').onclick = () => setAll(true)); $('#grpCloseAll') && ($('#grpCloseAll').onclick = () => setAll(false));
   $('#addDay').onclick = () => daySheet(null);
   $('#openImport').onclick = () => importSheet();
   $('#goHoy') && ($('#goHoy').onclick = () => location.hash = '#/viaje/' + trip.id + '/hoy');
@@ -6058,9 +6153,11 @@ function drawHoyView(){
       ${d.activities ? `<div class="planrow">${kTile('lugar', true)}<span class="grow">${txs(d.activities)}</span></div>` : ''}
       ${ps.length ? `<div class="planrow" style="display:block">${placesChips(d)}</div>` : ''}
     </div></section>` : ''}
+    ${d ? `<section class="sec">${planBtnHoy(d)}</section>` : ''}
     ${!d ? `<div class="empty">${esc(tr('Este viaje no tiene fechas.'))}</div>` : ''}
   </div>`;
   app.querySelectorAll('[data-taxi]').forEach(b => b.onclick = () => taxiMode(state.days.find(x => x.id === b.dataset.taxi)));
+  app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(x => x.id === b.dataset.plan)));
   $('#hv_taxi') && hotelD && ($('#hv_taxi').onclick = () => taxiMode(hotelD));
   $('#hv_tr').onclick = () => phrasesSheet();
   $('#hv_jadd') && ($('#hv_jadd').onclick = () => journalForm(d?.id));
@@ -6267,6 +6364,166 @@ function demoBar(){
   return `<div class="demobar"><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}<div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
 }
 
+function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
+function grpSumT(d, list, nPend){
+  const t = list.filter(x => x.status !== 'no_necesario');
+  const parts = [];
+  if(t.length) parts.push(t.length + ' ' + tr(t.length === 1 ? 'trayecto' : 'trayectos') + (nPend ? ' (' + nPend + ' ' + tr(nPend === 1 ? 'pendiente' : 'pendientes') + ')' : ''));
+  if(d.hotel_status === 'reservado') parts.push('🏨 ' + (d.hotel_name || tr('reservado')));
+  else if(d.hotel_status === 'pendiente') parts.push('🏨 ' + tr('hotel pendiente'));
+  return esc(parts.join(' · ') || tr('Sin trayectos'));
+}
+/* ---------- ✨ Ruta del día: sugerencias de la IA, orden a mano, mapa y exportar a Google Maps ---------- */
+const dayCity = d => String(d.map_stops?.stops?.at(-1)?.name || derivePlaces(d).split(',').slice(-1)[0] || d.title || '').replace(/\(.*?\)/g, '').trim();
+const dayPlaces = d => (state.places || []).filter(p => p.day_id === d.id).sort((a, b) => a.position - b.position);
+// Desde qué hotel se sale: el de la noche anterior si seguís en la misma ciudad; si ese día cambiáis de ciudad, el de esa noche
+function startHotel(d){ const i = state.days.indexOf(d); const prev = state.days[i - 1]; const ok = x => x && x.hotel_status !== 'no_necesario' && x.hotel_name;
+  if(ok(prev) && dayCity(prev) === dayCity(d)) return prev.hotel_name; return ok(d) ? d.hotel_name : null; }
+function gmapsRouteUrls(d, ps, mode, fromHotel){
+  const city = dayCity(d), dest = state.trip?.destination || '';
+  const pt = p => p.lat != null ? `${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}` : [p.name, city, dest].filter(Boolean).join(', ');
+  let pts = ps.map(pt);
+  const hotel = fromHotel && startHotel(d); if(hotel) pts = [[hotel, city, dest].filter(Boolean).join(', '), ...pts];
+  if(pts.length < 2) return pts.length ? [`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pts[0])}`] : [];
+  const urls = []; // Google Maps admite como mucho 9 paradas intermedias: si hay más, se parte en tramos
+  for(let i = 0; i < pts.length - 1; i += 10){
+    const seg = pts.slice(i, i + 11);
+    const q = new URLSearchParams({ api: '1', origin: seg[0], destination: seg.at(-1), travelmode: mode });
+    if(seg.length > 2) q.set('waypoints', seg.slice(1, -1).join('|'));
+    urls.push('https://www.google.com/maps/dir/?' + q.toString());
+  }
+  return urls;
+}
+function orderByNearest(ps){
+  const withC = ps.filter(p => p.lat != null), without = ps.filter(p => p.lat == null);
+  if(withC.length < 3) return ps;
+  const out = [withC.shift()];
+  while(withC.length){ const last = out.at(-1); let bi = 0, bd = 1e9; withC.forEach((p, i) => { const dd = distKmF(last, p); if(dd < bd){ bd = dd; bi = i; } }); out.push(withC.splice(bi, 1)[0]); }
+  return [...out, ...without];
+}
+async function addPlaceToDay(d, name, kind){
+  let pos = dayPlaces(d).reduce((m, p) => Math.max(m, p.position), 0);
+  const p = { id: crypto.randomUUID(), trip_id: state.trip.id, day_id: d.id, name: name[0].toUpperCase() + name.slice(1), kind: kind || guessKind(name), maps_url: null, position: pos + 1, done: false };
+  (state.places ||= []).push(p);
+  if(navigator.onLine) Object.assign(p, await geocodePlace(p, d));
+  await saveOrQueue('trip_places', 'insert', p);
+  return p;
+}
+async function dayPlanSheet(d){
+  const i = state.days.indexOf(d);
+  const AI = () => (d.ai_tips || {})[LANG];
+  const mode = () => localStorage.getItem('routeMode') || 'walking';
+  const sh = openSheet(`<div class="sheethead"><span></span><b>✨ ${esc(tr('Ruta del día'))} ${i + 1}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="dp-h"><div class="hdate">${d.day_date ? esc(longDay(d.day_date)) : ''}</div><h2>${txs(d.title || '')}</h2></div>
+    <div class="box" id="dp_ai"></div>
+    <div class="box"><div class="dp-sech"><h4>🗺️ ${esc(tr('Tu ruta'))}</h4><button class="link small" id="dp_near" type="button">🧭 ${esc(tr('Ordenar por cercanía'))}</button></div>
+      <p class="small muted" style="margin:0 0 8px">${esc(tr('Arrastra ⠿ o usa las flechas para cambiar el orden. El mapa y Google Maps siguen este orden.'))}</p>
+      <div id="dp_list"></div>
+      <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio (p. ej. Templo Longshan)'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div></div>
+    <div class="mapbox" id="dp_map" style="height:42vh"></div>
+    <div class="box">
+      <div class="seg" id="dp_mode">${[['walking', '🚶 ' + tr('Andando')], ['transit', '🚇 ' + tr('Transporte')], ['driving', '🚗 ' + tr('Coche')]].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === mode() ? 'on reservado' : ''}">${esc(l)}</button>`).join('')}</div>
+      ${startHotel(d) ? `<label class="pcpaid" style="margin:10px 0 0;height:auto"><input type="checkbox" class="sw" id="dp_hotel" ${localStorage.getItem('routeFromHotel') !== '0' ? 'checked' : ''}><span>${esc(tr('Salir desde el hotel'))} · ${esc(startHotel(d))}</span></label>` : ''}
+      <div id="dp_km" class="small muted" style="margin:10px 0"></div>
+      <div id="dp_go"></div>
+    </div>`);
+  let map = null, layer = null, L = null;
+  const drawMap = async () => {
+    const ps = dayPlaces(d).filter(p => p.lat != null);
+    if(!L){ try{ L = await loadLeaflet(); }catch(_){ sh.querySelector('#dp_map').innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`; return; } }
+    if(!map){ map = L.map(sh.querySelector('#dp_map'), { zoomControl: false }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
+    layer.clearLayers();
+    const all = dayPlaces(d);
+    if(ps.length > 1) L.polyline(ps.map(p => [p.lat, p.lng]), { color: '#F25C3B', weight: 4, opacity: .85, dashArray: mode() === 'walking' ? '2 8' : null, lineCap: 'round' }).addTo(layer);
+    ps.forEach(p => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="dpin${p.done ? ' done' : ''}">${all.indexOf(p) + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(layer).bindPopup(`<b>${esc(p.name)}</b>${p.name_local ? '<br>' + esc(p.name_local) : ''}`));
+    const st = d.map_stops?.stops?.at(-1);
+    if(ps.length > 1) map.fitBounds(ps.map(p => [p.lat, p.lng]), { padding: [30, 30] }); else if(ps.length) map.setView([ps[0].lat, ps[0].lng], 15); else if(st) map.setView([st.lat, st.lng], 12); else map.setView([23.7, 121], 7);
+    setTimeout(() => map.invalidateSize(), 120);
+    let km = 0; for(let k = 1; k < ps.length; k++) km += distKmF(ps[k - 1], ps[k]);
+    const walkMin = Math.round(km * 1.3 / 4.5 * 60); // en línea recta ×1,3 a 4,5 km/h
+    sh.querySelector('#dp_km').textContent = ps.length > 1 ? `${ps.length} ${tr('sitios')} · ≈ ${km.toFixed(1)} km${mode() === 'walking' ? ` · ≈ ${walkMin >= 60 ? Math.floor(walkMin / 60) + ' h ' + (walkMin % 60) + ' min' : walkMin + ' min'} ${tr('andando')}` : ''}` : '';
+    const urls = gmapsRouteUrls(d, all, mode(), sh.querySelector('#dp_hotel')?.checked);
+    sh.querySelector('#dp_go').innerHTML = urls.length ? urls.map((u, k) => `<a class="btn block gmbtn" href="${esc(u)}" target="_blank" rel="noopener">📍 ${esc(tr('Abrir la ruta en Google Maps'))}${urls.length > 1 ? ` · ${tr('tramo')} ${k + 1}/${urls.length}` : ''}</a>`).join('') + (all.some(p => p.lat == null) ? `<div class="small muted" style="margin-top:6px">${esc(tr('Los sitios sin ubicación se buscan por su nombre en Google Maps.'))}</div>` : '')
+      : `<div class="small muted">${esc(tr('Añade sitios a tu ruta para verla en el mapa y abrirla en Google Maps.'))}</div>`;
+  };
+  const savePositions = async () => { const ps = [...sh.querySelectorAll('#dp_list .dprow')].map(r => state.places.find(p => p.id === r.dataset.id)); for(let k = 0; k < ps.length; k++){ if(ps[k].position !== k + 1){ ps[k].position = k + 1; await saveOrQueue('trip_places', 'update', { position: k + 1 }, ps[k].id); } } };
+  const drawList = () => {
+    const ps = dayPlaces(d); const box = sh.querySelector('#dp_list');
+    box.innerHTML = ps.length ? ps.map((p, k) => `<div class="dprow${p.done ? ' done' : ''}" data-id="${p.id}"><span class="dpn">${k + 1}</span><span class="grow"><b>${PLACE_KINDS[p.kind] || '📍'} ${esc(p.name)}</b>${p.lat == null ? `<br><span class="small" style="color:var(--warn)">${esc(tr('Sin ubicación'))}</span>` : p.name_local ? `<br><span class="small muted">${esc(p.name_local)}</span>` : ''}</span>
+        <button type="button" class="dpb" data-up aria-label="${esc(tr('Subir'))}" ${k ? '' : 'disabled'}>↑</button><button type="button" class="dpb" data-down aria-label="${esc(tr('Bajar'))}" ${k < ps.length - 1 ? '' : 'disabled'}>↓</button>
+        <button type="button" class="dpb" data-done aria-label="${esc(tr('Hecho'))}">${p.done ? '✅' : '⬜'}</button><button type="button" class="dpb" data-del aria-label="${esc(tr('Quitar'))}">✕</button><span class="dph" aria-hidden="true">⠿</span></div>`).join('')
+      : `<div class="muted small">${esc(tr('Aún no hay sitios en la ruta. Añade los que te sugiere la IA o escribe uno.'))}</div>`;
+    const move = async (id, delta) => { const ps2 = dayPlaces(d); const k = ps2.findIndex(p => p.id === id), j = k + delta; if(j < 0 || j >= ps2.length) return; [ps2[k].position, ps2[j].position] = [ps2[j].position, ps2[k].position]; drawList(); drawMap(); await saveOrQueue('trip_places', 'update', { position: ps2[k].position }, ps2[k].id); await saveOrQueue('trip_places', 'update', { position: ps2[j].position }, ps2[j].id); };
+    box.querySelectorAll('.dprow').forEach(r => {
+      const p = state.places.find(x => x.id === r.dataset.id);
+      r.querySelector('[data-up]').onclick = () => move(p.id, -1);
+      r.querySelector('[data-down]').onclick = () => move(p.id, 1);
+      r.querySelector('[data-done]').onclick = async () => { p.done = !p.done; drawList(); drawMap(); await saveOrQueue('trip_places', 'update', { done: p.done }, p.id); };
+      r.querySelector('[data-del]').onclick = async () => { state.places = state.places.filter(x => x.id !== p.id); drawList(); drawMap(); drawAI(); await saveOrQueue('trip_places', 'delete', null, p.id); };
+      // arrastrar con el asa ⠿ (dedo o ratón)
+      const h = r.querySelector('.dph');
+      h.onpointerdown = e => {
+        e.preventDefault(); r.classList.add('drag');
+        const mv = ev => { ev.preventDefault(); const over = [...box.querySelectorAll('.dprow')].find(x => { if(x === r) return false; const b = x.getBoundingClientRect(); return ev.clientY >= b.top && ev.clientY <= b.bottom; });
+          if(over){ const b = over.getBoundingClientRect(); box.insertBefore(r, ev.clientY > b.top + b.height / 2 ? over.nextSibling : over); } };
+        const up = async () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); r.classList.remove('drag'); await savePositions(); drawList(); drawMap(); };
+        document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+      };
+    });
+  };
+  const CATS = [['', '✨ ' + tr('De todo')], ['restaurantes y comida local típica (di el plato a pedir)', '🍜 ' + tr('Restaurantes')], ['sitios de interés: templos, museos, miradores y barrios con encanto', '⛩️ ' + tr('Sitios de interés')],
+    ['mercados, mercados nocturnos y compras', '🏮 ' + tr('Mercados y compras')], ['naturaleza, parques, paseos y rutas a pie', '🌿 ' + tr('Naturaleza')], ['cafés, teterías y postres', '🍵 ' + tr('Cafés y té')]];
+  let busyFocus = null;
+  const drawAI = () => {
+    const box = sh.querySelector('#dp_ai'); const a = AI(); const have = new Set(dayPlaces(d).map(p => p.name.toLowerCase()));
+    const sug = a?.suggestions || []; const cur = a?.focus || '';
+    box.innerHTML = `<h4>✨ ${esc(tr('Buscar sitios con la IA'))}</h4>
+      <div class="dpcats">${CATS.map(([f, l]) => `<button type="button" data-cat="${esc(f)}" class="${a && f === cur && !a.free ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+      <div class="inrow" style="margin:8px 0 4px"><input id="dp_q" placeholder="${esc(tr('O busca algo concreto: café con vistas, ramen, templo tranquilo…'))}" value="${esc(a?.free ? cur : '')}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_qgo" type="button" aria-label="${esc(tr('Buscar'))}">🔎</button></div>
+      ${busyFocus != null ? `<div class="muted small" style="padding:10px 0">⏳ ${esc(tr('Buscando sitios cerca de donde estaréis…'))}</div>`
+      : !a ? `<p class="small muted" style="margin:6px 0 0">${esc(tr('Elige qué buscar y la IA te propone sitios cerca de donde estaréis ese día, con el mejor momento para ir.'))}</p>`
+      : `${sug.map((s, k) => { const on = have.has(String(s.name).toLowerCase()); return `<div class="dpsug"><span class="grow"><b>${PLACE_KINDS[s.kind] || '📍'} ${esc(s.name)}</b><br><span class="small">${esc(s.why || '')}</span>${s.time ? `<br><span class="small muted">🕐 ${esc(s.time)}</span>` : ''}</span>
+          <button type="button" class="btn sm ${on ? 'ghost' : ''}" data-sug="${k}" ${on ? 'disabled' : ''}>${on ? '✓' : '＋ ' + esc(tr('Añadir'))}</button></div>`; }).join('')}
+        <button class="link small" id="dp_re" type="button" style="margin-top:6px">🔄 ${esc(tr('Otras ideas'))}</button>
+        ${a.order?.length > 1 && dayPlaces(d).length > 1 ? `<div class="dporder"><b>🧭 ${esc(tr('Orden que recomienda'))}</b><div class="small">${esc(a.order.join(' → '))}</div>${a.order_why ? `<div class="small muted">${esc(a.order_why)}</div>` : ''}<button class="btn ghost sm" id="dp_apply" type="button" style="margin-top:8px">${esc(tr('Usar este orden'))}</button></div>` : ''}
+        ${a.tips?.length ? `<details class="dptips"><summary>💡 ${esc(tr('Consejos para el día'))} (${a.tips.length})</summary><ul>${a.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}`}`;
+    box.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ask(b.dataset.cat, false));
+    const q = box.querySelector('#dp_q'); const goQ = () => { const v = q.value.trim(); if(!v) return q.focus(); ask(v, true); };
+    box.querySelector('#dp_qgo').onclick = goQ; q.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); goQ(); } };
+    box.querySelector('#dp_re') && (box.querySelector('#dp_re').onclick = () => ask(cur, !!a.free, true));
+    box.querySelectorAll('[data-sug]').forEach(b => b.onclick = async () => { const s = sug[+b.dataset.sug]; b.disabled = true; b.textContent = '…'; await addPlaceToDay(d, s.name, s.kind); toast('✓ ' + s.name); drawList(); drawMap(); drawAI(); });
+    box.querySelector('#dp_apply') && (box.querySelector('#dp_apply').onclick = async () => {
+      const ps = dayPlaces(d); const norm = s => String(s).toLowerCase().trim(); let k = 0;
+      const ordered = [...a.order.map(n => ps.find(p => norm(p.name) === norm(n))).filter(Boolean), ...ps.filter(p => !a.order.some(n => norm(n) === norm(p.name)))];
+      [...new Set(ordered)].forEach(p => p.position = ++k);
+      for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id);
+      drawList(); drawMap(); toast(tr('Orden aplicado'));
+    });
+  };
+  const ask = async (focus = '', free = false, more = false) => {
+    const prev = AI(); busyFocus = focus; drawAI();
+    try{
+      const wx = state.wx?.[d.id];
+      const r = await aiAssist({ mode: 'day', day: { n: i + 1, date: d.day_date, weekday: d.day_date ? parseDate(d.day_date).toLocaleDateString('es-ES', { weekday: 'long' }) : '', city: dayCity(d), title: d.title, activities: d.activities,
+        transports: state.transports.filter(t => t.day_id === d.id).map(t => [t.dep_time, t.description].filter(Boolean).join(' ')), hotel: d.hotel_status !== 'no_necesario' ? d.hotel_name : '', places: dayPlaces(d).map(p => p.name), focus,
+        avoid: more ? (prev?.suggestions || []).map(s => s.name) : [],
+        weather: wx ? [wx.tmax != null ? Math.round(wx.tmax) + '°' : '', wx.code != null ? WXTXT(wx.code) : ''].filter(Boolean).join(', ') : '' } });
+      busyFocus = null;
+      d.ai_tips = { ...(d.ai_tips || {}), [LANG]: { at: new Date().toISOString(), focus, free, suggestions: r.suggestions || [],
+        tips: r.tips?.length ? r.tips : prev?.tips || [], order: r.order?.length ? r.order : prev?.order || [], order_why: r.order_why || prev?.order_why || '' } };
+      drawAI();
+      await saveOrQueue('trip_days', 'update', { ai_tips: d.ai_tips }, d.id);
+    }catch(e){ busyFocus = null; drawAI(); err(e); }
+  };
+  sh.querySelector('#dp_near').onclick = async () => { const ps = orderByNearest(dayPlaces(d)); ps.forEach((p, k) => p.position = k + 1); drawList(); drawMap(); for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id); toast(tr('Ordenado por cercanía')); };
+  const addTyped = async () => { const inp = sh.querySelector('#dp_name'); const v = inp.value.trim(); if(!v) return inp.focus(); inp.value = ''; await addPlaceToDay(d, v); drawList(); drawMap(); drawAI(); };
+  sh.querySelector('#dp_add').onclick = addTyped; sh.querySelector('#dp_name').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); addTyped(); } };
+  sh.querySelectorAll('#dp_mode button').forEach(b => b.onclick = () => { localStorage.setItem('routeMode', b.dataset.v); sh.querySelectorAll('#dp_mode button').forEach(x => x.classList.toggle('on', x === b)); sh.querySelectorAll('#dp_mode button').forEach(x => x.classList.toggle('reservado', x === b)); drawMap(); });
+  sh.querySelector('#dp_hotel') && (sh.querySelector('#dp_hotel').onchange = e => { localStorage.setItem('routeFromHotel', e.target.checked ? '1' : '0'); drawMap(); });
+  drawAI(); drawList(); drawMap();
+}
+
+function planBtnHoy(d){ return `<button type="button" class="dplan card" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>`; }
 /* ---------- 📔 Diario del viaje (fotos + frase por día) ---------- */
 async function journalLoad(){
   if(!navigator.onLine) return LS.get('cache:journal:' + state.trip.id) || [];
