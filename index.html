@@ -865,6 +865,13 @@
   .dgrp .pchips{padding:0 14px}
   .dplan.in{width:calc(100% - 28px);margin:6px 14px 14px;background:var(--bg);border:none}
   .dgall{display:flex;justify-content:flex-end;gap:14px;margin:-4px 0 6px}
+  .egrp{margin:0 0 10px;border-radius:16px;background:var(--card);overflow:hidden}
+  .egrp>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;list-style:none;cursor:pointer}
+  .egrp>summary::-webkit-details-marker{display:none}
+  .egrp>summary>svg{width:18px;height:18px;transition:transform .2s;color:var(--muted)}
+  .egrp[open]>summary>svg{transform:rotate(90deg)}
+  .egrp>summary .ic svg{width:18px;height:18px}
+  .egrp>.box{margin:0;border:none;border-top:1px solid var(--line);border-radius:0}
 </style>
 </head>
 <body>
@@ -894,9 +901,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.7.0';
+const APP_VERSION = '5.7.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.7.1', date: '2026-12-21', items: [ '📂 Editar día con cajas plegables: el día, sitios, hotel y transportes' ] },
   { v: '5.7.0', date: '2026-12-21', items: [
   '🗺️ Sitios y ruta de cada día: la IA busca restaurantes, sitios de interés, mercados, naturaleza o lo que le pidas',
   '↕️ Ordena tu ruta arrastrando o con flechas, y mírala en el mapa en ese orden',
@@ -1419,6 +1427,12 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['El día','El dia','The day'],
+['Fecha, destino, actividades y notas','Data, destinació, activitats i notes','Date, destination, activities and notes'],
+['Sitios del día','Llocs del dia','Places for the day'],
+['Restaurantes, templos, mercados…','Restaurants, temples, mercats…','Restaurants, temples, markets…'],
+['Hotel','Hotel','Hotel'],
+['con pendientes','amb pendents','with pending'],
 ['Trayectos y hotel','Trajectes i hotel','Journeys & hotel'],
 ['Sitios y ruta','Llocs i ruta','Places & route'],
 ['Desplegar todo','Desplega-ho tot','Expand all'],
@@ -2485,6 +2499,7 @@ function daySheet(d, opts={}){
   const trs = isNew ? [] : state.transports.filter(t=>t.day_id===d.id);
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
+    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y notas'))}</span></span>${ico('chev')}</summary>
     <div class="box">
       <div class="grid2">
         <label class="field"><span>Fecha</span><input type="date" id="f_date" value="${esc(d.day_date)}"></label>
@@ -2493,8 +2508,9 @@ function daySheet(d, opts={}){
       <div class="field"><span class="flabel"><span>Actividades y ruta</span>${micBtn('f_acts')}</span><textarea id="f_acts">${esc(d.activities)}</textarea></div>
       <div class="field"><span class="flabel"><span>Notas</span>${micBtn('f_notes')}</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></div>
       <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
-    </div>
-    ${isNew ? '' : placesBoxHTML(d)}
+    </div></details>
+    ${isNew ? '' : `<details class="egrp"><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Restaurantes, templos, mercados…')); })()}</span></span>${ico('chev')}</summary>${placesBoxHTML(d)}</details>`}
+    <details class="egrp" ${isNew ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}" ${d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${esc(d.hotel_status === 'no_necesario' ? tr('No hace falta') : [d.hotel_name, d.hotel_status === 'reservado' ? '✓ ' + tr('reservado') : tr('pendiente')].filter(Boolean).join(' · '))}</span></span>${ico('chev')}</summary>
     <div class="box" id="hotelBox">
       <h4>🏨 Hotel ${isNew?'':'<button type="button" class="link" id="f_multi">Varias noches / enlace ›</button>'}</h4>
       <div class="inrow" style="margin-bottom:6px"><button class="btn ghost" type="button" data-paste="#f_paste" title="Pegar">📋</button><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(d.hotel_link)}"><button class="btn" type="button" id="f_read" >Extraer</button></div>
@@ -2517,12 +2533,13 @@ function daySheet(d, opts={}){
       ${isNew ? '' : attBoxHTML('📎 Adjuntar reserva del hotel')}
       ${isNew || !d.hotel_name ? '' : '<button type="button" class="link" id="f_hdel" style="color:var(--danger);display:block;margin-top:6px">🗑️ Quitar este hotel</button><div id="f_hdelbox"></div>'}
       ${d.hotel_link?`<a class="link" href="${esc(d.hotel_link)}" target="_blank" rel="noopener">Abrir enlace ↗</a>`:''}
-    </div>
+    </div></details>
+    <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) + (trs.some(t => t.status === 'pendiente') ? ' · ' + esc(tr('con pendientes')) : '') : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
     <div class="box">
       <h4>🚆 Transportes <button type="button" class="link" id="addTr">＋ Añadir</button></h4>
       ${isNew ? '' : '<button class="btn ghost block" type="button" id="f_aitr" style="margin-bottom:10px">📥 Leer billete (captura, PDF o email)</button>'}
       <div id="trList">${trs.map(trBlock).join('')}</div>
-    </div>
+    </div></details>
     ${peopleDatalist()}
   `);
   let stay = null;
