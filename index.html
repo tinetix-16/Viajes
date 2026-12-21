@@ -325,7 +325,7 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
   'Dictado por voz en actividades y notas',
@@ -784,7 +784,7 @@ const I18N_ROWS = [
 ['Error','Error','Error'],
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
-['Dictar','Dicta','Dictate'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
+['Dictar','Dicta','Dictate'],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
 ['Usa el micrófono 🎙️ del teclado del iPhone para dictar',"Fes servir el micròfon 🎙️ del teclat de l'iPhone per dictar","Use the iPhone keyboard's 🎙️ microphone to dictate"],
 ['Permite el micrófono para dictar, o usa el 🎙️ del teclado','Permet el micròfon per dictar, o fes servir el 🎙️ del teclat','Allow the microphone to dictate, or use the keyboard 🎙️'],['No se ha podido dictar',"No s'ha pogut dictar",'Dictation failed'],
 ['• Dictado por voz en actividades y notas','• Dictat per veu a activitats i notes','• Voice dictation for activities and notes'],
@@ -1527,6 +1527,7 @@ function daySheet(d, opts={}){
     </div>
     <div class="box">
       <h4>🚆 Transportes <button type="button" class="link" id="addTr">＋ Añadir</button></h4>
+      ${isNew ? '' : '<button class="btn ghost block" type="button" id="f_aitr" style="margin-bottom:10px">📥 Leer billete (captura, PDF o email)</button>'}
       <div id="trList">${trs.map(trBlock).join('')}</div>
     </div>
     ${peopleDatalist()}
@@ -1536,6 +1537,7 @@ function daySheet(d, opts={}){
   wirePasteButtons(sh);
   wireMics(sh);
   if(!isNew) sh.querySelector('#f_ai').onclick = () => { closeSheet(); importSheet({ day: d }); };
+  if(!isNew) sh.querySelector('#f_aitr').onclick = () => { closeSheet(); importSheet({ day: d }); };
   sh.querySelector('#f_findaddr') && (sh.querySelector('#f_findaddr').onclick = async () => {
     const b = sh.querySelector('#f_findaddr'), name = sh.querySelector('#f_hname').value.trim(); if(!name) return toast('Ponle nombre al alojamiento');
     b.textContent = 'Buscando…'; const a = await lookupLocalAddress(name, d.map_stops?.stops?.at(-1));
