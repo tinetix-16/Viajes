@@ -420,9 +420,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.2.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '🛡️ Nuevo menú «Ajustes de administrador»: invitaciones, contraseñas, accesos y gastos por viaje y Gmail. «Ajustes» queda para lo de cada uno',
   '☀️ El resumen de la mañana se puede activar o desactivar y elegir la hora (Ajustes → Avisos)',
   '📷 Traducir fotos de cartas, carteles y billetes con la IA',
   '🎤 Traductor por voz al chino con pronunciación y audio',
@@ -907,6 +908,24 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Ajustes de administrador',"Configuració d'administrador",'Admin settings'],
+['🛡️ Ajustes de administrador',"🛡️ Configuració d'administrador",'🛡️ Admin settings'],
+['Invitaciones, contraseñas, accesos, gastos y Gmail','Invitacions, contrasenyes, accessos, despeses i Gmail','Invites, passwords, access, expenses and Gmail'],
+['Tu nombre, idioma, aspecto, avisos y contraseña','El teu nom, idioma, aspecte, avisos i contrasenya','Your name, language, appearance, notifications and password'],
+['Invitaciones y contraseñas','Invitacions i contrasenyes','Invites and passwords'],
+['Códigos para crear cuentas y para recuperar contraseñas','Codis per crear comptes i per recuperar contrasenyes','Codes to create accounts and to recover passwords'],
+['👥 Accesos y gastos por viaje','👥 Accessos i despeses per viatge','👥 Access and expenses per trip'],
+['Elige un viaje para decidir quién lo ve y si tiene gastos compartidos.','Tria un viatge per decidir qui el veu i si té despeses compartides.','Pick a trip to choose who sees it and whether it has shared expenses.'],
+['Gastos activados','Despeses activades','Expenses on'],
+['Gastos desactivados','Despeses desactivades','Expenses off'],
+['Sin gastos','Sense despeses','No expenses'],
+['Todavía no hay viajes.','Encara no hi ha viatges.','No trips yet.'],
+['Todos pueden buscar reservas en su Gmail desde «Añadir desde reserva».','Tothom pot cercar reserves al seu Gmail des de «Afegeix des de reserva».','Everyone can search their Gmail from “Add from booking”.'],
+['Cambiar ID de cliente','Canvia l\'ID de client','Change client ID'],
+['🛡️ Accesos y gastos (administrador)',"🛡️ Accessos i despeses (administrador)",'🛡️ Access and expenses (admin)'],
+['Activar los gastos en este viaje','Activa les despeses en aquest viatge','Turn on expenses for this trip'],
+['Si están activados, todos los del viaje pueden apuntar gastos.',"Si estan activades, tots els del viatge poden apuntar despeses.",'When on, everyone on the trip can log expenses.'],
+['Eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.','Tries quins usuaris veuen i poden editar aquest viatge. Els canvis es desen al moment.','Choose which users can see and edit this trip. Changes are saved instantly.'],
 ['☀️ Resumen de la mañana','☀️ Resum del matí','☀️ Morning summary'],
 ['Tiempo, trayectos del día con hora de salir y hotel de esa noche',"Temps, trajectes del dia amb hora de sortida i hotel d'aquella nit",'Weather, the day\'s journeys with leave times and that night\'s hotel'],
 ['Hora','Hora','Time'],
@@ -2263,15 +2282,15 @@ function menuSheet(admin){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>Menú</b><button class="link" data-close>Cerrar</button></div>
     <div class="box" style="padding:4px 12px">
-      <button class="stop" id="mu_settings"><span style="font-size:20px">⚙️</span><span><b>Ajustes</b><br><span class="muted small">Tu nombre y contraseña</span></span></button>
-      ${admin?'<button class="stop" id="mu_inv"><span style="font-size:20px">🎟️</span><span><b>Invitaciones y accesos</b><br><span class="muted small">Códigos para crear cuentas y recuperar contraseñas</span></span></button>':''}
+      <button class="stop" id="mu_settings"><span style="font-size:20px">⚙️</span><span><b>Ajustes</b><br><span class="muted small">Tu nombre, idioma, aspecto, avisos y contraseña</span></span></button>
+      ${admin?'<button class="stop" id="mu_inv"><span style="font-size:20px">🛡️</span><span><b>Ajustes de administrador</b><br><span class="muted small">Invitaciones, contraseñas, accesos, gastos y Gmail</span></span></button>':''}
       <button class="stop" id="mu_live"><span style="font-size:20px">📡</span><span><b>En vivo</b><br><span class="muted small">Vuelo en curso o tu posición en el mapa</span></span></button>
       ${isStandalone()?'':'<button class="stop" id="mu_install"><span style="font-size:20px">📲</span><span><b>'+(IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone')+'</b><br><span class="muted small">Icono en la pantalla de inicio, sin conexión y avisos</span></span></button>'}
       <button class="stop" id="mu_about"><span style="font-size:20px">ℹ️</span><span><b>Acerca de</b><br><span class="muted small">Versión ${APP_VERSION} · buscar actualizaciones</span></span></button>
       <button class="stop" id="mu_out"><span style="font-size:20px">⎋</span><span><b style="color:var(--danger)">Cerrar sesión</b><br><span class="muted small">${esc(me.email)}</span></span></button>
     </div>`);
   sh.querySelector('#mu_settings').onclick = () => { closeSheet(); settingsSheet(); };
-  if(admin) sh.querySelector('#mu_inv').onclick = () => { closeSheet(); invitesSheet(); };
+  if(admin) sh.querySelector('#mu_inv').onclick = () => { closeSheet(); adminSheet(); };
   sh.querySelector('#mu_about').onclick = () => { closeSheet(); aboutSheet(); };
   sh.querySelector('#mu_install') && (sh.querySelector('#mu_install').onclick = () => { closeSheet(); installSheet(); });
   sh.querySelector('#mu_live').onclick = async () => {
@@ -2354,7 +2373,7 @@ async function aboutSheet(){
 /* --- códigos de invitación (solo administrador) --- */
 async function invitesSheet(){
   const sh = openSheet(`
-    <div class="sheethead"><span></span><b>Invitaciones y accesos</b><button class="link" data-close>Cerrar</button></div>
+    <div class="sheethead"><button class="link" id="i_back" type="button">‹ Volver</button><b>Invitaciones y contraseñas</b><button class="link" data-close>Cerrar</button></div>
     <div class="box">
       <h4>Nuevo código</h4>
       <p class="muted small" style="margin:0 0 10px">Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.</p>
@@ -2368,6 +2387,7 @@ async function invitesSheet(){
       <div class="inrow"><input id="r_email" type="email" placeholder="email de la cuenta"><button class="btn" id="r_new" type="button">Generar</button></div>
       <div id="r_result"></div>
     </div>`);
+  sh.querySelector('#i_back').onclick = () => { closeSheet(); adminSheet(); };
   sh.querySelector('#r_new').onclick = async () => {
     const email = sh.querySelector('#r_email').value.trim(); if(!email) return toast('Escribe el email');
     const { data: code, error } = await sb.rpc('create_reset_code', { member_email: email });
@@ -4438,6 +4458,91 @@ setTimeout(autoUpdate, 1500);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') autoUpdate(); });
 try{ navigator.serviceWorker?.getRegistration().then(r => r?.update()); }catch(_){}
 
+/* --- 🛡️ Ajustes de administrador --- */
+async function adminSheet(){
+  const sh = openSheet(`
+    <div class="sheethead"><span></span><b>🛡️ Ajustes de administrador</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box" style="padding:4px 12px">
+      <button class="stop" id="ad_inv"><span style="font-size:20px">🎟️</span><span><b>Invitaciones y contraseñas</b><br><span class="muted small">Códigos para crear cuentas y para recuperar contraseñas</span></span></button>
+    </div>
+    <div class="box"><h4>👥 Accesos y gastos por viaje</h4><p class="muted small" style="margin:0 0 6px">Elige un viaje para decidir quién lo ve y si tiene gastos compartidos.</p><div id="ad_trips" class="small muted">Cargando…</div></div>
+    <div class="box"><h4>📧 Gmail</h4><div id="ad_gm" class="small muted">Comprobando…</div></div>`);
+  sh.querySelector('#ad_inv').onclick = () => { closeSheet(); invitesSheet(); };
+  const { data: trips, error } = await sb.from('trips').select('id,name,start_date,end_date,expenses_enabled,owner_id').order('start_date', { ascending: false, nullsFirst: false });
+  const tb = sh.querySelector('#ad_trips');
+  if(error) tb.textContent = error.message;
+  else {
+    tb.classList.remove('muted');
+    tb.innerHTML = trips.length ? trips.map(t => `<button class="stop" data-tid="${t.id}"><span style="font-size:20px">🧳</span><span class="grow"><b>${esc(t.name)}</b><br><span class="muted small">${t.start_date ? esc(fmtRange(t.start_date, t.end_date)) + ' · ' : ''}${t.expenses_enabled ? '💶 ' + esc(tr('Gastos activados')) : esc(tr('Sin gastos'))}</span></span><span class="muted">›</span></button>`).join('') : tr('Todavía no hay viajes.');
+    tb.querySelectorAll('[data-tid]').forEach(b => b.onclick = () => { closeSheet(); tripAdminSheet(trips.find(t => t.id === b.dataset.tid), adminSheet); });
+  }
+  const gm = sh.querySelector('#ad_gm');
+  const drawGm = async () => {
+    const cid = await appConfig('google_client_id');
+    gm.classList.remove('muted');
+    if(cid){
+      gm.innerHTML = `<p style="margin:0 0 8px">✓ ${esc(tr('Gmail conectado'))}. ${esc(tr('Todos pueden buscar reservas en su Gmail desde «Añadir desde reserva».'))}</p><button class="btn ghost" id="gm_change" type="button">${esc(tr('Cambiar ID de cliente'))}</button>`;
+      gm.querySelector('#gm_change').onclick = () => setup(cid);
+    } else setup('');
+  };
+  const setup = cur => {
+    gm.innerHTML = gmailSetupHTML().replace('<div class="box gm">', '<div class="gm">');
+    const inp = gm.querySelector('#gm_cid'); inp.value = cur || '';
+    gm.querySelector('#gm_cidsave').onclick = async () => {
+      const v = inp.value.trim();
+      if(!/\.apps\.googleusercontent\.com$/.test(v)) return toast('Ese no parece un ID de cliente de Google');
+      const { error } = await sb.from('app_config').upsert({ key: 'google_client_id', value: v, updated_at: new Date().toISOString() });
+      if(error) return err(error);
+      LS.set('cfg:google_client_id', v); toast('Gmail conectado'); drawGm();
+    };
+  };
+  drawGm();
+}
+async function tripAdminSheet(t, back){
+  const sh = openSheet(`
+    <div class="sheethead"><button class="link" id="ta_back" type="button">‹ Volver</button><b>${esc(t.name)}</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box"><h4>💶 Gastos compartidos</h4>
+      <label class="acc${t.expenses_enabled?' on':''}" id="ta_expl"><span class="grow">Activar los gastos en este viaje<br><span class="small muted">Si están activados, todos los del viaje pueden apuntar gastos.</span></span><input type="checkbox" class="sw" id="ta_exp" ${t.expenses_enabled?'checked':''}></label>
+    </div>
+    <div class="box"><h4>👥 Quién tiene acceso</h4><div id="ta_acc" class="small muted">Cargando…</div>
+      <p class="muted small" style="margin:8px 0 0">Eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.</p></div>`);
+  sh.querySelector('#ta_back').onclick = () => { closeSheet(); back?.(); };
+  const ex = sh.querySelector('#ta_exp');
+  ex.onchange = async () => {
+    const on = ex.checked; ex.disabled = true;
+    const { error } = await sb.from('trips').update({ expenses_enabled: on }).eq('id', t.id);
+    ex.disabled = false;
+    if(error){ ex.checked = !on; return err(error); }
+    t.expenses_enabled = on; sh.querySelector('#ta_expl').classList.toggle('on', on);
+    if(state.trip?.id === t.id){ state.trip.expenses_enabled = on; showTrip(t.id, true).catch(()=>{}); }
+    toast(on ? tr('Gastos activados') : tr('Gastos desactivados'));
+  };
+  const box = sh.querySelector('#ta_acc');
+  const loadAccess = async () => {
+    const [{ data, error }, { data: ml }] = await Promise.all([sb.rpc('admin_trip_access', { tid: t.id }), sb.rpc('trip_member_list', { tid: t.id })]);
+    if(error) return box.textContent = error.message;
+    const pend = (ml || []).filter(m => m.pending);
+    box.classList.remove('muted');
+    box.innerHTML = data.map(u => `<label class="acc${u.has_access?' on':''}"><span class="grow"><b>${esc(u.name)}</b><br><span class="small muted">${esc(u.email)}</span></span>
+        ${u.is_owner ? `<span class="small muted">${esc(tr('Propietario'))}</span>` : `<input type="checkbox" class="sw" data-uid="${u.user_id}" ${u.has_access?'checked':''} aria-label="${esc(tr('Acceso'))}">`}</label>`).join('')
+      + pend.map(m => `<div class="acc"><span class="grow"><b>${esc(m.email)}</b><br><span class="small muted">${esc(tr('Invitado (sin cuenta aún)'))}</span></span><button class="hbtn" data-rminv="${esc(m.email)}" type="button">✕</button></div>`).join('');
+    box.querySelectorAll('[data-uid]').forEach(c => c.onchange = async () => {
+      const allow = c.checked;
+      c.disabled = true;
+      const { error } = await sb.rpc('admin_set_trip_access', { tid: t.id, uid: c.dataset.uid, allow });
+      c.disabled = false;
+      const on = error ? !allow : allow;
+      c.checked = on; c.closest('.acc').classList.toggle('on', on);
+      if(error) return err(error);
+      toast(allow ? tr('Acceso dado') : tr('Acceso quitado'));
+      const { data: mem } = await sb.rpc('trip_member_list', { tid: t.id });
+      if(mem && state.trip?.id === t.id){ state.members = mem; const nm = m => m.name || (m.email||'').split('@')[0]; state.names = [...new Set([...mem.filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(x=>x.booked_by)].filter(Boolean))]; }
+    });
+    box.querySelectorAll('[data-rminv]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_trip_invite', { tid: t.id, member_email: b.dataset.rminv }); if(error) return err(error); loadAccess(); });
+  };
+  loadAccess();
+}
+
 /* --- crear / editar viaje --- */
 async function tripSheet(t){
   const isNew = !t; t = t || {};
@@ -4455,45 +4560,19 @@ async function tripSheet(t){
       <label class="field"><span>Moneda local (código de 3 letras)</span><input id="t_cur" value="${esc(t.currency)}" placeholder="TWD, JPY, USD…" maxlength="3" style="text-transform:uppercase"></label>
       ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
     </div>
-    ${state.admin ? `<div class="box"><h4>💶 Gastos compartidos</h4>
-      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="t_exp" ${t.expenses_enabled?'checked':''} style="width:22px;height:22px"> Activar los gastos en este viaje</label>
-      <p class="muted small" style="margin:6px 0 0">Solo tú (administrador) puedes activarlos o quitarlos. Si están activados, todos los del viaje pueden apuntar gastos.</p></div>` : ''}
-    ${isNew?'':`<div class="box"><h4>👥 ${state.admin ? 'Quién tiene acceso' : 'Compartido con'}</h4><div id="members" class="small muted">Cargando…</div>
-      ${state.admin ? '<p class="muted small" style="margin:8px 0 0">Como administrador eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.</p>' : ''}
+    ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
+      ${state.admin ? '<button class="btn ghost block" id="t_adm" type="button" style="margin-top:10px">🛡️ Accesos y gastos (administrador)</button>' : ''}
       ${isOwner?`<div class="inrow" style="margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona"><button class="btn" id="m_add" type="button">Añadir</button></div>
       <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
       ${isOwner?'<button class="btn danger block" id="delTrip">Eliminar viaje</button>':''}`}
   `);
   if(!isNew){
     const loadMembers = async () => {
-      if(state.admin) return loadAccess();
       const { data, error } = await sb.rpc('trip_member_list', { tid: t.id });
       if(error) return sh.querySelector('#members').textContent = error.message;
       sh.querySelector('#members').innerHTML = data.map(m=>`<div class="member"><span>${esc(m.email)}</span><span class="muted">${m.is_owner?'Propietario':m.pending?'Invitado (sin cuenta aún)':'Puede editar'}</span></div>`).join('');
     };
-    const loadAccess = async () => {
-      const box = sh.querySelector('#members');
-      const [{ data, error }, { data: ml }] = await Promise.all([sb.rpc('admin_trip_access', { tid: t.id }), sb.rpc('trip_member_list', { tid: t.id })]);
-      if(error) return box.textContent = error.message;
-      const pend = (ml || []).filter(m => m.pending);
-      box.classList.remove('muted');
-      box.innerHTML = data.map(u => `<label class="acc${u.has_access?' on':''}"><span class="grow"><b>${esc(u.name)}</b><br><span class="small muted">${esc(u.email)}</span></span>
-          ${u.is_owner ? `<span class="small muted">${esc(tr('Propietario'))}</span>` : `<input type="checkbox" class="sw" data-uid="${u.user_id}" ${u.has_access?'checked':''} aria-label="${esc(tr('Acceso'))}">`}</label>`).join('')
-        + pend.map(m => `<div class="acc"><span class="grow"><b>${esc(m.email)}</b><br><span class="small muted">${esc(tr('Invitado (sin cuenta aún)'))}</span></span><button class="hbtn" data-rminv="${esc(m.email)}" type="button">✕</button></div>`).join('');
-      box.querySelectorAll('[data-uid]').forEach(c => c.onchange = async () => {
-        const allow = c.checked;
-        c.disabled = true;
-        const { error } = await sb.rpc('admin_set_trip_access', { tid: t.id, uid: c.dataset.uid, allow });
-        c.disabled = false;
-        const on = error ? !allow : allow;
-        c.checked = on; c.closest('.acc').classList.toggle('on', on);
-        if(error) return err(error);
-        toast(allow ? tr('Acceso dado') : tr('Acceso quitado'));
-        const { data: mem } = await sb.rpc('trip_member_list', { tid: t.id });
-        if(mem && state.trip?.id === t.id){ state.members = mem; const nm = m => m.name || (m.email||'').split('@')[0]; state.names = [...new Set([...mem.filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(x=>x.booked_by)].filter(Boolean))]; }
-      });
-      box.querySelectorAll('[data-rminv]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_trip_invite', { tid: t.id, member_email: b.dataset.rminv }); if(error) return err(error); loadAccess(); });
-    };
+    sh.querySelector('#t_adm') && (sh.querySelector('#t_adm').onclick = () => { closeSheet(); tripAdminSheet(t, () => tripSheet(state.trip?.id === t.id ? state.trip : t)); });
     loadMembers();
     if(isOwner){
       sh.querySelector('#m_add').onclick = async () => {
@@ -4519,7 +4598,6 @@ async function tripSheet(t){
       notes: sh.querySelector('#t_notes').value.trim() || null,
       currency: sh.querySelector('#t_cur').value.trim().toUpperCase() || null,
     };
-    if(state.admin) row.expenses_enabled = sh.querySelector('#t_exp').checked;
     if(!row.name) return toast('Ponle un nombre al viaje');
     if(row.start_date && row.end_date && row.end_date < row.start_date) return toast('La fecha final es anterior a la inicial');
     const btn = sh.querySelector('#save'); btn.disabled = true;
