@@ -760,9 +760,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.2.2';
+const APP_VERSION = '5.3.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '📡 Seguimiento en vivo para invitados: enlace sin cuenta con vuelos, ruta y ubicación; el administrador elige qué ven',
   '🎉 Colores vivos también en modo oscuro',
   '🔄 La app se actualiza sola al abrirla cuando hay una versión nueva',
   '🎉 Colores vivos: portada morada, botones en coral, iconos y accesos en colores intensos',
@@ -1254,6 +1255,43 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Qué ven','Què veuen','What they see'],
+['Vuelos en vivo','Vols en directe','Live flights'],
+['Ruta en el mapa','Ruta al mapa','Route on the map'],
+['Trenes, buses y otros trayectos','Trens, autobusos i altres trajectes','Trains, buses and other journeys'],
+['Nombre de los hoteles','Nom dels hotels','Hotel names'],
+['Ubicación','Ubicació','Location'],
+['Exacta','Exacta','Exact'],
+['En el aire','A l\'aire','In the air'],
+['Han aterrizado','Han aterrat','They\'ve landed'],
+['hora local','hora local','local time'],
+['ahora mismo','ara mateix','just now'],
+['hace','fa','ago'],
+['Dónde están','On són','Where they are'],
+['En','A','In'],
+['Por la zona de','Per la zona de','Around'],
+['En directo','En directe','Live'],
+['actualizado a las','actualitzat a les','updated at'],
+['Ver la ruta en el mapa','Mostra la ruta al mapa','See the route on the map'],
+['Próximos días','Propers dies','Coming days'],
+['Página de solo lectura. Se actualiza sola cada minuto.','Pàgina només de lectura. S\'actualitza sola cada minut.','Read-only page. It updates itself every minute.'],
+['por esta zona','per aquesta zona','around here'],
+['Ubicación exacta','Ubicació exacta','Exact location'],
+['Solo la zona','Només la zona','Area only'],
+['Sin ubicación','Sense ubicació','No location'],
+['Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.','Família i amics poden seguir el viatge sense compte. Mai veuen localitzadors, preus ni documents; la resta ho tries tu a cada enllaç.','Family and friends can follow the trip without an account. They never see booking codes, prices or documents; you choose the rest for each link.'],
+['Enlace','Enllaç','Link'],
+['caduca el','caduca el','expires on'],
+['Enviar','Envia','Send'],
+['Para quién (p. ej. Familia)','Per a qui (p. ex. Família)','Who for (e.g. Family)'],
+['Ubicación: solo la zona','Ubicació: només la zona','Location: area only'],
+['Ubicación: exacta','Ubicació: exacta','Location: exact'],
+['Crear enlace de seguimiento','Crea un enllaç de seguiment','Create tracking link'],
+['Sigue nuestro viaje en directo','Segueix el nostre viatge en directe','Follow our trip live'],
+['Copia el enlace','Copia l\'enllaç','Copy the link'],
+['¿Anular este enlace? Quien lo tenga dejará de ver el viaje.','Anul·lar aquest enllaç? Qui el tingui deixarà de veure el viatge.','Revoke this link? Whoever has it will stop seeing the trip.'],
+['Enlace anulado','Enllaç anul·lat','Link revoked'],
+['📡 Seguimiento en vivo para invitados','📡 Seguiment en directe per a convidats','📡 Live tracking for guests'],
 ['Actualizando a la versión','Actualitzant a la versió','Updating to version'],
 ['A mano','A mà','Handy'],
 ['Actualizar','Actualitza','Update'],
@@ -1845,6 +1883,9 @@ $('#authForm').onsubmit = async (ev) => {
 async function render(){
   const sh = location.hash.match(/^#\/compartido\/([0-9a-f-]{36})/);
   if(sh){ state.readOnly = true; drawTabbar(); return showShared(sh[1]); }
+  const lv = location.hash.match(/^#\/vivo\/([0-9a-f-]{36})/);
+  if(lv){ state.readOnly = true; drawTabbar(); return showLiveGuest(lv[1]); }
+  state.guest = false; clearInterval(liveGuestTimer);
   state.readOnly = false;
   if(!session){ $('#authView').classList.remove('hidden'); app.classList.add('hidden'); drawTabbar(); return; }
   $('#authView').classList.add('hidden'); app.classList.remove('hidden');
@@ -2528,6 +2569,8 @@ async function mapSheet(){
   };
   setTimeout(() => map.invalidateSize(), 150);
   draw();
+  drawGuestPeople(L, map);
+  if(state.guest) sh.querySelector('#m_gps')?.classList.add('hidden');
   // simulador del recorrido (solo administrador)
   const simBox = sh.querySelector('#m_sim');
   if(simBox){
@@ -5128,6 +5171,7 @@ async function tripAdminSheet(t, back){
     <div class="box"><h4>💶 Gastos compartidos</h4>
       <label class="acc${t.expenses_enabled?' on':''}" id="ta_expl"><span class="grow">Activar los gastos en este viaje<br><span class="small muted">Si están activados, todos los del viaje pueden apuntar gastos.</span></span><input type="checkbox" class="sw" id="ta_exp" ${t.expenses_enabled?'checked':''}></label>
     </div>
+    <div class="box"><h4>📡 Seguimiento en vivo para invitados</h4><div id="ta_live" class="small muted">Cargando…</div></div>
     <div class="box"><h4>🔐 PIN de documentos</h4><div id="ta_vault" class="small muted">Cargando…</div></div>
     <div class="box"><h4>👥 Quién tiene acceso</h4><div id="ta_acc" class="small muted">Cargando…</div>
       <p class="muted small" style="margin:8px 0 0">Eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.</p></div>`);
@@ -5142,6 +5186,7 @@ async function tripAdminSheet(t, back){
     if(state.trip?.id === t.id){ state.trip.expenses_enabled = on; showTrip(t.id, true).catch(()=>{}); }
     toast(on ? tr('Gastos activados') : tr('Gastos desactivados'));
   };
+  guestLinksBox(sh.querySelector('#ta_live'), t);
   const vb = sh.querySelector('#ta_vault');
   const drawVault = async () => {
     const [v, { data: devs }, { data: who }] = await Promise.all([getVault(t.id), sb.from('vault_devices').select('*').eq('trip_id', t.id).order('created_at'), sb.rpc('admin_trip_access', { tid: t.id })]);
@@ -5337,7 +5382,7 @@ function ctxTripId(){
 }
 function drawTabbar(){
   let tb = document.getElementById('tabbar');
-  const show = session && !state.readOnly && !location.hash.startsWith('#/compartido');
+  const show = session && !state.readOnly && !location.hash.startsWith('#/compartido') && !location.hash.startsWith('#/vivo');
   if(!show){ tb && tb.remove(); return; }
   if(!tb){ tb = document.createElement('nav'); tb.id = 'tabbar'; tb.setAttribute('aria-label', 'Secciones'); document.body.appendChild(tb); }
   const tid = ctxTripId();
@@ -5678,6 +5723,130 @@ function drawHoyView(){
   clearInterval(hoyTimer);
   hoyTimer = setInterval(() => { if(state.view === 'hoy' && document.querySelector('.hoyv') && !document.querySelector('.backdrop')) drawTripKeep(); }, 60000);
   drawTabbar();
+}
+
+/* ---------- 📡 Seguimiento en vivo para invitados (sin cuenta) ---------- */
+var liveGuestTimer = null;
+function nearestStopName(lat, lng){
+  let best = null, bd = 1e9;
+  try{ for(const s of buildRoute()){ const d = (s.lat - lat) ** 2 + (s.lng - lng) ** 2; if(d < bd){ bd = d; best = s; } } }catch(_){}
+  return best && bd < 0.5 ? best.name : null;
+}
+async function showLiveGuest(tok, quiet){
+  $('#authView').classList.add('hidden'); app.classList.remove('hidden');
+  if(!quiet) app.innerHTML = `<div class="empty">${esc(tr('Cargando…'))}</div>`;
+  const { data, error } = await sb.rpc('get_live_trip', { tok });
+  if(error || !data){ clearInterval(liveGuestTimer); app.innerHTML = `<div class="empty">${esc(tr('Este enlace ya no está disponible.'))}</div>`; return; }
+  Object.assign(state, { trip: { ...data.trip, id: null }, days: data.days || [], transports: data.transports || [], readOnly: true, guest: true, atts: [], places: [], tasks: [], docs: [], guestLocs: data.people || [], guestMode: data.link.loc_mode });
+  const SH = { flights: true, map: true, today: true, days: true, transports: false, hotels: false, ...(data.link.show || {}) };
+  const now = nowDate(), P = tripPhase();
+  const d = P.phase === 'during' ? state.days[P.idx] : null;
+  const fl = (() => { try{ return allFlights(); }catch(_){ return []; } })();
+  const inAir = fl.find(f => now >= f.depAt && now <= f.arrAt);
+  const landed = fl.filter(f => now > f.arrAt && now - f.arrAt < 6 * 3600e3).pop();
+  const nextF = fl.find(f => f.depAt > now);
+  const frLink = f => f.no ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${encodeURIComponent(f.no.toLowerCase())}">${ico('vuelo')} Flightradar24</a>` : '';
+  const route = f => `<div class="rt"><div style="flex:none"><b>${esc(f.from.code)}</b><span>${esc(f.t.dep_time || '')}</span></div><div class="ln"></div>${ico('vuelo')}<div class="ln"></div><div style="text-align:right;flex:none"><b>${esc(f.to.code)}</b><span>${esc(f.t.arr_time || '')}</span></div></div><div class="ds">${esc(f.from.name)} → ${esc(f.to.name)}</div>`;
+  let flight = '';
+  if(!SH.flights){ /* oculto por el administrador */ }
+  else if(inAir){
+    const pct = Math.max(2, Math.min(98, Math.round((now - inAir.depAt) / (inAir.arrAt - inAir.depAt) * 100)));
+    flight = `<div class="nextbig k-vuelo"><div class="ey">✈️ ${esc(tr('En el aire'))} · ${esc(inAir.no || '')}</div>${route(inAir)}
+      <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.3);margin-top:14px;overflow:hidden"><div style="width:${pct}%;height:100%;background:#FACC15"></div></div>
+      <span class="cdn" style="margin-top:12px">${esc(tr('aterriza en'))} ${fmtDur(inAir.arrAt - now)}</span>
+      <div style="margin-top:12px">${frLink(inAir)}</div></div>`;
+  } else if(landed){
+    flight = `<div class="nextbig k-tren"><div class="ey">🛬 ${esc(tr('Han aterrizado'))}</div><div class="ds" style="font-size:20px">${esc(landed.to.name)} · ${esc(landed.t.arr_time || '')}</div><div class="small" style="margin-top:4px">${esc(landed.no || '')} ${esc(landed.from.code)} → ${esc(landed.to.code)}</div></div>`;
+  }
+  if(SH.flights && !inAir && nextF){
+    flight += `<div class="card" style="padding:16px;margin-bottom:22px"><div class="hdate">${esc(tr('Próximo vuelo'))}</div>
+      <div style="font-weight:700;font-size:17px;margin-top:4px">${esc(nextF.no || '')} · ${esc(nextF.from.code)} → ${esc(nextF.to.code)}</div>
+      <div class="muted small">${esc(fmtDay(nextF.day.day_date))} · ${esc(tr('sale'))} ${esc(nextF.t.dep_time || '')} (${esc(tr('hora local'))}) · ${esc(tr('sale en'))} ${fmtDur(nextF.depAt - now)}</div>
+      <div style="margin-top:10px">${frLink(nextF)}</div></div>`;
+  }
+  const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? tr('ahora mismo') : m < 60 ? tr('hace') + ' ' + m + ' min' : tr('hace') + ' ' + Math.round(m / 60) + ' h'; };
+  const people = state.guestMode !== 'off' && state.guestLocs.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Dónde están'))}</h2></div><div class="card">${state.guestLocs.map(p => { const near = nearestStopName(p.lat, p.lng); return `<div class="lrow"><span class="ic s c-coral">${ico('pin')}</span><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s">${near ? (state.guestMode === 'exact' ? esc(tr('En')) : esc(tr('Por la zona de'))) + ' ' + esc(near) + ' · ' : ''}${esc(ago(p.updated_at))}</span></span></div>`; }).join('')}</div></section>` : '';
+  const head = P.phase === 'before' ? `${esc(tr('Faltan'))} ${daysBetween(todayISO(), P.first)} ${esc(tr('días para el viaje'))}` : P.phase === 'during' ? `${esc(tr('Día'))} ${P.idx + 1} ${esc(tr('de'))} ${state.days.length} · ${esc(longDay(d.day_date))}` : esc(tr('El viaje ha terminado'));
+  const upcoming = SH.days ? state.days.filter(x => x.day_date && x.day_date > todayISO()).slice(0, 3) : [];
+  const todayTr = SH.transports && d ? state.transports.filter(x => x.day_id === d.id && x.kind !== 'vuelo') : [];
+  const tonight = SH.hotels && d && d.hotel_name && d.hotel_status !== 'no_necesario' ? d.hotel_name : '';
+  app.innerHTML = `<div id="guestRoot">
+    <div style="padding-top:12px"><div class="hdate">📡 ${esc(tr('En directo'))} · ${esc(tr('actualizado a las'))} ${new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}</div>
+      <h1 class="h1" style="font-size:30px;font-weight:800;margin:4px 0 4px">${esc(state.trip.name)}</h1><div class="muted small" style="margin-bottom:18px">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div></div>
+    <div class="hero" style="cursor:default"><div class="ey">${head}</div><h2>${esc((d ? d.title : P.phase === 'before' ? state.days.find(x => x.day_date === P.first)?.title : '') || state.trip.destination || state.trip.name || '')}</h2>${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}</div>
+    ${todayTr.length || tonight ? `<section class="sec"><div class="sech"><h2>${esc(tr('Hoy'))}</h2></div><div class="card">${todayTr.map(x => `<div class="lrow">${kTile(x.kind, true)}<span class="grow"><span class="t" style="display:block">${esc(x.description || KIND_LABEL[x.kind])}</span><span class="s">${esc(x.dep_time || '')}${x.arr_time ? '–' + esc(x.arr_time) : ''}</span></span></div>`).join('')}${tonight ? `<div class="lrow">${kTile('hotel', true)}<span class="grow"><span class="t" style="display:block">${esc(tonight)}</span><span class="s">${esc(tr('Esta noche'))}</span></span></div>` : ''}</div></section>` : ''}
+    ${flight}
+    ${people}
+    ${SH.map ? '' : '<!--'}<button class="btn block" id="g_map" style="margin-bottom:22px">${ico('map')} ${esc(tr('Ver la ruta en el mapa'))}</button>${SH.map ? '' : '-->'}
+    ${upcoming.length && P.phase !== 'after' ? `<section class="sec"><div class="sech"><h2>${esc(tr('Próximos días'))}</h2></div><div class="card">${upcoming.map(x => `<div class="lrow"><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><span class="t" style="display:block">${esc(x.title || '')}</span><span class="s">${esc(fmtDay(x.day_date))}</span></span></div>`).join('')}</div></section>` : ''}
+    <p class="small muted" style="text-align:center">${esc(tr('Página de solo lectura. Se actualiza sola cada minuto.'))}</p>
+  </div>`;
+  $('#g_map') && ($('#g_map').onclick = () => mapSheet());
+  clearInterval(liveGuestTimer);
+  liveGuestTimer = setInterval(() => { if(location.hash.includes(tok) && !document.querySelector('.backdrop') && document.visibilityState === 'visible') showLiveGuest(tok, true); }, 60000);
+}
+function drawGuestPeople(L, map){
+  if(!state.guest || !state.guestLocs?.length || state.guestMode === 'off') return;
+  for(const p of state.guestLocs){
+    if(state.guestMode === 'exact') L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="mkp">${esc((p.name || '?').charAt(0).toUpperCase())}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 3000 }).addTo(map).bindPopup(esc(p.name));
+    else { L.circle([p.lat, p.lng], { radius: 4000, color: '#E8473A', weight: 2, fillOpacity: .15 }).addTo(map).bindPopup(esc(p.name) + ' · ' + esc(tr('por esta zona'))); }
+  }
+}
+async function guestLinksBox(box, t){
+  const draw = async () => {
+    const { data, error } = await sb.from('trip_live_links').select('*').eq('trip_id', t.id).eq('revoked', false).order('created_at');
+    if(error){ box.textContent = error.message; return; }
+    const base = location.origin + location.pathname + '#/vivo/';
+    const modeTxt = { exact: tr('Ubicación exacta'), city: tr('Solo la zona'), off: tr('Sin ubicación') };
+    const live = (data || []).filter(l => new Date(l.expires_at) > new Date());
+    const OPTS = [['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
+    const DEF = { flights: true, map: true, today: true, days: true, transports: false, hotels: false };
+    const togglesHTML = (sv, pre) => OPTS.map(([k, lbl]) => `<label class="acc${sv[k] ? ' on' : ''}" style="padding:7px 0"><span class="grow">${esc(tr(lbl))}</span><input type="checkbox" class="sw" data-${pre}="${k}" ${sv[k] ? 'checked' : ''}></label>`).join('');
+    box.classList.remove('muted');
+    box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
+      ${live.map(l => `<div class="acc" style="flex-wrap:wrap"><span class="grow"><b>${esc(l.label || tr('Enlace'))}</b><br><span class="small muted">${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</span></span>
+        <span style="display:flex;gap:6px"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
+        <div class="hidden" data-cfgbox="${l.token}" style="width:100%;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--bg)">
+          <label class="field" style="margin:8px 0"><span>${esc(tr('Ubicación'))}</span><select data-lmode="${l.token}"><option value="city" ${l.loc_mode === 'city' ? 'selected' : ''}>${esc(tr('Solo la zona'))}</option><option value="exact" ${l.loc_mode === 'exact' ? 'selected' : ''}>${esc(tr('Exacta'))}</option><option value="off" ${l.loc_mode === 'off' ? 'selected' : ''}>${esc(tr('Sin ubicación'))}</option></select></label>
+          ${togglesHTML({ ...DEF, ...(l.show || {}) }, 'v-' + l.token.slice(0, 8))}</div></div>`).join('')}
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <input id="gl_label" placeholder="${esc(tr('Para quién (p. ej. Familia)'))}" style="height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px">
+        <select id="gl_mode" style="height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;padding:0 8px">
+          <option value="city">${esc(tr('Ubicación: solo la zona'))}</option><option value="exact">${esc(tr('Ubicación: exacta'))}</option><option value="off">${esc(tr('Sin ubicación'))}</option></select>
+        <div style="padding:0 4px">${togglesHTML(DEF, 'new')}</div>
+        <button class="btn" id="gl_new" type="button">${ico('plus')} ${esc(tr('Crear enlace de seguimiento'))}</button></div>`;
+    const share = async tok => {
+      const url = base + tok; const text = `${tr('Sigue nuestro viaje en directo')}: ${t.name}\n${url}`;
+      if(navigator.share){ try{ await navigator.share({ title: t.name, text, url }); return; }catch(_){ } }
+      try{ await navigator.clipboard.writeText(url); toast(tr('Enlace copiado')); }catch(_){ prompt(tr('Copia el enlace'), url); }
+    };
+    box.querySelectorAll('[data-share]').forEach(b => b.onclick = () => share(b.dataset.share));
+    box.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => box.querySelector(`[data-cfgbox="${b.dataset.cfg}"]`).classList.toggle('hidden'));
+    box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => c.closest('.acc').classList.toggle('on', c.checked));
+    live.forEach(l => {
+      const cb = box.querySelector(`[data-cfgbox="${l.token}"]`); if(!cb) return;
+      const save = async () => {
+        const show = {}; OPTS.forEach(([k]) => show[k] = cb.querySelector(`[data-v-${l.token.slice(0, 8)}="${k}"]`).checked);
+        cb.querySelectorAll('.acc').forEach(a => a.classList.toggle('on', a.querySelector('input').checked));
+        const { error } = await sb.from('trip_live_links').update({ show, loc_mode: cb.querySelector('[data-lmode]').value }).eq('token', l.token);
+        if(error) return err(error); toast(tr('Guardado'));
+      };
+      cb.querySelectorAll('input, select').forEach(i => i.onchange = save);
+    });
+    box.querySelectorAll('[data-revoke]').forEach(b => b.onclick = async () => {
+      if(!confirm(tr('¿Anular este enlace? Quien lo tenga dejará de ver el viaje.'))) return;
+      const { error } = await sb.from('trip_live_links').update({ revoked: true }).eq('token', b.dataset.revoke); if(error) return err(error);
+      toast(tr('Enlace anulado')); draw();
+    });
+    box.querySelector('#gl_new').onclick = async () => {
+      const end = t.end_date || todayISO();
+      const show = {}; OPTS.forEach(([k]) => show[k] = box.querySelector(`[data-new="${k}"]`).checked);
+      const row = { trip_id: t.id, show, label: box.querySelector('#gl_label').value.trim() || null, loc_mode: box.querySelector('#gl_mode').value, expires_at: new Date(parseDate(addDays(end, 3)).getTime() + 86399e3).toISOString() };
+      const { data: l, error } = await sb.from('trip_live_links').insert(row).select().single(); if(error) return err(error);
+      await draw(); share(l.token);
+    };
+  };
+  draw();
 }
 
 window.addEventListener('hashchange', render);
