@@ -802,7 +802,7 @@
   .gcd div{background:rgba(255,255,255,.18);border-radius:16px;padding:10px 6px;text-align:center}
   .gcd b{display:block;font-family:var(--hfont);font-size:30px;font-weight:800;line-height:1.1}
   .gcd span{font-size:12px;opacity:.9}
-  .pcrow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+  .gpcrow{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
   .pcmini{flex:0 0 150px;scroll-snap-align:start;border:none;padding:0;border-radius:18px;overflow:hidden;background:var(--card);text-align:left;color:var(--ink);box-shadow:0 2px 6px rgba(16,24,40,.08)}
   .pcph{display:flex;align-items:center;justify-content:center;height:120px;background:#FDE68A center/cover;font-size:32px}
   .pct{display:block;padding:8px 10px}.pct small{display:block;color:var(--muted);font-size:12px}.pct b{font-size:14px}
@@ -828,6 +828,10 @@
   .gstat5 b{display:block;font-family:var(--hfont);font-size:24px;font-weight:800}.gstat5 span{font-size:12px;opacity:.9}
   .gall{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:16px;overflow:hidden}
   .gall button{aspect-ratio:1;border:none;padding:0;background:#ddd center/cover}
+  .demobar{position:sticky;top:0;z-index:50;margin:0 -16px 10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;background:#111827;color:#fff;font-size:14px}
+  .demoopts{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .demoopts button{flex:0 0 auto;border:none;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600}
+  .demoopts button.on{background:#FACC15;color:#111827}
 </style>
 </head>
 <body>
@@ -857,9 +861,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.6.0';
+const APP_VERSION = '5.6.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.6.1', date: '2026-12-21', items: [ '🎬 Simulación de la página de la familia para ver cómo quedará en cada momento del viaje' ] },
   { v: '5.6.0', date: '2026-12-21', items: [
   '🌐 Cada uno ve en su idioma lo que escribe el otro (días, trayectos y diario), con opción de ver el original',
   '💬 La familia puede reaccionar y escribiros en el diario; os llega como aviso',
@@ -1375,6 +1380,15 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Antes del viaje','Abans del viatge','Before the trip'],
+['En pleno vuelo','En ple vol','Mid-flight'],
+['Al aterrizar','En aterrar','On landing'],
+['Un día del viaje','Un dia del viatge','A day of the trip'],
+['Al terminar','En acabar','At the end'],
+['Simulación','Simulació','Simulation'],
+['así lo verá la familia','així ho veurà la família','what family will see'],
+['En la simulación no se envía nada','A la simulació no s\'envia res','Nothing is sent in the simulation'],
+['En la simulación no se activan avisos','A la simulació no s\'activen avisos','Notifications aren\'t enabled in the simulation'],
 ['Escribir un mensaje','Escriure un missatge','Write a message'],
 ['¿Quién eres?','Qui ets?','Who are you?'],
 ['Seguir','Continua','Continue'],
@@ -6121,6 +6135,7 @@ function guestName(cb){
   setTimeout(() => sh.querySelector('#gn_name').focus(), 200);
 }
 async function gReact(jid, payload){
+  if(IS_DEMO()) return toast(tr('En la simulación no se envía nada') + ' ' + (payload.emoji || '💬'));
   const send = async name => {
     try{
       const r = await fetch(`${SUPABASE_URL}/functions/v1/live`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ t: G.tok, action: 'react', journal_id: jid, name, ...payload }) });
@@ -6147,7 +6162,7 @@ function gPostcardsHTML(J){
   const by = {}; J.forEach(j => { if(j.day_id) (by[j.day_id] ||= []).push(j); });
   const ids = Object.keys(by).filter(id => state.days.some(d => d.id === id)).sort((a, b) => state.days.findIndex(d => d.id === b) - state.days.findIndex(d => d.id === a));
   if(!ids.length) return '';
-  return `<section class="sec"><div class="sech"><h2>📮 ${esc(tr('Postales del viaje'))}</h2></div><div class="pcrow">${ids.map(id => {
+  return `<section class="sec"><div class="sech"><h2>📮 ${esc(tr('Postales del viaje'))}</h2></div><div class="gpcrow">${ids.map(id => {
     const i = state.days.findIndex(d => d.id === id), d = state.days[i]; const ph = by[id].flatMap(j => j.photos || [])[0];
     return `<button type="button" class="pcmini" data-postal="${id}"><span class="pcph" style="${ph ? `background-image:url('${esc(ph.url)}')` : ''}">${ph ? '' : '📝'}</span><span class="pct"><small>${esc(tr('Día'))} ${i + 1}</small><b>${esc(d.title || '')}</b></span></button>`; }).join('')}</div></section>`;
 }
@@ -6216,6 +6231,40 @@ function gSummaryHTML(J){
   return `<div class="hero gh gsum"><div class="ey">✨ ${esc(tr('Recuerdo del viaje'))}</div><h2>${esc(state.trip.name)}</h2>
       <div class="gstat5">${st.map(([n, l]) => `<div><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div></div>
     ${photos.length ? `<section class="sec"><div class="sech"><h2>📷 ${esc(tr('Todas las fotos'))}</h2></div><div class="gall">${photos.map((p, k) => `<button type="button" data-gall="${k}" style="background-image:url('${esc(p.url)}')" aria-label="${esc(tr('Ver foto'))}"></button>`).join('')}</div></section>` : ''}`;
+}
+
+
+/* ---------- 🎬 Simulación de la página de la familia (?demo=1): diario de ejemplo y saltos en el tiempo; no guarda nada ---------- */
+const IS_DEMO = () => new URLSearchParams(location.search).get('demo') === '1';
+function demoPhoto(emoji, txt, c1, c2){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="320" font-size="200" text-anchor="middle">${emoji}</text><text x="400" y="470" font-size="44" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${txt}</text></svg>`;
+  return { url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), w: 800, h: 600 };
+}
+function demoInject(data){
+  const L3 = (es, ca, en) => ({ es, ca, en })[data.link.lang] || es;
+  const days = data.days || []; const today = todayISO();
+  const at = (i, h) => { const d = days[i]; return d ? new Date(parseDate(d.day_date).getTime() + h * 3600e3).toISOString() : null; };
+  const S = [
+    { i: 1, a: 'Xavi', h: 13, t: L3('¡Llegamos! Primera cena en el mercado nocturno de Raohe 🥟', 'Hem arribat! Primer sopar al mercat nocturn de Raohe 🥟', "We're here! First dinner at Raohe night market 🥟"), p: [['🏮', 'Raohe', '#F25C3B', '#7C3AED'], ['🥟', 'Dumplings', '#F59E0B', '#EF4444']],
+      r: [{ name: 'Mama', emoji: '❤️' }, { name: 'Papa', emoji: '😍' }, { name: 'Mama', text: L3('¡Qué buena pinta! Disfrutad mucho', 'Quina bona pinta! Gaudiu molt', 'Looks delicious! Enjoy') }] },
+    { i: 2, a: 'David', h: 12, t: L3('Subida a Elephant Mountain al atardecer, con el Taipei 101 enfrente', "Pujada a Elephant Mountain a la posta de sol, amb el Taipei 101 davant", 'Elephant Mountain at sunset, with Taipei 101 right in front'), p: [['🌇', 'Elephant Mountain', '#F97316', '#DB2777'], ['🏙️', 'Taipei 101', '#0EA5E9', '#4F46E5'], ['🍵', 'Bubble tea', '#10B981', '#0D9488']],
+      r: [{ name: 'Tiet Jordi', emoji: '👏' }, { name: 'Mama', emoji: '❤️' }] },
+    { i: 3, a: 'David', h: 4, t: L3('En el tren bala hemos visto el monte Jade entre las nubes', 'Al tren bala hem vist el mont Jade entre els núvols', 'From the bullet train we saw Jade Mountain through the clouds'), p: [['🚄', 'HSR', '#06B6D4', '#2563EB'], ['🌈', 'Rainbow Village', '#EC4899', '#F59E0B']], r: [] },
+  ];
+  if(!(data.journal || []).length) data.journal = S.filter(x => days[x.i] && days[x.i].day_date <= today).map((x, k) => ({ id: 'dddddddd-0000-0000-0000-00000000000' + k, day_id: days[x.i].id, author: x.a, text: x.t, text_t: x.t, created_at: at(x.i, x.h),
+    photos: x.p.map(q => demoPhoto(...q)), reactions: x.r.map(r => ({ ...r, text_t: r.text, created_at: at(x.i, x.h + 1) })) })).reverse();
+  data.link = { ...data.link, journal: true };
+  const P = (() => { const first = days[0]?.day_date, last = days.at(-1)?.day_date; return !first || today < first ? -1 : today > last ? 1e9 : days.findIndex(d => d.day_date === today); })();
+  if(P >= 0 && P < 1e9 && !(data.people || []).length && data.link.loc_mode !== 'off'){
+    Object.assign(state, { days }); const st = (() => { try{ return dayStopIdx(buildRoute(), P); }catch(_){ return null; } })();
+    if(st) data.people = [{ name: 'Xavi', lat: st.lat + 0.004, lng: st.lng + 0.003, updated_at: new Date(nowDate().getTime() - 12 * 60e3).toISOString() }];
+  }
+  return data;
+}
+function demoBar(){
+  const q = new URLSearchParams(location.search); const cur = q.get('ahora') || '';
+  const opts = [['2026-12-26T10:00', tr('Antes del viaje')], ['2026-12-31T16:00', tr('En pleno vuelo')], ['2027-01-01T08:00', tr('Al aterrizar')], ['2027-01-03T06:00', tr('Un día del viaje')], ['2027-01-18T12:00', tr('Al terminar')]];
+  return `<div class="demobar"><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}<div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
 }
 
 /* ---------- 📔 Diario del viaje (fotos + frase por día) ---------- */
@@ -6419,7 +6468,7 @@ async function showLiveGuest(tok, quiet){
   try{ localStorage.setItem('guestTok', tok); }catch(_){}
   if(!quiet){ G.map = null; app.innerHTML = `<div class="empty">${esc(tr('Cargando…'))}</div>`; }
   let data;
-  try{ data = await gFetch(tok); LS.set('cache:guest:' + tok, data); }
+  try{ data = await gFetch(tok); if(IS_DEMO()) data = demoInject(data); else LS.set('cache:guest:' + tok, data); }
   catch(e){
     data = LS.get('cache:guest:' + tok);
     if(e.gone || !data){ clearInterval(liveGuestTimer); try{ localStorage.removeItem('guestTok'); }catch(_){} app.innerHTML = `<div class="empty">${esc(tr('Este enlace ya no está disponible.'))}</div>`; return; }
@@ -6466,10 +6515,10 @@ async function showLiveGuest(tok, quiet){
   const tonight = SH.hotels && d && d.hotel_name && d.hotel_status !== 'no_necesario' ? d.hotel_name : '';
   const J = data.link.journal ? (data.journal || []) : [];
   const dayName = id => { const x = state.days.find(y => y.id === id); return x ? `${tr('Día')} ${state.days.indexOf(x) + 1} · ${x.title || ''}` : ''; };
-  const pushState = LS.get('guestPush:' + tok);
+  const pushState = IS_DEMO() ? null : LS.get('guestPush:' + tok);
   const canPush = 'serviceWorker' in navigator && 'PushManager' in window;
   const needInstall = !canPush && /iPhone|iPad/.test(navigator.userAgent) && !isStandalone();
-  app.innerHTML = `<div id="guestRoot" class="gv">
+  app.innerHTML = `${IS_DEMO() ? demoBar() : ''}<div id="guestRoot" class="gv">
     <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}</div>
       <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div></div>
     ${P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
@@ -6490,6 +6539,7 @@ async function showLiveGuest(tok, quiet){
     <p class="small muted" style="text-align:center;margin-bottom:30px">${esc(tr('Página de solo lectura. Se actualiza sola cada minuto.'))}</p>
   </div>`;
   J.forEach(j => app.querySelectorAll(`[data-gj-${j.id.slice(0, 8)}]`).forEach(b => b.onclick = () => lightbox(j.photos.map(p => p.url), +b.getAttribute('data-gj-' + j.id.slice(0, 8)))));
+  app.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => { const q = new URLSearchParams(location.search); q.set('ahora', b.dataset.demo); q.set('demo', '1'); Object.keys(localStorage).filter(k => k.startsWith('arr:')).forEach(k => localStorage.removeItem(k)); location.href = location.pathname + '?' + q + location.hash.replace(/\/postal\/.*/, ''); });
   app.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => gReact(b.dataset.rx, { emoji: b.dataset.e }));
   app.querySelectorAll('[data-rxt]').forEach(b => b.onclick = () => gWriteSheet(b.dataset.rxt));
   app.querySelectorAll('[data-postal]').forEach(b => b.onclick = () => gOpenPostcard(b.dataset.postal));
@@ -6500,7 +6550,8 @@ async function showLiveGuest(tok, quiet){
   clearInterval(G.cdT); if(P.phase === 'before'){ gCountdown(); G.cdT = setInterval(gCountdown, 30000); }
   gArrival();
   { const pm = location.hash.match(/\/postal\/([0-9a-f-]{36})/); if(pm && G.pcFor !== pm[1]){ G.pcFor = pm[1]; gOpenPostcard(pm[1]); } }
-  $('#g_push') && ($('#g_push').onclick = async () => {
+  $('#g_push') && IS_DEMO() && ($('#g_push').onclick = () => toast(tr('En la simulación no se activan avisos')));
+  $('#g_push') && !IS_DEMO() && ($('#g_push').onclick = async () => {
     try{
       const perm = await Notification.requestPermission(); if(perm !== 'granted') return toast(tr('No has dado permiso para los avisos'));
       const reg = await navigator.serviceWorker.ready;
