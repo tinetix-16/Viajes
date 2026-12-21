@@ -325,7 +325,7 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.7.3';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
   'Dictado por voz en actividades y notas',
@@ -784,7 +784,7 @@ const I18N_ROWS = [
 ['Error','Error','Error'],
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
-['Dictar','Dicta','Dictate'],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
+['Dictar','Dicta','Dictate'],['Toca el 🎙️ del teclado para dictar','Toca el 🎙️ del teclat per dictar',"Tap the keyboard's 🎙️ to dictate"],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
 ['Usa el micrófono 🎙️ del teclado del iPhone para dictar',"Fes servir el micròfon 🎙️ del teclat de l'iPhone per dictar","Use the iPhone keyboard's 🎙️ microphone to dictate"],
 ['Permite el micrófono para dictar, o usa el 🎙️ del teclado','Permet el micròfon per dictar, o fes servir el 🎙️ del teclat','Allow the microphone to dictate, or use the keyboard 🎙️'],['No se ha podido dictar',"No s'ha pogut dictar",'Dictation failed'],
 ['• Dictado por voz en actividades y notas','• Dictat per veu a activitats i notes','• Voice dictation for activities and notes'],
@@ -974,7 +974,7 @@ let firstRender = true;
 let state = { trips: [], trip: null, days: [], transports: [], filter: 'todo' };
 
 /* ---------- utilidades ---------- */
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1800); }
+function toast(t, ms = 1800){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),ms); }
 function parseDate(d){ if(!d) return null; const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd); }
 function fmtDay(d){ const x=parseDate(d); if(!x) return ''; return x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}); }
 function fmtRange(a,b){ const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); if(!x) return ''; return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }
@@ -2629,31 +2629,65 @@ async function expensesSheet(){
 /* ---------- dictado por voz ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const micBtn = target => `<button class="mic" type="button" data-mic="${target}" aria-label="Dictar">🎤</button>`;
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let activeRec = null;
+function keyboardDictation(ta){
+  ta.focus(); const n = ta.value.length; try{ ta.setSelectionRange(n, n); }catch(_){}
+  toast('Toca el 🎙️ del teclado para dictar', 4500);
+}
 function wireMics(root){
   root.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
     const ta = root.querySelector('#' + b.dataset.mic);
-    if(activeRec){ const same = activeRec.btn === b; activeRec.rec.stop(); if(same) return; }
-    if(!SR){ ta.focus(); toast('Usa el micrófono 🎙️ del teclado del iPhone para dictar'); return; }
+    if(activeRec){ const same = activeRec.btn === b; try{ activeRec.rec.stop(); }catch(_){} activeRec.finish?.(); if(same) return; }
+    // En el iPhone con la app instalada, el reconocimiento web se queda colgado: usamos el dictado del teclado
+    if(!SR || (IS_IOS && IS_STANDALONE) || localStorage.getItem('micFallback') === '1'){ keyboardDictation(ta); return; }
     const rec = new SR();
     rec.lang = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'es-ES';
-    rec.continuous = true; rec.interimResults = true;
+    rec.continuous = !IS_IOS; rec.interimResults = true; rec.maxAlternatives = 1;
     const base = ta.value.replace(/\s+$/, '');
-    let finalTxt = '';
-    rec.onresult = e => {
-      let interim = '';
-      for(let i = e.resultIndex; i < e.results.length; i++){
-        const t = e.results[i][0].transcript;
-        if(e.results[i].isFinal) finalTxt += t; else interim += t;
-      }
+    let finalTxt = '', got = false, heard = false, done = false;
+    const show = interim => {
       const add = (finalTxt + interim).trim();
       ta.value = base + (base && add ? (/[.!?]$/.test(base) ? ' ' : '. ') : '') + (add ? add[0].toUpperCase() + add.slice(1) : '');
     };
-    const end = () => { b.classList.remove('on'); b.textContent = '🎤'; if(activeRec?.rec === rec) activeRec = null; };
-    rec.onend = end;
-    rec.onerror = e => { end(); if(e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Permite el micrófono para dictar, o usa el 🎙️ del teclado'); else if(e.error !== 'aborted' && e.error !== 'no-speech') toast('No se ha podido dictar'); };
-    try{ rec.start(); activeRec = { rec, btn: b }; b.classList.add('on'); b.textContent = '⏹'; toast('Habla ahora… toca ⏹ para terminar'); }
-    catch(_){ end(); ta.focus(); toast('Usa el micrófono 🎙️ del teclado del iPhone para dictar'); }
+    rec.onaudiostart = () => { heard = true; };
+    rec.onresult = e => {
+      got = true; let interim = '';
+      for(let i = e.resultIndex; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) finalTxt += (finalTxt ? ' ' : '') + t.trim(); else interim += t;
+      }
+      show(interim);
+      clearTimeout(silence); silence = setTimeout(() => { try{ rec.stop(); }catch(_){} }, IS_IOS ? 2500 : 6000);
+    };
+    let silence = null;
+    // Si en 6 s no llega nada, el reconocimiento se ha colgado: lo cortamos y pasamos al teclado
+    const watchdog = setTimeout(() => {
+      if(got) return;
+      try{ rec.abort(); }catch(_){}
+      finish();
+      logClientError('Dictado colgado' + (heard ? ' (audio sí)' : ' (sin audio)'), '', 'mic');
+      if(!heard) localStorage.setItem('micFallback', '1');
+      keyboardDictation(ta);
+    }, 6000);
+    const finish = () => {
+      if(done) return; done = true;
+      clearTimeout(watchdog); clearTimeout(silence);
+      b.classList.remove('on'); b.textContent = '🎤';
+      if(activeRec?.rec === rec) activeRec = null;
+      show('');
+    };
+    rec.onend = finish;
+    rec.onerror = e => {
+      finish();
+      if(e.error === 'aborted' || e.error === 'no-speech') return;
+      logClientError('Dictado: ' + e.error, '', 'mic');
+      if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ localStorage.setItem('micFallback', '1'); keyboardDictation(ta); }
+      else toast('No se ha podido dictar');
+    };
+    try{ rec.start(); activeRec = { rec, btn: b, finish }; b.classList.add('on'); b.textContent = '⏹'; toast('Habla ahora… toca ⏹ para terminar'); }
+    catch(err){ finish(); logClientError('Dictado start: ' + (err?.message || err), '', 'mic'); keyboardDictation(ta); }
   });
 }
 
