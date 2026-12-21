@@ -579,6 +579,39 @@
   .btn svg.i{width:18px;height:18px}
   .hoylink svg.i{width:20px;height:20px}
   .lrow .grow{min-width:0}
+
+  /* 5.1 · colores más alegres (modo claro) */
+  html:not([data-theme=dark]){--accent:#0E7C72;--accent-ink:#0B5C55}
+  html:not([data-theme=dark]) .hero{background:#FFE1C7;color:#4A1D0B}
+  html:not([data-theme=dark]) .hero .ey{color:#C2410C}
+  html:not([data-theme=dark]) .hero h2{color:#2B1206}
+  html:not([data-theme=dark]) .hero .sub,html:not([data-theme=dark]) .hero .hb label{color:#7C2D12}
+  html:not([data-theme=dark]) .hero .hb label b{color:#2B1206}
+  html:not([data-theme=dark]) .hero .cnt{background:#FFFFFF;color:#C2410C}
+  html:not([data-theme=dark]) .hero .cnt span{color:#9A3412}
+  html:not([data-theme=dark]) .hero .tk{background:rgba(124,45,18,.14)}
+  html:not([data-theme=dark]) .hero .tk i[style*="FFB38A"]{background:#F97316!important}
+  html:not([data-theme=dark]) .hero .tk i[style*="7FE0D2"]{background:#14B8A6!important}
+  html:not([data-theme=dark]) .hoylink{background:#FEF08A;color:#713F12}
+  html:not([data-theme=dark]) .nextbig{color:#101828}
+  html:not([data-theme=dark]) .nextbig.k-vuelo{background:#E0E4FF}html:not([data-theme=dark]) .nextbig.k-tren,html:not([data-theme=dark]) .nextbig.k-metro{background:#CFF3EA}
+  html:not([data-theme=dark]) .nextbig.k-bus{background:#FCE0EF}html:not([data-theme=dark]) .nextbig.k-ferry,html:not([data-theme=dark]) .nextbig.k-hotel{background:#D9EEFF}
+  html:not([data-theme=dark]) .nextbig.k-taxi,html:not([data-theme=dark]) .nextbig.k-coche,html:not([data-theme=dark]) .nextbig.k-otro{background:#FEF3C7}
+  html:not([data-theme=dark]) .nextbig .ey{opacity:1;color:#475467}
+  html:not([data-theme=dark]) .nextbig .rt span{opacity:1;color:#475467}
+  html:not([data-theme=dark]) .nextbig .ln{border-top-color:rgba(16,24,40,.3)}
+  html:not([data-theme=dark]) .nextbig .pill{background:#FFFFFF!important;color:#0B7A55!important}
+  html:not([data-theme=dark]) .nextbig .cdn{background:#FFFFFF;color:#101828}
+  html:not([data-theme=dark]) .nextbig .bt button,html:not([data-theme=dark]) .nextbig .bt a{border-color:rgba(16,24,40,.18);color:#101828;background:rgba(255,255,255,.55)}
+  html:not([data-theme=dark]) .nextbig .bt .w{color:#fff;border-color:transparent}
+  html:not([data-theme=dark]) .nextbig.k-vuelo .bt .w{background:#4338CA}html:not([data-theme=dark]) .nextbig.k-tren .bt .w,html:not([data-theme=dark]) .nextbig.k-metro .bt .w{background:#0E7C72}
+  html:not([data-theme=dark]) .nextbig.k-bus .bt .w{background:#BE185D}html:not([data-theme=dark]) .nextbig.k-ferry .bt .w,html:not([data-theme=dark]) .nextbig.k-hotel .bt .w{background:#0369A1}
+  html:not([data-theme=dark]) .nextbig.k-taxi .bt .w,html:not([data-theme=dark]) .nextbig.k-coche .bt .w,html:not([data-theme=dark]) .nextbig.k-otro .bt .w{background:#A16207}
+  html:not([data-theme=dark]) .nextbig.k-vuelo .rt svg{color:#4338CA}html:not([data-theme=dark]) .nextbig.k-tren .rt svg{color:#0E7C72}html:not([data-theme=dark]) .nextbig.k-bus .rt svg{color:#BE185D}
+  html:not([data-theme=dark]) .tabs .tab.on{background:#CFF3EA;color:#0B5C55}
+  html:not([data-theme=dark]) #tabbar button.on .tw{background:#CFF3EA}
+  html:not([data-theme=dark]) .avatar{background:#FFE1C7;color:#C2410C}
+  html:not([data-theme=dark]) .statrow span{box-shadow:0 1px 2px rgba(16,24,40,.05)}
 </style>
 </head>
 <body>
@@ -608,9 +641,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.1.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '🌈 Colores más alegres: portada del viaje en melocotón, tarjeta «Lo próximo» en tonos claros según el transporte',
   '🎨 Diseño nuevo: barra de navegación abajo (Inicio, Itinerario, Hoy, Mapa, Más), colores por tipo de trayecto, días como línea de tiempo y pantalla Hoy',
   '🔐 Documentos cifrados en el móvil con un PIN del viaje; se abren con Face ID o huella. El servidor solo guarda datos ilegibles',
   '🛡️ Nuevo menú «Ajustes de administrador»: invitaciones, contraseñas, accesos y gastos por viaje y Gmail. «Ajustes» queda para lo de cada uno',
