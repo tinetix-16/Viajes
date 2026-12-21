@@ -760,9 +760,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.4.1';
+const APP_VERSION = '5.4.2';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '☀️ «Resumen del día» más visible en Ajustes: cada uno lo activa y elige su hora',
   '☰ En el Inicio, «Más» solo muestra lo general; las herramientas de cada viaje aparecen al entrar en él',
   '☰ Menú más sencillo: todos los ajustes directamente en «Más», con acceso directo a los invitados del viaje',
   '🗺️ Ruta completa en el mapa del seguimiento para invitados',
@@ -1258,6 +1259,11 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['☀️ Resumen del día','☀️ Resum del dia','☀️ Daily summary'],
+['Un aviso cada día del viaje con el tiempo, los trayectos con la hora de salir y el hotel de esa noche. Cada uno elige su hora.','Un avís cada dia del viatge amb el temps, els trajectes amb l\'hora de sortida i l\'hotel d\'aquella nit. Cadascú tria la seva hora.','A notification every day of the trip with the weather, journeys with leave times and that night\'s hotel. Everyone picks their own time.'],
+['Hora del lugar donde estés','Hora del lloc on siguis','Local time where you are'],
+['Resumen del día a las','Resum del dia a les','Daily summary at'],
+['Resumen del día desactivado','Resum del dia desactivat','Daily summary off'],
 ['Herramientas del viaje','Eines del viatge','Trip tools'],
 ['General','General','General'],
 ['Invitados y accesos','Convidats i accessos','Guests and access'],
@@ -4909,8 +4915,8 @@ async function pushBoxHTML(box){
   box.innerHTML = `<p class="small" style="margin:0 0 10px">${msg}</p>` + (st==='off' ? '<button class="btn block" id="pu_on" type="button">🔔 Activar avisos</button>'
     : st==='on' ? '<div class="actions"><button class="btn" id="pu_test" type="button">Enviar aviso de prueba</button><button class="btn ghost" id="pu_off" type="button">Desactivar</button></div>' : '')
     + (session ? `<div class="mrow" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-        <label class="row" style="justify-content:space-between;align-items:center;gap:10px;margin:0"><span><b>☀️ Resumen de la mañana</b><br><span class="small">Tiempo, trayectos del día con hora de salir y hotel de esa noche</span></span><input type="checkbox" class="sw" id="mo_on"></label>
-        <label class="row" id="mo_tbox" style="justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0"><span>Hora</span><select id="mo_time" data-notr style="width:auto">${Array.from({length:33},(_,i)=>{const m=300+i*30;const v=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return `<option value="${v}">${v}</option>`;}).join('')}</select></label>
+        <label class="row" style="justify-content:space-between;align-items:center;gap:10px;margin:0"><span><b>☀️ Resumen del día</b><br><span class="small">Un aviso cada día del viaje con el tiempo, los trayectos con la hora de salir y el hotel de esa noche. Cada uno elige su hora.</span></span><input type="checkbox" class="sw" id="mo_on"></label>
+        <label class="row" id="mo_tbox" style="justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0"><span><b>Hora</b><br><span class="small muted">Hora del lugar donde estés</span></span><select id="mo_time" data-notr style="width:auto;min-width:110px;height:44px;font-size:17px;font-weight:600;padding:0 12px;border-radius:12px">${Array.from({length:33},(_,i)=>{const m=300+i*30;const v=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return `<option value="${v}">${v}</option>`;}).join('')}</select></label>
       </div>` : '');
   if(session){
     const on = box.querySelector('#mo_on'), tm = box.querySelector('#mo_time'), tb = box.querySelector('#mo_tbox');
@@ -4922,7 +4928,7 @@ async function pushBoxHTML(box){
       const p = { morning_on: on.checked, morning_time: tm.value }; apply(p); LS.set('morningPref', p);
       const { error } = await sb.from('user_settings').upsert({ user_id: session.user.id, ...p, updated_at: new Date().toISOString() });
       if(error) return err(error);
-      toast(p.morning_on ? tr('Resumen a las') + ' ' + p.morning_time : tr('Resumen de la mañana desactivado'));
+      toast(p.morning_on ? tr('Resumen del día a las') + ' ' + p.morning_time : tr('Resumen del día desactivado'));
     };
     on.onchange = save; tm.onchange = save;
   }
