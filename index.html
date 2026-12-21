@@ -878,6 +878,10 @@
   .dprow.drag,.plrow.drag{box-shadow:0 10px 24px rgba(0,0,0,.22);border-radius:12px;position:relative;z-index:3;background:var(--card)}
   .sorting{touch-action:none}
   .plrow .dph{margin-left:2px}
+  .featrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+  .box h4+.featrow{border-top:none}
+  .featrow .fe{font-size:22px;width:30px;text-align:center;flex:none}
+  .featrow .sw{flex:none}
 </style>
 </head>
 <body>
@@ -907,9 +911,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.7.3';
+const APP_VERSION = '5.8.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.8.0', date: '2026-12-21', items: [ '🎛️ Menú de Funciones: activa o quita cada herramienta (Más → Funciones). Cada persona elige las suyas' ] },
   { v: '5.7.3', date: '2026-12-21', items: [ '⭐ Búsqueda de imprescindibles: los sitios que no os podéis perder cada día' ] },
   { v: '5.7.2', date: '2026-12-21', items: [ '↕️ Ordena los sitios arrastrándolos con el dedo: mantén pulsado y mueve (también en Editar día)' ] },
   { v: '5.7.1', date: '2026-12-21', items: [ '📂 Editar día con cajas plegables: el día, sitios, hotel y transportes' ] },
@@ -1435,6 +1440,45 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Funciones','Funcions','Features'],
+['Activa o quita las herramientas que ves','Activa o treu les eines que veus','Turn the tools you see on or off'],
+['Apaga lo que no uses y desaparecerá de los menús y pantallas. Solo cambia para ti: cada persona elige las suyas. Puedes volver a encenderlo cuando quieras.','Apaga el que no facis servir i desapareixerà dels menús i pantalles. Només canvia per a tu: cadascú tria les seves. Ho pots tornar a encendre quan vulguis.','Turn off what you don\'t use and it disappears from menus and screens. It only changes for you: everyone chooses their own. You can turn it back on any time.'],
+['Activar todo','Activa-ho tot','Turn everything on'],
+['Solo lo básico','Només el bàsic','Just the basics'],
+['Planificar el viaje','Planificar el viatge','Planning the trip'],
+['Durante el viaje','Durant el viatge','During the trip'],
+['Sugerencias de la IA, imprescindibles, orden, mapa y Google Maps','Suggeriments de la IA, imprescindibles, ordre, mapa i Google Maps','AI suggestions, must-sees, order, map and Google Maps'],
+['Leer reservas con IA','Llegir reserves amb IA','Read bookings with AI'],
+['Leer billetes y reservas de capturas, PDF, emails o Gmail','Llegir bitllets i reserves de captures, PDF, correus o Gmail','Read tickets and bookings from screenshots, PDFs, emails or Gmail'],
+['Botón para buscar en Booking, Agoda o Google las noches sin reservar','Botó per cercar a Booking, Agoda o Google les nits sense reservar','Button to search Booking, Agoda or Google for unbooked nights'],
+['Revisar el itinerario','Revisar l\'itinerari','Check the itinerary'],
+['Avisos de problemas: horarios que no cuadran, noches sin hotel…','Avisos de problemes: horaris que no quadren, nits sense hotel…','Problem alerts: clashing times, nights without a hotel…'],
+['Tiempo previsto','Temps previst','Weather forecast'],
+['Previsión de cada día en el itinerario','Previsió de cada dia a l\'itinerari','Forecast for each day in the itinerary'],
+['Cuánto lleváis gastado en reservas','Quant porteu gastat en reserves','How much you\'ve spent on bookings'],
+['Reservas que aún se pueden cancelar gratis','Reserves que encara es poden cancel·lar gratis','Bookings you can still cancel for free'],
+['Lista de cosas por hacer antes del viaje','Llista de coses per fer abans del viatge','To-do list before the trip'],
+['Lista de lo que hay que llevar','Llista del que cal portar','List of what to bring'],
+['Pasaportes, seguros y documentos protegidos','Passaports, assegurances i documents protegits','Passports, insurance and protected documents'],
+['Check-in online','Check-in en línia','Online check-in'],
+['Aviso para hacer el check-in de los vuelos','Avís per fer el check-in dels vols','Reminder to check in for flights'],
+['Fotos y frases de cada día (la familia también las ve)','Fotos i frases de cada dia (la família també les veu)','Photos and notes for each day (family sees them too)'],
+['Vuelo en directo y compartir ubicación entre vosotros','Vol en directe i compartir ubicació entre vosaltres','Live flight and sharing location between you'],
+['Traducir y frases','Traduir i frases','Translate & phrases'],
+['Traductor por voz y foto, frases en chino','Traductor per veu i foto, frases en xinès','Voice and photo translator, Chinese phrases'],
+['Modo taxi','Mode taxi','Taxi mode'],
+['Enseñar la dirección del hotel al taxista','Ensenyar l\'adreça de l\'hotel al taxista','Show the hotel address to the taxi driver'],
+['Aviso de «sal ya»','Avís de «surt ja»','“Leave now” alert'],
+['Hora a la que salir para llegar con margen','Hora a la qual sortir per arribar amb marge','Time to leave to arrive with time to spare'],
+['Gastos y tickets','Despeses i tiquets','Expenses & receipts'],
+['Gastos compartidos y leer tickets con la cámara','Despeses compartides i llegir tiquets amb la càmera','Shared expenses and reading receipts with the camera'],
+['Cambio de moneda','Canvi de moneda','Currency converter'],
+['Conversor de euros y moneda local','Conversor d\'euros i moneda local','Euro and local currency converter'],
+['Preparar el viaje para ir sin cobertura','Preparar el viatge per anar sense cobertura','Prepare the trip for no coverage'],
+['Traducir lo que escribe el otro','Traduir el que escriu l\'altre','Translate what the other writes'],
+['Ver en tu idioma lo que escribe cada uno','Veure en el teu idioma el que escriu cadascú','See what everyone writes in your language'],
+['PDF y enlace de solo lectura','PDF i enllaç de només lectura','PDF and read-only link'],
+['Pasar el viaje al calendario del móvil','Passar el viatge al calendari del mòbil','Add the trip to your phone calendar'],
 ['Imprescindibles','Imprescindibles','Must-sees'],
 ['Mantén pulsado un sitio y arrástralo con el dedo (o usa las flechas). El mapa y Google Maps siguen este orden.','Mantén premut un lloc i arrossega\'l amb el dit (o fes servir les fletxes). El mapa i Google Maps segueixen aquest ordre.','Press and hold a place and drag it with your finger (or use the arrows). The map and Google Maps follow this order.'],
 ['El día','El dia','The day'],
@@ -3038,6 +3082,7 @@ function settingsSheet(){
       <label class="pcpaid" style="margin:12px 0 0;height:auto"><input type="checkbox" class="sw" id="s_tx" ${TXON()?'checked':''}><span>${esc(tr('Traducir a mi idioma lo que escribe cada uno'))}</span></label>
       <div class="small muted" style="margin-top:6px">${esc(tr('Días, trayectos y diario se ven en tu idioma aunque los haya escrito otro. El texto original no cambia y en el diario puedes ver el original.'))}</div>
     </div>
+    <button type="button" class="box lrow" id="s_feat" style="width:100%;text-align:left;border:none"><span class="ic s c-violet">${ico('sliders')}</span><span class="grow"><b>🎛️ ${esc(tr('Funciones'))}</b><br><span class="small muted">${esc(tr('Activa o quita las herramientas que ves'))}</span></span>${ico('chev')}</button>
     <div class="box"><h4>🌓 Apariencia</h4>
       <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
@@ -3050,6 +3095,7 @@ function settingsSheet(){
       <button class="btn block" id="s_savePw" type="button">Cambiar contraseña</button>
     </div>`);
   pushBoxHTML(sh.querySelector('#s_push'));
+  sh.querySelector('#s_feat').onclick = () => { closeSheet(); featuresSheet(); };
   sh.querySelector('#s_tx').onchange = e => { if(e.target.checked) localStorage.removeItem('txOff'); else localStorage.setItem('txOff', '1'); toast(tr('Guardado')); if(state.trip) setTimeout(() => render(), 300); };
   sh.querySelectorAll('#s_lang button').forEach(b => b.onclick = () => { if(b.dataset.v !== LANG){ updatePushLang(b.dataset.v); setTimeout(() => setLang(b.dataset.v), 300); } });
   sh.querySelectorAll('#s_theme button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_theme button').forEach(x=>x.classList.remove('on','reservado')); b.classList.add('on','reservado'); setTheme(b.dataset.v); });
@@ -5807,7 +5853,7 @@ function drawTabbar(){
   const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : 'itin';
   const loaded = state.trip?.id && state.trip.id === tid;
   let badge = 0, bErr = false;
-  if(loaded){ try{ const r = reviewBadge(); badge = r.n + (state.tasks || []).filter(t => !t.done).length + cancelBadge(); bErr = r.err; }catch(_){} }
+  if(loaded){ try{ const r = reviewBadge(); badge = (featOn('review') ? r.n : 0) + (featOn('tasks') ? (state.tasks || []).filter(t => !t.done).length : 0) + (featOn('cancel') ? cancelBadge() : 0); bErr = r.err && featOn('review'); }catch(_){} }
   const B = (k, icon, label, extra = '') => `<button type="button" data-tab="${k}" class="${cur === k ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} ${!tid && k !== 'home' && k !== 'more' ? 'disabled style="opacity:.4"' : ''}><span class="tw">${ico(icon)}</span><span>${esc(tr(label))}</span>${extra}</button>`;
   tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
   tb.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
@@ -5863,6 +5909,7 @@ function moreSheet(){
     </div>` : ''}
     ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
+      ${M('mo_feat', 'sliders', 'c-violet', 'Funciones', 'Activa o quita las herramientas que ves')}
       ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
       ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
       ${isStandalone() ? '' : M('mo_install', 'download', 'c-gray', IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone', 'Icono en la pantalla de inicio, sin conexión y avisos')}
@@ -5872,6 +5919,7 @@ function moreSheet(){
   sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { closeSheet(); runOnTrip(b.dataset.act); });
   const go = (sel, fn) => { const b = sh.querySelector(sel); if(b) b.onclick = () => { closeSheet(); fn(); }; };
   go('#mo_settings', () => settingsSheet());
+  go('#mo_feat', () => featuresSheet());
   go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
   go('#mo_admin', () => adminSheet());
   go('#mo_install', () => installSheet());
@@ -5980,6 +6028,7 @@ async function showTrips(){
   drawTabbar();
   flushOutbox();
   if(!syncPush.done){ syncPush.done = true; syncPush(); }
+  syncFeatures();
   checkUpdate().then(v => { if(v && $('#updBanner')) $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">${ico('download')} ${esc(tr('Hay una versión nueva'))} (${esc(v)}) · ${esc(tr('Actualizar'))}</button>`, $('#doUpd') && ($('#doUpd').onclick = () => doUpdate(v)); });
 }
 
@@ -6404,6 +6453,77 @@ function grpSumT(d, list, nPend){
   else if(d.hotel_status === 'pendiente') parts.push('🏨 ' + tr('hotel pendiente'));
   return esc(parts.join(' · ') || tr('Sin trayectos'));
 }
+/* ---------- 🎛️ Funciones: cada uno activa o desactiva las herramientas que quiere ver (se guarda con la cuenta) ---------- */
+const FEATURES = [
+  ['Planificar el viaje', [
+    ['route', '🗺️', 'Sitios y ruta del día', 'Sugerencias de la IA, imprescindibles, orden, mapa y Google Maps', 'details.dgrp[data-g$=":p"], .sec:has(> .dplan), .egrp:has(#plBox)'],
+    ['import', '📥', 'Leer reservas con IA', 'Leer billetes y reservas de capturas, PDF, emails o Gmail', '[data-act=import], #openImport, [data-import], #f_ai, #f_aitr'],
+    ['hotelsearch', '🏨', 'Buscar hotel', 'Botón para buscar en Booking, Agoda o Google las noches sin reservar', '.hsearch'],
+    ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
+    ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
+    ['budget', '💶', 'Presupuesto', 'Cuánto lleváis gastado en reservas', '[data-act=budget]'],
+    ['cancel', '🔓', 'Cancelables', 'Reservas que aún se pueden cancelar gratis', '[data-act=cancel]'],
+    ['tasks', '✅', 'Tareas', 'Lista de cosas por hacer antes del viaje', '[data-act=tasks]'],
+  ]],
+  ['Antes de salir', [
+    ['pack', '🧳', 'Equipaje', 'Lista de lo que hay que llevar', '[data-act=pack], [data-run=pack]'],
+    ['docs', '🛡️', 'Documentos', 'Pasaportes, seguros y documentos protegidos', '[data-act=docs], [data-run=docs]'],
+    ['checkin', '🛫', 'Check-in online', 'Aviso para hacer el check-in de los vuelos', '[data-run=checkin]'],
+  ]],
+  ['Durante el viaje', [
+    ['journal', '📔', 'Diario con fotos', 'Fotos y frases de cada día (la familia también las ve)', '[data-act=journal], .sec:has(#hv_jadd)'],
+    ['live', '📡', 'En vivo', 'Vuelo en directo y compartir ubicación entre vosotros', '[data-act=live], #hv_where, #hv_live'],
+    ['phrases', '🗣️', 'Traducir y frases', 'Traductor por voz y foto, frases en chino', '[data-act=phrases], #hv_tr'],
+    ['taxi', '🚕', 'Modo taxi', 'Enseñar la dirección del hotel al taxista', '#hv_taxi, [data-taxi]'],
+    ['leave', '🚶', 'Aviso de «sal ya»', 'Hora a la que salir para llegar con margen', '.leave'],
+    ['exp', '💳', 'Gastos y tickets', 'Gastos compartidos y leer tickets con la cámara', '[data-act=exp], #hv_scan'],
+    ['fx', '💱', 'Cambio de moneda', 'Conversor de euros y moneda local', '[data-act=fx], #hv_fx'],
+    ['offline', '📴', 'Sin red', 'Preparar el viaje para ir sin cobertura', '[data-act=offline]'],
+    ['translate', '🌐', 'Traducir lo que escribe el otro', 'Ver en tu idioma lo que escribe cada uno', ''],
+  ]],
+  ['Compartir', [
+    ['share', '📤', 'Exportar', 'PDF y enlace de solo lectura', '[data-act=share]'],
+    ['cal', '📅', 'Calendario', 'Pasar el viaje al calendario del móvil', '[data-act=cal]'],
+  ]],
+];
+const FEAT_ALL = FEATURES.flatMap(g => g[1]);
+function featMap(){ return LS.get('features') || {}; }
+function featOn(k){ if(k === 'translate') return localStorage.getItem('txOff') !== '1'; return featMap()[k] !== false; }
+function applyFeatures(){
+  const m = featMap(); const off = FEAT_ALL.filter(f => m[f[0]] === false && f[4]).map(f => f[4]);
+  if(['pack', 'docs', 'checkin'].every(k => m[k] === false)) off.push('.sec:has(> .tiles3)');
+  let st = document.getElementById('featcss'); if(!st){ st = document.createElement('style'); st.id = 'featcss'; document.head.appendChild(st); }
+  st.textContent = off.length ? off.join(',\n') + '{display:none!important}' : '';
+}
+let featSaveT = null;
+function setFeat(k, on){
+  if(k === 'translate'){ if(on) localStorage.removeItem('txOff'); else localStorage.setItem('txOff', '1'); }
+  const m = featMap(); if(on) delete m[k]; else m[k] = false; LS.set('features', m); applyFeatures();
+  clearTimeout(featSaveT); featSaveT = setTimeout(async () => {
+    if(!session) return;
+    const { error } = await sb.from('user_settings').upsert({ user_id: session.user.id, features: { ...m, translate: localStorage.getItem('txOff') === '1' ? false : undefined }, updated_at: new Date().toISOString() });
+    if(error) err(error);
+  }, 600);
+}
+async function syncFeatures(){
+  if(!session || syncFeatures.done) return; syncFeatures.done = true;
+  try{
+    const { data } = await sb.from('user_settings').select('features').eq('user_id', session.user.id).maybeSingle();
+    if(data?.features){ const f = { ...data.features }; if(f.translate === false) localStorage.setItem('txOff', '1'); delete f.translate; LS.set('features', f); applyFeatures(); }
+  }catch(_){}
+}
+function featuresSheet(){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>🎛️ ${esc(tr('Funciones'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <p class="small muted" style="margin:0 4px 12px">${esc(tr('Apaga lo que no uses y desaparecerá de los menús y pantallas. Solo cambia para ti: cada persona elige las suyas. Puedes volver a encenderlo cuando quieras.'))}</p>
+    ${FEATURES.map(([g, list]) => `<div class="box"><h4>${esc(tr(g))}</h4>${list.map(([k, e, n, d]) => `<label class="featrow"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span><input type="checkbox" class="sw" data-feat="${k}" ${featOn(k) ? 'checked' : ''}></label>`).join('')}</div>`).join('')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px"><button class="btn ghost" id="ft_all" type="button">${esc(tr('Activar todo'))}</button><button class="btn ghost" id="ft_min" type="button">${esc(tr('Solo lo básico'))}</button></div>`);
+  sh.querySelectorAll('[data-feat]').forEach(c => c.onchange = () => setFeat(c.dataset.feat, c.checked));
+  const setAll = keep => { FEAT_ALL.forEach(([k]) => { const on = keep(k); setFeat(k, on); const c = sh.querySelector(`[data-feat="${k}"]`); if(c) c.checked = on; }); toast(tr('Guardado')); };
+  sh.querySelector('#ft_all').onclick = () => setAll(() => true);
+  sh.querySelector('#ft_min').onclick = () => setAll(k => ['route', 'import', 'weather', 'pack', 'docs', 'checkin', 'journal', 'live', 'phrases', 'taxi', 'leave', 'translate'].includes(k));
+}
+applyFeatures();
+
 /* ---------- ↕️ Ordenar listas arrastrando con el dedo (pulsación larga o asa ⠿) o con el ratón ---------- */
 function makeSortable(box, rowSel, onDone){
   let drag = null, timer = null, sy = 0, cand = null;
