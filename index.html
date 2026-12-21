@@ -74,6 +74,19 @@
   .canrow:first-child{border-top:none}
   .canrow .ri{font-size:22px;width:28px;text-align:center}
   .canrow.exp{opacity:.6}
+  .ptl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .ptl:first-child{border-top:none}
+  .ptr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+  .btn.rec{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important;animation:micp 1.2s ease-in-out infinite}
+  .mkp{width:30px;height:30px;border-radius:50%;background:#e8611e;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .mkp.sm{width:26px;height:26px;font-size:13px;flex:none}
+  .pktabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .pktabs .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pkrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
+  .pkrow.done .grow{opacity:.5;text-decoration:line-through}
+  .pksel{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;padding:0 8px;min-width:0}
+  .docrow{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:10px 0;color:var(--ink)}
+  .docrow .ok{color:var(--ok)} .docrow .warn{color:var(--warn)} .docrow .err{color:var(--danger)}
   .seathead{display:grid;grid-template-columns:62px 72px 1fr 34px;gap:6px;font-size:11px;color:var(--muted);margin:0 0 3px 2px}
   .seatline{font-size:12px;color:var(--muted);margin-top:2px}
   .tool .n.err{background:var(--danger);color:#fff}
@@ -407,9 +420,17 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '4.0.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '📷 Traducir fotos de cartas, carteles y billetes con la IA',
+  '🎤 Traductor por voz al chino con pronunciación y audio',
+  '☀️ Resumen de cada mañana en el móvil',
+  '📍 Compartir la ubicación con el grupo en En vivo',
+  '🧳 Lista de equipaje compartida con sugerencias',
+  '🛂 Documentos de viaje con caducidad y copia',
+  '✈️ Recordatorio y marca de check-in online',
+  '📅 Viaje en el calendario del móvil (iPhone y Google Calendar)',
   'Quitar un hotel de un día o de toda la estancia',
   'Hotel desde captura, email o enlace con 📥, también desde la tarjeta del día',
   '🔓 Lista de reservas cancelables ordenadas por fecha límite',
@@ -884,7 +905,7 @@ const I18N_ROWS = [
 ['Error','Error','Error'],
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
-['Dictar','Dicta','Dictate'],['📥 Leer reserva del hotel (captura, PDF, email o enlace)','📥 Llegeix la reserva de l\'hotel (captura, PDF, correu o enllaç)','📥 Read hotel booking (screenshot, PDF, email or link)'],['🗑️ Quitar este hotel','🗑️ Treu aquest hotel','🗑️ Remove this hotel'],['¿Quitar','Treure','Remove'],['De las','De les','From all'],['Solo de este día','Només d\'aquest dia','Only this day'],['Quitar','Treu','Remove'],['Hotel quitado','Hotel tret','Hotel removed'],['Hotel quitado de','Hotel tret de','Hotel removed from'],['Hotel desde reserva','Hotel des de reserva','Hotel from booking'],['Sube la captura o el PDF de la reserva del hotel, pega el email de confirmación o el enlace del hotel (Booking, Agoda…). La IA rellena el hotel y las noches; tú lo revisas antes de guardar.','Puja la captura o el PDF de la reserva de l\'hotel, enganxa el correu de confirmació o l\'enllaç de l\'hotel (Booking, Agoda…). La IA omple l\'hotel i les nits; tu ho revises abans de desar.','Upload the hotel booking screenshot or PDF, paste the confirmation email or the hotel link (Booking, Agoda…). The AI fills in the hotel and nights; you check before saving.'],['Leyendo el enlace…','Llegint l\'enllaç…','Reading the link…'],['El enlace no trae fechas: revisa la entrada y la salida','L\'enllaç no porta dates: revisa l\'entrada i la sortida','The link has no dates: check check-in and check-out'],['✅ Gratis','✅ Gratis','✅ Free'],['💸 Con gastos','💸 Amb despeses','💸 With fees'],['Cancelables','Cancel·lables','Cancellable'],['🔓 Reservas cancelables','🔓 Reserves cancel·lables','🔓 Cancellable bookings'],['Reservas cancelables','Reserves cancel·lables','Cancellable bookings'],['Era gratis hasta el','Era gratis fins al','Was free until'],['¡hoy es el último día!','avui és l\'últim dia!','today is the last day!'],['queda 1 día','queda 1 dia','1 day left'],['quedan','queden','left:'],['días','dies','days'],['sin fecha indicada','sense data indicada','no date given'],['noches','nits','nights'],['noche','nit','night'],['No hay reservas que se puedan cancelar todavía. Indica la cancelación al editar cada hotel o trayecto, o léela de la reserva con 📥.','Encara no hi ha reserves que es puguin cancel·lar. Indica la cancel·lació en editar cada hotel o trajecte, o llegeix-la de la reserva amb 📥.','No cancellable bookings yet. Set the cancellation when editing each hotel or trip, or read it from the booking with 📥.'],['Ya no se pueden cancelar gratis','Ja no es poden cancel·lar gratis','No longer free to cancel'],['Ordenadas por la fecha límite, de la más próxima a la más lejana.','Ordenades per la data límit, de la més propera a la més llunyana.','Sorted by deadline, soonest first.'],['no reembolsables','no reemborsables','non-refundable'],['reservadas sin indicar la cancelación','reservades sense indicar la cancel·lació','booked with no cancellation info'],['Pagado','Pagat','Paid'],['Sin pagar','Sense pagar','Not paid'],['Cancelación','Cancel·lació','Cancellation'],['Gratis hasta el','Gratis fins al','Free until'],['✅ Cancelación gratis','✅ Cancel·lació gratuïta','✅ Free cancellation'],['💸 Cancelación con gastos','💸 Cancel·lació amb despeses','💸 Cancellation with fees'],['🚫 No reembolsable','🚫 No reemborsable','🚫 Non-refundable'],['Cancelación gratis','Cancel·lació gratuïta','Free cancellation'],['Cancelación gratis hasta el','Cancel·lació gratuïta fins al','Free cancellation until'],['Ya no se cancela gratis','Ja no es cancel·la gratis','No longer free to cancel'],['Hoy es el último día para cancelar gratis','Avui és l\'últim dia per cancel·lar gratis','Today is the last day to cancel for free'],['Reservado sin pagar','Reservat sense pagar','Booked, not paid'],['Acceso','Accés','Access'],['Con acceso','Amb accés','Has access'],['Sin acceso','Sense accés','No access'],['— Sin indicar —','— Sense indicar —','— Not set —'],['Otra persona…','Una altra persona…','Someone else…'],['Nombre de la persona','Nom de la persona','Person\'s name'],['Cualquiera','Qualsevol','Anyone'],['Quién tiene acceso','Qui hi té accés','Who has access'],['Como administrador eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.','Com a administrador tries quins usuaris veuen i poden editar aquest viatge. Els canvis es desen a l\'instant.','As admin you choose which users can see and edit this trip. Changes are saved instantly.'],['Acceso dado','Accés donat','Access granted'],['Acceso quitado','Accés retirat','Access removed'],['Propietario','Propietari','Owner'],['Invitado (sin cuenta aún)','Convidat (encara sense compte)','Invited (no account yet)'],['Más','Més','More'],['Actualizando a la versión','Actualitzant a la versió','Updating to version'],['Reserva','Reserva','Booking'],['Presupuesto','Pressupost','Budget'],['Tareas','Tasques','Tasks'],['Gastos','Despeses','Expenses'],['Frases','Frases','Phrases'],['Cambio','Canvi','Currency'],['Exportar','Exporta','Export'],['Sin red','Sense xarxa','Offline'],['Precio','Preu','Price'],['Precio total','Preu total','Total price'],['🚶 Avisar para salir','🚶 Avisa per sortir','🚶 Leave reminder'],['Sin aviso','Sense avís','No reminder'],['¡Sal ya!','Surt ja!','Leave now!'],['para llegar con margen','per arribar amb marge','to arrive with time to spare'],['Sal a las','Surt a les','Leave at'],['en','en','in'],['🗣️ Frases','🗣️ Frases','🗣️ Phrases'],['🗣️ Frases y taxi','🗣️ Frases i taxi','🗣️ Phrases & taxi'],['🚕 Llévame al hotel','🚕 Porta\'m a l\'hotel','🚕 Take me to the hotel'],['Sin dirección en el idioma local','Sense adreça en l\'idioma local','No address in the local language'],['📍 ¿Dónde está…?','📍 On és…?','📍 Where is…?'],['¿Dónde está…?','On és…?','Where is…?'],['Todavía no hay hoteles.','Encara no hi ha hotels.','No hotels yet.'],['Toca una frase para verla en grande. Funciona sin conexión.','Toca una frase per veure-la en gran. Funciona sense connexió.','Tap a phrase to show it big. Works offline.'],['Buscando la dirección…','Cercant l\'adreça…','Looking up the address…'],['No la he encontrado: escríbela en Editar el día','No l\'he trobada: escriu-la a Edita el dia','Not found: type it in Edit day'],['Enséñale esta pantalla · toca ✕ para cerrar','Ensenya-li aquesta pantalla · toca ✕ per tancar','Show this screen · tap ✕ to close'],['📍 Lugares para este día','📍 Llocs per a aquest dia','📍 Places for this day'],['Lugar añadido','Lloc afegit','Place added'],['Restaurantes, templos, mercados… se guardan con su enlace al mapa.','Restaurants, temples, mercats… es desen amb l\'enllaç al mapa.','Restaurants, temples, markets… saved with a map link.'],['Con 🎤 puedes decir varios seguidos: "Din Tai Fung, templo Longshan y mercado de Raohe". También puedes pegar un enlace de Google Maps.','Amb 🎤 pots dir-ne diversos seguits: "Din Tai Fung, temple Longshan i mercat de Raohe". També pots enganxar un enllaç de Google Maps.','With 🎤 you can say several in a row: "Din Tai Fung, Longshan temple and Raohe market". You can also paste a Google Maps link.'],['📴 Sin cobertura','📴 Sense cobertura','📴 Offline'],['📥 Descargar para sin cobertura','📥 Descarrega per a sense cobertura','📥 Download for offline'],['🔄 Volver a descargar','🔄 Torna a descarregar','🔄 Download again'],['Preparado el','Preparat el','Ready since'],['documentos','documents','documents'],['trozos de mapa','trossos de mapa','map tiles'],['Documentos','Documents','Documents'],['Mapa','Mapa','Map'],['Guardando los datos del viaje…','Desant les dades del viatge…','Saving trip data…'],['Listo para ir sin cobertura','Llest per anar sense cobertura','Ready to go offline'],['Descarga ahora, con wifi, todo lo del viaje para tenerlo aunque no haya cobertura: los datos de cada día, los billetes y documentos adjuntos, las frases, y el mapa de la zona de cada hotel y de cada parada.','Descarrega ara, amb wifi, tot el del viatge per tenir-ho encara que no hi hagi cobertura: les dades de cada dia, els bitllets i documents adjunts, les frases, i el mapa de la zona de cada hotel i de cada parada.','Download everything now, on wifi, so you have it with no signal: each day\'s details, tickets and attached documents, phrases, and the map around each hotel and stop.'],['Ocupa unos 10–40 MB. Hazlo antes de salir de viaje y cuando cambies algo importante. Se usa el mapa de OpenStreetMap solo alrededor de tus paradas.','Ocupa uns 10–40 MB. Fes-ho abans de sortir de viatge i quan canviïs alguna cosa important. Es fa servir el mapa d\'OpenStreetMap només al voltant de les teves parades.','Takes about 10–40 MB. Do it before you leave and whenever you change something important. Only OpenStreetMap tiles around your stops are used.'],['🩺 Revisar','🩺 Revisa','🩺 Check'],['💰 Presupuesto','💰 Pressupost','💰 Budget'],['🩺 Revisar itinerario','🩺 Revisa l\'itinerari','🩺 Check itinerary'],['⛔ Problemas','⛔ Problemes','⛔ Problems'],['⚠️ A revisar','⚠️ A revisar','⚠️ To check'],['💡 Sugerencias','💡 Suggeriments','💡 Suggestions'],['Todo en orden','Tot en ordre','All good'],['No hay noches sin hotel, choques de horario ni pagos pendientes.','No hi ha nits sense hotel, xocs d\'horari ni pagaments pendents.','No nights without a hotel, timing clashes or pending payments.'],['Margen mínimo que uso: 75 min tras un vuelo, 2 h antes de un vuelo y 15 min entre trenes o buses.','Marge mínim que faig servir: 75 min després d\'un vol, 2 h abans d\'un vol i 15 min entre trens o busos.','Minimum margins used: 75 min after a flight, 2 h before a flight and 15 min between trains or buses.'],['Noche sin hotel','Nit sense hotel','Night without a hotel'],['Choque de horarios','Xoc d\'horaris','Timing clash'],['Sin margen entre trayectos','Sense marge entre trajectes','No margin between trips'],['Trayecto sin reservar','Trajecte sense reservar','Trip not booked'],['Falta la dirección del hotel','Falta l\'adreça de l\'hotel','Hotel address missing'],['Reservado sin localizador','Reservat sense localitzador','Booked without a reference'],['Cambias de hotel sin trayecto','Canvies d\'hotel sense trajecte','Hotel change with no trip'],['Pago vencido','Pagament vençut','Payment overdue'],['Pagar hoy','Pagar avui','Pay today'],['Pagar mañana','Pagar demà','Pay tomorrow'],['en el itinerario','a l\'itinerari','in the itinerary'],['Revisar','Revisa','Check'],['Gastado y reservado','Gastat i reservat','Spent and booked'],['Aún falta reservar','Encara falta reservar','Still to book'],['Por persona','Per persona','Per person'],['Por categorías','Per categories','By category'],['✏️ Editar previsto','✏️ Edita previst','✏️ Edit budget'],['Listo','Fet','Done'],['Guardar presupuesto','Desa el pressupost','Save budget'],['Escribe cuánto pensáis gastar en total (todo el grupo, en €). Lo reservado y los gastos se suman solos.','Escriu quant penseu gastar en total (tot el grup, en €). El que està reservat i les despeses se sumen soles.','Enter how much you plan to spend in total (whole group, in €). Bookings and expenses add up automatically.'],['pendiente de reservar','pendent de reservar','still to book'],['ha pagado','ha pagat','has paid'],['le toca','li toca','their share'],['Presupuesto guardado','Pressupost desat','Budget saved'],['Las reservas se reparten a partes iguales y cuentan como pagadas por quien las reservó.','Les reserves es reparteixen a parts iguals i compten com a pagades per qui les va reservar.','Bookings are split equally and count as paid by whoever booked them.'],['Los gastos del día a día salen de 💶 Gastos.','Les despeses del dia a dia surten de 💶 Despeses.','Day-to-day spending comes from 💶 Expenses.'],['📧 Buscar en Gmail','📧 Cerca a Gmail','📧 Search Gmail'],['Buscando confirmaciones en tu correo…','Cercant confirmacions al teu correu…','Searching your email for confirmations…'],['Conectando con Google…','Connectant amb Google…','Connecting to Google…'],['✨ Leer los seleccionados','✨ Llegeix els seleccionats','✨ Read selected'],['Hasta 5 correos a la vez. Los PDF adjuntos (billetes) también se leen y se guardan.','Fins a 5 correus alhora. Els PDF adjunts (bitllets) també es llegeixen i es desen.','Up to 5 emails at a time. Attached PDFs (tickets) are read and saved too.'],['ya importado','ja importat','already imported'],['Correo','Correu','Email'],['1 correo cargado','1 correu carregat','1 email loaded'],['correos cargados','correus carregats','emails loaded'],['Marca algún correo','Marca algun correu','Select an email'],['Como máximo 5 correos a la vez','Com a màxim 5 correus alhora','At most 5 emails at a time'],['Descargando correos…','Descarregant correus…','Downloading emails…'],['No he encontrado confirmaciones. Prueba a buscar otra cosa.','No he trobat confirmacions. Prova de cercar una altra cosa.','No confirmations found. Try another search.'],['Para buscar en Gmail, el administrador tiene que conectarlo primero.','Per cercar a Gmail, l\'administrador l\'ha de connectar primer.','To search Gmail, the admin has to connect it first.'],['📧 Conectar Gmail (una sola vez)','📧 Connecta Gmail (un sol cop)','📧 Connect Gmail (once)'],['Gmail conectado','Gmail connectat','Gmail connected'],['Llegada','Arribada','Arrival'],['Persona','Persona','Person'],['Asiento','Seient','Seat'],['Vagón','Vagó','Car'],['🎫 Vagón y asientos','🎫 Vagó i seients','🎫 Car and seats'],['＋ Asiento','＋ Seient','＋ Seat'],['Coche','Cotxe','Car'],['Grabando… toca ⏹ para terminar','Gravant… toca ⏹ per acabar','Recording… tap ⏹ to finish'],['Texto añadido ✓','Text afegit ✓','Text added ✓'],['No se ha oído nada',"No s'ha sentit res",'Nothing was heard'],['No se ha entendido nada',"No s'ha entès res",'Nothing was understood'],['No se ha podido pasar a texto',"No s'ha pogut passar a text",'Could not transcribe'],['Necesitas conexión para dictar','Necessites connexió per dictar','You need a connection to dictate'],['Este navegador no deja usar el micrófono','Aquest navegador no deixa fer servir el micròfon',"This browser can't use the microphone"],['Permite el micrófono para dictar (Ajustes › Safari › Micrófono)','Permet el micròfon per dictar (Configuració › Safari › Micròfon)','Allow the microphone to dictate (Settings › Safari › Microphone)'],['Límite gratuito de Gemini, prueba en unos minutos','Límit gratuït de Gemini, prova-ho en uns minuts','Gemini free limit reached, try in a few minutes'],['Google está saturado, prueba en un momento','Google està saturat, prova-ho en un moment','Google is busy, try again shortly'],['Toca el 🎙️ del teclado para dictar','Toca el 🎙️ del teclat per dictar',"Tap the keyboard's 🎙️ to dictate"],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
+['Dictar','Dicta','Dictate'],['Sin permiso de ubicación','Sense permís d\'ubicació','No location permission'],['Volver','Torna','Back'],['Permite el micrófono: toca el candado junto a la dirección › Permisos › Micrófono','Permet el micròfon: toca el cadenat al costat de l\'adreça › Permisos › Micròfon','Allow the microphone: tap the lock next to the address › Permissions › Microphone'],['Añade el viaje a Google Calendar: cada trayecto con su hora, localizador y un aviso para salir, y cada hotel con su dirección. Si cambias algo aquí, el calendario se actualiza solo.','Afegeix el viatge a Google Calendar: cada trajecte amb la seva hora, localitzador i un avís per sortir, i cada hotel amb la seva adreça. Si canvies alguna cosa aquí, el calendari s\'actualitza sol.','Add the trip to Google Calendar: each trip leg with its time, reference and a leave reminder, and each hotel with its address. If you change something here, the calendar updates itself.'],['Añadir a Google Calendar','Afegeix a Google Calendar','Add to Google Calendar'],['Enlace copiado. En Google Calendar pega el enlace en «Desde URL» y pulsa «Añadir calendario». Se sincroniza solo con tu móvil.','Enllaç copiat. A Google Calendar enganxa l\'enllaç a «Des d\'URL» i prem «Afegeix el calendari». Es sincronitza sol amb el mòbil.','Link copied. In Google Calendar paste it under “From URL” and tap “Add calendar”. It syncs to your phone automatically.'],['Traducir','Tradueix','Translate'],['Equipaje','Equipatge','Packing'],['Documentos','Documents','Documents'],['Calendario','Calendari','Calendar'],['Traducir foto','Tradueix la foto','Translate photo'],['La IA está leyendo la foto…','La IA està llegint la foto…','The AI is reading the photo…'],['Enseñar','Ensenya','Show'],['No he encontrado texto en la foto.','No he trobat text a la foto.','No text found in the photo.'],['Otra foto','Una altra foto','Another photo'],['Probar otra vez','Torna-ho a provar','Try again'],['picante','picant','spicy'],['cerdo','porc','pork'],['ternera','vedella','beef'],['pollo','pollastre','chicken'],['marisco','marisc','seafood'],['pescado','peix','fish'],['vegetariano','vegetarià','vegetarian'],['huevo','ou','egg'],['frutos secos','fruits secs','nuts'],['alcohol','alcohol','alcohol'],['recomendado','recomanat','recommended'],['toca para terminar','toca per acabar','tap to finish'],['Traduciendo…','Traduint…','Translating…'],['Traducir una foto (carta, cartel, billete)','Tradueix una foto (carta, cartell, bitllet)','Translate a photo (menu, sign, ticket)'],['Habla y te lo traduzco','Parla i t\'ho tradueixo','Speak and I\'ll translate'],['…o escríbelo en castellano','…o escriu-ho en català','…or type it in English'],['Te lo enseño en grande en el idioma local, con la pronunciación y 🔊 para que suene.','T\'ho ensenyo en gran en l\'idioma local, amb la pronúncia i 🔊 perquè soni.','I show it big in the local language, with pronunciation and 🔊 to play it.'],['Compartir mi ubicación con el grupo','Comparteix la meva ubicació amb el grup','Share my location with the group'],['Se actualiza mientras tienes la app abierta. Solo la ven los del viaje.','S\'actualitza mentre tens l\'app oberta. Només la veuen els del viatge.','Updates while the app is open. Only trip members can see it.'],['Nadie más está compartiendo ahora.','Ningú més està compartint ara.','Nobody else is sharing right now.'],['Compartiendo tu ubicación','Compartint la teva ubicació','Sharing your location'],['Has dejado de compartir','Has deixat de compartir','You stopped sharing'],['ahora','ara','now'],['hace','fa','ago'],['Todo','Tot','All'],['Común','Comú','Shared'],['común','comú','shared'],['en la maleta','a la maleta','packed'],['Añadir (p. ej. gafas de sol)','Afegeix (p. ex. ulleres de sol)','Add (e.g. sunglasses)'],['✨ Sugerir lo que falta','✨ Suggereix el que falta','✨ Suggest what\'s missing'],['Sugerir lo que falta','Suggereix el que falta','Suggest what\'s missing'],['Ya lo tienes todo en la lista','Ja ho tens tot a la llista','You already have everything'],['cosas añadidas','coses afegides','items added'],['Todavía no hay nada en la lista. Pulsa ✨ Sugerir para empezar con una lista pensada para este viaje, o añade cosas abajo.','Encara no hi ha res a la llista. Prem ✨ Suggereix per començar amb una llista pensada per a aquest viatge, o afegeix coses a sota.','Nothing on the list yet. Tap ✨ Suggest to start with a list for this trip, or add things below.'],['La lista es compartida: cada uno marca lo suyo. Las sugerencias tienen en cuenta el destino y la época del año.','La llista és compartida: cadascú marca el seu. Els suggeriments tenen en compte la destinació i l\'època de l\'any.','The list is shared: everyone ticks their own. Suggestions consider the destination and season.'],['🛂 Documentos','🛂 Documents','🛂 Documents'],['👕 Ropa','👕 Roba','👕 Clothes'],['🧴 Aseo','🧴 Higiene','🧴 Toiletries'],['🔌 Electrónica','🔌 Electrònica','🔌 Electronics'],['💊 Botiquín','💊 Farmaciola','💊 First aid'],['🎒 Otros','🎒 Altres','🎒 Other'],['🛂 Pasaporte','🛂 Passaport','🛂 Passport'],['🪪 DNI','🪪 DNI','🪪 ID card'],['🩺 Seguro de viaje','🩺 Assegurança de viatge','🩺 Travel insurance'],['🛬 Tarjeta de llegada','🛬 Targeta d\'arribada','🛬 Arrival card'],['📑 Visado','📑 Visat','📑 Visa'],['🚗 Permiso de conducir internacional','🚗 Permís de conduir internacional','🚗 International driving permit'],['📄 Otro','📄 Altre','📄 Other'],['Caducado el','Caducat el','Expired on'],['Caduca durante el viaje','Caduca durant el viatge','Expires during the trip'],['Caduca el','Caduca el','Expires on'],['muchos países piden 6 meses de validez','molts països demanen 6 mesos de validesa','many countries require 6 months\' validity'],['Válido hasta el','Vàlid fins al','Valid until'],['Falta el pasaporte','Falta el passaport','Passport missing'],['Tarjeta de llegada a Taiwán','Targeta d\'arribada a Taiwan','Taiwan arrival card'],['Rellénala online en los 3 días antes de llegar (twac.immigration.gov.tw)','Omple-la en línia els 3 dies abans d\'arribar (twac.immigration.gov.tw)','Fill it in online within 3 days before arrival (twac.immigration.gov.tw)'],['es obligatoria y se rellena online en los 3 días antes de llegar, gratis. Puedes subir la confirmación aquí.','és obligatòria i s\'omple en línia els 3 dies abans d\'arribar, gratis. Pots pujar-ne la confirmació aquí.','it\'s mandatory and filled in online within 3 days before arrival, free. You can upload the confirmation here.'],['Del grupo','Del grup','Group'],['Sin documentos','Sense documents','No documents'],['Añadir documento','Afegeix un document','Add document'],['Solo los ven los miembros del viaje. Guarda una foto o PDF de cada documento: sirve de copia si se pierde el original y funciona sin conexión.','Només els veuen els membres del viatge. Desa una foto o PDF de cada document: serveix de còpia si es perd l\'original i funciona sense connexió.','Only trip members can see them. Save a photo or PDF of each document: it\'s a backup if the original is lost and works offline.'],['Nuevo documento','Nou document','New document'],['Ver copia','Mostra la còpia','View copy'],['Cambiar copia','Canvia la còpia','Change copy'],['Adjuntar foto o PDF','Adjunta foto o PDF','Attach photo or PDF'],['Eliminar documento','Elimina el document','Delete document'],['Documento guardado','Document desat','Document saved'],['¿Eliminar este documento?','Vols eliminar aquest document?','Delete this document?'],['p. ej. Mapfre, póliza anual','p. ex. Mapfre, pòlissa anual','e.g. annual policy'],['Check-in online hecho','Check-in en línia fet','Online check-in done'],['Buscar el check-in de la aerolínea','Cerca el check-in de l\'aerolínia','Find the airline check-in'],['Haz el check-in online','Fes el check-in en línia','Do the online check-in'],['Añade el viaje al Calendario del iPhone: cada trayecto con su hora, localizador y un aviso para salir, y cada hotel con su dirección. Si cambias algo aquí, el calendario se actualiza solo.','Afegeix el viatge al Calendari de l\'iPhone: cada trajecte amb la seva hora, localitzador i un avís per sortir, i cada hotel amb la seva adreça. Si canvies alguna cosa aquí, el calendari s\'actualitza sol.','Add the trip to the iPhone Calendar: each trip leg with its time, reference and a leave reminder, and each hotel with its address. If you change something here, the calendar updates itself.'],['Añadir al Calendario del iPhone','Afegeix al Calendari de l\'iPhone','Add to iPhone Calendar'],['Copiar el enlace (Google Calendar, Outlook…)','Copia l\'enllaç (Google Calendar, Outlook…)','Copy the link (Google Calendar, Outlook…)'],['Las horas se muestran como hora local de cada sitio. El enlace es privado: quien lo tenga puede ver el calendario del viaje.','Les hores es mostren com a hora local de cada lloc. L\'enllaç és privat: qui el tingui pot veure el calendari del viatge.','Times are shown as each place\'s local time. The link is private: anyone who has it can see the trip calendar.'],['Si el iPhone te lo pregunta, pulsa «Suscribirse».','Si l\'iPhone t\'ho pregunta, prem «Subscriure\'s».','If the iPhone asks, tap “Subscribe”.'],['Enlace copiado','Enllaç copiat','Link copied'],['Necesitas conexión','Necessites connexió','You need a connection'],['📥 Leer reserva del hotel (captura, PDF, email o enlace)','📥 Llegeix la reserva de l\'hotel (captura, PDF, correu o enllaç)','📥 Read hotel booking (screenshot, PDF, email or link)'],['🗑️ Quitar este hotel','🗑️ Treu aquest hotel','🗑️ Remove this hotel'],['¿Quitar','Treure','Remove'],['De las','De les','From all'],['Solo de este día','Només d\'aquest dia','Only this day'],['Quitar','Treu','Remove'],['Hotel quitado','Hotel tret','Hotel removed'],['Hotel quitado de','Hotel tret de','Hotel removed from'],['Hotel desde reserva','Hotel des de reserva','Hotel from booking'],['Sube la captura o el PDF de la reserva del hotel, pega el email de confirmación o el enlace del hotel (Booking, Agoda…). La IA rellena el hotel y las noches; tú lo revisas antes de guardar.','Puja la captura o el PDF de la reserva de l\'hotel, enganxa el correu de confirmació o l\'enllaç de l\'hotel (Booking, Agoda…). La IA omple l\'hotel i les nits; tu ho revises abans de desar.','Upload the hotel booking screenshot or PDF, paste the confirmation email or the hotel link (Booking, Agoda…). The AI fills in the hotel and nights; you check before saving.'],['Leyendo el enlace…','Llegint l\'enllaç…','Reading the link…'],['El enlace no trae fechas: revisa la entrada y la salida','L\'enllaç no porta dates: revisa l\'entrada i la sortida','The link has no dates: check check-in and check-out'],['✅ Gratis','✅ Gratis','✅ Free'],['💸 Con gastos','💸 Amb despeses','💸 With fees'],['Cancelables','Cancel·lables','Cancellable'],['🔓 Reservas cancelables','🔓 Reserves cancel·lables','🔓 Cancellable bookings'],['Reservas cancelables','Reserves cancel·lables','Cancellable bookings'],['Era gratis hasta el','Era gratis fins al','Was free until'],['¡hoy es el último día!','avui és l\'últim dia!','today is the last day!'],['queda 1 día','queda 1 dia','1 day left'],['quedan','queden','left:'],['días','dies','days'],['sin fecha indicada','sense data indicada','no date given'],['noches','nits','nights'],['noche','nit','night'],['No hay reservas que se puedan cancelar todavía. Indica la cancelación al editar cada hotel o trayecto, o léela de la reserva con 📥.','Encara no hi ha reserves que es puguin cancel·lar. Indica la cancel·lació en editar cada hotel o trajecte, o llegeix-la de la reserva amb 📥.','No cancellable bookings yet. Set the cancellation when editing each hotel or trip, or read it from the booking with 📥.'],['Ya no se pueden cancelar gratis','Ja no es poden cancel·lar gratis','No longer free to cancel'],['Ordenadas por la fecha límite, de la más próxima a la más lejana.','Ordenades per la data límit, de la més propera a la més llunyana.','Sorted by deadline, soonest first.'],['no reembolsables','no reemborsables','non-refundable'],['reservadas sin indicar la cancelación','reservades sense indicar la cancel·lació','booked with no cancellation info'],['Pagado','Pagat','Paid'],['Sin pagar','Sense pagar','Not paid'],['Cancelación','Cancel·lació','Cancellation'],['Gratis hasta el','Gratis fins al','Free until'],['✅ Cancelación gratis','✅ Cancel·lació gratuïta','✅ Free cancellation'],['💸 Cancelación con gastos','💸 Cancel·lació amb despeses','💸 Cancellation with fees'],['🚫 No reembolsable','🚫 No reemborsable','🚫 Non-refundable'],['Cancelación gratis','Cancel·lació gratuïta','Free cancellation'],['Cancelación gratis hasta el','Cancel·lació gratuïta fins al','Free cancellation until'],['Ya no se cancela gratis','Ja no es cancel·la gratis','No longer free to cancel'],['Hoy es el último día para cancelar gratis','Avui és l\'últim dia per cancel·lar gratis','Today is the last day to cancel for free'],['Reservado sin pagar','Reservat sense pagar','Booked, not paid'],['Acceso','Accés','Access'],['Con acceso','Amb accés','Has access'],['Sin acceso','Sense accés','No access'],['— Sin indicar —','— Sense indicar —','— Not set —'],['Otra persona…','Una altra persona…','Someone else…'],['Nombre de la persona','Nom de la persona','Person\'s name'],['Cualquiera','Qualsevol','Anyone'],['Quién tiene acceso','Qui hi té accés','Who has access'],['Como administrador eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.','Com a administrador tries quins usuaris veuen i poden editar aquest viatge. Els canvis es desen a l\'instant.','As admin you choose which users can see and edit this trip. Changes are saved instantly.'],['Acceso dado','Accés donat','Access granted'],['Acceso quitado','Accés retirat','Access removed'],['Propietario','Propietari','Owner'],['Invitado (sin cuenta aún)','Convidat (encara sense compte)','Invited (no account yet)'],['Más','Més','More'],['Actualizando a la versión','Actualitzant a la versió','Updating to version'],['Reserva','Reserva','Booking'],['Presupuesto','Pressupost','Budget'],['Tareas','Tasques','Tasks'],['Gastos','Despeses','Expenses'],['Frases','Frases','Phrases'],['Cambio','Canvi','Currency'],['Exportar','Exporta','Export'],['Sin red','Sense xarxa','Offline'],['Precio','Preu','Price'],['Precio total','Preu total','Total price'],['🚶 Avisar para salir','🚶 Avisa per sortir','🚶 Leave reminder'],['Sin aviso','Sense avís','No reminder'],['¡Sal ya!','Surt ja!','Leave now!'],['para llegar con margen','per arribar amb marge','to arrive with time to spare'],['Sal a las','Surt a les','Leave at'],['en','en','in'],['🗣️ Frases','🗣️ Frases','🗣️ Phrases'],['🗣️ Frases y taxi','🗣️ Frases i taxi','🗣️ Phrases & taxi'],['🚕 Llévame al hotel','🚕 Porta\'m a l\'hotel','🚕 Take me to the hotel'],['Sin dirección en el idioma local','Sense adreça en l\'idioma local','No address in the local language'],['📍 ¿Dónde está…?','📍 On és…?','📍 Where is…?'],['¿Dónde está…?','On és…?','Where is…?'],['Todavía no hay hoteles.','Encara no hi ha hotels.','No hotels yet.'],['Toca una frase para verla en grande. Funciona sin conexión.','Toca una frase per veure-la en gran. Funciona sense connexió.','Tap a phrase to show it big. Works offline.'],['Buscando la dirección…','Cercant l\'adreça…','Looking up the address…'],['No la he encontrado: escríbela en Editar el día','No l\'he trobada: escriu-la a Edita el dia','Not found: type it in Edit day'],['Enséñale esta pantalla · toca ✕ para cerrar','Ensenya-li aquesta pantalla · toca ✕ per tancar','Show this screen · tap ✕ to close'],['📍 Lugares para este día','📍 Llocs per a aquest dia','📍 Places for this day'],['Lugar añadido','Lloc afegit','Place added'],['Restaurantes, templos, mercados… se guardan con su enlace al mapa.','Restaurants, temples, mercats… es desen amb l\'enllaç al mapa.','Restaurants, temples, markets… saved with a map link.'],['Con 🎤 puedes decir varios seguidos: "Din Tai Fung, templo Longshan y mercado de Raohe". También puedes pegar un enlace de Google Maps.','Amb 🎤 pots dir-ne diversos seguits: "Din Tai Fung, temple Longshan i mercat de Raohe". També pots enganxar un enllaç de Google Maps.','With 🎤 you can say several in a row: "Din Tai Fung, Longshan temple and Raohe market". You can also paste a Google Maps link.'],['📴 Sin cobertura','📴 Sense cobertura','📴 Offline'],['📥 Descargar para sin cobertura','📥 Descarrega per a sense cobertura','📥 Download for offline'],['🔄 Volver a descargar','🔄 Torna a descarregar','🔄 Download again'],['Preparado el','Preparat el','Ready since'],['documentos','documents','documents'],['trozos de mapa','trossos de mapa','map tiles'],['Documentos','Documents','Documents'],['Mapa','Mapa','Map'],['Guardando los datos del viaje…','Desant les dades del viatge…','Saving trip data…'],['Listo para ir sin cobertura','Llest per anar sense cobertura','Ready to go offline'],['Descarga ahora, con wifi, todo lo del viaje para tenerlo aunque no haya cobertura: los datos de cada día, los billetes y documentos adjuntos, las frases, y el mapa de la zona de cada hotel y de cada parada.','Descarrega ara, amb wifi, tot el del viatge per tenir-ho encara que no hi hagi cobertura: les dades de cada dia, els bitllets i documents adjunts, les frases, i el mapa de la zona de cada hotel i de cada parada.','Download everything now, on wifi, so you have it with no signal: each day\'s details, tickets and attached documents, phrases, and the map around each hotel and stop.'],['Ocupa unos 10–40 MB. Hazlo antes de salir de viaje y cuando cambies algo importante. Se usa el mapa de OpenStreetMap solo alrededor de tus paradas.','Ocupa uns 10–40 MB. Fes-ho abans de sortir de viatge i quan canviïs alguna cosa important. Es fa servir el mapa d\'OpenStreetMap només al voltant de les teves parades.','Takes about 10–40 MB. Do it before you leave and whenever you change something important. Only OpenStreetMap tiles around your stops are used.'],['🩺 Revisar','🩺 Revisa','🩺 Check'],['💰 Presupuesto','💰 Pressupost','💰 Budget'],['🩺 Revisar itinerario','🩺 Revisa l\'itinerari','🩺 Check itinerary'],['⛔ Problemas','⛔ Problemes','⛔ Problems'],['⚠️ A revisar','⚠️ A revisar','⚠️ To check'],['💡 Sugerencias','💡 Suggeriments','💡 Suggestions'],['Todo en orden','Tot en ordre','All good'],['No hay noches sin hotel, choques de horario ni pagos pendientes.','No hi ha nits sense hotel, xocs d\'horari ni pagaments pendents.','No nights without a hotel, timing clashes or pending payments.'],['Margen mínimo que uso: 75 min tras un vuelo, 2 h antes de un vuelo y 15 min entre trenes o buses.','Marge mínim que faig servir: 75 min després d\'un vol, 2 h abans d\'un vol i 15 min entre trens o busos.','Minimum margins used: 75 min after a flight, 2 h before a flight and 15 min between trains or buses.'],['Noche sin hotel','Nit sense hotel','Night without a hotel'],['Choque de horarios','Xoc d\'horaris','Timing clash'],['Sin margen entre trayectos','Sense marge entre trajectes','No margin between trips'],['Trayecto sin reservar','Trajecte sense reservar','Trip not booked'],['Falta la dirección del hotel','Falta l\'adreça de l\'hotel','Hotel address missing'],['Reservado sin localizador','Reservat sense localitzador','Booked without a reference'],['Cambias de hotel sin trayecto','Canvies d\'hotel sense trajecte','Hotel change with no trip'],['Pago vencido','Pagament vençut','Payment overdue'],['Pagar hoy','Pagar avui','Pay today'],['Pagar mañana','Pagar demà','Pay tomorrow'],['en el itinerario','a l\'itinerari','in the itinerary'],['Revisar','Revisa','Check'],['Gastado y reservado','Gastat i reservat','Spent and booked'],['Aún falta reservar','Encara falta reservar','Still to book'],['Por persona','Per persona','Per person'],['Por categorías','Per categories','By category'],['✏️ Editar previsto','✏️ Edita previst','✏️ Edit budget'],['Listo','Fet','Done'],['Guardar presupuesto','Desa el pressupost','Save budget'],['Escribe cuánto pensáis gastar en total (todo el grupo, en €). Lo reservado y los gastos se suman solos.','Escriu quant penseu gastar en total (tot el grup, en €). El que està reservat i les despeses se sumen soles.','Enter how much you plan to spend in total (whole group, in €). Bookings and expenses add up automatically.'],['pendiente de reservar','pendent de reservar','still to book'],['ha pagado','ha pagat','has paid'],['le toca','li toca','their share'],['Presupuesto guardado','Pressupost desat','Budget saved'],['Las reservas se reparten a partes iguales y cuentan como pagadas por quien las reservó.','Les reserves es reparteixen a parts iguals i compten com a pagades per qui les va reservar.','Bookings are split equally and count as paid by whoever booked them.'],['Los gastos del día a día salen de 💶 Gastos.','Les despeses del dia a dia surten de 💶 Despeses.','Day-to-day spending comes from 💶 Expenses.'],['📧 Buscar en Gmail','📧 Cerca a Gmail','📧 Search Gmail'],['Buscando confirmaciones en tu correo…','Cercant confirmacions al teu correu…','Searching your email for confirmations…'],['Conectando con Google…','Connectant amb Google…','Connecting to Google…'],['✨ Leer los seleccionados','✨ Llegeix els seleccionats','✨ Read selected'],['Hasta 5 correos a la vez. Los PDF adjuntos (billetes) también se leen y se guardan.','Fins a 5 correus alhora. Els PDF adjunts (bitllets) també es llegeixen i es desen.','Up to 5 emails at a time. Attached PDFs (tickets) are read and saved too.'],['ya importado','ja importat','already imported'],['Correo','Correu','Email'],['1 correo cargado','1 correu carregat','1 email loaded'],['correos cargados','correus carregats','emails loaded'],['Marca algún correo','Marca algun correu','Select an email'],['Como máximo 5 correos a la vez','Com a màxim 5 correus alhora','At most 5 emails at a time'],['Descargando correos…','Descarregant correus…','Downloading emails…'],['No he encontrado confirmaciones. Prueba a buscar otra cosa.','No he trobat confirmacions. Prova de cercar una altra cosa.','No confirmations found. Try another search.'],['Para buscar en Gmail, el administrador tiene que conectarlo primero.','Per cercar a Gmail, l\'administrador l\'ha de connectar primer.','To search Gmail, the admin has to connect it first.'],['📧 Conectar Gmail (una sola vez)','📧 Connecta Gmail (un sol cop)','📧 Connect Gmail (once)'],['Gmail conectado','Gmail connectat','Gmail connected'],['Llegada','Arribada','Arrival'],['Persona','Persona','Person'],['Asiento','Seient','Seat'],['Vagón','Vagó','Car'],['🎫 Vagón y asientos','🎫 Vagó i seients','🎫 Car and seats'],['＋ Asiento','＋ Seient','＋ Seat'],['Coche','Cotxe','Car'],['Grabando… toca ⏹ para terminar','Gravant… toca ⏹ per acabar','Recording… tap ⏹ to finish'],['Texto añadido ✓','Text afegit ✓','Text added ✓'],['No se ha oído nada',"No s'ha sentit res",'Nothing was heard'],['No se ha entendido nada',"No s'ha entès res",'Nothing was understood'],['No se ha podido pasar a texto',"No s'ha pogut passar a text",'Could not transcribe'],['Necesitas conexión para dictar','Necessites connexió per dictar','You need a connection to dictate'],['Este navegador no deja usar el micrófono','Aquest navegador no deixa fer servir el micròfon',"This browser can't use the microphone"],['Permite el micrófono para dictar (Ajustes › Safari › Micrófono)','Permet el micròfon per dictar (Configuració › Safari › Micròfon)','Allow the microphone to dictate (Settings › Safari › Microphone)'],['Límite gratuito de Gemini, prueba en unos minutos','Límit gratuït de Gemini, prova-ho en uns minuts','Gemini free limit reached, try in a few minutes'],['Google está saturado, prueba en un momento','Google està saturat, prova-ho en un moment','Google is busy, try again shortly'],['Toca el 🎙️ del teclado para dictar','Toca el 🎙️ del teclat per dictar',"Tap the keyboard's 🎙️ to dictate"],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
 ['Usa el micrófono 🎙️ del teclado del iPhone para dictar',"Fes servir el micròfon 🎙️ del teclat de l'iPhone per dictar","Use the iPhone keyboard's 🎙️ microphone to dictate"],
 ['Permite el micrófono para dictar, o usa el 🎙️ del teclado','Permet el micròfon per dictar, o fes servir el 🎙️ del teclat','Allow the microphone to dictate, or use the keyboard 🎙️'],['No se ha podido dictar',"No s'ha pogut dictar",'Dictation failed'],
 ['• Dictado por voz en actividades y notas','• Dictat per veu a activitats i notes','• Voice dictation for activities and notes'],
@@ -1392,7 +1413,7 @@ async function logout(){ await sb.auth.signOut(); location.hash=''; }
 
 /* ---------- vista de un viaje ---------- */
 async function loadTrip(id){
-  const [{ data: trip, error }, { data: days }, { data: trs }, { data: atts }, { data: tasks }, { data: admin }, { data: places }, { data: members0 }] = await Promise.all([
+  const [{ data: trip, error }, { data: days }, { data: trs }, { data: atts }, { data: tasks }, { data: admin }, { data: places }, { data: docs }, { data: members0 }] = await Promise.all([
     sb.from('trips').select('*').eq('id', id).single(),
     sb.from('trip_days').select('*').eq('trip_id', id).order('position').order('day_date'),
     sb.from('trip_transports').select('*').eq('trip_id', id).order('position'),
@@ -1400,17 +1421,18 @@ async function loadTrip(id){
     sb.from('trip_tasks').select('*').eq('trip_id', id).order('position'),
     sb.rpc('is_admin'),
     sb.from('trip_places').select('*').eq('trip_id', id).order('position'),
+    sb.from('trip_docs').select('id,kind,person,expires,title').eq('trip_id', id),
     sb.rpc('trip_member_list', { tid: id }),
   ]);
   let members = members0;
   if(error){
     const c = LS.get('cache:trip:'+id);
     if(!c || !isNetErr(error)) throw error;
-    Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports, atts: c.atts||[], tasks: c.tasks||[], admin: c.admin, places: c.places||[] });
+    Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports, atts: c.atts||[], tasks: c.tasks||[], admin: c.admin, places: c.places||[], docs: c.docs||[] });
     members = c.members || [];
     state.offline = true;
   } else {
-    Object.assign(state, { trip, days: days||[], transports: trs||[], atts: atts||[], tasks: tasks||[], admin: !!admin, offline: false, places: places||[] });
+    Object.assign(state, { trip, days: days||[], transports: trs||[], atts: atts||[], tasks: tasks||[], admin: !!admin, offline: false, places: places||[], docs: docs||[] });
   }
   // aplicar cambios hechos sin conexión que aún no se han subido
   for(const it of outbox()){
@@ -1506,17 +1528,20 @@ function drawTrip(){
       const T = (id, ico, label, badge='', cls='') => `<button class="tool ${cls}" id="${id}"><span class="ti">${ico}</span><span class="tl" data-notr>${lbl(label)}</span>${badge}</button>`;
       const B = (n, err) => n ? `<span class="n${err?' err':''}">${n}</span>` : '';
       const live = T('openLive', '📡', 'En vivo', flying ? '<span class="n err">✈️</span>' : '', flying ? 'tool-hi' : '');
-      const top = [ flying ? live : T('openImport', '📥', 'Reserva', '', 'tool-hi'), T('openMap', '🗺️', 'Mapa'), T('openPhrases', '🗣️', 'Frases'),
+      const top = [ flying ? live : T('openImport', '📥', 'Reserva', '', 'tool-hi'), T('openMap', '🗺️', 'Mapa'), T('openPhrases', '🗣️', 'Traducir'),
         `<button class="tool${state.moreOpen?' on':''}" id="openMore" aria-expanded="${!!state.moreOpen}"><span class="ti">${state.moreOpen?'✕':'☰'}</span><span class="tl" data-notr>${esc(tr('Más'))}</span>${B(r.n + nt + nc, r.err)}</button>` ];
       const more = [
         flying ? T('openImport', '📥', 'Reserva') : live,
         T('openReview', '🩺', 'Revisar', B(r.n, r.err)),
         T('openCancel', '🔓', 'Cancelables', B(cancelBadge())),
+        T('openPack', '🧳', 'Equipaje', B(packLeft())),
+        T('openDocs', '🛂', 'Documentos', B(docIssues(state.docs||[]).filter(x=>x.lvl!=='info').length, docIssues(state.docs||[]).some(x=>x.lvl==='err'))),
         T('openBudget', '💰', 'Presupuesto'),
         T('openTasks', '✅', 'Tareas', B(nt)),
         trip.expenses_enabled ? T('openExp', '💶', 'Gastos') : '',
         T('openFx', '💱', 'Cambio'),
         T('openShare', '📤', 'Exportar'),
+        T('openCal', '📅', 'Calendario'),
         T('openOffline', '📴', 'Sin red', off ? '<span class="n ok">✓</span>' : ''),
         T('editTrip', '⚙️', 'Ajustes'),
       ].join('');
@@ -1550,6 +1575,9 @@ function drawTrip(){
   $('#openTasks').onclick = tasksSheet;
   $('#openReview').onclick = reviewSheet;
   $('#openCancel').onclick = cancelSheet;
+  $('#openPack').onclick = packingSheet;
+  $('#openDocs').onclick = docsSheet;
+  $('#openCal').onclick = calendarSheet;
   $('#revBanner') && ($('#revBanner').onclick = reviewSheet);
   $('#openBudget').onclick = budgetSheet;
   $('#openShare').onclick = shareSheet;
@@ -1670,6 +1698,7 @@ function cancellables(){
   out.forEach(x => { x.left = x.until ? Math.round((new Date(x.until) - new Date(today)) / 864e5) : null; x.expired = x.cancel === 'gratis' && x.left != null && x.left < 0; });
   return out.sort((a, b) => (a.expired - b.expired) || ((a.until ? 0 : 1) - (b.until ? 0 : 1)) || (a.until || '').localeCompare(b.until || '') || a.when.localeCompare(b.when));
 }
+function packLeft(){ const xs = LS.get('cache:pack:' + state.trip?.id) || []; const days = Math.round((new Date(state.trip?.start_date) - new Date(todayISO())) / 864e5); return days >= 0 && days <= 7 ? xs.filter(x => !x.done).length : 0; }
 function cancelBadge(){ return cancellables().filter(x => !x.expired && x.left != null && x.left <= 7).length; }
 function cancelSheet(){
   const list = cancellables();
@@ -1744,6 +1773,7 @@ function trBlock(t={}){
     ${seatsBoxHTML(t.seats)}
     <label class="field"><span>Precio</span>${priceHTML('data-k="price"', t.price, t.price_cur)}</label>
     ${leaveSelectHTML(t)}
+    <div class="cibox"${t.kind==='vuelo'?'':' hidden'}><label class="pcpaid" style="margin-bottom:4px"><input type="checkbox" class="sw" data-ci ${t.checkin_done?'checked':''}><span>✈️ ${esc(tr('Check-in online hecho'))}</span></label><a class="link small" href="${esc(checkinUrl(t))}" target="_blank" rel="noopener" style="display:block;margin-bottom:12px">${esc(tr('Buscar el check-in de la aerolínea'))} ↗</a></div>
     ${seg('tr', t.status||'pendiente')}
     <label class="field"><span>Reservado por</span>${peopleSelect('data-k="booked_by"', t.booked_by)}</label>
     ${payCancelHTML({ paid: t.paid, cancel: t.cancel, until: t.cancel_until, pay_by: t.pay_by }, 'data-k="pay_by"')}
@@ -1845,7 +1875,7 @@ function daySheet(d, opts={}){
     }catch(e){ info.textContent = e.message; }
   };
   const removed = [];
-  const wireTr = el => { wireSegs(el); wireSeats(el); wirePayCancel(el); const ab = el.querySelector('.attbox'); if(ab && el.dataset.trid) wireAttBox(sh, ab, () => state.atts.filter(a=>a.transport_id===el.dataset.trid), () => ({ transport_id: el.dataset.trid, day_id: d.id, kind:'transporte' })); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
+  const wireTr = el => { wireSegs(el); wireSeats(el); wirePayCancel(el); const ks = el.querySelector('[data-k="kind"]'); ks && ks.addEventListener('change', () => { const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; }); const ab = el.querySelector('.attbox'); if(ab && el.dataset.trid) wireAttBox(sh, ab, () => state.atts.filter(a=>a.transport_id===el.dataset.trid), () => ({ transport_id: el.dataset.trid, day_id: d.id, kind:'transporte' })); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
   wireSegs(sh.querySelector('#hotelBox'));
   const hab = sh.querySelector('#hotelBox .attbox'); if(hab) wireAttBox(sh, hab, () => state.atts.filter(a=>a.day_id===d.id && a.kind==='hotel'), () => ({ day_id: d.id, kind:'hotel' }));
   sh.querySelectorAll('.tr').forEach(wireTr);
@@ -1902,6 +1932,7 @@ function daySheet(d, opts={}){
         const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
           description: g('description')||null, ref: g('ref')||null, price: readPrice(el.querySelector('[data-k="price"]')).v, price_cur: readPrice(el.querySelector('[data-k="price"]')).cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null,
           arr_time: g('arr_time')||null, seats: readSeats(el) };
+        if(tr.kind === 'vuelo') tr.checkin_done = !!el.querySelector('[data-ci]')?.checked;
         { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(tr, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by')||null) }); }
         if(tr.status==='reservado' && !tr.booked_by) tr.booked_by = state.myName;
         const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
@@ -2229,7 +2260,7 @@ function menuSheet(admin){
       <button class="stop" id="mu_settings"><span style="font-size:20px">⚙️</span><span><b>Ajustes</b><br><span class="muted small">Tu nombre y contraseña</span></span></button>
       ${admin?'<button class="stop" id="mu_inv"><span style="font-size:20px">🎟️</span><span><b>Invitaciones y accesos</b><br><span class="muted small">Códigos para crear cuentas y recuperar contraseñas</span></span></button>':''}
       <button class="stop" id="mu_live"><span style="font-size:20px">📡</span><span><b>En vivo</b><br><span class="muted small">Vuelo en curso o tu posición en el mapa</span></span></button>
-      ${isStandalone()?'':'<button class="stop" id="mu_install"><span style="font-size:20px">📲</span><span><b>Instalar en el iPhone</b><br><span class="muted small">Icono en la pantalla de inicio, sin conexión y avisos</span></span></button>'}
+      ${isStandalone()?'':'<button class="stop" id="mu_install"><span style="font-size:20px">📲</span><span><b>'+(IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone')+'</b><br><span class="muted small">Icono en la pantalla de inicio, sin conexión y avisos</span></span></button>'}
       <button class="stop" id="mu_about"><span style="font-size:20px">ℹ️</span><span><b>Acerca de</b><br><span class="muted small">Versión ${APP_VERSION} · buscar actualizaciones</span></span></button>
       <button class="stop" id="mu_out"><span style="font-size:20px">⎋</span><span><b style="color:var(--danger)">Cerrar sesión</b><br><span class="muted small">${esc(me.email)}</span></span></button>
     </div>`);
@@ -2262,7 +2293,7 @@ function settingsSheet(){
       <div class="seg" id="s_lang" data-notr>${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-v="${k}" class="${k===LANG?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
     <div class="box"><h4>🌓 Apariencia</h4>
-      <div class="seg" id="s_theme">${[['auto','Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
+      <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
     <div class="box"><h4>🔔 Avisos</h4><div id="s_push" class="small muted">Comprobando…</div></div>
     <div class="box">
@@ -2940,7 +2971,7 @@ async function startRecording(b, ta){
   if(!navigator.onLine){ toast('Necesitas conexión para dictar'); return; }
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch(e){ logClientError('Micro: ' + (e?.name || e), '', 'mic'); toast('Permite el micrófono para dictar (Ajustes › Safari › Micrófono)', 4000); return; }
+  catch(e){ logClientError('Micro: ' + (e?.name || e), '', 'mic'); toast(micHelp(), 4500); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   const ctx = new AC(); try{ await ctx.resume(); }catch(_){}
   const src = ctx.createMediaStreamSource(stream);
@@ -3046,6 +3077,8 @@ function reviewTrip(){
   // reservado pero sin pagar ni fecha de pago
   days.forEach((d, i) => { if(d.hotel_status === 'reservado' && d.hotel_paid === false && !d.hotel_pay_by && (i === 0 || days[i-1].hotel_name !== d.hotel_name)) out.push({ lvl: 'info', ico: '⏳', title: 'Reservado sin pagar', text: `🏨 ${d.hotel_name || 'Hotel'} · ${fmtDay(d.day_date)}`, day: d.id }); });
   state.transports.forEach(t => { if(t.status === 'reservado' && t.paid === false && !t.pay_by) out.push({ lvl: 'info', ico: '⏳', title: 'Reservado sin pagar', text: `${KINDS[t.kind]||'🚆'} ${t.description || KIND_LABEL[t.kind]}`, day: t.day_id }); });
+  docIssues(state.docs || []).forEach(x => out.push({ ...x, day: null, docs: true }));
+  checkinPending().forEach(c => out.push({ lvl: 'warn', ico: '✈️', title: 'Haz el check-in online', text: `${c.t.description || 'Vuelo'} · ${fmtDay(c.d.day_date)} ${c.t.dep_time || ''}`, day: c.d.id }));
   const order = { err: 0, warn: 1, info: 2 };
   return out.sort((a,b) => order[a.lvl] - order[b.lvl]);
 }
@@ -3056,7 +3089,7 @@ function reviewSheet(){
   const sh = openSheet(`<div class="sheethead"><span></span><b>🩺 Revisar itinerario</b><button class="link" data-close>Cerrar</button></div>
     ${issues.length ? `<div class="box" style="padding:4px 12px">${sec('err', '⛔ Problemas')}${sec('warn', '⚠️ A revisar')}${sec('info', '💡 Sugerencias')}</div>` : '<div class="box" style="text-align:center;padding:26px 14px"><div style="font-size:40px">✅</div><b>Todo en orden</b><div class="muted small">No hay noches sin hotel, choques de horario ni pagos pendientes.</div></div>'}
     <p class="muted small">Margen mínimo que uso: 75 min tras un vuelo, 2 h antes de un vuelo y 15 min entre trenes o buses.</p>`);
-  sh.querySelectorAll('[data-rday]').forEach(b => b.onclick = () => { const d = state.days.find(x => x.id === b.dataset.rday); if(d){ closeSheet(); daySheet(d); } });
+  sh.querySelectorAll('[data-rday]').forEach(b => b.onclick = () => { const d = state.days.find(x => x.id === b.dataset.rday); if(d){ closeSheet(); daySheet(d); } else if(/pasaporte|Documento|llegada|🛂/i.test(b.textContent)){ closeSheet(); docsSheet(); } });
 }
 
 /* ---------- 💰 presupuesto ---------- */
@@ -3187,6 +3220,11 @@ function readPrice(input){
   const cur = sel?.value && sel.value !== 'EUR' ? sel.value : null;
   return { v, cur: v == null ? null : cur };
 }
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IS_APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const micHelp = () => IS_ANDROID ? tr('Permite el micrófono: toca el candado junto a la dirección › Permisos › Micrófono') : tr('Permite el micrófono para dictar (Ajustes › Safari › Micrófono)');
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const fxSync = () => LS.get('fx')?.rates || null;
 function toEurSync(v, cur, rates = fxSync()){
   if(v == null || v === '') return null; v = +v;
@@ -3273,7 +3311,11 @@ function phrasesSheet(){
   const hotels = []; const seen = new Set();
   state.days.forEach(d => { if(d.hotel_status !== 'no_necesario' && d.hotel_name && !seen.has(d.hotel_name)){ seen.add(d.hotel_name); hotels.push(d); } });
   const places = (state.places || []).filter(p => p.name_local || p.name);
-  const sh = openSheet(`<div class="sheethead"><span></span><b>🗣️ Frases y taxi</b><button class="link" data-close>Cerrar</button></div>
+  const sh = openSheet(`<div class="sheethead"><span></span><b>🗣️ Traducir</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box"><button class="btn block" id="tr_photo" type="button">📷 ${esc(tr('Traducir una foto (carta, cartel, billete)'))}</button>
+      <button class="btn block" id="tr_voice" type="button" style="margin-top:8px">🎤 ${esc(tr('Habla y te lo traduzco'))}</button>
+      <div class="inrow" style="margin-top:8px"><input id="tr_text" placeholder="${esc(tr('…o escríbelo en castellano'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn ghost" id="tr_go" type="button">${esc(tr('Traducir'))}</button></div>
+      <div class="small muted" style="margin-top:6px">${esc(tr('Te lo enseño en grande en el idioma local, con la pronunciación y 🔊 para que suene.'))}</div></div>
     <div class="box"><h4>🚕 Llévame al hotel</h4>
       ${hotels.length ? hotels.map(d => `<button class="phr" data-hotel-card="${d.id}"><span class="grow"><b>${esc(d.hotel_name)}</b><br><span class="small ${d.hotel_address ? 'muted' : ''}" ${d.hotel_address ? '' : 'style="color:var(--warn)"'}>${esc(d.hotel_address || tr('Sin dirección en el idioma local'))}</span></span><span class="muted small" data-notr>${esc(fmtDay(d.day_date))}</span></button>`).join('') : '<div class="muted small">Todavía no hay hoteles.</div>'}
     </div>
@@ -3281,6 +3323,10 @@ function phrasesSheet(){
     ${zh ? PHRASES_ZH.map(([cat, list]) => `<div class="box"><h4>${esc(cat)}</h4>${list.map((p, i) => `<button class="phr" data-ph="${esc(cat)}|${i}"><span class="grow"><b>${esc(p[LI])}</b><br><span class="small muted">${esc(p[4])}</span></span><span class="zh">${esc(p[3])}</span></button>`).join('')}</div>`).join('')
       : '<p class="muted small">Las frases están preparadas para Taiwán (chino tradicional). Las tarjetas de los hoteles funcionan en cualquier destino.</p>'}
     <p class="muted small">Toca una frase para verla en grande. Funciona sin conexión.</p>`);
+  sh.querySelector('#tr_photo').onclick = () => photoTranslate();
+  sh.querySelector('#tr_voice').onclick = e => voiceTranslate(e.currentTarget, null);
+  sh.querySelector('#tr_go').onclick = e => { if(!sh.querySelector('#tr_text').value.trim()) return sh.querySelector('#tr_text').focus(); voiceTranslate(e.currentTarget, sh.querySelector('#tr_text')); };
+  sh.querySelector('#tr_text').onkeydown = e => { if(e.key === 'Enter') sh.querySelector('#tr_go').click(); };
   sh.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const [cat, i] = b.dataset.ph.split('|'); const p = PHRASES_ZH.find(c => c[0] === cat)[1][+i]; bigCard({ zh: p[3], py: p[4], sub: p[LI] }); });
   sh.querySelectorAll('[data-hotel-card]').forEach(b => b.onclick = async () => {
     const d = state.days.find(x => x.id === b.dataset.hotelCard);
@@ -3424,6 +3470,265 @@ async function offlineSheet(){
     btn.disabled = false; btn.textContent = '🔄 Volver a descargar';
     const tb = $('#openOffline'); if(tb && !tb.querySelector('.n')) tb.insertAdjacentHTML('beforeend', '<span class="n ok">✓</span>');
   };
+}
+
+/* ---------- 🤖 ayudas con IA (foto y voz) ---------- */
+const AI_ERR = { ocupado: 'Google está saturado ahora mismo. Prueba en un momento.', falta_clave: 'Falta configurar la clave de Gemini en Supabase.', limite: 'Se ha llegado al límite gratuito de Gemini por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida.', ia: 'La IA no ha podido hacerlo ahora mismo. Inténtalo otra vez.' };
+async function aiAssist(body){
+  if(!navigator.onLine) throw new Error(tr('Necesitas conexión'));
+  let { data, error } = await sb.functions.invoke('ai-assist', { body: { ...body, lang: LANG, target: LOCAL_LANG(state.trip?.destination) || 'zh-TW', destination: state.trip?.destination } });
+  if(error){ try{ data = await error.context?.json(); }catch(_){ data = null; } }
+  if(!data || data.error){ logClientError('ai-assist: ' + (data?.error || error?.message) + ' · ' + String(data?.detail||'').slice(0,300), '', 'ai'); throw new Error(tr(AI_ERR[data?.error] || AI_ERR.ia)); }
+  return data;
+}
+const cjkTight = s => String(s || '').replace(/([\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF])\s+(?=[\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF])/g, '$1');
+const FLAG_ICO = { picante: '🌶️', cerdo: '🐷', ternera: '🐮', pollo: '🐔', marisco: '🦐', pescado: '🐟', vegetariano: '🥬', huevo: '🥚', 'frutos secos': '🥜', alcohol: '🍺', recomendado: '⭐' };
+function photoTranslate(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; if(!f) return;
+    const sh = openSheet(`<div class="sheethead"><span></span><b>📷 ${esc(tr('Traducir foto'))}</b><button class="link" data-close>Cerrar</button></div><div id="pt"><div class="box"><div class="muted small">✨ ${esc(tr('La IA está leyendo la foto…'))}</div></div></div>`);
+    const out = sh.querySelector('#pt');
+    try{
+      const p = await fileToPayload(f);
+      const url = URL.createObjectURL(p.blob);
+      out.insertAdjacentHTML('afterbegin', `<img src="${url}" style="width:100%;max-height:30vh;object-fit:cover;border-radius:12px;margin-bottom:10px">`);
+      const r = await aiAssist({ mode: 'photo', image: { mime: p.mime, data: p.data } });
+      out.innerHTML = `<img src="${url}" style="width:100%;max-height:26vh;object-fit:cover;border-radius:12px;margin-bottom:10px">
+        <div class="box">${r.title ? `<b>${esc(r.title)}</b>` : ''}${r.summary ? `<div class="small" style="margin-top:4px">${esc(r.summary)}</div>` : ''}</div>
+        <div class="box" style="padding:4px 12px">${(r.lines || []).map((l, i) => `<div class="ptl"><div class="grow"><b>${esc(l.translation || '')}</b>${(l.flags||[]).length ? ' ' + l.flags.map(x => `<span title="${esc(x)}">${FLAG_ICO[x] || ''}</span>`).join('') : ''}
+          <div class="small muted">${esc(cjkTight(l.original || ''))}</div>${l.note ? `<div class="small">${esc(l.note)}</div>` : ''}</div>
+          <div class="ptr">${l.price ? `<b>${esc(l.price)}</b>` : ''}${l.original ? `<button class="hbtn" data-show="${i}" title="${esc(tr('Enseñar'))}">👆</button>` : ''}</div></div>`).join('') || `<div class="muted small" style="padding:8px 0">${esc(tr('No he encontrado texto en la foto.'))}</div>`}</div>
+        ${r.tips ? `<div class="box small">💡 ${esc(r.tips)}</div>` : ''}
+        <div class="small muted" style="margin-bottom:8px">${Object.entries(FLAG_ICO).map(([k,v]) => `${v} ${esc(tr(k))}`).join(' · ')}</div>
+        <button class="btn block" id="pt_again" type="button">📷 ${esc(tr('Otra foto'))}</button>`;
+      sh.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const l = r.lines[+b.dataset.show]; bigCard({ zh: cjkTight(l.original) + (/[\u2E80-\u9FFF]/.test(l.original||'') ? '' : ''), sub: l.translation + (l.price ? ' · ' + l.price : '') }); });
+      sh.querySelector('#pt_again').onclick = () => { closeSheet(); photoTranslate(); };
+    }catch(e){ out.innerHTML = `<div class="box" style="color:var(--danger)">${esc(e.message)}</div><button class="btn block" id="pt_again" type="button">📷 ${esc(tr('Probar otra vez'))}</button>`; out.querySelector('#pt_again').onclick = () => { closeSheet(); photoTranslate(); }; }
+  };
+  inp.click();
+}
+// graba un audio corto y devuelve el WAV en base64 (el botón hace de ⏹)
+async function recordWav(btn, onStart){
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error(tr('Este navegador no deja usar el micrófono'));
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(() => { throw new Error(micHelp()); });
+  const AC = window.AudioContext || window.webkitAudioContext; const ctx = new AC(); try{ await ctx.resume(); }catch(_){}
+  const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+  node.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src.connect(node); node.connect(ctx.destination);
+  onStart?.();
+  return new Promise(res => {
+    const t0 = Date.now(), lbl = btn.innerHTML;
+    btn.classList.add('rec');
+    const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); btn.innerHTML = `⏹ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${esc(tr('toca para terminar'))}`; };
+    tick(); const iv = setInterval(() => { tick(); if(Date.now() - t0 > 60000) stop(); }, 500);
+    const stop = () => { clearInterval(iv); btn.onclick = null; btn.classList.remove('rec'); btn.innerHTML = lbl;
+      try{ node.disconnect(); src.disconnect(); }catch(_){} stream.getTracks().forEach(t => t.stop()); const rate = ctx.sampleRate; try{ ctx.close(); }catch(_){}
+      res(wavBase64(chunks, rate)); };
+    btn.onclick = stop;
+  });
+}
+function sayCard(r){
+  const zh = cjkTight(r.translation);
+  bigCard({ zh, py: r.romanization || '', sub: [r.heard, r.note].filter(Boolean).join(' · ') });
+}
+async function voiceTranslate(btn, textInp){
+  const text = textInp?.value.trim();
+  const busy = on => { btn.disabled = on; if(on) btn.dataset.l = btn.innerHTML, btn.innerHTML = '✨ ' + esc(tr('Traduciendo…')); else btn.innerHTML = btn.dataset.l || btn.innerHTML; };
+  try{
+    if(text){ busy(true); const r = await aiAssist({ mode: 'say', text }); busy(false); sayCard(r); return; }
+    const w = await recordWav(btn);
+    if(w.seconds < 0.6 || w.peak < 0.01){ toast(tr('No se ha oído nada')); return; }
+    busy(true); const r = await aiAssist({ mode: 'say', audio: w.b64, mime: 'audio/wav' }); busy(false); sayCard(r);
+  }catch(e){ busy(false); toast(e.message, 3500); }
+}
+
+/* ---------- 📍 ubicación compartida ---------- */
+let liveTimer = null;
+const shareKey = () => 'shareloc:' + state.trip.id;
+async function pushMyLocation(pos, force){
+  const last = LS.get('lastpush:' + state.trip.id);
+  const now = Date.now();
+  if(!force && last && now - last.t < 45000 && Math.abs(last.lat - pos.coords.latitude) + Math.abs(last.lng - pos.coords.longitude) < 0.0005) return;
+  LS.set('lastpush:' + state.trip.id, { t: now, lat: pos.coords.latitude, lng: pos.coords.longitude });
+  await sb.from('live_locations').upsert({ trip_id: state.trip.id, user_id: session.user.id, name: state.myName, lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy), updated_at: new Date().toISOString() });
+}
+function agoTxt(iso){ const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? tr('ahora') : m < 60 ? `${tr('hace')} ${m} min` : m < 1440 ? `${tr('hace')} ${Math.round(m/60)} h` : `${tr('hace')} ${Math.round(m/1440)} d`; }
+function distKmF(a, b){ const R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLng = (b.lng-a.lng)*Math.PI/180; const x = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
+
+/* ---------- 🧳 equipaje ---------- */
+const PACK_CATS = { documentos: '🛂 Documentos', ropa: '👕 Ropa', aseo: '🧴 Aseo', electronica: '🔌 Electrónica', salud: '💊 Botiquín', otros: '🎒 Otros' };
+function packTemplate(){
+  const dest = (state.trip.destination || '').toLowerCase(), taiwan = /taiw|台灣|台湾/.test(dest);
+  const m = +(state.trip.start_date || '').slice(5, 7), cold = [11,12,1,2,3].includes(m);
+  const personal = [
+    ['documentos', 'Pasaporte'], ['documentos', 'Tarjeta de crédito/débito'], ['ropa', 'Ropa interior y calcetines'], ['ropa', 'Camisetas'], ['ropa', 'Pantalones'], ['ropa', 'Calzado cómodo para caminar'], ['ropa', 'Pijama'],
+    ...(cold ? [['ropa', 'Chaqueta o forro polar'], ['ropa', 'Jersey o sudadera']] : [['ropa', 'Gorra o sombrero'], ['aseo', 'Protector solar']]),
+    ['aseo', 'Cepillo y pasta de dientes'], ['aseo', 'Desodorante'], ['aseo', 'Gel y champú de viaje'], ['electronica', 'Móvil y cargador'], ['electronica', 'Auriculares'], ['salud', 'Medicación habitual'],
+  ];
+  const common = [
+    ['documentos', 'Seguro de viaje (copia)'], ['documentos', 'Reservas descargadas en el móvil'], ['documentos', 'Algo de efectivo'],
+    ['electronica', taiwan ? 'Adaptador de enchufe tipo A (Taiwán: 110 V)' : 'Adaptador de enchufe'], ['electronica', 'Batería externa'], ['electronica', 'Regleta o cargador múltiple'],
+    ['salud', 'Paracetamol o ibuprofeno'], ['salud', 'Tiritas'], ['salud', 'Repelente de mosquitos'], ['salud', 'Antidiarreico'],
+    ['otros', 'Paraguas plegable o chubasquero'], ['otros', 'Bolsa plegable'], ['otros', 'Botella reutilizable'], ['otros', 'Candado para la maleta'], ['otros', 'Pañuelos y toallitas'],
+    ...(taiwan ? [['otros', 'Tarjeta EasyCard para metro y buses (se compra allí)'], ['documentos', 'Tarjeta de llegada a Taiwán (online, 3 días antes)']] : []),
+  ];
+  return { personal, common };
+}
+async function packingSheet(){
+  const people = state.names.length ? state.names : [state.myName];
+  let items = LS.get('cache:pack:' + state.trip.id) || [];
+  let filter = LS.get('packfilter') || 'all';
+  const sh = openSheet(`<div class="sheethead"><span></span><b>🧳 ${esc(tr('Equipaje'))}</b><button class="link" data-close>Cerrar</button></div><div id="pk"></div>`);
+  const draw = () => {
+    const vis = items.filter(x => filter === 'all' || (filter === 'common' ? !x.who : x.who === filter));
+    const done = vis.filter(x => x.done).length;
+    const tabs = [['all', tr('Todo')], ...people.map(p => [p, p]), ['common', tr('Común')]];
+    sh.querySelector('#pk').innerHTML = `
+      <div class="pktabs">${tabs.map(([k, l]) => `<button class="tab${filter===k?' on':''}" data-pf="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+      ${vis.length ? `<div class="small muted" style="margin:0 2px 8px">${done}/${vis.length} ${esc(tr('en la maleta'))}</div><div class="bbar" style="margin:-4px 0 12px"><i style="width:${vis.length ? done/vis.length*100 : 0}%;background:var(--ok)"></i></div>` : ''}
+      ${Object.entries(PACK_CATS).map(([c, lab]) => { const xs = vis.filter(x => x.category === c).sort((a,b) => a.done - b.done || a.position - b.position); return xs.length ? `<div class="box" style="padding:6px 12px"><h4 style="margin:4px 0">${esc(tr(lab))}</h4>${xs.map(x => `<div class="pkrow${x.done?' done':''}" data-id="${x.id}"><button class="pltick" data-pt>${x.done ? '✅' : '⬜'}</button><span class="grow">${esc(tr(x.item))}${x.who && filter === 'all' ? ` <span class="small muted">· ${esc(x.who)}</span>` : !x.who && filter === 'all' ? ` <span class="small muted">· ${esc(tr('común'))}</span>` : ''}</span><button class="hbtn" data-pd>✕</button></div>`).join('')}</div>` : ''; }).join('')}
+      ${!items.length ? `<div class="box small muted">${esc(tr('Todavía no hay nada en la lista. Pulsa ✨ Sugerir para empezar con una lista pensada para este viaje, o añade cosas abajo.'))}</div>` : ''}
+      <div class="box"><div class="inrow"><input id="pk_item" placeholder="${esc(tr('Añadir (p. ej. gafas de sol)'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="pk_add" type="button">＋</button></div>
+        <div class="grid2" style="margin-top:8px"><select id="pk_cat" class="pksel">${Object.entries(PACK_CATS).map(([c,l]) => `<option value="${c}">${esc(tr(l))}</option>`).join('')}</select>${peopleSelect('id="pk_who" class="pksel"', filter !== 'all' && filter !== 'common' ? filter : '', 'Común')}</div></div>
+      <button class="btn ghost block" id="pk_sug" type="button">✨ ${esc(tr('Sugerir lo que falta'))}</button>
+      <p class="small muted">${esc(tr('La lista es compartida: cada uno marca lo suyo. Las sugerencias tienen en cuenta el destino y la época del año.'))}</p>`;
+    sh.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { filter = b.dataset.pf; LS.set('packfilter', filter); draw(); });
+    sh.querySelectorAll('.pkrow').forEach(r => { const x = items.find(i => i.id === r.dataset.id);
+      r.querySelector('[data-pt]').onclick = async () => { x.done = !x.done; save(); draw(); await saveOrQueue('trip_packing', 'update', { done: x.done }, x.id); };
+      r.querySelector('[data-pd]').onclick = async () => { items = items.filter(i => i !== x); save(); draw(); await saveOrQueue('trip_packing', 'delete', null, x.id); }; });
+    const add = async () => { const v = sh.querySelector('#pk_item').value.trim(); if(!v) return;
+      const x = { id: crypto.randomUUID(), trip_id: state.trip.id, item: v, category: sh.querySelector('#pk_cat').value, who: sh.querySelector('#pk_who').value || null, done: false, position: items.length + 1 };
+      items.push(x); save(); draw(); sh.querySelector('#pk_item').focus(); await saveOrQueue('trip_packing', 'insert', x); };
+    sh.querySelector('#pk_add').onclick = add; sh.querySelector('#pk_item').onkeydown = e => { if(e.key === 'Enter') add(); };
+    sh.querySelector('#pk_sug').onclick = async () => {
+      const { personal, common } = packTemplate(); const add2 = [];
+      const has = (who, it) => items.some(x => (x.who || null) === who && x.item.toLowerCase() === it.toLowerCase());
+      personal.forEach(([c, it]) => people.forEach(p => { if(!has(p, it)) add2.push({ id: crypto.randomUUID(), trip_id: state.trip.id, item: it, category: c, who: p, done: false, position: items.length + add2.length + 1 }); }));
+      common.forEach(([c, it]) => { if(!has(null, it)) add2.push({ id: crypto.randomUUID(), trip_id: state.trip.id, item: it, category: c, who: null, done: false, position: items.length + add2.length + 1 }); });
+      if(!add2.length) return toast(tr('Ya lo tienes todo en la lista'));
+      items.push(...add2); save(); draw();
+      if(navigator.onLine){ const { error } = await sb.from('trip_packing').insert(add2); if(error) err(error); } else for(const x of add2) await saveOrQueue('trip_packing', 'insert', x);
+      toast(`${add2.length} ${tr('cosas añadidas')}`);
+    };
+  };
+  const save = () => LS.set('cache:pack:' + state.trip.id, items);
+  draw();
+  if(navigator.onLine){ const { data } = await sb.from('trip_packing').select('*').eq('trip_id', state.trip.id).order('position'); if(data){ items = data; save(); if(document.body.contains(sh)) draw(); } }
+}
+
+/* ---------- 🛂 documentos de viaje ---------- */
+const DOC_KINDS = { pasaporte: '🛂 Pasaporte', dni: '🪪 DNI', seguro: '🩺 Seguro de viaje', llegada: '🛬 Tarjeta de llegada', visado: '📑 Visado', conducir: '🚗 Permiso de conducir internacional', otro: '📄 Otro' };
+function docStatus(d){
+  if(!d.expires) return { cls: '', txt: '' };
+  const end = state.trip.end_date || todayISO();
+  const left = Math.round((new Date(d.expires) - new Date(todayISO())) / 864e5);
+  if(left < 0) return { cls: 'err', txt: `⛔ ${tr('Caducado el')} ${fmtDay(d.expires)}` };
+  if(d.expires < end) return { cls: 'err', txt: `⛔ ${tr('Caduca durante el viaje')} (${fmtDay(d.expires)})` };
+  if(d.kind === 'pasaporte' && d.expires < addDays(end, 182)) return { cls: 'warn', txt: `⚠️ ${tr('Caduca el')} ${fmtDay(d.expires)} · ${tr('muchos países piden 6 meses de validez')}` };
+  return { cls: 'ok', txt: `✅ ${tr('Válido hasta el')} ${fmtDay(d.expires)}` };
+}
+function docIssues(docs){
+  const out = []; const people = state.names.length ? state.names : [state.myName];
+  people.forEach(p => { if(!docs.some(d => d.kind === 'pasaporte' && d.person === p)) out.push({ lvl: 'info', ico: '🛂', title: 'Falta el pasaporte', text: p }); });
+  docs.forEach(d => { const s = docStatus(d); if(s.cls === 'err' || s.cls === 'warn') out.push({ lvl: s.cls === 'err' ? 'err' : 'warn', ico: '🛂', title: tr(DOC_KINDS[d.kind] || 'Documento').replace(/^\S+\s/, '') + (d.person ? ' · ' + d.person : ''), text: s.txt.replace(/^\S+\s/, '') }); });
+  if(/taiw/i.test(state.trip.destination || '') && !docs.some(d => d.kind === 'llegada')){
+    const left = Math.round((new Date(state.trip.start_date) - new Date(todayISO())) / 864e5);
+    if(left <= 4 && left >= -1) out.push({ lvl: 'warn', ico: '🛬', title: 'Tarjeta de llegada a Taiwán', text: tr('Rellénala online en los 3 días antes de llegar (twac.immigration.gov.tw)') });
+  }
+  return out;
+}
+async function docsSheet(){
+  let docs = LS.get('cache:docs:' + state.trip.id) || [];
+  const people = state.names.length ? state.names : [state.myName];
+  const sh = openSheet(`<div class="sheethead"><span></span><b>🛂 ${esc(tr('Documentos'))}</b><button class="link" data-close>Cerrar</button></div><div id="dc"></div>`);
+  const taiwan = /taiw/i.test(state.trip.destination || '');
+  const draw = () => {
+    const issues = docIssues(docs);
+    sh.querySelector('#dc').innerHTML = `
+      ${issues.length ? `<div class="box" style="padding:4px 12px">${issues.map(x => `<div class="rev ${x.lvl}" style="cursor:default"><span class="ri">${x.ico}</span><span class="grow"><b>${esc(tr(x.title))}</b><br><span class="small">${esc(x.text)}</span></span></div>`).join('')}</div>` : ''}
+      ${taiwan ? `<div class="box small">🛬 <b>${esc(tr('Tarjeta de llegada a Taiwán'))}</b>: ${esc(tr('es obligatoria y se rellena online en los 3 días antes de llegar, gratis. Puedes subir la confirmación aquí.'))} <a href="https://twac.immigration.gov.tw" target="_blank" rel="noopener">twac.immigration.gov.tw ↗</a></div>` : ''}
+      ${people.concat(docs.some(d => !d.person) ? [''] : []).map(p => { const xs = docs.filter(d => (d.person || '') === p); return `<div class="box" style="padding:6px 12px"><h4 style="margin:4px 0">${p ? '👤 ' + esc(p) : '👥 ' + esc(tr('Del grupo'))}</h4>
+        ${xs.map(d => { const s = docStatus(d); return `<button class="docrow" data-doc="${d.id}"><span class="grow"><b>${esc(tr(DOC_KINDS[d.kind] || DOC_KINDS.otro))}</b>${d.title ? ` · ${esc(d.title)}` : ''}${d.ref ? `<br><span class="small muted">Nº ••••${esc(String(d.ref).slice(-4))}</span>` : ''}${s.txt ? `<br><span class="small ${s.cls}">${esc(s.txt)}</span>` : ''}</span>${d.path ? '<span>📎</span>' : ''}<span class="muted">›</span></button>`; }).join('') || `<div class="small muted" style="padding:4px 0 8px">${esc(tr('Sin documentos'))}</div>`}
+        <button class="link" data-newdoc="${esc(p)}" style="padding:6px 0">＋ ${esc(tr('Añadir documento'))}</button></div>`; }).join('')}
+      <p class="small muted">${esc(tr('Solo los ven los miembros del viaje. Guarda una foto o PDF de cada documento: sirve de copia si se pierde el original y funciona sin conexión.'))}</p>`;
+    sh.querySelectorAll('[data-newdoc]').forEach(b => b.onclick = () => editDoc({ person: b.dataset.newdoc || null, kind: 'pasaporte' }));
+    sh.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => editDoc(docs.find(d => d.id === b.dataset.doc)));
+  };
+  const editDoc = d => {
+    const isNew = !d.id;
+    const ed = openSheet(`<div class="sheethead"><button class="link" id="dc_back">‹ ${esc(tr('Volver'))}</button><b>${isNew ? esc(tr('Nuevo documento')) : esc(tr(DOC_KINDS[d.kind] || 'Documento'))}</b><button class="link" id="dc_save">Guardar</button></div>
+      <div class="box">
+        <div class="grid2"><label class="field"><span>Tipo</span><select id="dc_kind">${Object.entries(DOC_KINDS).map(([k,v]) => `<option value="${k}" ${k===d.kind?'selected':''}>${esc(tr(v))}</option>`).join('')}</select></label>
+          <label class="field"><span>De quién</span>${peopleSelect('id="dc_person"', d.person || '', 'Del grupo')}</label></div>
+        <label class="field"><span>Descripción (opcional)</span><input id="dc_title" value="${esc(d.title||'')}" placeholder="${esc(tr('p. ej. Mapfre, póliza anual'))}"></label>
+        <div class="grid2"><label class="field"><span>Número (opcional)</span><input id="dc_ref" value="${esc(d.ref||'')}" autocomplete="off"></label>
+          <label class="field"><span>Caduca el</span><input id="dc_exp" type="date" value="${esc(d.expires||'')}"></label></div>
+        <label class="field"><span>Notas</span><textarea id="dc_note" style="min-height:50px">${esc(d.note||'')}</textarea></label>
+        <div class="inrow">${d.path ? `<button class="btn ghost" type="button" id="dc_view">👁️ ${esc(tr('Ver copia'))}</button>` : ''}<button class="btn ghost" type="button" id="dc_file">📎 ${esc(d.path ? tr('Cambiar copia') : tr('Adjuntar foto o PDF'))}</button></div>
+        <input type="file" id="dc_inp" accept="image/*,application/pdf" hidden><div id="dc_fname" class="small muted" style="margin-top:6px"></div>
+      </div>${isNew ? '' : `<button class="btn danger block" id="dc_del" type="button">🗑️ ${esc(tr('Eliminar documento'))}</button>`}`);
+    let file = null;
+    ed.querySelector('#dc_back').onclick = () => { closeSheet(); docsSheet(); };
+    ed.querySelector('#dc_file').onclick = () => ed.querySelector('#dc_inp').click();
+    ed.querySelector('#dc_inp').onchange = async e => { const f = e.target.files[0]; if(!f) return; file = await fileToPayload(f); ed.querySelector('#dc_fname').textContent = '📎 ' + file.name; };
+    ed.querySelector('#dc_view')?.addEventListener('click', () => viewAttachment({ path: d.path, name: tr(DOC_KINDS[d.kind] || 'Documento'), mime: d.mime || '' }));
+    ed.querySelector('#dc_save').onclick = async () => {
+      const row = { trip_id: state.trip.id, kind: ed.querySelector('#dc_kind').value, person: ed.querySelector('#dc_person').value || null, title: ed.querySelector('#dc_title').value.trim() || null,
+        ref: ed.querySelector('#dc_ref').value.trim() || null, expires: ed.querySelector('#dc_exp').value || null, note: ed.querySelector('#dc_note').value.trim() || null };
+      try{
+        if(file){
+          const ext = /pdf/.test(file.mime) ? 'pdf' : 'jpg'; const path = `${state.trip.id}/docs/${crypto.randomUUID()}.${ext}`;
+          const { error } = await sb.storage.from('docs').upload(path, file.blob, { contentType: file.mime }); if(error) throw error;
+          row.path = path; row.mime = file.mime;
+        }
+        const r = isNew ? await sb.from('trip_docs').insert(row).select().single() : await sb.from('trip_docs').update(row).eq('id', d.id).select().single();
+        if(r.error) throw r.error;
+        docs = isNew ? [...docs, r.data] : docs.map(x => x.id === d.id ? r.data : x);
+        LS.set('cache:docs:' + state.trip.id, docs); state.docs = docs; closeSheet(); toast(tr('Documento guardado')); docsSheet();
+      }catch(e){ err(e); }
+    };
+    ed.querySelector('#dc_del')?.addEventListener('click', async () => {
+      if(!confirm(tr('¿Eliminar este documento?'))) return;
+      const { error } = await sb.from('trip_docs').delete().eq('id', d.id); if(error) return err(error);
+      if(d.path) sb.storage.from('docs').remove([d.path]);
+      docs = docs.filter(x => x.id !== d.id); LS.set('cache:docs:' + state.trip.id, docs); state.docs = docs; closeSheet(); docsSheet();
+    });
+  };
+  draw();
+  if(navigator.onLine){ const { data } = await sb.from('trip_docs').select('*').eq('trip_id', state.trip.id).order('created_at'); if(data){ docs = data; LS.set('cache:docs:' + state.trip.id, docs); state.docs = docs; if(document.body.contains(sh)) draw(); } }
+}
+
+/* ---------- ✈️ check-in online ---------- */
+const AIRLINES = { MU: 'China Eastern', CI: 'China Airlines', BR: 'EVA Air', IB: 'Iberia', VY: 'Vueling', UX: 'Air Europa', TK: 'Turkish Airlines', EK: 'Emirates', QR: 'Qatar Airways', CX: 'Cathay Pacific', KL: 'KLM', AF: 'Air France', LH: 'Lufthansa', BA: 'British Airways', JL: 'Japan Airlines', NH: 'ANA', CA: 'Air China', CZ: 'China Southern', SQ: 'Singapore Airlines', IT: 'Tigerair Taiwan', JX: 'Starlux', FR: 'Ryanair' };
+function flightNo(t){ return (String(t.description || '').match(/\b([A-Z0-9]{2})\s?(\d{2,4})\b/) || []); }
+function checkinUrl(t){ const m = flightNo(t); const al = AIRLINES[m[1]] || m[1] || ''; return `https://www.google.com/search?q=${encodeURIComponent((al ? al + ' ' : '') + 'online check-in')}`; }
+function checkinPending(){
+  const now = nowDate(); const out = [];
+  state.transports.filter(t => t.kind === 'vuelo' && t.status === 'reservado' && !t.checkin_done).forEach(t => {
+    const d = state.days.find(x => x.id === t.day_id); if(!d) return;
+    const hm = String(t.dep_time || '00:00').match(/(\d{1,2}):(\d{2})/) || [0, 0, 0];
+    const dep = new Date(`${d.day_date}T${String(hm[1]).padStart(2,'0')}:${hm[2]}:00`);
+    const h = (dep - now) / 36e5;
+    if(h > 0 && h <= 48) out.push({ t, d, h });
+  });
+  return out;
+}
+
+/* ---------- 📅 calendario del móvil ---------- */
+async function calendarSheet(){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📅 ${esc(tr('Calendario'))}</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box"><p class="small" style="margin:0 0 10px">${esc(tr(IS_ANDROID ? 'Añade el viaje a Google Calendar: cada trayecto' : 'Añade el viaje al Calendario del iPhone: cada trayecto con su hora, localizador y un aviso para salir, y cada hotel con su dirección. Si cambias algo aquí, el calendario se actualiza solo.'.replace(/^Añade el viaje al Calendario del iPhone: |^Añade el viaje a Google Calendar: /, m => m)))}</p>
+      ${IS_ANDROID ? `<button class="btn block" id="cal_g" type="button">📅 ${esc(tr('Añadir a Google Calendar'))}</button>` : `<button class="btn block" id="cal_sub" type="button">📅 ${esc(tr('Añadir al Calendario del iPhone'))}</button>`}
+      <button class="btn ghost block" id="cal_copy" type="button" style="margin-top:8px">📋 ${esc(tr('Copiar el enlace (Google Calendar, Outlook…)'))}</button>
+      <div id="cal_msg" class="small muted" style="margin-top:8px"></div></div>
+    <p class="small muted">${esc(tr('Las horas se muestran como hora local de cada sitio. El enlace es privado: quien lo tenga puede ver el calendario del viaje.'))}</p>`);
+  const link = async () => { const { data, error } = await sb.rpc('set_ics_link', { tid: state.trip.id }); if(error) throw error; return `${SUPABASE_URL.replace(/^https?:\/\//, '')}/functions/v1/calendar?t=${data}`; };
+  sh.querySelector('#cal_g')?.addEventListener('click', async () => { try{ const u = 'https://' + await link(); await navigator.clipboard.writeText(u).catch(()=>{});
+    sh.querySelector('#cal_msg').innerHTML = esc(tr('Enlace copiado. En Google Calendar pega el enlace en «Desde URL» y pulsa «Añadir calendario». Se sincroniza solo con tu móvil.')) + `<br><span data-notr style="word-break:break-all">${esc(u)}</span>`;
+    window.open('https://calendar.google.com/calendar/r/settings/addbyurl', '_blank'); }catch(e){ err(e); } });
+  sh.querySelector('#cal_sub') && (sh.querySelector('#cal_sub').onclick = async () => { try{ const u = await link(); location.href = 'webcal://' + u; sh.querySelector('#cal_msg').textContent = tr('Si el iPhone te lo pregunta, pulsa «Suscribirse».'); }catch(e){ err(e); } });
+  sh.querySelector('#cal_copy').onclick = async () => { try{ const u = 'https://' + await link(); await navigator.clipboard.writeText(u); toast(tr('Enlace copiado')); sh.querySelector('#cal_msg').textContent = u; }catch(e){ err(e); } };
 }
 
 /* ---------- conversor de moneda ---------- */
@@ -3817,7 +4122,7 @@ async function shareSheet(){
   const sh = openSheet(`<div class="sheethead"><span></span><b>📤 Exportar y compartir</b><button class="link" data-close>Cerrar</button></div>
     <div class="box">
       <h4>🖨️ Itinerario en PDF</h4>
-      <p class="muted small" style="margin:0 0 10px">Se abre la ventana de impresión: en el iPhone pulsa <b>Compartir</b> (o pellizca la vista previa) y elige <b>Guardar en Archivos</b> o envíalo por WhatsApp. Incluye localizadores.</p>
+      <p class="muted small" style="margin:0 0 10px">${IS_ANDROID ? 'Se abre la ventana de impresión: elige <b>Guardar como PDF</b> y luego compártelo por WhatsApp. Incluye localizadores.' : 'Se abre la ventana de impresión: en el iPhone pulsa <b>Compartir</b> (o pellizca la vista previa) y elige <b>Guardar en Archivos</b> o envíalo por WhatsApp. Incluye localizadores.'}</p>
       <button class="btn block" id="sh_pdf" type="button">Exportar PDF</button>
     </div>
     <div class="box">
@@ -3892,9 +4197,9 @@ async function refreshPushTz(){
 async function pushBoxHTML(box){
   const st = await pushState();
   const msg = {
-    install: 'En el iPhone los avisos solo funcionan con la app instalada: pulsa <b>Compartir</b> → <b>Añadir a pantalla de inicio</b> y ábrela desde el icono.',
+    install: IS_ANDROID ? 'Instala la app (menú ⋮ de Chrome → <b>Instalar aplicación</b>) y ábrela desde el icono para recibir avisos.' : 'En el iPhone los avisos solo funcionan con la app instalada: pulsa <b>Compartir</b> → <b>Añadir a pantalla de inicio</b> y ábrela desde el icono.',
     unsupported: 'Este navegador no permite avisos.',
-    denied: 'Tienes los avisos bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → Viajes.',
+    denied: IS_ANDROID ? 'Tienes los avisos bloqueados. Actívalos en Ajustes del móvil → Aplicaciones → Viajes (o Chrome) → Notificaciones.' : 'Tienes los avisos bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → Viajes.',
     on: '✓ Avisos activados en este dispositivo.',
     off: 'Te avisaré la víspera de cada trayecto reservado (20:00), de los plazos de pago y de las tareas con fecha.',
   }[st];
@@ -4004,6 +4309,8 @@ async function groundView(sh, flights){
   sh.querySelector('#lv').innerHTML = `
     <div class="mapbox" id="lv_map" style="height:52vh"></div>
     <div class="muted small" id="lv_gps" style="margin:-4px 0 10px">Buscando tu ubicación…</div>
+    <div class="box"><label class="pcpaid" style="margin:0;height:auto"><input type="checkbox" class="sw" id="lv_share" ${LS.get(shareKey())?'checked':''}><span>📍 ${esc(tr('Compartir mi ubicación con el grupo'))}</span></label>
+      <div class="small muted" style="margin-top:6px">${esc(tr('Se actualiza mientras tienes la app abierta. Solo la ven los del viaje.'))}</div><div id="lv_others" style="margin-top:6px"></div></div>
     ${day ? `<div class="box"><b>Hoy · ${esc(day.title||'')}</b>${todayTr.map(t=>`<div class="small">${KINDS[t.kind]||'📍'} ${esc(t.dep_time||'')} ${esc(t.description||'')}</div>`).join('') || '<div class="muted small">Sin trayectos hoy.</div>'}${day.hotel_name && day.hotel_status!=='no_necesario' ? `<div class="small">🏨 ${esc(day.hotel_name)}</div>`:''}</div>` : ''}
     ${next ? `<div class="box"><div class="small muted">Próximo vuelo</div><b>✈️ ${esc(next.no||'')} ${esc(next.from.code)} → ${esc(next.to.code)}</b><div class="small">${esc(next.depAt.toLocaleString(LOCALE,{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone: next.from.tz }))} (hora de ${esc(next.from.name)}) · en ${fmtDur(next.depAt - now)}</div></div>` : ''}
     ${flights.length && state.admin ? `<div class="box"><h4>🧪 Simular un vuelo <span class="simtag">SOLO ADMIN</span></h4><p class="muted small" style="margin:0 0 8px">Mira cómo se verá esta pantalla durante cada vuelo.</p>${flights.map((f,i)=>`<button class="stop" data-sim="${i}"><span style="font-size:18px">✈️</span><span><b>${esc(f.no||'')} ${esc(f.from.code)} → ${esc(f.to.code)}</b><br><span class="muted small">${esc(fmtDay(f.day.day_date))} · ${esc(f.t.dep_time||'')}${f.t.arr_time?'–'+esc(f.t.arr_time):''}</span></span></button>`).join('')}</div>` : ''}`;
@@ -4017,11 +4324,31 @@ async function groundView(sh, flights){
   todays.forEach(s => L.marker([s.lat,s.lng], { icon: L.divIcon({ className:'', html:`<div class="mk">${esc(s.name[0])}</div>`, iconSize:[26,26], iconAnchor:[13,13] }) }).addTo(map).bindPopup(esc(s.name)));
   if(todays.length) map.setView([todays.at(-1).lat, todays.at(-1).lng], 11); else if(seq.length) map.fitBounds(L.latLngBounds(seq.map(s=>[s.lat,s.lng])).pad(.15)); else map.setView([40,0],3);
   setTimeout(() => map.invalidateSize(), 150);
-  let me = null, acc = null, first = true;
+  let me = null, acc = null, first = true, lastPos = null, lastGeo = null;
+  const others = {};
+  const drawOthers = async () => {
+    if(!document.body.contains(sh)){ clearInterval(liveTimer); return; }
+    const { data } = await sb.from('live_locations').select('*').eq('trip_id', state.trip.id).neq('user_id', session.user.id);
+    const box = sh.querySelector('#lv_others'); if(!box) return;
+    const fresh = (data || []).filter(o => Date.now() - new Date(o.updated_at) < 24 * 3600e3);
+    fresh.forEach(o => {
+      const ll = [o.lat, o.lng], html = `<div class="mkp">${esc((o.name||'?')[0].toUpperCase())}</div>`;
+      if(others[o.user_id]) others[o.user_id].setLatLng(ll); else others[o.user_id] = L.marker(ll, { icon: L.divIcon({ className:'', html, iconSize:[30,30], iconAnchor:[15,15] }), zIndexOffset: 1500 }).addTo(map);
+      others[o.user_id].bindPopup(`<b>${esc(o.name||'')}</b><br>${esc(agoTxt(o.updated_at))}`);
+    });
+    box.innerHTML = fresh.map(o => `<button class="stop" data-who="${o.user_id}"><span class="mkp sm">${esc((o.name||'?')[0].toUpperCase())}</span><span><b>${esc(o.name||'')}</b><br><span class="small muted">${esc(agoTxt(o.updated_at))}${lastPos ? ' · ' + (d => d < 1 ? Math.round(d*1000) + ' m' : d.toFixed(1) + ' km')(distKmF({ lat: lastPos[0], lng: lastPos[1] }, o)) : ''}</span></span></button>`).join('') || `<span class="small muted">${esc(tr('Nadie más está compartiendo ahora.'))}</span>`;
+    box.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { const m = others[b.dataset.who]; if(m){ map.setView(m.getLatLng(), 16); m.openPopup(); } });
+  };
+  clearInterval(liveTimer); drawOthers(); liveTimer = setInterval(drawOthers, 20000);
+  sh.querySelector('#lv_share').onchange = async e => {
+    if(e.target.checked){ LS.set(shareKey(), 1); toast(tr('Compartiendo tu ubicación')); if(lastGeo) pushMyLocation(lastGeo, true).catch(()=>{}); else navigator.geolocation?.getCurrentPosition(p => pushMyLocation(p, true).catch(()=>{}), () => toast(tr('Sin permiso de ubicación')), { enableHighAccuracy: true, timeout: 15000 }); }
+    else { LS.del?.(shareKey()); localStorage.removeItem(shareKey()); await sb.from('live_locations').delete().eq('trip_id', state.trip.id).eq('user_id', session.user.id); toast(tr('Has dejado de compartir')); }
+  };
   if(!navigator.geolocation || !document.body.contains(sh)){ sh.querySelector('#lv_gps').textContent = 'Este dispositivo no da la ubicación.'; return; }
   const id = navigator.geolocation.watchPosition(pos => {
     if(!document.body.contains(sh)){ navigator.geolocation.clearWatch(id); return; }
-    const ll = [pos.coords.latitude, pos.coords.longitude];
+    const ll = [pos.coords.latitude, pos.coords.longitude]; lastPos = ll; lastGeo = pos;
+    if(LS.get(shareKey())) pushMyLocation(pos).catch(()=>{});
     if(!me){ me = L.marker(ll, { icon: L.divIcon({ className:'', html:'<div class="gps"></div>', iconSize:[18,18], iconAnchor:[9,9] }), zIndexOffset: 2000 }).addTo(map); acc = L.circle(ll, { radius: pos.coords.accuracy, color:'#1a73e8', weight:1, fillOpacity:.08 }).addTo(map); }
     else { me.setLatLng(ll); acc.setLatLng(ll).setRadius(pos.coords.accuracy); }
     if(first){ map.setView(ll, 14); first = false; }
@@ -4030,26 +4357,35 @@ async function groundView(sh, flights){
   const stop = () => navigator.geolocation.clearWatch(id);
   gpsStop = stop;
   sh.closest('.backdrop')?.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) stop(); });
-  sh.querySelector('#lv_close').addEventListener('click', stop);
+  sh.querySelector('#lv_close').addEventListener('click', () => { stop(); clearInterval(liveTimer); });
 }
 
 /* ---------- guardar copia del viaje para usar sin conexión ---------- */
 function cacheTrip(){
   if(!state.trip?.id) return;
-  LS.set('cache:trip:'+state.trip.id, { trip: state.trip, days: state.days, transports: state.transports, members: state.members, atts: state.atts, tasks: state.tasks, admin: state.admin, places: state.places, at: Date.now() });
+  LS.set('cache:trip:'+state.trip.id, { trip: state.trip, days: state.days, transports: state.transports, members: state.members, atts: state.atts, tasks: state.tasks, admin: state.admin, places: state.places, docs: state.docs, at: Date.now() });
 }
 
 /* ---------- instalar en el iPhone ---------- */
 function installSheet(){
-  openSheet(`<div class="sheethead"><span></span><b>📲 Instalar la app</b><button class="link" data-close>Cerrar</button></div>
-    <div class="box">${isStandalone() ? '✓ Ya la estás usando como app instalada.' : `
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📲 Instalar la app</b><button class="link" data-close>Cerrar</button></div>
+    <div class="box">${isStandalone() ? '✓ Ya la estás usando como app instalada.' : IS_ANDROID ? `
+      ${installEvt ? '<button class="btn block" id="in_go" type="button" style="margin-bottom:10px">📲 Instalar ahora</button>' : ''}
+      <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
+        <li>Abre esta web en <b>Chrome</b>.</li>
+        <li>Pulsa el menú <b>⋮</b> (arriba a la derecha).</li>
+        <li>Elige <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>).</li>
+        <li>Ábrela siempre desde el icono ✈️: funciona sin conexión y puede enviarte avisos.</li>
+      </ol>` : `
       <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
         <li>Abre esta web en <b>Safari</b>.</li>
         <li>Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha ↑).</li>
         <li>Elige <b>Añadir a pantalla de inicio</b> y pulsa <b>Añadir</b>.</li>
         <li>Ábrela siempre desde el icono ✈️: funciona sin conexión y puede enviarte avisos.</li>
       </ol>`}</div>
-    <div class="box"><h4>📤 Atajo "Compartir → Mis viajes"</h4>
+    ${IS_ANDROID ? `<div class="box"><h4>📤 Compartir → Viajes</h4>
+      <p class="small" style="margin:0">Con la app instalada, desde Gmail, Chrome, Agoda o Booking pulsa <b>Compartir</b> y elige <b>Viajes</b>: la reserva se abre directamente para que la IA la lea.</p></div>`
+    : `<div class="box"><h4>📤 Atajo "Compartir → Mis viajes"</h4>
       <p class="small" style="margin:0 0 8px">Para enviar un email o una reserva de Agoda/Booking directamente a la app:</p>
       <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
         <li>Abre la app <b>Atajos</b> del iPhone y crea un atajo nuevo.</li>
@@ -4057,8 +4393,12 @@ function installSheet(){
         <li>Añade la acción <b>Codificar URL</b> con la <b>Entrada del atajo</b>.</li>
         <li>Añade <b>Abrir URL</b> con: <span class="sharelink" style="display:block;margin-top:4px" data-notr>${esc(location.origin + location.pathname)}#/importar?texto=</span> seguido de la variable <b>Texto codificado en URL</b>.</li>
         <li>Llámalo <b>Mis viajes</b>. Desde Mail, Agoda o Booking: Compartir → Mis viajes.</li>
-      </ol></div>`);
+      </ol></div>`}`);
+  sh.querySelector('#in_go')?.addEventListener('click', async () => { installEvt.prompt(); const r = await installEvt.userChoice.catch(()=>null); if(r?.outcome === 'accepted'){ installEvt = null; closeSheet(); toast('App instalada'); } });
 }
+// Android: lo compartido a la app llega como ?texto=…&url=… (share_target del manifest)
+(() => { const q = new URLSearchParams(location.search); const t = [q.get('title'), q.get('texto'), q.get('url')].filter(Boolean).join(' ').trim();
+  if(t){ history.replaceState(null, '', location.pathname + '#/importar?texto=' + encodeURIComponent(t)); } })();
 if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: al abrir la app y al volver a ella, si hay versión nueva se instala sola
 async function autoUpdate(){
