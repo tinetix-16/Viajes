@@ -882,6 +882,13 @@
   .box h4+.featrow{border-top:none}
   .featrow .fe{font-size:22px;width:30px;text-align:center;flex:none}
   .featrow .sw{flex:none}
+  .girow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .box h4+.girow{border-top:none}
+  .girow.off .grow>b{opacity:.5}
+  .gichk{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#0D9488}
+  .giopts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .giopts select{height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;padding:0 6px;max-width:100%}
+  .gibar{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(transparent,var(--bg) 30%)}
 </style>
 </head>
 <body>
@@ -911,9 +918,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.8.1';
+const APP_VERSION = '5.9.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.9.0', date: '2026-12-21', items: [ '📥 Importar de Google Maps (administrador): pega el enlace de una lista o mapa, la IA reparte los sitios por días y tipos, lo revisas e importas' ] },
   { v: '5.8.1', date: '2026-12-21', items: [ '🎛️ Las funciones las decide el administrador en cada viaje y valen para todos los que entran en él' ] },
   { v: '5.8.0', date: '2026-12-21', items: [ '🎛️ Menú de Funciones: activa o quita cada herramienta (Más → Funciones). Cada persona elige las suyas' ] },
   { v: '5.7.3', date: '2026-12-21', items: [ '⭐ Búsqueda de imprescindibles: los sitios que no os podéis perder cada día' ] },
@@ -1441,6 +1449,38 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Importar de Google Maps','Importar de Google Maps','Import from Google Maps'],
+['Puntos de una lista o mapa, repartidos por días','Punts d\'una llista o mapa, repartits per dies','Places from a list or map, split by day'],
+['Enlace de Google Maps','Enllaç de Google Maps','Google Maps link'],
+['Leer los puntos','Llegir els punts','Read the places'],
+['¿Cómo consigo el enlace?','Com aconsegueixo l\'enllaç?','How do I get the link?'],
+['Lista guardada: en Google Maps, Guardado → abre la lista → Compartir → que sea pública (o «cualquiera con el enlace») → Copiar enlace.','Llista desada: a Google Maps, Desat → obre la llista → Comparteix → que sigui pública (o «qualsevol amb l\'enllaç») → Copia l\'enllaç.','Saved list: in Google Maps, Saved → open the list → Share → make it public (or “anyone with the link”) → Copy link.'],
+['Mapa de «Mis mapas»: Compartir → «Cualquiera con el enlace puede ver» → copia el enlace.','Mapa de «Els meus mapes»: Comparteix → «Qualsevol amb l\'enllaç pot veure» → copia l\'enllaç.','“My Maps” map: Share → “Anyone with the link can view” → copy the link.'],
+['…o sube un archivo','…o puja un fitxer','…or upload a file'],
+['Lista guardada: el CSV de Google Takeout (Guardado). Mis mapas: KML (menú ⋮ → Exportar a KML, marca «KML» y no KMZ). También vale el GeoJSON de Takeout.','Llista desada: el CSV de Google Takeout (Desat). Els meus mapes: KML (menú ⋮ → Exporta a KML, marca «KML» i no KMZ). També val el GeoJSON de Takeout.','Saved list: the Google Takeout CSV (Saved). My Maps: KML (⋮ menu → Export to KML, tick “KML”, not KMZ). Takeout GeoJSON also works.'],
+['Elegir archivo','Tria un fitxer','Choose file'],
+['Leyendo…','Llegint…','Reading…'],
+['No he podido leer ese enlace','No he pogut llegir aquest enllaç','Couldn\'t read that link'],
+['Ese enlace no tiene puntos','Aquest enllaç no té punts','That link has no places'],
+['Es un KMZ: expórtalo otra vez marcando «Exportar como KML».','És un KMZ: exporta\'l de nou marcant «Exporta com a KML».','It\'s a KMZ: export again ticking “Export as KML”.'],
+['No he encontrado puntos en el archivo','No he trobat punts al fitxer','No places found in the file'],
+['Buscando ubicaciones','Cercant ubicacions','Finding locations'],
+['Clasificando por días con la IA','Classificant per dies amb la IA','Sorting by day with AI'],
+['La IA no ha respondido: los he repartido por cercanía','La IA no ha respost: els he repartit per proximitat','The AI didn\'t respond: sorted by distance'],
+['Sin día','Sense dia','No day'],
+['Sin día asignado','Sense dia assignat','No day assigned'],
+['puntos','punts','places'],
+['Revisa el día y el tipo de cada uno. Los que ya tenías guardados salen desmarcados.','Revisa el dia i el tipus de cadascun. Els que ja tenies desats surten desmarcats.','Check each one\'s day and type. Ones you already had are unticked.'],
+['Importar','Importa','Import'],
+['ya guardado','ja desat','already saved'],
+['Importando…','Important…','Importing…'],
+['sitio importado','lloc importat','place imported'],
+['sitios importados','llocs importats','places imported'],
+['Comer','Menjar','Food'],
+['Visitar','Visitar','Sights'],
+['Compras','Compres','Shopping'],
+['Mercado','Mercat','Market'],
+['Otro','Altre','Other'],
 ['Funciones del viaje','Funcions del viatge','Trip features'],
 ['qué herramientas ve todo el mundo','quines eines veu tothom','which tools everyone sees'],
 ['Lo que apagues aquí desaparece de los menús y pantallas para todos los que entran en este viaje. No se borra nada: al volver a encenderlo, todo reaparece.','El que apaguis aquí desapareix dels menús i pantalles per a tots els que entren en aquest viatge. No s\'esborra res: quan ho tornis a encendre, tot reapareix.','What you turn off here disappears from menus and screens for everyone in this trip. Nothing is deleted: turn it back on and everything reappears.'],
@@ -5912,6 +5952,7 @@ function moreSheet(){
     </div>` : ''}
     ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
+      ${state.admin && id && inTrip ? M('mo_gmimp', 'download', 'c-teal', 'Importar de Google Maps', tr('Puntos de una lista o mapa, repartidos por días')) : ''}
       ${state.admin && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
       ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
       ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
@@ -5923,6 +5964,7 @@ function moreSheet(){
   const go = (sel, fn) => { const b = sh.querySelector(sel); if(b) b.onclick = () => { closeSheet(); fn(); }; };
   go('#mo_settings', () => settingsSheet());
   go('#mo_feat', () => featuresSheet());
+  go('#mo_gmimp', () => gmImportSheet());
   go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
   go('#mo_admin', () => adminSheet());
   go('#mo_install', () => installSheet());
@@ -6456,6 +6498,137 @@ function grpSumT(d, list, nPend){
   else if(d.hotel_status === 'pendiente') parts.push('🏨 ' + tr('hotel pendiente'));
   return esc(parts.join(' · ') || tr('Sin trayectos'));
 }
+/* ---------- 📥 Importar puntos de Google Maps (solo administrador): leer, clasificar por día y tipo con IA, revisar e importar ---------- */
+function parseKmlText(txt){
+  const doc = new DOMParser().parseFromString(txt, 'text/xml'); const out = [];
+  doc.querySelectorAll('Placemark').forEach(pm => {
+    const c = pm.querySelector('Point coordinates')?.textContent.trim().split(/[\s,]+/); const name = pm.querySelector('name')?.textContent.trim();
+    if(!name || !c || c.length < 2) return;
+    const f = pm.closest('Folder')?.querySelector(':scope > name')?.textContent.trim();
+    out.push({ name, lat: +c[1], lng: +c[0], note: (pm.querySelector('description')?.textContent || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) || undefined, layer: f });
+  });
+  return out;
+}
+function parseGeoJson(txt){
+  const j = JSON.parse(txt); const fs = j.type === 'FeatureCollection' ? j.features : j.type === 'Feature' ? [j] : [];
+  return fs.filter(f => f.geometry?.type === 'Point').map(f => { const p = f.properties || {}; const loc = p.location || p.Location || {};
+    return { name: p.name || p.Title || p.title || loc.name || loc['Business Name'] || 'Sitio', lat: +f.geometry.coordinates[1], lng: +f.geometry.coordinates[0], note: p.description || p.Comment || p.comment || loc.Address || undefined }; })
+    .filter(p => !(p.lat === 0 && p.lng === 0));
+}
+function parseCsv(txt){
+  const rows = []; let row = [], cur = '', q = false;
+  for(let i = 0; i < txt.length; i++){ const ch = txt[i];
+    if(q){ if(ch === '"' && txt[i + 1] === '"'){ cur += '"'; i++; } else if(ch === '"') q = false; else cur += ch; }
+    else if(ch === '"') q = true; else if(ch === ','){ row.push(cur); cur = ''; } else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch; }
+  if(cur || row.length){ row.push(cur); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  const col = (...names) => head.findIndex(h => names.includes(h));
+  const iT = col('title', 'título', 'titulo', 'name', 'nombre'), iN = col('note', 'nota', 'comment', 'comentario'), iU = col('url', 'enlace');
+  return rows.filter(r => r[iT]?.trim()).map(r => { const u = r[iU] || ''; const c = u.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || u.match(/@(-?[\d.]+),(-?[\d.]+)/) || u.match(/[?&]q=(-?[\d.]+),(-?[\d.]+)/);
+    return { name: r[iT].trim(), lat: c ? +c[1] : null, lng: c ? +c[2] : null, note: r[iN]?.trim() || undefined }; });
+}
+function nearestDayIdx(p){
+  if(p.lat == null) return -1; let best = -1, bd = 1e9;
+  state.days.forEach((d, i) => { const s = d.map_stops?.stops?.at(-1); if(!s) return; const k = distKmF(p, s); if(k < bd - 0.01){ bd = k; best = i; } });
+  return bd < 80 ? best : -1;
+}
+async function gmImportSheet(){
+  if(!state.admin) return;
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📥 ${esc(tr('Importar de Google Maps'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div id="gi_body">
+      <div class="box"><h4>🔗 ${esc(tr('Enlace de Google Maps'))}</h4>
+        <div class="inrow"><button class="btn ghost" type="button" data-paste="#gi_url" title="Pegar">📋</button><input id="gi_url" type="url" placeholder="https://maps.app.goo.gl/…" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"></div>
+        <button class="btn block" id="gi_read" type="button" style="margin-top:8px">${esc(tr('Leer los puntos'))}</button>
+        <details class="dptips" style="margin-top:8px"><summary>${esc(tr('¿Cómo consigo el enlace?'))}</summary><ul>
+          <li>${esc(tr('Lista guardada: en Google Maps, Guardado → abre la lista → Compartir → que sea pública (o «cualquiera con el enlace») → Copiar enlace.'))}</li>
+          <li>${esc(tr('Mapa de «Mis mapas»: Compartir → «Cualquiera con el enlace puede ver» → copia el enlace.'))}</li></ul></details>
+      </div>
+      <div class="box"><h4>📄 ${esc(tr('…o sube un archivo'))}</h4>
+        <p class="small muted" style="margin:0 0 8px">${esc(tr('Lista guardada: el CSV de Google Takeout (Guardado). Mis mapas: KML (menú ⋮ → Exportar a KML, marca «KML» y no KMZ). También vale el GeoJSON de Takeout.'))}</p>
+        <button class="btn ghost block" id="gi_file" type="button">${esc(tr('Elegir archivo'))}</button></div>
+    </div>`);
+  wirePasteButtons(sh);
+  const body = sh.querySelector('#gi_body');
+  const status = t => { body.innerHTML = `<div class="box"><div class="muted">⏳ ${esc(t)}</div></div>`; };
+  const fail = e => { body.insertAdjacentHTML('afterbegin', `<div class="debt">⚠️ ${esc(e.message || e)}</div>`); };
+  sh.querySelector('#gi_read').onclick = async () => {
+    const url = sh.querySelector('#gi_url').value.trim(); if(!url) return sh.querySelector('#gi_url').focus();
+    if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+    const btn = sh.querySelector('#gi_read'); btn.disabled = true; btn.textContent = tr('Leyendo…');
+    let { data, error } = await sb.functions.invoke('maps-import', { body: { url } });
+    if(error){ try{ data = await error.context?.json(); }catch(_){ data = null; } }
+    btn.disabled = false; btn.textContent = tr('Leer los puntos');
+    if(!data || data.error) return fail(new Error(data?.error || tr('No he podido leer ese enlace')));
+    if(!data.points?.length) return fail(new Error(tr('Ese enlace no tiene puntos')));
+    process(data.points, data.title);
+  };
+  sh.querySelector('#gi_file').onclick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.kml,.geojson,.json,.csv,text/csv,application/vnd.google-earth.kml+xml,application/geo+json,application/json';
+    inp.onchange = async () => { const f = inp.files?.[0]; if(!f) return;
+      try{ if(/\.kmz$/i.test(f.name)) throw new Error(tr('Es un KMZ: expórtalo otra vez marcando «Exportar como KML».'));
+        const txt = await f.text(); const pts = /<kml|<Placemark/i.test(txt) ? parseKmlText(txt) : /\.csv$/i.test(f.name) || !/^\s*[{\[]/.test(txt) ? parseCsv(txt) : parseGeoJson(txt);
+        if(!pts.length) throw new Error(tr('No he encontrado puntos en el archivo')); process(pts, f.name);
+      }catch(e){ fail(e); } };
+    inp.click();
+  };
+  const process = async (pts, title) => {
+    pts = pts.slice(0, 300);
+    // sin coordenadas: se buscan por nombre (OpenStreetMap, 1 por segundo)
+    const noC = pts.filter(p => p.lat == null);
+    for(let k = 0; k < noC.length && k < 120; k++){ status(`${tr('Buscando ubicaciones')} ${k + 1}/${Math.min(noC.length, 120)}…`); Object.assign(noC[k], await geocodePlace({ name: [noC[k].name, noC[k].address || state.trip?.destination].filter(Boolean).join(', ') }, null)); await new Promise(r => setTimeout(r, 1000)); }
+    // clasificar con IA por tipo y día (de 60 en 60)
+    const days = state.days.map((d, i) => { const s = d.map_stops?.stops?.at(-1); return { n: i + 1, date: d.day_date, city: dayCity(d), plan: String(d.activities || '').slice(0, 160), lat: s ? +s.lat.toFixed(3) : null, lng: s ? +s.lng.toFixed(3) : null }; });
+    const res = pts.map(p => ({ ...p, kind: guessKind(p.name), day: nearestDayIdx(p) + 1, aiNote: '' }));
+    for(let k = 0; k < pts.length; k += 60){
+      status(`${tr('Clasificando por días con la IA')}… ${Math.min(k + 60, pts.length)}/${pts.length}`);
+      try{
+        const chunk = pts.slice(k, k + 60).map((p, i) => ({ i, name: p.name, lat: p.lat != null ? +(+p.lat).toFixed(4) : null, lng: p.lng != null ? +(+p.lng).toFixed(4) : null, note: String(p.note || p.layer || '').slice(0, 80) }));
+        const r = await aiAssist({ mode: 'classify', days, points: chunk });
+        (r.items || []).forEach(x => { const t = res[k + x.i]; if(!t) return; t.kind = x.kind || t.kind; if(x.day > 0 && x.day <= state.days.length) t.day = x.day; t.aiNote = x.note || ''; });
+      }catch(e){ toast(tr('La IA no ha respondido: los he repartido por cercanía')); }
+    }
+    review(res, title);
+  };
+  const review = (res, title) => {
+    const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u3400-\u9fff]/g, '');
+    res.forEach(p => {
+      const dup = (state.places || []).find(x => norm(x.name) === norm(p.name) || (x.lat != null && p.lat != null && distKmF(x, p) < 0.08));
+      p.dup = !!dup; p.on = !dup && p.day > 0;
+    });
+    const dayOpts = sel => `<option value="0" ${!sel ? 'selected' : ''}>${esc(tr('Sin día'))}</option>` + state.days.map((d, i) => `<option value="${i + 1}" ${sel === i + 1 ? 'selected' : ''}>${esc(tr('Día'))} ${i + 1} · ${esc(dayCity(d) || d.title || '')}</option>`).join('');
+    const draw = () => {
+      const groups = [...state.days.map((d, i) => [i + 1, `${tr('Día')} ${i + 1} · ${d.title || ''}`]), [0, tr('Sin día asignado')]];
+      const n = res.filter(p => p.on).length;
+      body.innerHTML = `<div class="box"><b>${res.length} ${esc(tr('puntos'))}</b>${title ? ' · ' + esc(title) : ''}<div class="small muted" style="margin-top:4px">${esc(tr('Revisa el día y el tipo de cada uno. Los que ya tenías guardados salen desmarcados.'))}</div></div>
+        ${groups.map(([g, lbl]) => { const ps = res.map((p, k) => [p, k]).filter(([p]) => (+p.day || 0) === g); if(!ps.length) return '';
+          return `<div class="box"><h4>${esc(lbl)} <span class="muted small">(${ps.length})</span></h4>${ps.map(([p, k]) => `<div class="girow${p.on ? '' : ' off'}">
+            <input type="checkbox" class="gichk" data-k="${k}" ${p.on ? 'checked' : ''} aria-label="${esc(tr('Importar'))}">
+            <span class="grow"><b>${esc(p.name)}</b>${p.dup ? ` <span class="small" style="color:var(--warn)">· ${esc(tr('ya guardado'))}</span>` : ''}${p.lat == null ? ` <span class="small" style="color:var(--warn)">· ${esc(tr('Sin ubicación'))}</span>` : ''}${p.aiNote || p.note ? `<br><span class="small muted">${esc((p.aiNote || p.note).slice(0, 90))}</span>` : ''}
+              <span class="giopts"><select data-kind="${k}">${Object.entries(PLACE_KINDS).map(([kk, e]) => `<option value="${kk}" ${kk === p.kind ? 'selected' : ''}>${e} ${esc(tr(PLACE_LABEL[kk]))}</option>`).join('')}</select><select data-day="${k}">${dayOpts(+p.day)}</select></span></span></div>`).join('')}</div>`; }).join('')}
+        <div class="gibar"><button class="btn block" id="gi_go" type="button" ${n ? '' : 'disabled'}>📥 ${esc(tr('Importar'))} ${n} ${esc(tr(n === 1 ? 'sitio' : 'sitios'))}</button></div>`;
+      body.querySelectorAll('.gichk').forEach(c => c.onchange = () => { res[+c.dataset.k].on = c.checked; draw(); });
+      body.querySelectorAll('[data-kind]').forEach(s => s.onchange = () => { res[+s.dataset.kind].kind = s.value; });
+      body.querySelectorAll('[data-day]').forEach(s => s.onchange = () => { const p = res[+s.dataset.day]; p.day = +s.value; if(p.day && !p.dup) p.on = true; if(!p.day) p.on = false; draw(); });
+      body.querySelector('#gi_go').onclick = doImport;
+    };
+    const doImport = async () => {
+      const sel = res.filter(p => p.on && p.day > 0);
+      const btn = body.querySelector('#gi_go'); btn.disabled = true; btn.textContent = tr('Importando…');
+      const rows = [];
+      for(const d of state.days){
+        const mine = sel.filter(p => p.day === state.days.indexOf(d) + 1); if(!mine.length) continue;
+        let pos = (state.places || []).filter(p => p.day_id === d.id).reduce((m, p) => Math.max(m, p.position), 0);
+        for(const p of orderByNearest(mine)) rows.push({ id: crypto.randomUUID(), trip_id: state.trip.id, day_id: d.id, name: p.name.slice(0, 120), kind: p.kind, lat: p.lat ?? null, lng: p.lng ?? null, maps_url: null, position: ++pos, done: false });
+      }
+      const { error } = await sb.from('trip_places').insert(rows);
+      if(error){ btn.disabled = false; btn.textContent = tr('Importar'); return err(error); }
+      (state.places ||= []).push(...rows);
+      closeSheet(); toast(`✓ ${rows.length} ${tr(rows.length === 1 ? 'sitio importado' : 'sitios importados')}`); drawTripKeep?.();
+    };
+    draw();
+  };
+}
+
 /* ---------- 🎛️ Funciones del viaje: el administrador decide qué herramientas ve todo el mundo en cada viaje (trips.features) ---------- */
 const FEATURES = [
   ['Planificar el viaje', [
