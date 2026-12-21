@@ -918,9 +918,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.9.1';
+const APP_VERSION = '5.9.2';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.9.2', date: '2026-12-21', items: [ '📥 Importar: elegir archivo ya funciona en iPhone' ] },
   { v: '5.9.1', date: '2026-12-21', items: [ '📥 Importar: el CSV también lee coordenadas en enlaces con query=' ] },
   { v: '5.9.0', date: '2026-12-21', items: [ '📥 Importar de Google Maps (administrador): pega el enlace de una lista o mapa, la IA reparte los sitios por días y tipos, lo revisas e importas' ] },
   { v: '5.8.1', date: '2026-12-21', items: [ '🎛️ Las funciones las decide el administrador en cada viaje y valen para todos los que entran en él' ] },
@@ -1450,6 +1451,7 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Leyendo el archivo…','Llegint el fitxer…','Reading the file…'],
 ['Importar de Google Maps','Importar de Google Maps','Import from Google Maps'],
 ['Puntos de una lista o mapa, repartidos por días','Punts d\'una llista o mapa, repartits per dies','Places from a list or map, split by day'],
 ['Enlace de Google Maps','Enllaç de Google Maps','Google Maps link'],
@@ -6564,13 +6566,21 @@ async function gmImportSheet(){
     process(data.points, data.title);
   };
   sh.querySelector('#gi_file').onclick = () => {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.kml,.geojson,.json,.csv,text/csv,application/vnd.google-earth.kml+xml,application/geo+json,application/json';
-    inp.onchange = async () => { const f = inp.files?.[0]; if(!f) return;
+    // En iPhone el selector de archivos tiene que estar dentro de la página para que avise al elegir
+    const inp = document.createElement('input'); inp.type = 'file';
+    inp.accept = '.csv,.kml,.geojson,.json,text/csv,text/comma-separated-values,text/plain,application/vnd.google-earth.kml+xml,application/geo+json,application/json';
+    inp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px';
+    document.body.appendChild(inp);
+    let done = false;
+    const go = async () => { if(done) return; const f = inp.files?.[0]; if(!f) return; done = true; inp.remove();
+      status(tr('Leyendo el archivo…') + ' ' + f.name);
       try{ if(/\.kmz$/i.test(f.name)) throw new Error(tr('Es un KMZ: expórtalo otra vez marcando «Exportar como KML».'));
-        const txt = await f.text(); const pts = /<kml|<Placemark/i.test(txt) ? parseKmlText(txt) : /\.csv$/i.test(f.name) || !/^\s*[{\[]/.test(txt) ? parseCsv(txt) : parseGeoJson(txt);
+        const txt = (await f.text()).replace(/^\uFEFF/, ''); const pts = /<kml|<Placemark/i.test(txt) ? parseKmlText(txt) : /\.csv$/i.test(f.name) || !/^\s*[{\[]/.test(txt) ? parseCsv(txt) : parseGeoJson(txt);
         if(!pts.length) throw new Error(tr('No he encontrado puntos en el archivo')); process(pts, f.name);
-      }catch(e){ fail(e); } };
+      }catch(e){ body.innerHTML = ''; fail(e); } };
+    inp.addEventListener('change', go); inp.addEventListener('input', go);
     inp.click();
+    setTimeout(() => { if(!done) inp.remove(); }, 10 * 60e3);
   };
   const process = async (pts, title) => {
     pts = pts.slice(0, 300);
