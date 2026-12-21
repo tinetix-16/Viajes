@@ -911,9 +911,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.8.0';
+const APP_VERSION = '5.8.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.8.1', date: '2026-12-21', items: [ '🎛️ Las funciones las decide el administrador en cada viaje y valen para todos los que entran en él' ] },
   { v: '5.8.0', date: '2026-12-21', items: [ '🎛️ Menú de Funciones: activa o quita cada herramienta (Más → Funciones). Cada persona elige las suyas' ] },
   { v: '5.7.3', date: '2026-12-21', items: [ '⭐ Búsqueda de imprescindibles: los sitios que no os podéis perder cada día' ] },
   { v: '5.7.2', date: '2026-12-21', items: [ '↕️ Ordena los sitios arrastrándolos con el dedo: mantén pulsado y mueve (también en Editar día)' ] },
@@ -1440,6 +1441,9 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Funciones del viaje','Funcions del viatge','Trip features'],
+['qué herramientas ve todo el mundo','quines eines veu tothom','which tools everyone sees'],
+['Lo que apagues aquí desaparece de los menús y pantallas para todos los que entran en este viaje. No se borra nada: al volver a encenderlo, todo reaparece.','El que apaguis aquí desapareix dels menús i pantalles per a tots els que entren en aquest viatge. No s\'esborra res: quan ho tornis a encendre, tot reapareix.','What you turn off here disappears from menus and screens for everyone in this trip. Nothing is deleted: turn it back on and everything reappears.'],
 ['Funciones','Funcions','Features'],
 ['Activa o quita las herramientas que ves','Activa o treu les eines que veus','Turn the tools you see on or off'],
 ['Apaga lo que no uses y desaparecerá de los menús y pantallas. Solo cambia para ti: cada persona elige las suyas. Puedes volver a encenderlo cuando quieras.','Apaga el que no facis servir i desapareixerà dels menús i pantalles. Només canvia per a tu: cadascú tria les seves. Ho pots tornar a encendre quan vulguis.','Turn off what you don\'t use and it disappears from menus and screens. It only changes for you: everyone chooses their own. You can turn it back on any time.'],
@@ -3082,7 +3086,6 @@ function settingsSheet(){
       <label class="pcpaid" style="margin:12px 0 0;height:auto"><input type="checkbox" class="sw" id="s_tx" ${TXON()?'checked':''}><span>${esc(tr('Traducir a mi idioma lo que escribe cada uno'))}</span></label>
       <div class="small muted" style="margin-top:6px">${esc(tr('Días, trayectos y diario se ven en tu idioma aunque los haya escrito otro. El texto original no cambia y en el diario puedes ver el original.'))}</div>
     </div>
-    <button type="button" class="box lrow" id="s_feat" style="width:100%;text-align:left;border:none"><span class="ic s c-violet">${ico('sliders')}</span><span class="grow"><b>🎛️ ${esc(tr('Funciones'))}</b><br><span class="small muted">${esc(tr('Activa o quita las herramientas que ves'))}</span></span>${ico('chev')}</button>
     <div class="box"><h4>🌓 Apariencia</h4>
       <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
@@ -3095,7 +3098,6 @@ function settingsSheet(){
       <button class="btn block" id="s_savePw" type="button">Cambiar contraseña</button>
     </div>`);
   pushBoxHTML(sh.querySelector('#s_push'));
-  sh.querySelector('#s_feat').onclick = () => { closeSheet(); featuresSheet(); };
   sh.querySelector('#s_tx').onchange = e => { if(e.target.checked) localStorage.removeItem('txOff'); else localStorage.setItem('txOff', '1'); toast(tr('Guardado')); if(state.trip) setTimeout(() => render(), 300); };
   sh.querySelectorAll('#s_lang button').forEach(b => b.onclick = () => { if(b.dataset.v !== LANG){ updatePushLang(b.dataset.v); setTimeout(() => setLang(b.dataset.v), 300); } });
   sh.querySelectorAll('#s_theme button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_theme button').forEach(x=>x.classList.remove('on','reservado')); b.classList.add('on','reservado'); setTheme(b.dataset.v); });
@@ -5844,6 +5846,7 @@ function ctxTripId(){
   return featuredTrip(LS.get('cache:trips')?.trips)?.id || null;
 }
 function drawTabbar(){
+  try{ applyFeatures(); }catch(_){}
   let tb = document.getElementById('tabbar');
   const show = session && !state.readOnly && !location.hash.startsWith('#/compartido') && !location.hash.startsWith('#/vivo');
   if(!show){ tb && tb.remove(); return; }
@@ -5909,7 +5912,7 @@ function moreSheet(){
     </div>` : ''}
     ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
-      ${M('mo_feat', 'sliders', 'c-violet', 'Funciones', 'Activa o quita las herramientas que ves')}
+      ${state.admin && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
       ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
       ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
       ${isStandalone() ? '' : M('mo_install', 'download', 'c-gray', IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone', 'Icono en la pantalla de inicio, sin conexión y avisos')}
@@ -6259,7 +6262,7 @@ function drawHoyView(){
 }
 
 /* ---------- 🌐 Traducción entre viajeros (lo que escribe cada uno, en el idioma de quien lo lee) ---------- */
-const TXON = () => localStorage.getItem('txOff') !== '1';
+const TXON = () => localStorage.getItem('txOff') !== '1' && featOn('translate');
 function txCache(){ if(!window.__txc || window.__txcL !== LANG){ window.__txc = LS.get('tx:' + LANG) || {}; window.__txcL = LANG; } return window.__txc; }
 let txTimer = null, txBusy = false;
 function txs(s){
@@ -6453,7 +6456,7 @@ function grpSumT(d, list, nPend){
   else if(d.hotel_status === 'pendiente') parts.push('🏨 ' + tr('hotel pendiente'));
   return esc(parts.join(' · ') || tr('Sin trayectos'));
 }
-/* ---------- 🎛️ Funciones: cada uno activa o desactiva las herramientas que quiere ver (se guarda con la cuenta) ---------- */
+/* ---------- 🎛️ Funciones del viaje: el administrador decide qué herramientas ve todo el mundo en cada viaje (trips.features) ---------- */
 const FEATURES = [
   ['Planificar el viaje', [
     ['route', '🗺️', 'Sitios y ruta del día', 'Sugerencias de la IA, imprescindibles, orden, mapa y Google Maps', 'details.dgrp[data-g$=":p"], .sec:has(> .dplan), .egrp:has(#plBox)'],
@@ -6487,8 +6490,9 @@ const FEATURES = [
   ]],
 ];
 const FEAT_ALL = FEATURES.flatMap(g => g[1]);
-function featMap(){ return LS.get('features') || {}; }
-function featOn(k){ if(k === 'translate') return localStorage.getItem('txOff') !== '1'; return featMap()[k] !== false; }
+function featTrip(){ const id = ctxTripId(); if(!id) return null; if(state.trip?.id === id) return state.trip; return (state.trips || LS.get('cache:trips')?.trips || []).find(t => t.id === id) || null; }
+function featMap(){ return featTrip()?.features || {}; }
+function featOn(k){ return featMap()[k] !== false; }
 function applyFeatures(){
   const m = featMap(); const off = FEAT_ALL.filter(f => m[f[0]] === false && f[4]).map(f => f[4]);
   if(['pack', 'docs', 'checkin'].every(k => m[k] === false)) off.push('.sec:has(> .tiles3)');
@@ -6497,24 +6501,18 @@ function applyFeatures(){
 }
 let featSaveT = null;
 function setFeat(k, on){
-  if(k === 'translate'){ if(on) localStorage.removeItem('txOff'); else localStorage.setItem('txOff', '1'); }
-  const m = featMap(); if(on) delete m[k]; else m[k] = false; LS.set('features', m); applyFeatures();
-  clearTimeout(featSaveT); featSaveT = setTimeout(async () => {
-    if(!session) return;
-    const { error } = await sb.from('user_settings').upsert({ user_id: session.user.id, features: { ...m, translate: localStorage.getItem('txOff') === '1' ? false : undefined }, updated_at: new Date().toISOString() });
-    if(error) err(error);
-  }, 600);
+  const t = featTrip(); if(!t || !state.admin) return;
+  const m = { ...(t.features || {}) }; if(on) delete m[k]; else m[k] = false;
+  [state.trip, ...(state.trips || [])].filter(x => x && x.id === t.id).forEach(x => x.features = m); t.features = m;
+  const c = LS.get('cache:trips'); if(c?.trips){ c.trips.forEach(x => { if(x.id === t.id) x.features = m; }); LS.set('cache:trips', c); }
+  applyFeatures();
+  clearTimeout(featSaveT); featSaveT = setTimeout(async () => { const { error } = await sb.from('trips').update({ features: m }).eq('id', t.id); if(error) err(error); }, 500);
 }
-async function syncFeatures(){
-  if(!session || syncFeatures.done) return; syncFeatures.done = true;
-  try{
-    const { data } = await sb.from('user_settings').select('features').eq('user_id', session.user.id).maybeSingle();
-    if(data?.features){ const f = { ...data.features }; if(f.translate === false) localStorage.setItem('txOff', '1'); delete f.translate; LS.set('features', f); applyFeatures(); }
-  }catch(_){}
-}
+async function syncFeatures(){ /* las funciones vienen con el viaje */ }
 function featuresSheet(){
-  const sh = openSheet(`<div class="sheethead"><span></span><b>🎛️ ${esc(tr('Funciones'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    <p class="small muted" style="margin:0 4px 12px">${esc(tr('Apaga lo que no uses y desaparecerá de los menús y pantallas. Solo cambia para ti: cada persona elige las suyas. Puedes volver a encenderlo cuando quieras.'))}</p>
+  const t = featTrip(); if(!t || !state.admin) return;
+  const sh = openSheet(`<div class="sheethead"><span></span><b>🎛️ ${esc(tr('Funciones del viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <p class="small muted" style="margin:0 4px 12px"><b>${esc(t.name || '')}</b> · ${esc(tr('Lo que apagues aquí desaparece de los menús y pantallas para todos los que entran en este viaje. No se borra nada: al volver a encenderlo, todo reaparece.'))}</p>
     ${FEATURES.map(([g, list]) => `<div class="box"><h4>${esc(tr(g))}</h4>${list.map(([k, e, n, d]) => `<label class="featrow"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span><input type="checkbox" class="sw" data-feat="${k}" ${featOn(k) ? 'checked' : ''}></label>`).join('')}</div>`).join('')}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px"><button class="btn ghost" id="ft_all" type="button">${esc(tr('Activar todo'))}</button><button class="btn ghost" id="ft_min" type="button">${esc(tr('Solo lo básico'))}</button></div>`);
   sh.querySelectorAll('[data-feat]').forEach(c => c.onchange = () => setFeat(c.dataset.feat, c.checked));
