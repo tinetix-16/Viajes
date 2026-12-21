@@ -44,6 +44,18 @@
   .field span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
   .field input,.field textarea,.field select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
   .field textarea{min-height:76px;resize:vertical}
+  .field input,.field select{height:48px;box-sizing:border-box;min-width:0;max-width:100%}
+  .field input[type=date],.field input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:22px}
+  .field input::-webkit-date-and-time-value{text-align:left;margin:0}
+  .grid2>*,.grid3>*{min-width:0}
+  .grid3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seats{border:1px solid var(--line);border-radius:12px;padding:10px 10px 4px;margin-bottom:12px}
+  .seats .sh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .seatrow{display:grid;grid-template-columns:62px 72px 1fr 34px;gap:6px;margin-bottom:6px;align-items:center}
+  .seatrow input{width:100%;height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;box-sizing:border-box;min-width:0}
+  .seatrow button{height:42px;border:none;background:none;color:var(--muted);font-size:18px}
+  .seathead{display:grid;grid-template-columns:62px 72px 1fr 34px;gap:6px;font-size:11px;color:var(--muted);margin:0 0 3px 2px}
+  .seatline{font-size:12px;color:var(--muted);margin-top:2px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--accent);color:#fff}
   .btn.block{width:100%}
   .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -291,7 +303,7 @@
   .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
   .box h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
   .tr{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
-  .tr .field input,.tr .field select{background:#fff}
+  .tr .field input,.tr .field select,.tr .seatrow input{background:var(--card)}
   .actions{display:flex;gap:10px;margin-top:6px}
   .actions .btn{flex:1}
   .member{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}
@@ -326,9 +338,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.9.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Vagón y asientos por persona en los trayectos (también al leer billetes)',
   'El 🎤 graba tu voz y la IA la pasa a texto (funciona con la app instalada)',
   'Dictado por voz en actividades y notas',
   'Añadir reservas desde capturas, PDF o email con IA (Gemini)',
@@ -786,7 +799,7 @@ const I18N_ROWS = [
 ['Error','Error','Error'],
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
-['Dictar','Dicta','Dictate'],['Grabando… toca ⏹ para terminar','Gravant… toca ⏹ per acabar','Recording… tap ⏹ to finish'],['Texto añadido ✓','Text afegit ✓','Text added ✓'],['No se ha oído nada',"No s'ha sentit res",'Nothing was heard'],['No se ha entendido nada',"No s'ha entès res",'Nothing was understood'],['No se ha podido pasar a texto',"No s'ha pogut passar a text",'Could not transcribe'],['Necesitas conexión para dictar','Necessites connexió per dictar','You need a connection to dictate'],['Este navegador no deja usar el micrófono','Aquest navegador no deixa fer servir el micròfon',"This browser can't use the microphone"],['Permite el micrófono para dictar (Ajustes › Safari › Micrófono)','Permet el micròfon per dictar (Configuració › Safari › Micròfon)','Allow the microphone to dictate (Settings › Safari › Microphone)'],['Límite gratuito de Gemini, prueba en unos minutos','Límit gratuït de Gemini, prova-ho en uns minuts','Gemini free limit reached, try in a few minutes'],['Google está saturado, prueba en un momento','Google està saturat, prova-ho en un moment','Google is busy, try again shortly'],['Toca el 🎙️ del teclado para dictar','Toca el 🎙️ del teclat per dictar',"Tap the keyboard's 🎙️ to dictate"],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
+['Dictar','Dicta','Dictate'],['Llegada','Arribada','Arrival'],['Persona','Persona','Person'],['Asiento','Seient','Seat'],['Vagón','Vagó','Car'],['🎫 Vagón y asientos','🎫 Vagó i seients','🎫 Car and seats'],['＋ Asiento','＋ Seient','＋ Seat'],['Coche','Cotxe','Car'],['Grabando… toca ⏹ para terminar','Gravant… toca ⏹ per acabar','Recording… tap ⏹ to finish'],['Texto añadido ✓','Text afegit ✓','Text added ✓'],['No se ha oído nada',"No s'ha sentit res",'Nothing was heard'],['No se ha entendido nada',"No s'ha entès res",'Nothing was understood'],['No se ha podido pasar a texto',"No s'ha pogut passar a text",'Could not transcribe'],['Necesitas conexión para dictar','Necessites connexió per dictar','You need a connection to dictate'],['Este navegador no deja usar el micrófono','Aquest navegador no deixa fer servir el micròfon',"This browser can't use the microphone"],['Permite el micrófono para dictar (Ajustes › Safari › Micrófono)','Permet el micròfon per dictar (Configuració › Safari › Micròfon)','Allow the microphone to dictate (Settings › Safari › Microphone)'],['Límite gratuito de Gemini, prueba en unos minutos','Límit gratuït de Gemini, prova-ho en uns minuts','Gemini free limit reached, try in a few minutes'],['Google está saturado, prueba en un momento','Google està saturat, prova-ho en un moment','Google is busy, try again shortly'],['Toca el 🎙️ del teclado para dictar','Toca el 🎙️ del teclat per dictar',"Tap the keyboard's 🎙️ to dictate"],['📥 Leer billete (captura, PDF o email)','📥 Llegeix bitllet (captura, PDF o correu)','📥 Read ticket (screenshot, PDF or email)'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
 ['Usa el micrófono 🎙️ del teclado del iPhone para dictar',"Fes servir el micròfon 🎙️ del teclat de l'iPhone per dictar","Use the iPhone keyboard's 🎙️ microphone to dictate"],
 ['Permite el micrófono para dictar, o usa el 🎙️ del teclado','Permet el micròfon per dictar, o fes servir el 🎙️ del teclat','Allow the microphone to dictate, or use the keyboard 🎙️'],['No se ha podido dictar',"No s'ha pogut dictar",'Dictation failed'],
 ['• Dictado por voz en actividades y notas','• Dictat per veu a activitats i notes','• Voice dictation for activities and notes'],
@@ -1355,7 +1368,7 @@ function drawTrip(){
       </div>`;
     const trRows = list.map(t => `<div class="row">
         <div class="ico">${KINDS[t.kind]||'📍'}</div>
-        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${subLine([t.ref&&'Ref. '+t.ref, t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by, t.pay_by&&t.status!=='no_necesario'&&'💳 pagar antes del '+fmtDay(t.pay_by)])}</div>
+        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${seatsText(t.seats)?`<div class="seatline">🎫 ${esc(seatsText(t.seats))}</div>`:''}${subLine([t.ref&&'Ref. '+t.ref, t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by, t.pay_by&&t.status!=='no_necesario'&&'💳 pagar antes del '+fmtDay(t.pay_by)])}</div>
         ${(()=>{ const n = (state.atts||[]).filter(a=>a.transport_id===t.id).length; return n?`<button class="hbtn" data-att-tr="${t.id}">📎${n>1?n:''}</button>`:''; })()}
         <button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>
       </div>`).join('');
@@ -1469,17 +1482,56 @@ function wireSegs(root){
 const numOrNull = v => v===''||v==null ? null : Number(String(v).replace(',','.'));
 
 /* --- editar / crear día --- */
+/* ---------- vagón y asientos (varias personas) ---------- */
+function seatRowHTML(x = {}){
+  return `<div class="seatrow"><input data-s="car" value="${esc(x.car||'')}" placeholder="4" inputmode="numeric" aria-label="Vagón"><input data-s="seat" value="${esc(x.seat||'')}" placeholder="12A" aria-label="Asiento"><input data-s="who" list="peopleList" value="${esc(x.who||'')}" placeholder="Quién" aria-label="Persona"><button type="button" data-srm aria-label="Quitar">✕</button></div>`;
+}
+function seatsBoxHTML(seats){
+  const list = Array.isArray(seats) && seats.length ? seats : [];
+  return `<div class="seats"><div class="sh"><span>🎫 Vagón y asientos</span><button type="button" class="link" data-sadd style="padding:0;font-size:14px">＋ Asiento</button></div>
+    <div class="seathead"${list.length?'':' hidden'}><span>Vagón</span><span>Asiento</span><span>Persona</span><span></span></div>
+    <div class="seatlist">${list.map(seatRowHTML).join('')}</div></div>`;
+}
+function wireSeats(root){
+  root.querySelectorAll('.seats').forEach(box => {
+    const list = box.querySelector('.seatlist'), head = box.querySelector('.seathead');
+    const sync = () => { head.hidden = !list.children.length; list.querySelectorAll('[data-srm]').forEach(b => b.onclick = () => { b.closest('.seatrow').remove(); sync(); }); };
+    box.querySelector('[data-sadd]').onclick = () => {
+      const last = list.lastElementChild;
+      const car = last?.querySelector('[data-s="car"]').value || '';
+      // propone el asiento siguiente (12A → 12B, 18 → 19)
+      let seat = last?.querySelector('[data-s="seat"]').value || '';
+      const m = seat.match(/^(\d+)([A-Za-z]?)$/);
+      seat = m ? (m[2] ? m[1] + String.fromCharCode(m[2].charCodeAt(0)+1) : String(+m[1]+1)) : '';
+      const used = [...list.querySelectorAll('[data-s="who"]')].map(i=>i.value);
+      const who = (state.members||[]).map(x=>x.name).find(n => n && !used.includes(n)) || '';
+      list.insertAdjacentHTML('beforeend', seatRowHTML({ car, seat, who }));
+      sync(); list.lastElementChild.querySelector('[data-s="seat"]').focus();
+    };
+    sync();
+  });
+}
+function readSeats(root){
+  return [...root.querySelectorAll('.seatrow')].map(r => ({ car: r.querySelector('[data-s="car"]').value.trim(), seat: r.querySelector('[data-s="seat"]').value.trim(), who: r.querySelector('[data-s="who"]').value.trim() })).filter(x => x.seat || x.car);
+}
+function seatsText(seats){
+  if(!Array.isArray(seats) || !seats.length) return '';
+  const by = {}; seats.forEach(x => (by[x.car||''] ||= []).push(x.seat + (x.who ? ' ' + x.who : '')));
+  return Object.entries(by).map(([car, xs]) => (car ? `${tr('Coche')} ${car} · ` : '') + xs.filter(Boolean).join(', ')).join(' · ');
+}
 function trBlock(t={}){
   return `<div class="tr" data-trid="${t.id||''}">
     <div class="grid2">
       <label class="field"><span>Tipo</span><select data-k="kind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${t.kind===k?'selected':''}>${KINDS[k]} ${KIND_LABEL[k]}</option>`).join('')}</select></label>
-      <label class="field"><span>Salida · llegada</span><span class="inrow" style="gap:6px"><input data-k="dep_time" value="${esc(t.dep_time)}" placeholder="08:30" style="padding:10px"><input data-k="arr_time" value="${esc(t.arr_time)}" placeholder="09:18" style="padding:10px"></span></label>
+      <label class="field"><span>Localizador / ref.</span><input data-k="ref" value="${esc(t.ref)}"></label>
     </div>
     <label class="field"><span>Trayecto / descripción</span><input data-k="description" value="${esc(t.description)}" placeholder="Tren Taipéi → Taichung"></label>
     <div class="grid2">
-      <label class="field"><span>Localizador / ref.</span><input data-k="ref" value="${esc(t.ref)}"></label>
-      <label class="field"><span>Precio</span><input data-k="price" inputmode="decimal" value="${t.price??''}"></label>
+      <label class="field"><span>Salida</span><input data-k="dep_time" value="${esc(t.dep_time)}" placeholder="08:30" inputmode="numeric"></label>
+      <label class="field"><span>Llegada</span><input data-k="arr_time" value="${esc(t.arr_time)}" placeholder="09:18" inputmode="numeric"></label>
     </div>
+    ${seatsBoxHTML(t.seats)}
+    <label class="field"><span>Precio (€)</span><input data-k="price" inputmode="decimal" value="${t.price??''}"></label>
     ${seg('tr', t.status||'pendiente')}
     <div class="grid2">
       <label class="field"><span>Reservado por</span><input data-k="booked_by" list="peopleList" value="${esc(t.booked_by)}" placeholder="Quién lo reservó"></label>
@@ -1564,7 +1616,7 @@ function daySheet(d, opts={}){
     }catch(e){ info.textContent = e.message; }
   };
   const removed = [];
-  const wireTr = el => { wireSegs(el); const ab = el.querySelector('.attbox'); if(ab && el.dataset.trid) wireAttBox(sh, ab, () => state.atts.filter(a=>a.transport_id===el.dataset.trid), () => ({ transport_id: el.dataset.trid, day_id: d.id, kind:'transporte' })); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
+  const wireTr = el => { wireSegs(el); wireSeats(el); const ab = el.querySelector('.attbox'); if(ab && el.dataset.trid) wireAttBox(sh, ab, () => state.atts.filter(a=>a.transport_id===el.dataset.trid), () => ({ transport_id: el.dataset.trid, day_id: d.id, kind:'transporte' })); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
   wireSegs(sh.querySelector('#hotelBox'));
   const hab = sh.querySelector('#hotelBox .attbox'); if(hab) wireAttBox(sh, hab, () => state.atts.filter(a=>a.day_id===d.id && a.kind==='hotel'), () => ({ day_id: d.id, kind:'hotel' }));
   sh.querySelectorAll('.tr').forEach(wireTr);
@@ -1619,7 +1671,7 @@ function daySheet(d, opts={}){
         const el = blocks[i]; const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
         const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
           description: g('description')||null, ref: g('ref')||null, price: numOrNull(g('price')), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null,
-          arr_time: g('arr_time')||null, pay_by: g('pay_by')||null };
+          arr_time: g('arr_time')||null, pay_by: g('pay_by')||null, seats: readSeats(el) };
         if(tr.status==='reservado' && !tr.booked_by) tr.booked_by = state.myName;
         const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
         const { error } = await q; if(error) throw error;
@@ -2790,6 +2842,25 @@ async function aiExtract(files, text, day, retry = true){
   }
   return res;
 }
+function matchMember(name){
+  const n = String(name||'').trim(); if(!n) return '';
+  const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const m = (state.members||[]).find(x => x.name && (norm(n).split(/[\s,\/]+/).includes(norm(x.name)) || norm(x.name) === norm(n)));
+  return m ? m.name : n.replace(/\b\w+/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+}
+function parseSeats(txt){
+  // "Car 4, Seat 18D / Car 4, Seat 18E" · "6車 12A 12B" · "Coche 3, asientos 12-13"
+  const out = []; let car = '';
+  const parts = String(txt).split(/[\/;]|(?=\b(?:car|coche|vag[oó]n|carriage)\b)/i);
+  for(const p of parts){
+    const c = p.match(/(?:car|coche|vag[oó]n|carriage)\s*(?:no\.?\s*)?(\d+)|(\d+)\s*車/i); if(c) car = c[1] || c[2];
+    const rest = p.replace(/(?:car|coche|vag[oó]n|carriage)\s*(?:no\.?\s*)?\d+|\d+\s*車/ig, '');
+    const range = rest.match(/(\d+)\s*-\s*(\d+)/);
+    if(range && +range[2] > +range[1] && +range[2] - +range[1] < 8){ for(let k = +range[1]; k <= +range[2]; k++) out.push({ car, seat: String(k), who: '' }); continue; }
+    (rest.match(/\b\d{1,3}[A-Z]?\b/g) || []).forEach(seat => out.push({ car, seat, who: '' }));
+  }
+  return out;
+}
 function importSheet(opts = {}){
   const day = opts.day || null;
   let files = [];
@@ -2850,11 +2921,13 @@ function importSheet(opts = {}){
         if(ci && !co) co = addDays(ci, 1);
         return { i, type:'hotel', on:true, name: it.name||'', platform: it.platform||'', ci, co, addr: it.address_local || it.address || '', phone: it.phone||'', ref: it.ref||'', priceEur: toEur(it.price, it.currency), price: it.price, cur: it.currency, notes: it.notes||'', pay_by: it.paid ? null : it.pay_by };
       }
-      const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from||it.to||'')].filter(Boolean).join(' ') + (it.seats ? ` · ${it.seats}` : '') + (it.notes ? ` · ${it.notes}` : '');
+      const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from||it.to||'')].filter(Boolean).join(' ') + (it.notes ? ` · ${it.notes}` : '');
+      let seats = (it.seat_list||[]).map(x => ({ car: String(x.car??'').trim(), seat: String(x.seat??'').trim(), who: matchMember(x.passenger) })).filter(x => x.seat || x.car);
+      if(!seats.length && it.seats) seats = parseSeats(it.seats);
       const date = it.date || day?.day_date || null;
       const d = date && dayOf(date);
       const match = d && state.transports.find(t => t.day_id === d.id && ((it.number && (t.description||'').replace(/\s/g,'').toLowerCase().includes(String(it.number).replace(/\s/g,'').toLowerCase())) || (it.dep_time && t.dep_time === it.dep_time && t.kind === (it.kind||t.kind))));
-      return { i, type:'transport', on:true, kind: it.kind || 'otro', desc: desc.trim(), date, dep: it.dep_time||'', arr: it.arr_time||'', ref: it.ref||'', priceEur: toEur(it.price, it.currency), price: it.price, cur: it.currency, match, pay_by: it.paid ? null : it.pay_by, platform: it.platform||'' };
+      return { i, type:'transport', on:true, kind: it.kind || 'otro', desc: desc.trim(), date, dep: it.dep_time||'', arr: it.arr_time||'', ref: it.ref||'', priceEur: toEur(it.price, it.currency), price: it.price, cur: it.currency, match, pay_by: it.paid ? null : it.pay_by, platform: it.platform||'', seats };
     });
     const html = rows.map(r => r.type === 'hotel' ? `
       <div class="box imitem" data-i="${r.i}">
@@ -2874,8 +2947,10 @@ function importSheet(opts = {}){
         <div class="grid2"><label class="field"><span>Tipo</span><select data-k="kind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${k===r.kind?'selected':''}>${KINDS[k]} ${KIND_LABEL[k]}</option>`).join('')}</select></label>
           <label class="field"><span>Fecha</span><input type="date" data-k="date" value="${esc(r.date)}"></label></div>
         <label class="field"><span>Trayecto / descripción</span><input data-k="desc" value="${esc(r.desc)}"></label>
-        <div class="grid2"><label class="field"><span>Salida · llegada</span><span class="inrow" style="gap:6px"><input data-k="dep" value="${esc(r.dep)}" placeholder="08:30" style="padding:10px"><input data-k="arr" value="${esc(r.arr)}" placeholder="09:18" style="padding:10px"></span></label>
-          <label class="field"><span>Localizador / ref.</span><input data-k="ref" value="${esc(r.ref)}"></label></div>
+        <div class="grid2"><label class="field"><span>Salida</span><input data-k="dep" value="${esc(r.dep)}" placeholder="08:30" inputmode="numeric"></label>
+          <label class="field"><span>Llegada</span><input data-k="arr" value="${esc(r.arr)}" placeholder="09:18" inputmode="numeric"></label></div>
+        <label class="field"><span>Localizador / ref.</span><input data-k="ref" value="${esc(r.ref)}"></label>
+        ${seatsBoxHTML(r.seats)}
         <div class="grid2"><label class="field"><span>Precio (€)</span><input data-k="priceEur" inputmode="decimal" value="${r.priceEur ?? ''}"></label><label class="field"><span>Reservado por</span><input data-k="by" list="peopleList" value="${esc(state.myName||'')}"></label></div>
         ${r.price != null && r.cur && r.cur.toUpperCase()!=='EUR' ? `<div class="muted small" style="margin:-6px 0 8px">${esc(money(r.price, r.cur.toUpperCase()))}</div>` : ''}
         <div class="imdays small"></div>
@@ -2900,6 +2975,7 @@ function importSheet(opts = {}){
         }
       });
     };
+    wireSeats(st2);
     st2.querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', refresh));
     st2.querySelectorAll('[data-findaddr]').forEach(b => b.onclick = async () => {
       const box = b.closest('.imitem'); const name = box.querySelector('[data-k="name"]').value.trim(); const ci = box.querySelector('[data-k="ci"]').value;
@@ -2930,6 +3006,7 @@ function importSheet(opts = {}){
         } else {
           const d = state.days.find(x=>x.day_date===g('date')); if(!d) continue;
           const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: numOrNull(g('priceEur')), status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null };
+          const seats = readSeats(box); if(seats.length || !r.match) row.seats = seats;
           if(r.match){
             const { error } = await sb.from('trip_transports').update(row).eq('id', r.match.id); if(error) throw error;
             targets.push({ transport_id: r.match.id, day_id: d.id, kind: 'transporte' });
@@ -2963,7 +3040,7 @@ function itineraryHTML(trip, days, trs, opts={}){
     ${days.map((d,i) => `<div class="iday">
       <div class="ihead"><b>Día ${i+1}</b> · ${esc(fmtDay(d.day_date))} · <b>${esc(d.title||'')}</b></div>
       ${d.activities?`<div>${esc(d.activities)}</div>`:''}
-      ${(byDay[d.id]||[]).sort((a,b)=>a.position-b.position).map(t=>`<div class="iline">${KINDS[t.kind]||'📍'} ${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> `:''}${esc(t.description||KIND_LABEL[t.kind])}${opts.refs&&t.ref?` · Ref. ${esc(t.ref)}`:''}${t.status==='pendiente'?' · <i>pendiente</i>':''}</div>`).join('')}
+      ${(byDay[d.id]||[]).sort((a,b)=>a.position-b.position).map(t=>`<div class="iline">${KINDS[t.kind]||'📍'} ${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> `:''}${esc(t.description||KIND_LABEL[t.kind])}${opts.refs&&t.ref?` · Ref. ${esc(t.ref)}`:''}${opts.refs&&seatsText(t.seats)?` · 🎫 ${esc(seatsText(t.seats))}`:''}${t.status==='pendiente'?' · <i>pendiente</i>':''}</div>`).join('')}
       ${d.hotel_status!=='no_necesario' && d.hotel_name ? `<div class="iline">🏨 ${esc(d.hotel_name)}${d.hotel_address?` · ${esc(d.hotel_address)}`:''}${opts.refs&&d.hotel_ref?` · Ref. ${esc(d.hotel_ref)}`:''}${d.hotel_status==='pendiente'?' · <i>pendiente</i>':''}</div>`:''}
       ${d.notes?`<div class="iline">📝 ${esc(d.notes)}</div>`:''}
     </div>`).join('')}
