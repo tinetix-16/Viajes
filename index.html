@@ -75,7 +75,8 @@
   .gmrow.done{opacity:.6}
   .pricein{display:flex;gap:6px;align-items:stretch}
   .pricein input{flex:1;min-width:0}
-  .pricein .pcur{width:76px;flex:none;height:48px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px}
+  .pricein .pcur{width:92px;flex:none;height:48px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px}
+  .peur:empty{display:none} .peur{margin:4px 2px 0}
   .pricein .pcurlbl{display:flex!important;align-items:center;font-size:15px!important;color:var(--muted);margin:0!important}
   .leave{font-size:13px;margin-top:4px;color:var(--accent)} .leave.soft{color:var(--muted)}
   .leave.now{color:#fff;background:var(--danger);display:inline-block;padding:3px 8px;border-radius:8px;animation:micp 1.2s ease-in-out infinite}
@@ -376,9 +377,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Cada precio guarda su moneda (€ o local) y se muestra también en €',
   '🩺 Revisor del itinerario: noches sin hotel, choques de horario, poco margen y pagos',
   '💰 Presupuesto previsto frente a gastado, por categorías y por persona',
   '📧 Buscar confirmaciones en Gmail y leerlas con la IA',
@@ -1410,14 +1412,14 @@ function drawTrip(){
     const x = parseDate(d.day_date);
     const hotelRow = `<div class="row">
         <div class="ico">🏨</div>
-        <div class="txt">${d.hotel_link?`<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || 'Alojamiento')} ↗</a>`:esc(d.hotel_name || 'Alojamiento')}${subLine([d.hotel_platform, d.hotel_ref&&'Ref. '+d.hotel_ref, d.hotel_price!=null&&d.hotel_price+' €', d.hotel_status==='reservado'&&d.hotel_booked_by&&'Reservó '+d.hotel_booked_by])}</div>
+        <div class="txt">${d.hotel_link?`<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || 'Alojamiento')} ↗</a>`:esc(d.hotel_name || 'Alojamiento')}${subLine([d.hotel_platform, d.hotel_ref&&'Ref. '+d.hotel_ref, d.hotel_price!=null&&priceText(d.hotel_price, d.hotel_price_cur), d.hotel_status==='reservado'&&d.hotel_booked_by&&'Reservó '+d.hotel_booked_by])}</div>
         ${(()=>{ const n = (state.atts||[]).filter(a=>a.day_id===d.id && a.kind==='hotel').length; return n?`<button class="hbtn" data-att-hotel="${d.id}">📎${n>1?n:''}</button>`:''; })()}
         ${d.hotel_status!=='no_necesario'?`<button class="hbtn" data-hlink="${d.id}" title="Hotel desde enlace">🔗</button>`:''}
         <button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
       </div>`;
     const trRows = list.map(t => `<div class="row">
         <div class="ico">${KINDS[t.kind]||'📍'}</div>
-        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${seatsText(t.seats)?`<div class="seatline">🎫 ${esc(seatsText(t.seats))}</div>`:''}${subLine([t.ref&&'Ref. '+t.ref, t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by, t.pay_by&&t.status!=='no_necesario'&&'💳 pagar antes del '+fmtDay(t.pay_by)])}</div>
+        <div class="txt">${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> · `:''}${esc(t.description||KIND_LABEL[t.kind])}${seatsText(t.seats)?`<div class="seatline">🎫 ${esc(seatsText(t.seats))}</div>`:''}${subLine([t.ref&&'Ref. '+t.ref, t.price!=null&&priceText(t.price, t.price_cur), t.status==='reservado'&&t.booked_by&&'Reservó '+t.booked_by, t.pay_by&&t.status!=='no_necesario'&&'💳 pagar antes del '+fmtDay(t.pay_by)])}</div>
         ${(()=>{ const n = (state.atts||[]).filter(a=>a.transport_id===t.id).length; return n?`<button class="hbtn" data-att-tr="${t.id}">📎${n>1?n:''}</button>`:''; })()}
         <button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>
       </div>`).join('');
@@ -1591,7 +1593,8 @@ function trBlock(t={}){
       <label class="field"><span>Llegada</span><input data-k="arr_time" value="${esc(t.arr_time)}" placeholder="09:18" inputmode="numeric"></label>
     </div>
     ${seatsBoxHTML(t.seats)}
-    <div class="grid2"><label class="field"><span>Precio</span>${priceHTML('data-k="price"', t.price)}</label>${leaveSelectHTML(t)}</div>
+    <label class="field"><span>Precio</span>${priceHTML('data-k="price"', t.price, t.price_cur)}</label>
+    ${leaveSelectHTML(t)}
     ${seg('tr', t.status||'pendiente')}
     <div class="grid2">
       <label class="field"><span>Reservado por</span><input data-k="booked_by" list="peopleList" value="${esc(t.booked_by)}" placeholder="Quién lo reservó"></label>
@@ -1631,7 +1634,7 @@ function daySheet(d, opts={}){
       </div>
       <div class="grid2">
         <label class="field"><span>Nº de reserva</span><input id="f_href" value="${esc(d.hotel_ref)}"></label>
-        <label class="field"><span>Precio</span>${priceHTML('id="f_hprice"', d.hotel_price)}</label>
+        <label class="field"><span>Precio</span>${priceHTML('id="f_hprice"', d.hotel_price, d.hotel_price_cur)}</label>
       </div>
       <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea id="f_haddr" style="min-height:56px" placeholder="Ej. 台北市中正區忠孝西路一段3號">${esc(d.hotel_address)}</textarea></label>
       ${LOCAL_LANG(state.trip.destination) ? '<button class="link" type="button" id="f_findaddr" style="margin:-6px 0 8px">🔍 Buscar la dirección en el idioma local</button>' : ''}
@@ -1652,7 +1655,7 @@ function daySheet(d, opts={}){
   let stay = null;
   autoExtract(sh.querySelector('#f_paste'), () => sh.querySelector('#f_read').click());
   wirePasteButtons(sh);
-  wireMics(sh);
+  wireMics(sh); wirePrices(sh);
   if(!isNew) wirePlaces(sh, d);
   if(!isNew) sh.querySelector('#f_ai').onclick = () => { closeSheet(); importSheet({ day: d }); };
   if(!isNew) sh.querySelector('#f_aitr').onclick = () => { closeSheet(); importSheet({ day: d }); };
@@ -1684,7 +1687,7 @@ function daySheet(d, opts={}){
   sh.querySelectorAll('.tr').forEach(wireTr);
   sh.querySelector('#addTr').onclick = () => {
     const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
-    sh.querySelector('#trList').appendChild(el); wireTr(el); el.querySelector('[data-k="description"]').focus();
+    sh.querySelector('#trList').appendChild(el); wireTr(el); wirePrices(el); el.querySelector('[data-k="description"]').focus();
   };
   if(opts.addTransport){ sh.querySelector('#addTr').click(); setTimeout(()=>sh.querySelector('#trList').lastElementChild?.scrollIntoView({block:'center'}), 50); }
 
@@ -1701,7 +1704,7 @@ function daySheet(d, opts={}){
         hotel_status: sh.querySelector('[data-seg="hotel"]').dataset.val,
         hotel_name: sh.querySelector('#f_hname').value.trim() || null,
         hotel_ref: sh.querySelector('#f_href').value.trim() || null,
-        hotel_price: await readPrice(sh.querySelector('#f_hprice')),
+        hotel_price: readPrice(sh.querySelector('#f_hprice')).v, hotel_price_cur: readPrice(sh.querySelector('#f_hprice')).cur,
         hotel_link: sh.querySelector('#f_paste').value.trim() || null,
         hotel_platform: sh.querySelector('#f_hplat').value.trim() || null,
         hotel_booked_by: sh.querySelector('#f_hby').value.trim() || null,
@@ -1732,7 +1735,7 @@ function daySheet(d, opts={}){
       for(let i=0;i<blocks.length;i++){
         const el = blocks[i]; const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
         const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
-          description: g('description')||null, ref: g('ref')||null, price: await readPrice(el.querySelector('[data-k="price"]')), leave_min: g('leave_min') === '' ? null : +g('leave_min'), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null,
+          description: g('description')||null, ref: g('ref')||null, price: readPrice(el.querySelector('[data-k="price"]')).v, price_cur: readPrice(el.querySelector('[data-k="price"]')).cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null,
           arr_time: g('arr_time')||null, pay_by: g('pay_by')||null, seats: readSeats(el) };
         if(tr.status==='reservado' && !tr.booked_by) tr.booked_by = state.myName;
         const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
@@ -1765,7 +1768,7 @@ function hotelLinkSheet(day){
       </div>
       <div class="grid2">
         <label class="field"><span>Nº de reserva</span><input id="h_ref" value="${esc(day.hotel_ref)}"></label>
-        <label class="field"><span>Precio total</span>${priceHTML('id="h_price"', day.hotel_price)}</label>
+        <label class="field"><span>Precio total</span>${priceHTML('id="h_price"', day.hotel_price, day.hotel_price_cur)}</label>
       </div>
       <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea id="h_addr" style="min-height:56px">${esc(day.hotel_address)}</textarea></label>
       <div class="grid2">
@@ -1797,6 +1800,7 @@ function hotelLinkSheet(day){
   };
   sh.querySelector('#h_out').min = addDays(start,1);
   sh.querySelector('#h_out').max = addDays(start,maxN);
+  wirePrices(sh);
   sh.querySelector('#h_minus').onclick = () => setN(n-1);
   sh.querySelector('#h_plus').onclick = () => setN(n+1);
   sh.querySelector('#h_out').onchange = e => { const v = e.target.value; if(v && v>start) setN(daysBetween(start, v)); };
@@ -1839,8 +1843,8 @@ function hotelLinkSheet(day){
       const ids = ds.map(d=>d.id), first = ds[0].id;
       const rest = ids.filter(x=>x!==first);
       let r;
-      if(rest.length){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null }).in('id', rest); if(r.error) throw r.error; }
-      r = await sb.from('trip_days').update({ ...upd, hotel_price: await readPrice(sh.querySelector('#h_price')), hotel_pay_by: sh.querySelector('#h_pay').value || null }).eq('id', first); if(r.error) throw r.error;
+      if(rest.length){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null, hotel_price_cur: null }).in('id', rest); if(r.error) throw r.error; }
+      r = await sb.from('trip_days').update({ ...upd, hotel_price: readPrice(sh.querySelector('#h_price')).v, hotel_price_cur: readPrice(sh.querySelector('#h_price')).cur, hotel_pay_by: sh.querySelector('#h_pay').value || null }).eq('id', first); if(r.error) throw r.error;
       closeSheet(); toast(`Hotel guardado en ${ids.length} noche${ids.length===1?'':'s'}`); showTrip(state.trip.id, true);
     }catch(e){ err(e); btn.disabled=false; }
   };
@@ -2890,14 +2894,15 @@ async function budgetSheet(){
   const people = state.names.length ? state.names : [state.myName];
   let budget = { ...(state.trip.budget || {}) };
   let editing = !Object.values(budget).some(v => +v > 0);
+  const rates = await fxRates();
   const sh = openSheet(`<div class="sheethead"><span></span><b>💰 Presupuesto</b><button class="link" data-close>Cerrar</button></div><div id="bg"></div>`);
   const draw = () => {
     const spent = Object.fromEntries(BUDGET_CATS.map(c => [c, 0])), pend = Object.fromEntries(BUDGET_CATS.map(c => [c, 0]));
     const owe = Object.fromEntries(people.map(p => [p, 0])), paid = Object.fromEntries(people.map(p => [p, 0]));
     const addShare = (eur, among) => { const xs = among.length ? among : people; xs.forEach(p => owe[p] = (owe[p]||0) + eur / xs.length); };
-    state.days.forEach(d => { const v = +d.hotel_price || 0; if(!v || d.hotel_status === 'no_necesario') return;
+    state.days.forEach(d => { const v = toEurSync(d.hotel_price, d.hotel_price_cur, rates) || 0; if(!v || d.hotel_status === 'no_necesario') return;
       if(d.hotel_status === 'reservado'){ spent.alojamiento += v; addShare(v, people); if(d.hotel_booked_by && paid[d.hotel_booked_by] != null) paid[d.hotel_booked_by] += v; } else pend.alojamiento += v; });
-    state.transports.forEach(t => { const v = +t.price || 0; if(!v || t.status === 'no_necesario') return;
+    state.transports.forEach(t => { const v = toEurSync(t.price, t.price_cur, rates) || 0; if(!v || t.status === 'no_necesario') return;
       if(t.status === 'reservado'){ spent.transporte += v; addShare(v, people); if(t.booked_by && paid[t.booked_by] != null) paid[t.booked_by] += v; } else pend.transporte += v; });
     exps.forEach(e => { const v = e.amount / (e.rate || 1); const c = BUDGET_CATS.includes(e.category) ? e.category : 'otros'; spent[c] += v; addShare(v, e.split_between || []); if(paid[e.paid_by] != null) paid[e.paid_by] += v; });
     const tot = BUDGET_CATS.reduce((s, c) => s + spent[c], 0), totB = BUDGET_CATS.reduce((s, c) => s + (+budget[c] || 0), 0), totP = BUDGET_CATS.reduce((s, c) => s + pend[c], 0);
@@ -2996,16 +3001,37 @@ function gmailSetupHTML(){
   </div>`;
 }
 
-/* ---------- precio en € o en moneda local ---------- */
-function priceHTML(attrs, val){
-  const cur = state.trip?.currency && state.trip.currency !== 'EUR' ? state.trip.currency : null;
-  return `<div class="pricein"><input ${attrs} inputmode="decimal" value="${val ?? ''}" placeholder="0">${cur ? `<select class="pcur" aria-label="Moneda"><option value="EUR">€</option><option value="${esc(cur)}">${esc(cur)}</option></select>` : '<span class="pcurlbl">€</span>'}</div>`;
+/* ---------- precio en € o en moneda local (se guarda en la moneda escrita) ---------- */
+function priceHTML(attrs, val, cur){
+  const local = state.trip?.currency && state.trip.currency !== 'EUR' ? state.trip.currency : null;
+  const opts = [...new Set(['EUR', local, cur].filter(Boolean))];
+  const sel = cur || 'EUR';
+  return `<div class="pricein"><input ${attrs} inputmode="decimal" value="${val ?? ''}" placeholder="0">${opts.length > 1 ? `<select class="pcur" aria-label="Moneda">${opts.map(c => `<option value="${esc(c)}" ${c===sel?'selected':''}>${c==='EUR'?'€':esc(c)}</option>`).join('')}</select>` : '<span class="pcurlbl">€</span>'}</div><div class="peur small muted"></div>`;
 }
-async function readPrice(input){
-  if(!input) return null;
-  let v = numOrNull(input.value); const sel = input.parentElement?.querySelector('.pcur');
-  if(v != null && sel && sel.value !== 'EUR'){ const r = (await fxRates())[sel.value]; if(r) v = Math.round(v / r * 100) / 100; }
-  return v;
+function readPrice(input){
+  if(!input) return { v: null, cur: null };
+  const v = numOrNull(input.value); const sel = input.parentElement?.querySelector('.pcur');
+  const cur = sel?.value && sel.value !== 'EUR' ? sel.value : null;
+  return { v, cur: v == null ? null : cur };
+}
+const fxSync = () => LS.get('fx')?.rates || null;
+function toEurSync(v, cur, rates = fxSync()){
+  if(v == null || v === '') return null; v = +v;
+  if(!cur || cur === 'EUR') return v;
+  const r = rates?.[cur]; return r ? Math.round(v / r * 100) / 100 : null;
+}
+function priceText(v, cur){
+  if(v == null || v === '') return '';
+  if(!cur || cur === 'EUR') return money(+v);
+  const e = toEurSync(v, cur);
+  return money(+v, cur) + (e != null ? ` · ≈ ${money(e)}` : '');
+}
+function wirePrices(root){
+  fxRates().then(() => root.querySelectorAll('.pricein').forEach(w => {
+    const inp = w.querySelector('input'), sel = w.querySelector('.pcur'), out = w.nextElementSibling;
+    const upd = () => { const { v, cur } = readPrice(inp); out.textContent = v != null && cur ? `≈ ${money(toEurSync(v, cur))}` : ''; };
+    inp.addEventListener('input', upd); sel && sel.addEventListener('change', upd); upd();
+  }));
 }
 
 /* ---------- 🚶 aviso de "sal ya" ---------- */
@@ -3457,12 +3483,13 @@ function importSheet(opts = {}){
     const rates = await fxRates();
     const toEur = (v, cur) => v == null ? null : (!cur || cur.toUpperCase()==='EUR') ? v : rates[cur.toUpperCase()] ? Math.round(v / rates[cur.toUpperCase()] * 100) / 100 : null;
     const dayOf = date => state.days.find(d => d.day_date === date);
+    const keepCur = (v, c) => { c = (c||'EUR').toUpperCase(); if(v == null) return { price: null, cur: null }; return (c === 'EUR' || c === state.trip.currency) ? { price: v, cur: c === 'EUR' ? null : c } : { price: toEur(v, c), cur: null }; };
     rows = items.map((it, i) => {
       if(it.type === 'hotel'){
         let ci = it.checkin, co = it.checkout;
         if(!ci && day) ci = day.day_date;
         if(ci && !co) co = addDays(ci, 1);
-        return { i, type:'hotel', on:true, name: it.name||'', platform: it.platform||'', ci, co, addr: it.address_local || it.address || '', phone: it.phone||'', ref: it.ref||'', priceEur: toEur(it.price, it.currency), price: it.price, cur: it.currency, notes: it.notes||'', pay_by: it.paid ? null : it.pay_by };
+        return { i, type:'hotel', on:true, name: it.name||'', platform: it.platform||'', ci, co, addr: it.address_local || it.address || '', phone: it.phone||'', ref: it.ref||'', ...keepCur(it.price, it.currency), notes: it.notes||'', pay_by: it.paid ? null : it.pay_by };
       }
       const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from||it.to||'')].filter(Boolean).join(' ') + (it.notes ? ` · ${it.notes}` : '');
       let seats = (it.seat_list||[]).map(x => ({ car: String(x.car??'').trim(), seat: String(x.seat??'').trim(), who: matchMember(x.passenger) })).filter(x => x.seat || x.car);
@@ -3470,7 +3497,7 @@ function importSheet(opts = {}){
       const date = it.date || day?.day_date || null;
       const d = date && dayOf(date);
       const match = d && state.transports.find(t => t.day_id === d.id && ((it.number && (t.description||'').replace(/\s/g,'').toLowerCase().includes(String(it.number).replace(/\s/g,'').toLowerCase())) || (it.dep_time && t.dep_time === it.dep_time && t.kind === (it.kind||t.kind))));
-      return { i, type:'transport', on:true, kind: it.kind || 'otro', desc: desc.trim(), date, dep: it.dep_time||'', arr: it.arr_time||'', ref: it.ref||'', priceEur: toEur(it.price, it.currency), price: it.price, cur: it.currency, match, pay_by: it.paid ? null : it.pay_by, platform: it.platform||'', seats };
+      return { i, type:'transport', on:true, kind: it.kind || 'otro', desc: desc.trim(), date, dep: it.dep_time||'', arr: it.arr_time||'', ref: it.ref||'', ...keepCur(it.price, it.currency), match, pay_by: it.paid ? null : it.pay_by, platform: it.platform||'', seats };
     });
     const html = rows.map(r => r.type === 'hotel' ? `
       <div class="box imitem" data-i="${r.i}">
@@ -3481,8 +3508,7 @@ function importSheet(opts = {}){
         <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea data-k="addr" style="min-height:52px">${esc(r.addr)}</textarea></label>
         ${!r.addr && LOCAL_LANG(state.trip.destination) ? '<button class="link" type="button" data-findaddr>🔍 Buscar la dirección en el idioma local</button>' : ''}
         <div class="grid2"><label class="field"><span>Nº de reserva</span><input data-k="ref" value="${esc(r.ref)}"></label><label class="field"><span>Plataforma</span><input data-k="platform" value="${esc(r.platform)}"></label></div>
-        <div class="grid2"><label class="field"><span>Precio total (€)</span><input data-k="priceEur" inputmode="decimal" value="${r.priceEur ?? ''}"></label><label class="field"><span>Teléfono</span><input data-k="phone" value="${esc(r.phone)}"></label></div>
-        ${r.price != null && r.cur && r.cur.toUpperCase()!=='EUR' ? `<div class="muted small" style="margin:-6px 0 8px">${esc(money(r.price, r.cur.toUpperCase()))}</div>` : ''}
+        <div class="grid2"><label class="field"><span>Precio total</span>${priceHTML('data-k="price"', r.price, r.cur)}</label><label class="field"><span>Teléfono</span><input data-k="phone" value="${esc(r.phone)}"></label></div>
         <label class="field"><span>Reservado por</span><input data-k="by" list="peopleList" value="${esc(state.myName||'')}"></label>
       </div>` : `
       <div class="box imitem" data-i="${r.i}">
@@ -3494,8 +3520,7 @@ function importSheet(opts = {}){
           <label class="field"><span>Llegada</span><input data-k="arr" value="${esc(r.arr)}" placeholder="09:18" inputmode="numeric"></label></div>
         <label class="field"><span>Localizador / ref.</span><input data-k="ref" value="${esc(r.ref)}"></label>
         ${seatsBoxHTML(r.seats)}
-        <div class="grid2"><label class="field"><span>Precio (€)</span><input data-k="priceEur" inputmode="decimal" value="${r.priceEur ?? ''}"></label><label class="field"><span>Reservado por</span><input data-k="by" list="peopleList" value="${esc(state.myName||'')}"></label></div>
-        ${r.price != null && r.cur && r.cur.toUpperCase()!=='EUR' ? `<div class="muted small" style="margin:-6px 0 8px">${esc(money(r.price, r.cur.toUpperCase()))}</div>` : ''}
+        <div class="grid2"><label class="field"><span>Precio</span>${priceHTML('data-k="price"', r.price, r.cur)}</label><label class="field"><span>Reservado por</span><input data-k="by" list="peopleList" value="${esc(state.myName||'')}"></label></div>
         <div class="imdays small"></div>
       </div>`).join('');
     const st2 = sh.querySelector('#im_step2');
@@ -3518,7 +3543,7 @@ function importSheet(opts = {}){
         }
       });
     };
-    wireSeats(st2);
+    wireSeats(st2); wirePrices(st2);
     st2.querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', refresh));
     st2.querySelectorAll('[data-findaddr]').forEach(b => b.onclick = async () => {
       const box = b.closest('.imitem'); const name = box.querySelector('[data-k="name"]').value.trim(); const ci = box.querySelector('[data-k="ci"]').value;
@@ -3543,12 +3568,13 @@ function importSheet(opts = {}){
           const ds = daysInStay(g('ci'), g('co')); if(!ds.length) continue;
           const upd = { hotel_name: g('name') || null, hotel_platform: g('platform') || null, hotel_ref: g('ref') || null, hotel_address: g('addr') || null, hotel_phone: g('phone') || null, hotel_status: 'reservado', hotel_booked_by: g('by') || state.myName };
           const ids = ds.map(d=>d.id);
-          let x = ids.length > 1 ? await sb.from('trip_days').update({ ...upd, hotel_price: null }).in('id', ids.slice(1)) : { error: null }; if(x.error) throw x.error;
-          x = await sb.from('trip_days').update({ ...upd, hotel_price: numOrNull(g('priceEur')), hotel_pay_by: r.pay_by || null }).eq('id', ids[0]); if(x.error) throw x.error;
+          let x = ids.length > 1 ? await sb.from('trip_days').update({ ...upd, hotel_price: null, hotel_price_cur: null }).in('id', ids.slice(1)) : { error: null }; if(x.error) throw x.error;
+          const hp = readPrice(box.querySelector('[data-k="price"]'));
+          x = await sb.from('trip_days').update({ ...upd, hotel_price: hp.v, hotel_price_cur: hp.cur, hotel_pay_by: r.pay_by || null }).eq('id', ids[0]); if(x.error) throw x.error;
           targets.push({ day_id: ids[0], kind: 'hotel' }); saved++;
         } else {
           const d = state.days.find(x=>x.day_date===g('date')); if(!d) continue;
-          const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: numOrNull(g('priceEur')), status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null };
+          const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: readPrice(box.querySelector('[data-k="price"]')).v, price_cur: readPrice(box.querySelector('[data-k="price"]')).cur, status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null };
           const seats = readSeats(box); if(seats.length || !r.match) row.seats = seats;
           if(r.match){
             const { error } = await sb.from('trip_transports').update(row).eq('id', r.match.id); if(error) throw error;
