@@ -760,9 +760,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.3.1';
+const APP_VERSION = '5.4.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '☰ Menú más sencillo: todos los ajustes directamente en «Más», con acceso directo a los invitados del viaje',
   '🗺️ Ruta completa en el mapa del seguimiento para invitados',
   '📡 Seguimiento en vivo para invitados: enlace sin cuenta con vuelos, ruta y ubicación; el administrador elige qué ven',
   '🎉 Colores vivos también en modo oscuro',
@@ -1256,6 +1257,11 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Invitados y accesos','Convidats i accessos','Guests and access'],
+['Este viaje','Aquest viatge','This trip'],
+['seguimiento en vivo, quién lo ve y gastos','seguiment en directe, qui el veu i despeses','live tracking, who sees it and expenses'],
+['Invitaciones, contraseñas y Gmail','Invitacions, contrasenyes i Gmail','Invites, passwords and Gmail'],
+['Instalar en el móvil','Instal·la al mòbil','Install on your phone'],
 ['Qué ven','Què veuen','What they see'],
 ['Vuelos en vivo','Vols en directe','Live flights'],
 ['Ruta en el mapa','Ruta al mapa','Route on the map'],
@@ -5422,6 +5428,9 @@ function moreSheet(){
   if(loaded){ try{ r = reviewBadge(); nt = (state.tasks || []).filter(t => !t.done).length; nc = cancelBadge(); pk = packLeft(); dI = docIssues(state.docs || []).filter(x => x.lvl !== 'info').length; off = !!LS.get('offline:' + id); }catch(_){} }
   const exp = loaded ? state.trip.expenses_enabled : (LS.get('cache:trips')?.trips || []).find(t => t.id === id)?.expenses_enabled;
   const T = (k, icon, label, cls, badge = '') => `<button type="button" class="${cls}" data-act="${k}">${ico(icon)}<span>${esc(tr(label))}</span>${badge}</button>`;
+  const M = (mid, icon, cls, label, sub) => `<button type="button" class="lrow" id="${mid}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(tr(sub))}</span></span><span class="chev">${ico('chev')}</span></button>`;
+  const tobj = loaded ? state.trip : (LS.get('cache:trips')?.trips || []).find(t => t.id === id);
+  const tname = tobj?.name;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     ${id ? `<div class="moregrid" data-notr>
       ${T('import', 'download', 'Leer reserva', 'c-teal')}
@@ -5440,9 +5449,22 @@ function moreSheet(){
       ${T('offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '')}
       ${T('settings', 'sliders', 'Ajustes del viaje', 'c-gray')}
     </div>` : ''}
-    <div class="card" style="margin-top:14px"><button type="button" class="lrow" id="mo_menu"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t">${esc(tr('Cuenta, ajustes y ayuda'))}</span><br><span class="s">${esc(session.user.email)}</span></span><span class="chev">${ico('chev')}</span></button></div>`);
+    <div class="card" style="margin-top:14px" data-notr>
+      ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
+      ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
+      ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
+      ${isStandalone() ? '' : M('mo_install', 'download', 'c-gray', IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone', 'Icono en la pantalla de inicio, sin conexión y avisos')}
+      ${M('mo_about', 'review', 'c-gray', 'Acerca de', tr('Versión') + ' ' + APP_VERSION)}
+      <button type="button" class="lrow" id="mo_out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session.user.email)}</span></span></button>
+    </div>`);
   sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { closeSheet(); runOnTrip(b.dataset.act); });
-  sh.querySelector('#mo_menu').onclick = () => { closeSheet(); menuSheet(!!state.admin); };
+  const go = (sel, fn) => { const b = sh.querySelector(sel); if(b) b.onclick = () => { closeSheet(); fn(); }; };
+  go('#mo_settings', () => settingsSheet());
+  go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
+  go('#mo_admin', () => adminSheet());
+  go('#mo_install', () => installSheet());
+  go('#mo_about', () => aboutSheet());
+  go('#mo_out', () => logout());
 }
 
 /* ---------------- Inicio ---------------- */
@@ -5536,7 +5558,7 @@ async function showTrips(){
     ${past.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Viajes pasados'))}</h2></div><div class="card">${past.map(mini).join('')}</div></section>` : ''}
     <button class="btn ghost block" id="newTrip">${ico('plus')} ${esc(tr('Nuevo viaje'))}</button>`;
   $('#newTrip').onclick = () => tripSheet(null);
-  $('#menu').onclick = () => menuSheet(!!admin);
+  $('#menu').onclick = () => moreSheet();
   $('#heroTrip') && ($('#heroTrip').onclick = () => location.hash = '#/viaje/' + ft.id);
   $('#goHoy') && ($('#goHoy').onclick = () => location.hash = '#/viaje/' + ft.id + '/hoy');
   $('#seePend') && ($('#seePend').onclick = () => { state.filter = 'pendiente'; location.hash = '#/viaje/' + ft.id; });

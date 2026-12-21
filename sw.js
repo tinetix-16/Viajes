@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-5.3.1';
+const V = 'viajes-app-5.4.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
