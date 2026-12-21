@@ -781,6 +781,12 @@
   .gpin{width:100%;height:100%;border-radius:50%;background:#94A3B8;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .gpin.done{background:#0D9488}.gpin.now{background:#F25C3B;font-size:14px;box-shadow:0 0 0 6px rgba(242,92,59,.25)}
   .gpush{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px}
+  .gfollow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;height:46px;border:none;border-radius:14px;background:#fff;color:#4F46E5;font-weight:800;font-size:16px}
+  .gfollow svg{width:20px;height:20px}
+  .gmap.gfull{position:fixed;inset:0;z-index:9000;border-radius:0;margin:0}
+  .gmap.gfull #g_mapbox{height:100%}
+  .gmap .gfx{position:absolute;z-index:9001;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:44px;height:44px;border-radius:22px;border:none;background:rgba(17,24,39,.75);color:#fff;font-size:20px}
+  .gmap #g_fbar{position:absolute;z-index:9001;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -810,9 +816,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.5.0';
+const APP_VERSION = '5.5.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.5.1', date: '2026-12-21', items: [ '✈️ La familia sigue el avión en un mapa a pantalla completa dentro de la app, sin abrir otras páginas' ] },
   { v: '5.5.0', date: '2026-12-21', items: [
   '👨‍👩‍👧 Nueva página de seguimiento para la familia: mapa en directo con la ruta, el avión moviéndose y diario con fotos',
   '🌍 Cada enlace de familia en castellano, català o English, con los textos traducidos solos',
@@ -1319,6 +1326,8 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Seguir el avión en el mapa','Segueix l\'avió al mapa','Follow the plane on the map'],
+['Ahora no hay ningún vuelo en el aire','Ara no hi ha cap vol a l\'aire','No flight in the air right now'],
 ['Para navegar sin datos','Per navegar sense dades','To navigate without data'],
 ['Los mapas que abres en la app se quedan guardados. Para ir andando o en coche sin cobertura, descarga también en Google Maps las zonas del viaje: tu foto de perfil → Mapas sin conexión → Selecciona tu propio mapa.','Els mapes que obres a l\'app es queden desats. Per anar caminant o en cotxe sense cobertura, descarrega també a Google Maps les zones del viatge: la teva foto de perfil → Mapes sense connexió → Selecciona el teu mapa.','Maps you open in the app are kept. To walk or drive without coverage, also download the trip areas in Google Maps: your profile picture → Offline maps → Select your own map.'],
 ['Diario del viaje','Diari del viatge','Trip journal'],
@@ -6085,7 +6094,7 @@ async function gDrawMap(){
   let L; try{ L = await loadLeaflet(); }catch(_){ el.innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`; return; }
   G.L = L;
   if(!G.map || !document.body.contains(G.map.getContainer())){
-    G.map = L.map(el, { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
+    G.map = L.map(el, { zoomControl: false, attributionControl: true, scrollWheelZoom: false }); G.map.attributionControl.setPrefix(false);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(G.map);
     G.layers = L.layerGroup().addTo(G.map); G.fitted = false;
   }
@@ -6107,7 +6116,7 @@ async function gDrawMap(){
     if(a && b){ L.polyline([[a[0], a[1]], [b[0], b[1]]], { color: '#4F46E5', weight: 2, dashArray: '4 8', opacity: .8 }).addTo(G.layers); }
     const pp = gPlanePos(F.air);
     if(pp){ L.marker([pp.lat, pp.lng], { icon: L.divIcon({ className: '', html: GPLANE(pp.heading), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 5000 }).addTo(G.layers);
-      if(!G.fitted){ G.map.setView([pp.lat, pp.lng], 5); G.fitted = true; } }
+      if(!G.fitted || G.follow){ G.map.setView([pp.lat, pp.lng], G.follow ? Math.max(G.map.getZoom() || 6, 6) : 5, { animate: !!G.fitted }); G.fitted = true; } }
   }
   if(!G.fitted){
     const P2 = tripPhase(); const cur = P2.phase === 'during' ? seq.find(s => s.days.includes(P2.idx)) : null;
@@ -6128,6 +6137,27 @@ async function gFetch(tok){
   const j = await r.json().catch(() => null);
   if(!r.ok || !j || j.error) throw Object.assign(new Error(j?.error || 'error'), { gone: r.status === 404 });
   return j;
+}
+function gFollowBar(){
+  const bar = document.getElementById('g_fbar'); if(!bar) return;
+  const F = gFlightNow(), f = F.air;
+  if(!f){ bar.innerHTML = `<b>${F.landed ? '🛬 ' + esc(tr('Han aterrizado')) : esc(tr('Ahora no hay ningún vuelo en el aire'))}</b>`; return; }
+  const left = f.arrT - nowDate().getTime(), real = f.seen_at && nowDate().getTime() - new Date(f.seen_at) < 20 * 60e3;
+  bar.innerHTML = `<div class="ey"><span class="gdot"></span>${esc(f.no || '')} · ${esc(f.from)} → ${esc(f.to)}</div>
+    <div class="gstats" style="grid-template-columns:repeat(3,1fr)"><div><span>${esc(tr('Aterrizan en'))}</span><b>${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div>
+    <div><span>${esc(tr('Altitud'))}</span><b>${f.alt ? Math.round(f.alt).toLocaleString(LOCALE) + ' m' : '—'}</b></div><div><span>${esc(tr('Velocidad'))}</span><b>${f.speed ? f.speed + ' km/h' : '—'}</b></div></div>
+    <div class="small" style="opacity:.85;margin-top:6px">${real ? '📡 ' + esc(tr('Posición real del avión')) : '🕒 ' + esc(tr('Posición estimada según el horario (sobre el mar no siempre hay señal)'))}</div>`;
+}
+function gFollow(on){
+  const box = document.querySelector('.gmap'); if(!box) return;
+  G.follow = on; box.classList.toggle('gfull', on); document.body.style.overflow = on ? 'hidden' : '';
+  box.querySelector('.gfx')?.remove(); document.getElementById('g_fbar')?.remove();
+  if(on){
+    box.insertAdjacentHTML('beforeend', `<button class="gfx" type="button" aria-label="${esc(tr('Cerrar'))}">✕</button><div id="g_fbar" class="gflight"></div>`);
+    box.querySelector('.gfx').onclick = () => gFollow(false);
+    gFollowBar();
+  }
+  G.fitted = false; setTimeout(() => { G.map?.invalidateSize(); gDrawMap(); }, 60);
 }
 async function showLiveGuest(tok, quiet){
   G = G || {};
@@ -6163,7 +6193,7 @@ async function showLiveGuest(tok, quiet){
       <div class="gstats"><div><span>${esc(tr('Aterrizan en'))}</span><b>${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div><div><span>${esc(tr('Hora de llegada'))}</span><b>${hm(f.arr, tzOf(f.to))}</b><small>${esc(tr('hora local'))}</small></div>
         ${f.alt ? `<div><span>${esc(tr('Altitud'))}</span><b>${Math.round(f.alt).toLocaleString(LOCALE)} m</b></div>` : ''}${f.speed ? `<div><span>${esc(tr('Velocidad'))}</span><b>${f.speed} km/h</b></div>` : ''}</div>
       <div class="small" style="opacity:.85;margin-top:8px">${f.seen_at && now - new Date(f.seen_at) < 20 * 60e3 ? '📡 ' + esc(tr('Posición real del avión')) : '🕒 ' + esc(tr('Posición estimada según el horario (sobre el mar no siempre hay señal)'))}</div>
-      ${f.no ? `<a class="glink" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${encodeURIComponent(f.no.toLowerCase())}">Flightradar24 ↗</a>` : ''}</div>`;
+      ${SH.map ? `<button class="gfollow" id="g_follow" type="button">${ico('map')} ${esc(tr('Seguir el avión en el mapa'))}</button>` : ''}</div>`;
   } else if(SH.flights && F.landed){
     const f = F.landed;
     flight = `<div class="gflight landed"><div class="ey">🛬 ${esc(tr('Han aterrizado'))}</div><div style="font-family:var(--hfont);font-size:26px;font-weight:800;margin-top:6px">${esc(f.toName)}</div><div class="small" style="opacity:.9">${esc(f.no || '')} · ${hm(f.landed_at || f.arr, tzOf(f.to))} ${esc(tr('hora local'))}</div></div>`;
@@ -6221,8 +6251,13 @@ async function showLiveGuest(tok, quiet){
     localStorage.removeItem('guestPush:' + tok); showLiveGuest(tok, true);
   });
   if(SH.map) gDrawMap();
+  $('#g_follow') && ($('#g_follow').onclick = () => gFollow(true));
   clearInterval(liveGuestTimer);
-  liveGuestTimer = setInterval(() => { if(location.hash.includes(tok) && !document.querySelector('.backdrop, .lbox') && document.visibilityState === 'visible'){ const y = window.scrollY; showLiveGuest(tok, true).then(() => window.scrollTo(0, y)); } }, 60000);
+  liveGuestTimer = setInterval(async () => {
+    if(!location.hash.includes(tok) || document.visibilityState !== 'visible') return;
+    if(G.follow){ try{ G.data = await gFetch(tok); }catch(_){ return; } gDrawMap(); gFollowBar(); return; }
+    if(!document.querySelector('.backdrop, .lbox')){ const y = window.scrollY; showLiveGuest(tok, true).then(() => window.scrollTo(0, y)); }
+  }, 60000);
 }
 async function guestLinksBox(box, t){
   const LANGN = { es: 'Castellano', ca: 'Català', en: 'English' };
