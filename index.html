@@ -760,9 +760,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.4.2';
+const APP_VERSION = '5.4.3';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '🔔 Arreglo de avisos: el móvil se vuelve a registrar solo y el aviso de prueba se reintenta',
   '☀️ «Resumen del día» más visible en Ajustes: cada uno lo activa y elige su hora',
   '☰ En el Inicio, «Más» solo muestra lo general; las herramientas de cada viaje aparecen al entrar en él',
   '☰ Menú más sencillo: todos los ajustes directamente en «Más», con acceso directo a los invitados del viaje',
@@ -1259,6 +1260,8 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Enviando…','Enviant…','Sending…'],
+['No se ha podido enviar el aviso a este móvil. Pulsa «Desactivar», vuelve a activarlos y prueba otra vez. Si sigue sin llegar, revisa en Ajustes del iPhone → Notificaciones → Viajes que estén permitidas.','No s\'ha pogut enviar l\'avís a aquest mòbil. Prem «Desactiva», torna\'ls a activar i prova-ho de nou. Si continua sense arribar, revisa a Configuració de l\'iPhone → Notificacions → Viatges que estiguin permeses.','The notification couldn\'t be sent to this phone. Tap “Turn off”, turn them on again and retry. If it still doesn\'t arrive, check iPhone Settings → Notifications → Viajes.'],
 ['☀️ Resumen del día','☀️ Resum del dia','☀️ Daily summary'],
 ['Un aviso cada día del viaje con el tiempo, los trayectos con la hora de salir y el hotel de esa noche. Cada uno elige su hora.','Un avís cada dia del viatge amb el temps, els trajectes amb l\'hora de sortida i l\'hotel d\'aquella nit. Cadascú tria la seva hora.','A notification every day of the trip with the weather, journeys with leave times and that night\'s hotel. Everyone picks their own time.'],
 ['Hora del lugar donde estés','Hora del lloc on siguis','Local time where you are'],
@@ -4880,13 +4883,31 @@ async function pushState(){
   const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
   return sub ? 'on' : 'off';
 }
+async function savePushSub(sub){
+  const j = sub.toJSON();
+  const { error } = await sb.from('push_subscriptions').upsert({ user_id: session.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: LANG }, { onConflict: 'endpoint' });
+  if(error) throw error;
+}
 async function enablePush(){
   const perm = await Notification.requestPermission(); if(perm !== 'granted') throw new Error('No has dado permiso para los avisos');
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
-  const j = sub.toJSON();
-  const { error } = await sb.from('push_subscriptions').upsert({ user_id: session.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: LANG }, { onConflict: 'endpoint' });
-  if(error) throw error;
+  await savePushSub(sub);
+}
+// Si el móvil tiene los avisos activados pero el servidor no lo sabe, lo vuelve a registrar
+async function syncPush(){
+  try{
+    if(!session || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return null;
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    if(sub) await savePushSub(sub);
+    return sub;
+  }catch(e){ console.warn('syncPush', e); return null; }
+}
+async function resubscribePush(){
+  const reg = await navigator.serviceWorker.ready; const old = await reg.pushManager.getSubscription();
+  if(old){ await sb.from('push_subscriptions').delete().eq('endpoint', old.endpoint); await old.unsubscribe().catch(() => {}); }
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+  await savePushSub(sub);
 }
 async function disablePush(){
   const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
@@ -4934,9 +4955,17 @@ async function pushBoxHTML(box){
   }
   box.querySelector('#pu_on') && (box.querySelector('#pu_on').onclick = async () => { try{ await enablePush(); toast('Avisos activados'); pushBoxHTML(box); }catch(e){ err(e); } });
   box.querySelector('#pu_off') && (box.querySelector('#pu_off').onclick = async () => { await disablePush(); toast('Avisos desactivados'); pushBoxHTML(box); });
-  box.querySelector('#pu_test') && (box.querySelector('#pu_test').onclick = async () => {
-    const { data, error } = await sb.functions.invoke('send-reminders', { body: { test: true } });
-    if(error) return err(error); toast(data?.sent ? 'Aviso enviado: te llegará en unos segundos' : 'No se ha podido enviar');
+  box.querySelector('#pu_test') && (box.querySelector('#pu_test').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; const txt = b.textContent; b.textContent = tr('Enviando…');
+    try{
+      await syncPush();
+      let { data, error } = await sb.functions.invoke('send-reminders', { body: { test: true } });
+      if(error) throw error;
+      if(!data?.sent){ await resubscribePush(); ({ data, error } = await sb.functions.invoke('send-reminders', { body: { test: true } })); if(error) throw error; }
+      if(data?.sent) toast(tr('Aviso enviado: te llegará en unos segundos'));
+      else alert(tr('No se ha podido enviar el aviso a este móvil. Pulsa «Desactivar», vuelve a activarlos y prueba otra vez. Si sigue sin llegar, revisa en Ajustes del iPhone → Notificaciones → Viajes que estén permitidas.'));
+    }catch(x){ err(x); }
+    finally{ b.disabled = false; b.textContent = txt; }
   });
 }
 
@@ -5577,6 +5606,7 @@ async function showTrips(){
   app.querySelectorAll('[data-run]').forEach(b => b.onclick = () => { sessionStorage.setItem('openAfter', b.dataset.run === 'checkin' ? 'review' : b.dataset.run); location.hash = '#/viaje/' + ft.id; });
   drawTabbar();
   flushOutbox();
+  if(!syncPush.done){ syncPush.done = true; syncPush(); }
   checkUpdate().then(v => { if(v && $('#updBanner')) $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">${ico('download')} ${esc(tr('Hay una versión nueva'))} (${esc(v)}) · ${esc(tr('Actualizar'))}</button>`, $('#doUpd') && ($('#doUpd').onclick = () => doUpdate(v)); });
 }
 
