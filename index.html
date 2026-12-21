@@ -704,9 +704,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.2.0';
+const APP_VERSION = '5.2.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '🔄 La app se actualiza sola al abrirla cuando hay una versión nueva',
   '🎉 Colores vivos: portada morada, botones en coral, iconos y accesos en colores intensos',
   '🌈 Colores más alegres: portada del viaje en melocotón, tarjeta «Lo próximo» en tonos claros según el transporte',
   '🎨 Diseño nuevo: barra de navegación abajo (Inicio, Itinerario, Hoy, Mapa, Más), colores por tipo de trayecto, días como línea de tiempo y pantalla Hoy',
@@ -1196,6 +1197,7 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Actualizando a la versión','Actualitzant a la versió','Updating to version'],
 ['A mano','A mà','Handy'],
 ['Actualizar','Actualitza','Update'],
 ['Antes de salir','Abans de sortir','Before you go'],
@@ -2516,6 +2518,24 @@ async function checkUpdate(force=false){
     return updCache.newer;
   }catch(_){ return null; }
 }
+// Al volver a la app (o cada 5 min con ella abierta) mira si hay versión nueva y se actualiza sola
+let updBusy = false;
+async function autoUpdateCheck(){
+  if(updBusy || document.visibilityState !== 'visible' || !navigator.onLine) return;
+  updBusy = true;
+  try{
+    const v = await checkUpdate(true);
+    if(!v) return;
+    const busy = document.querySelector('.backdrop, .vdlg, .taxi') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+    const tried = new URLSearchParams(location.search).get('v') === v;
+    if(!busy && !tried){ toast(tr('Actualizando a la versión') + ' ' + v + '…', 1500); setTimeout(() => doUpdate(v), 600); }
+    else if($('#updBanner') && !$('#doUpd')){ $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">${esc(tr('Hay una versión nueva'))} (${esc(v)}) · ${esc(tr('Actualizar'))}</button>`; $('#doUpd').onclick = () => doUpdate(v); }
+  } finally { updBusy = false; }
+}
+document.addEventListener('visibilitychange', autoUpdateCheck);
+window.addEventListener('pageshow', e => { if(e.persisted) autoUpdateCheck(); });
+setInterval(autoUpdateCheck, 5 * 60e3);
+setTimeout(autoUpdateCheck, 4000);
 async function doUpdate(v){
   try{
     if('caches' in window){ for(const k of await caches.keys()) await caches.delete(k); }
