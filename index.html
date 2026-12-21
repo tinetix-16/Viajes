@@ -760,9 +760,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.4.0';
+const APP_VERSION = '5.4.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '☰ En el Inicio, «Más» solo muestra lo general; las herramientas de cada viaje aparecen al entrar en él',
   '☰ Menú más sencillo: todos los ajustes directamente en «Más», con acceso directo a los invitados del viaje',
   '🗺️ Ruta completa en el mapa del seguimiento para invitados',
   '📡 Seguimiento en vivo para invitados: enlace sin cuenta con vuelos, ruta y ubicación; el administrador elige qué ven',
@@ -1257,6 +1258,8 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Herramientas del viaje','Eines del viatge','Trip tools'],
+['General','General','General'],
 ['Invitados y accesos','Convidats i accessos','Guests and access'],
 ['Este viaje','Aquest viatge','This trip'],
 ['seguimiento en vivo, quién lo ve y gastos','seguiment en directe, qui el veu i despeses','live tracking, who sees it and expenses'],
@@ -5422,7 +5425,8 @@ function runOnTrip(key){
   if(location.hash.startsWith('#/viaje/' + id)) render(); else location.hash = '#/viaje/' + id;
 }
 function moreSheet(){
-  const id = ctxTripId(); const loaded = state.trip?.id === id;
+  const inTrip = /^#\/viaje\//.test(location.hash) && !state.readOnly;
+  const id = inTrip ? ctxTripId() : null; const loaded = !!id && state.trip?.id === id;
   const B = n => n ? `<span class="n">${n}</span>` : '';
   let r = { n: 0 }, nt = 0, nc = 0, pk = 0, dI = 0, off = false;
   if(loaded){ try{ r = reviewBadge(); nt = (state.tasks || []).filter(t => !t.done).length; nc = cancelBadge(); pk = packLeft(); dI = docIssues(state.docs || []).filter(x => x.lvl !== 'info').length; off = !!LS.get('offline:' + id); }catch(_){} }
@@ -5431,8 +5435,8 @@ function moreSheet(){
   const M = (mid, icon, cls, label, sub) => `<button type="button" class="lrow" id="${mid}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(tr(sub))}</span></span><span class="chev">${ico('chev')}</span></button>`;
   const tobj = loaded ? state.trip : (LS.get('cache:trips')?.trips || []).find(t => t.id === id);
   const tname = tobj?.name;
-  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    ${id ? `<div class="moregrid" data-notr>
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${id && tname ? esc(tname) : esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    ${id ? `<div class="hdate" style="margin:0 2px 8px">${esc(tr('Herramientas del viaje'))}</div><div class="moregrid" data-notr>
       ${T('import', 'download', 'Leer reserva', 'c-teal')}
       ${T('phrases', 'translate', 'Traducir', 'c-violet')}
       ${T('live', 'live', 'En vivo', 'c-indigo')}
@@ -5449,7 +5453,7 @@ function moreSheet(){
       ${T('offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '')}
       ${T('settings', 'sliders', 'Ajustes del viaje', 'c-gray')}
     </div>` : ''}
-    <div class="card" style="margin-top:14px" data-notr>
+    ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
       ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
       ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
