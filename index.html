@@ -841,6 +841,8 @@
   .dpcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
   .dpcats button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
   .dpcats button.on{background:#7C3AED;border-color:#7C3AED;color:#fff}
+  .dpcats button:first-child:not(.on){border-color:#F59E0B;background:#FEF3C7;color:#92400E}
+  html[data-theme=dark] .dpcats button:first-child:not(.on){background:#3A2A08;color:#FCD34D}
   .dpsug{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
   .dpsug .btn{flex:none}
   .dporder{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
@@ -905,9 +907,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.7.2';
+const APP_VERSION = '5.7.3';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.7.3', date: '2026-12-21', items: [ '⭐ Búsqueda de imprescindibles: los sitios que no os podéis perder cada día' ] },
   { v: '5.7.2', date: '2026-12-21', items: [ '↕️ Ordena los sitios arrastrándolos con el dedo: mantén pulsado y mueve (también en Editar día)' ] },
   { v: '5.7.1', date: '2026-12-21', items: [ '📂 Editar día con cajas plegables: el día, sitios, hotel y transportes' ] },
   { v: '5.7.0', date: '2026-12-21', items: [
@@ -1432,6 +1435,7 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Imprescindibles','Imprescindibles','Must-sees'],
 ['Mantén pulsado un sitio y arrástralo con el dedo (o usa las flechas). El mapa y Google Maps siguen este orden.','Mantén premut un lloc i arrossega\'l amb el dit (o fes servir les fletxes). El mapa i Google Maps segueixen aquest ordre.','Press and hold a place and drag it with your finger (or use the arrows). The map and Google Maps follow this order.'],
 ['El día','El dia','The day'],
 ['Fecha, destino, actividades y notas','Data, destinació, activitats i notes','Date, destination, activities and notes'],
@@ -6521,7 +6525,7 @@ async function dayPlanSheet(d){
       r.querySelector('[data-del]').onclick = async () => { state.places = state.places.filter(x => x.id !== p.id); drawList(); drawMap(); drawAI(); await saveOrQueue('trip_places', 'delete', null, p.id); };
     });
   };
-  const CATS = [['', '✨ ' + tr('De todo')], ['restaurantes y comida local típica (di el plato a pedir)', '🍜 ' + tr('Restaurantes')], ['sitios de interés: templos, museos, miradores y barrios con encanto', '⛩️ ' + tr('Sitios de interés')],
+  const CATS = [['los IMPRESCINDIBLES: los sitios que no se pueden perder sí o sí en esa zona, los más emblemáticos y famosos aunque sean turísticos, ordenados de más a menos imprescindible; en why di por qué es imprescindible', '⭐ ' + tr('Imprescindibles')], ['', '✨ ' + tr('De todo')], ['restaurantes y comida local típica (di el plato a pedir)', '🍜 ' + tr('Restaurantes')], ['sitios de interés: templos, museos, miradores y barrios con encanto', '⛩️ ' + tr('Sitios de interés')],
     ['mercados, mercados nocturnos y compras', '🏮 ' + tr('Mercados y compras')], ['naturaleza, parques, paseos y rutas a pie', '🌿 ' + tr('Naturaleza')], ['cafés, teterías y postres', '🍵 ' + tr('Cafés y té')]];
   let busyFocus = null;
   const drawAI = () => {
