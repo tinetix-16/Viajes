@@ -760,9 +760,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.3.0';
+const APP_VERSION = '5.3.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '🗺️ Ruta completa en el mapa del seguimiento para invitados',
   '📡 Seguimiento en vivo para invitados: enlace sin cuenta con vuelos, ruta y ubicación; el administrador elige qué ven',
   '🎉 Colores vivos también en modo oscuro',
   '🔄 La app se actualiza sola al abrirla cuando hay una versión nueva',
@@ -2540,7 +2541,7 @@ async function mapSheet(){
       map.fitBounds(L.latLngBounds(near).pad(0.6), { maxZoom: 10, animate: !!simDay });
     } else map.fitBounds(L.latLngBounds(pts).pad(0.15));
     // leyenda y estado
-    sh.querySelector('#m_legend').innerHTML = phase==='during'
+    sh.querySelector('#m_legend').innerHTML = state.guest && phase!=='during' ? '' : phase==='during'
       ? `<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span style="display:inline-flex;align-items:center;gap:4px">${duoBadge(18)} Dónde estáis</span>`
       : '<span><span class="mk" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel reservado</span><span><span class="mk pend" style="display:inline-block;width:14px;height:14px;vertical-align:middle;border-width:1px"></span> Hotel pendiente</span>';
     const left = first ? daysBetween(today, first) : 0;
