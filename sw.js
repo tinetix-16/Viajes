@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-3.2.1';
+const V = 'viajes-app-3.2.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
 
 async function networkFirst(r) {
   try {
-    const res = await fetch(r);
+    const res = await fetch(r, { cache: 'no-cache' });   // pregunta siempre al servidor si hay versión nueva
     if (res.ok) { const c = await caches.open(V); c.put(r, res.clone()); }
     return res;
   } catch (_) {
