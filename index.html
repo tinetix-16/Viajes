@@ -321,7 +321,7 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.6.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
   'Añadir reservas desde capturas, PDF o email con IA (Gemini)',
@@ -779,6 +779,7 @@ const I18N_ROWS = [
 ['Error','Error','Error'],
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
+['La IA está leyendo la reserva. Puede tardar hasta un minuto…','La IA està llegint la reserva. Pot trigar fins a un minut…','The AI is reading the booking. It can take up to a minute…'],
 ['Sube las capturas o el PDF de la reserva (hotel, vuelo, tren, bus…) o pega el texto del email de confirmación. La IA lo lee y rellena los datos; tú lo revisas antes de guardar.',"Puja les captures o el PDF de la reserva (hotel, vol, tren, bus…) o enganxa el text del correu de confirmació. La IA ho llegeix i omple les dades; tu ho revises abans de desar.",'Upload the booking screenshots or PDF (hotel, flight, train, bus…) or paste the confirmation email text. The AI reads it and fills in the details; you check them before saving.'],
 ['Se puede subir hasta 3 archivos. Quedarán adjuntos a la reserva para enseñarlos en el hotel, el tren o el bus.',"Es poden pujar fins a 3 fitxers. Quedaran adjunts a la reserva per ensenyar-los a l'hotel, al tren o al bus.",'You can upload up to 3 files. They stay attached to the booking to show at the hotel, train or bus.'],['📥 Desde reserva','📥 Des de reserva','📥 From booking'],['📥 Añadir desde reserva','📥 Afegeix des de reserva','📥 Add from booking'],
 ['📥 Leer captura o email de la reserva','📥 Llegeix captura o correu de la reserva','📥 Read booking screenshot or email'],['📥 Mejor: leer captura o email de la reserva','📥 Millor: llegeix captura o correu de la reserva','📥 Better: read booking screenshot or email'],
@@ -2731,7 +2732,7 @@ function importSheet(opts = {}){
     if(!files.length && !text) return toast('Elige una captura o pega el texto');
     if(!navigator.onLine) return toast('Necesitas conexión');
     const btn = sh.querySelector('#im_go'), msg = sh.querySelector('#im_msg');
-    btn.disabled = true; btn.textContent = '✨ Leyendo…'; msg.textContent = '';
+    btn.disabled = true; btn.textContent = '✨ Leyendo…'; msg.innerHTML = '<span class="muted">La IA está leyendo la reserva. Puede tardar hasta un minuto…</span>';
     try{
       const res = await aiExtract(files, text, day);
       const items = (res.items || []).filter(x => x && x.type);
