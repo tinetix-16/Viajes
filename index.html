@@ -231,6 +231,10 @@
   .thumb img{width:100%;height:100%;object-fit:cover}
   .thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0}
   .imitem h4{margin-bottom:8px}
+  .flabel{display:flex!important;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .mic{border:1px solid var(--line);background:var(--card);border-radius:20px;height:30px;min-width:42px;font-size:15px;padding:0 10px}
+  .mic.on{background:#e8611e;border-color:#e8611e;color:#fff;animation:micp 1.2s ease-in-out infinite}
+  @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(232,97,30,.5)}50%{box-shadow:0 0 0 7px rgba(232,97,30,0)}}
   .langs{display:flex;justify-content:center;gap:8px;margin-top:22px}
   .langs button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}
   .langs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -321,9 +325,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.6.1';
+const APP_VERSION = '2.7.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  'Dictado por voz en actividades y notas',
   'Añadir reservas desde capturas, PDF o email con IA (Gemini)',
   'Tiempo de mañana, mediodía y noche en cada día',
   'Tiempo de cada día con detalle por horas',
@@ -779,6 +784,10 @@ const I18N_ROWS = [
 ['Error','Error','Error'],
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
+['Dictar','Dicta','Dictate'],['Habla ahora… toca ⏹ para terminar','Parla ara… toca ⏹ per acabar','Speak now… tap ⏹ to finish'],
+['Usa el micrófono 🎙️ del teclado del iPhone para dictar',"Fes servir el micròfon 🎙️ del teclat de l'iPhone per dictar","Use the iPhone keyboard's 🎙️ microphone to dictate"],
+['Permite el micrófono para dictar, o usa el 🎙️ del teclado','Permet el micròfon per dictar, o fes servir el 🎙️ del teclat','Allow the microphone to dictate, or use the keyboard 🎙️'],['No se ha podido dictar',"No s'ha pogut dictar",'Dictation failed'],
+['• Dictado por voz en actividades y notas','• Dictat per veu a activitats i notes','• Voice dictation for activities and notes'],
 ['La IA está leyendo la reserva. Puede tardar hasta un minuto…','La IA està llegint la reserva. Pot trigar fins a un minut…','The AI is reading the booking. It can take up to a minute…'],
 ['Sube las capturas o el PDF de la reserva (hotel, vuelo, tren, bus…) o pega el texto del email de confirmación. La IA lo lee y rellena los datos; tú lo revisas antes de guardar.',"Puja les captures o el PDF de la reserva (hotel, vol, tren, bus…) o enganxa el text del correu de confirmació. La IA ho llegeix i omple les dades; tu ho revises abans de desar.",'Upload the booking screenshots or PDF (hotel, flight, train, bus…) or paste the confirmation email text. The AI reads it and fills in the details; you check them before saving.'],
 ['Se puede subir hasta 3 archivos. Quedarán adjuntos a la reserva para enseñarlos en el hotel, el tren o el bus.',"Es poden pujar fins a 3 fitxers. Quedaran adjunts a la reserva per ensenyar-los a l'hotel, al tren o al bus.",'You can upload up to 3 files. They stay attached to the booking to show at the hotel, train or bus.'],['📥 Desde reserva','📥 Des de reserva','📥 From booking'],['📥 Añadir desde reserva','📥 Afegeix des de reserva','📥 Add from booking'],
@@ -1488,8 +1497,8 @@ function daySheet(d, opts={}){
         <label class="field"><span>Fecha</span><input type="date" id="f_date" value="${esc(d.day_date)}"></label>
         <label class="field"><span>Destino / título</span><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label>
       </div>
-      <label class="field"><span>Actividades y ruta</span><textarea id="f_acts">${esc(d.activities)}</textarea></label>
-      <label class="field"><span>Notas</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></label>
+      <div class="field"><span class="flabel"><span>Actividades y ruta</span>${micBtn('f_acts')}</span><textarea id="f_acts">${esc(d.activities)}</textarea></div>
+      <div class="field"><span class="flabel"><span>Notas</span>${micBtn('f_notes')}</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></div>
       <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
     </div>
     <div class="box" id="hotelBox">
@@ -1525,6 +1534,7 @@ function daySheet(d, opts={}){
   let stay = null;
   autoExtract(sh.querySelector('#f_paste'), () => sh.querySelector('#f_read').click());
   wirePasteButtons(sh);
+  wireMics(sh);
   if(!isNew) sh.querySelector('#f_ai').onclick = () => { closeSheet(); importSheet({ day: d }); };
   sh.querySelector('#f_findaddr') && (sh.querySelector('#f_findaddr').onclick = async () => {
     const b = sh.querySelector('#f_findaddr'), name = sh.querySelector('#f_hname').value.trim(); if(!name) return toast('Ponle nombre al alojamiento');
@@ -2611,6 +2621,37 @@ async function expensesSheet(){
     const { data, error } = await sb.from('expenses').select('*').eq('trip_id', state.trip.id);
     if(!error){ const queued = outbox().filter(o=>o.table==='expenses').map(o=>o.values?.id || o.match); exps = (data||[]).concat(exps.filter(x=>queued.includes(x.id) && !(data||[]).some(d=>d.id===x.id))); LS.set(ck, exps); if(document.body.contains(sh)) draw(); }
   }
+}
+
+/* ---------- dictado por voz ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micBtn = target => `<button class="mic" type="button" data-mic="${target}" aria-label="Dictar">🎤</button>`;
+let activeRec = null;
+function wireMics(root){
+  root.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
+    const ta = root.querySelector('#' + b.dataset.mic);
+    if(activeRec){ const same = activeRec.btn === b; activeRec.rec.stop(); if(same) return; }
+    if(!SR){ ta.focus(); toast('Usa el micrófono 🎙️ del teclado del iPhone para dictar'); return; }
+    const rec = new SR();
+    rec.lang = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'es-ES';
+    rec.continuous = true; rec.interimResults = true;
+    const base = ta.value.replace(/\s+$/, '');
+    let finalTxt = '';
+    rec.onresult = e => {
+      let interim = '';
+      for(let i = e.resultIndex; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) finalTxt += t; else interim += t;
+      }
+      const add = (finalTxt + interim).trim();
+      ta.value = base + (base && add ? (/[.!?]$/.test(base) ? ' ' : '. ') : '') + (add ? add[0].toUpperCase() + add.slice(1) : '');
+    };
+    const end = () => { b.classList.remove('on'); b.textContent = '🎤'; if(activeRec?.rec === rec) activeRec = null; };
+    rec.onend = end;
+    rec.onerror = e => { end(); if(e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Permite el micrófono para dictar, o usa el 🎙️ del teclado'); else if(e.error !== 'aborted' && e.error !== 'no-speech') toast('No se ha podido dictar'); };
+    try{ rec.start(); activeRec = { rec, btn: b }; b.classList.add('on'); b.textContent = '⏹'; toast('Habla ahora… toca ⏹ para terminar'); }
+    catch(_){ end(); ta.focus(); toast('Usa el micrófono 🎙️ del teclado del iPhone para dictar'); }
+  });
 }
 
 /* ---------- conversor de moneda ---------- */
