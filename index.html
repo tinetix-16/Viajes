@@ -918,9 +918,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.9.0';
+const APP_VERSION = '5.9.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.9.1', date: '2026-12-21', items: [ '📥 Importar: el CSV también lee coordenadas en enlaces con query=' ] },
   { v: '5.9.0', date: '2026-12-21', items: [ '📥 Importar de Google Maps (administrador): pega el enlace de una lista o mapa, la IA reparte los sitios por días y tipos, lo revisas e importas' ] },
   { v: '5.8.1', date: '2026-12-21', items: [ '🎛️ Las funciones las decide el administrador en cada viaje y valen para todos los que entran en él' ] },
   { v: '5.8.0', date: '2026-12-21', items: [ '🎛️ Menú de Funciones: activa o quita cada herramienta (Más → Funciones). Cada persona elige las suyas' ] },
@@ -6524,7 +6525,7 @@ function parseCsv(txt){
   const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
   const col = (...names) => head.findIndex(h => names.includes(h));
   const iT = col('title', 'título', 'titulo', 'name', 'nombre'), iN = col('note', 'nota', 'comment', 'comentario'), iU = col('url', 'enlace');
-  return rows.filter(r => r[iT]?.trim()).map(r => { const u = r[iU] || ''; const c = u.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || u.match(/@(-?[\d.]+),(-?[\d.]+)/) || u.match(/[?&]q=(-?[\d.]+),(-?[\d.]+)/);
+  return rows.filter(r => r[iT]?.trim()).map(r => { const u = r[iU] || ''; const c = u.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || u.match(/@(-?[\d.]+),(-?[\d.]+)/) || u.match(/[?&](?:q|query)=(-?[\d.]+),(-?[\d.]+)/);
     return { name: r[iT].trim(), lat: c ? +c[1] : null, lng: c ? +c[2] : null, note: r[iN]?.trim() || undefined }; });
 }
 function nearestDayIdx(p){
