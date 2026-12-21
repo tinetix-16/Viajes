@@ -391,6 +391,10 @@
   .member{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s}
   .toast.show{opacity:1}
+.vdlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
+.vdlg .vbox{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.vdlg .vbox h4{margin:0 0 8px}
+.vdlg input[type=password],.vdlg input[type=text]{width:100%;font-size:17px}
 </style>
 </head>
 <body>
@@ -420,9 +424,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '4.2.0';
+const APP_VERSION = '4.3.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  '🔐 Documentos cifrados en el móvil con un PIN del viaje; se abren con Face ID o huella. El servidor solo guarda datos ilegibles',
   '🛡️ Nuevo menú «Ajustes de administrador»: invitaciones, contraseñas, accesos y gastos por viaje y Gmail. «Ajustes» queda para lo de cada uno',
   '☀️ El resumen de la mañana se puede activar o desactivar y elegir la hora (Ajustes → Avisos)',
   '📷 Traducir fotos de cartas, carteles y billetes con la IA',
@@ -908,6 +913,62 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['🔐 Documentos protegidos','🔐 Documents protegits','🔐 Protected documents'],
+['Móviles donde abres los documentos con Face ID o huella. Si pierdes uno, bórralo aquí.','Mòbils on obres els documents amb Face ID o empremta. Si en perds un, esborra\'l aquí.','Phones where you open documents with Face ID or fingerprint. If you lose one, remove it here.'],
+['Ningún móvil con Face ID o huella activado.','Cap mòbil amb Face ID o empremta activat.','No phone with Face ID or fingerprint set up.'],
+['¿Quitar este móvil? Tendrá que usar el PIN para abrir los documentos.','Treure aquest mòbil? Haurà de fer servir el PIN per obrir els documents.','Remove this phone? It will need the PIN to open documents.'],
+['Móvil quitado','Mòbil tret','Phone removed'],
+['este móvil','aquest mòbil','this phone'],
+['desde el','des del','since'],
+['usado el','fet servir el','used on'],
+['Móvil','Mòbil','Phone'],
+['🔐 PIN de documentos','🔐 PIN de documents','🔐 Documents PIN'],
+['Creado','Creat','Set'],
+['cambiado por última vez el','canviat per última vegada el','last changed on'],
+['Aún no hay PIN: no se pueden guardar copias ni números de documentos.','Encara no hi ha PIN: no es poden desar còpies ni números de documents.','No PIN yet: document copies and numbers can\'t be saved.'],
+['Cambiar PIN','Canvia el PIN','Change PIN'],
+['Crear PIN','Crea el PIN','Create PIN'],
+['Móviles con Face ID o huella','Mòbils amb Face ID o empremta','Phones with Face ID or fingerprint'],
+['Usuario','Usuari','User'],
+['PIN nuevo','PIN nou','New PIN'],
+['PIN del viaje','PIN del viatge','Trip PIN'],
+['Repite el PIN','Repeteix el PIN','Repeat the PIN'],
+['Mostrar','Mostra','Show'],
+['Mínimo','Mínim','At least'],
+['caracteres','caràcters','characters'],
+['Los dos PIN no coinciden','Els dos PIN no coincideixen','The two PINs don\'t match'],
+['Comprobando…','Comprovant…','Checking…'],
+['Escribe el PIN del viaje para abrir los documentos protegidos.','Escriu el PIN del viatge per obrir els documents protegits.','Enter the trip PIN to open protected documents.'],
+['PIN incorrecto','PIN incorrecte','Wrong PIN'],
+['Este móvil no permite usar','Aquest mòbil no permet fer servir','This phone can\'t use'],
+['para esto. Seguirás usando el PIN.','per a això. Continuaràs fent servir el PIN.','for this. You\'ll keep using the PIN.'],
+['Este navegador no admite','Aquest navegador no admet','This browser doesn\'t support'],
+['Este viaje aún no tiene PIN de documentos.','Aquest viatge encara no té PIN de documents.','This trip has no documents PIN yet.'],
+['¿Abrir con','Obrir amb','Open with'],
+['La próxima vez no tendrás que escribir el PIN en este móvil. Tu cara o tu huella nunca salen del móvil.','La propera vegada no hauràs d\'escriure el PIN en aquest mòbil. La teva cara o empremta mai surten del mòbil.','Next time you won\'t need to type the PIN on this phone. Your face or fingerprint never leaves the phone.'],
+['Ahora no','Ara no','Not now'],
+['Activar','Activa','Turn on'],
+['activado en este móvil','activat en aquest mòbil','turned on for this phone'],
+['la huella','l\'empremta','fingerprint'],
+['🔐 Cambiar el PIN de documentos','🔐 Canvia el PIN de documents','🔐 Change the documents PIN'],
+['🔐 Crear el PIN de documentos','🔐 Crea el PIN de documents','🔐 Create the documents PIN'],
+['Mínimo 8 caracteres; mejor una palabra y unos números. Díselo a los del viaje en persona. Si todos lo olvidáis, las copias no se pueden recuperar.','Mínim 8 caràcters; millor una paraula i uns números. Digues-ho als del viatge en persona. Si tots l\'oblideu, les còpies no es poden recuperar.','At least 8 characters; a word plus some numbers is best. Tell your travel mates in person. If everyone forgets it, the copies can\'t be recovered.'],
+['Los móviles con Face ID o huella tendrán que activarlo otra vez.','Els mòbils amb Face ID o empremta l\'hauran d\'activar de nou.','Phones with Face ID or fingerprint will need to set it up again.'],
+['Preparando las claves…','Preparant les claus…','Preparing keys…'],
+['PIN cambiado','PIN canviat','PIN changed'],
+['PIN creado','PIN creat','PIN created'],
+['Las copias y los números se guardan cifrados con un PIN del viaje. Créalo para empezar.','Les còpies i els números es desen xifrats amb un PIN del viatge. Crea\'l per començar.','Copies and numbers are stored encrypted with a trip PIN. Create it to start.'],
+['Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.','Per desar còpies o números, l\'administrador ha de crear el PIN de documents del viatge.','To save copies or numbers, the admin must create the trip\'s documents PIN.'],
+['Protegidos con el PIN del viaje','Protegits amb el PIN del viatge','Protected with the trip PIN'],
+['Abiertos durante 15 min','Oberts durant 15 min','Open for 15 min'],
+['Se abren con','S\'obren amb','Open with'],
+['Bloqueados','Bloquejats','Locked'],
+['Bloquear','Bloqueja','Lock'],
+['Las copias y los números se cifran en el móvil con el PIN del viaje antes de subirse: el servidor solo guarda datos ilegibles. Funcionan también sin conexión.','Les còpies i els números es xifren al mòbil amb el PIN del viatge abans de pujar-se: el servidor només desa dades il·legibles. També funcionen sense connexió.','Copies and numbers are encrypted on the phone with the trip PIN before upload: the server only stores unreadable data. They also work offline.'],
+['Cifrado','Xifrat','Encrypted'],
+['Ver número','Mostra el número','Show number'],
+['Necesitas conexión para guardar copias o números','Necessites connexió per desar còpies o números','You need a connection to save copies or numbers'],
+['Cifrando…','Xifrant…','Encrypting…'],
 ['Ajustes de administrador',"Configuració d'administrador",'Admin settings'],
 ['🛡️ Ajustes de administrador',"🛡️ Configuració d'administrador",'🛡️ Admin settings'],
 ['Invitaciones, contraseñas, accesos, gastos y Gmail','Invitacions, contrasenyes, accessos, despeses i Gmail','Invites, passwords, access, expenses and Gmail'],
@@ -2321,6 +2382,7 @@ function settingsSheet(){
       <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
     <div class="box"><h4>🔔 Avisos</h4><div id="s_push" class="small muted">Comprobando…</div></div>
+    <div class="box"><h4>🔐 Documentos protegidos</h4><p class="small muted" style="margin:0 0 6px">Móviles donde abres los documentos con Face ID o huella. Si pierdes uno, bórralo aquí.</p><div id="s_dev" class="small muted">Cargando…</div></div>
     <div class="box">
       <h4>🔒 Cambiar contraseña</h4>
       <label class="field"><span>Contraseña nueva</span><input id="s_pw1" type="password" autocomplete="new-password" minlength="6"></label>
@@ -2346,6 +2408,22 @@ function settingsSheet(){
     sh.querySelector('#s_pw1').value = sh.querySelector('#s_pw2').value = '';
     toast('Contraseña cambiada');
   };
+  const drawDevs = async () => {
+    const box = sh.querySelector('#s_dev'); if(!box) return;
+    if(!navigator.onLine){ box.textContent = tr('Necesitas conexión'); return; }
+    const { data, error } = await sb.from('vault_devices').select('id,trip_id,label,created_at,last_used,trips(name)').eq('user_id', session.user.id).order('created_at');
+    if(error){ box.textContent = error.message; return; }
+    box.classList.remove('muted');
+    box.innerHTML = data.length ? data.map(x => `<div class="acc"><span class="grow"><b>${esc(x.label || tr('Móvil'))}</b>${LS.get(devKey(x.trip_id))?.id === x.id ? ' · <span class="ok">' + esc(tr('este móvil')) + '</span>' : ''}<br><span class="small muted">${esc(x.trips?.name || '')} · ${esc(tr('desde el'))} ${esc(fmtDay(x.created_at.slice(0,10)))}${x.last_used ? ' · ' + esc(tr('usado el')) + ' ' + esc(fmtDay(x.last_used.slice(0,10))) : ''}</span></span><button class="hbtn" data-deldev="${x.id}" data-tid="${x.trip_id}" type="button" aria-label="${esc(tr('Borrar'))}">✕</button></div>`).join('')
+      : `<span class="muted">${esc(tr('Ningún móvil con Face ID o huella activado.'))}</span>`;
+    box.querySelectorAll('[data-deldev]').forEach(bt => bt.onclick = async () => {
+      if(!confirm(tr('¿Quitar este móvil? Tendrá que usar el PIN para abrir los documentos.'))) return;
+      const { error } = await sb.from('vault_devices').delete().eq('id', bt.dataset.deldev); if(error) return err(error);
+      if(LS.get(devKey(bt.dataset.tid))?.id === bt.dataset.deldev) localStorage.removeItem(devKey(bt.dataset.tid));
+      toast(tr('Móvil quitado')); drawDevs();
+    });
+  };
+  drawDevs();
 }
 async function aboutSheet(){
   const sh = openSheet(`
@@ -2741,12 +2819,12 @@ async function attBlob(a){
   if(!r.ok) throw new Error('Este documento aún no está guardado en el móvil. Ábrelo una vez con conexión.');
   return r.blob();
 }
-async function prefetchDocs(){
-  if(!navigator.onLine || !navigator.serviceWorker?.controller || !state.atts?.length) return;
+async function prefetchDocs(list = state.atts){
+  if(!navigator.onLine || !navigator.serviceWorker?.controller || !list?.length) return;
   try{
     const c = await caches.open('viajes-docs');
     const missing = [];
-    for(const a of state.atts){ const key = `${SUPABASE_URL}/storage/v1/object/sign/docs/${a.path.split('/').map(encodeURIComponent).join('/')}`; if(!(await c.match(key))) missing.push(a); }
+    for(const a of list){ const key = `${SUPABASE_URL}/storage/v1/object/sign/docs/${a.path.split('/').map(encodeURIComponent).join('/')}`; if(!(await c.match(key))) missing.push(a); }
     if(!missing.length) return;
     const { data } = await sb.storage.from('docs').createSignedUrls(missing.map(a=>a.path), 3600);
     for(const s of data || []) if(s.signedUrl) await fetch(s.signedUrl).catch(()=>{});
@@ -2761,7 +2839,8 @@ async function openAttachments(list){
 async function viewAttachment(a){
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(a.name)}</b><button class="link" data-close>Cerrar</button></div><div id="av" class="muted small">Abriendo…</div>`);
   try{
-    const blob = await attBlob(a);
+    let blob = await attBlob(a);
+    if(a.dec) blob = await a.dec(blob);
     const url = URL.createObjectURL(blob);
     const isImg = /image/.test(a.mime || blob.type), isPdf = /pdf/.test(a.mime || blob.type);
     sh.querySelector('#av').innerHTML = `${isImg?`<img src="${url}" style="width:100%;border-radius:12px;background:#fff">`: isPdf ? `<iframe src="${url}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>` : '<div class="box">Vista previa no disponible.</div>'}
@@ -3643,6 +3722,227 @@ async function packingSheet(){
   if(navigator.onLine){ const { data } = await sb.from('trip_packing').select('*').eq('trip_id', state.trip.id).order('position'); if(data){ items = data; save(); if(document.body.contains(sh)) draw(); } }
 }
 
+/* ---------- 🔐 caja fuerte de documentos (cifrado en el móvil) ----------
+   Cada viaje tiene un par de claves RSA. La pública cifra (subir no pide nada);
+   la privada está cifrada con el PIN del viaje (PBKDF2 600.000 vueltas) y, en cada
+   móvil que lo active, también con una llave que solo da Face ID / huella (passkey + PRF).
+   El servidor solo guarda datos ilegibles. */
+const VAULT_ITER = 600000, VAULT_MIN = 8, VAULT_TTL = 15 * 60e3;
+const b64e = buf => { const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const BIO = IS_ANDROID ? 'la huella' : 'Face ID';
+const vaultMem = {};
+async function pinKey(pin, salt, iter){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lockPk8(pk8, pin){
+  const salt = rnd(16), iv = rnd(12);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt, VAULT_ITER), pk8);
+  return { enc_private: b64e(ct), salt: b64e(salt), iv: b64e(iv), iterations: VAULT_ITER };
+}
+async function newVaultKeys(pin){
+  const kp = await crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['encrypt', 'decrypt']);
+  const public_key = await crypto.subtle.exportKey('jwk', kp.publicKey);
+  const pk8 = await crypto.subtle.exportKey('pkcs8', kp.privateKey);
+  return { row: { public_key, ...(await lockPk8(pk8, pin)) }, pub: kp.publicKey, pk8 };
+}
+const importPriv = pk8 => crypto.subtle.importKey('pkcs8', pk8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+const importPub = jwk => crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RSA-OAEP-256', ext: true }, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+async function sealBytes(bytes, pub){
+  const raw = rnd(32), iv = rnd(12);
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, bytes);
+  return { wk: b64e(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, raw)), iv: b64e(iv), ct };
+}
+async function openBytes(box, ct, priv){
+  const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, b64d(box.wk));
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, k, ct);
+}
+async function rewrapBox(box, priv, pub){
+  if(!box?.wk) return box;
+  const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, b64d(box.wk));
+  return { ...box, wk: b64e(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, raw)) };
+}
+async function sealText(txt, pub){ const s = await sealBytes(new TextEncoder().encode(txt), pub); return { wk: s.wk, iv: s.iv, ct: b64e(s.ct) }; }
+async function openText(box, priv){ return new TextDecoder().decode(await openBytes(box, b64d(box.ct), priv)); }
+
+async function getVault(tid){
+  const key = 'cache:vault:' + tid;
+  if(navigator.onLine){
+    const { data, error } = await sb.from('trip_vaults').select('*').eq('trip_id', tid).maybeSingle();
+    if(!error){ if(data) LS.set(key, data); else localStorage.removeItem(key); return data || null; }
+  }
+  return LS.get(key) || null;
+}
+const devKey = tid => 'vaultdev:' + tid + ':' + session.user.id;
+function lockVault(tid){ delete vaultMem[tid]; }
+function vaultOpenFor(tid){ const m = vaultMem[tid]; return !!(m && m.until > Date.now()); }
+function remember(tid, v, priv){ vaultMem[tid] = { priv, version: v.version, until: Date.now() + VAULT_TTL }; return priv; }
+
+// Diálogo propio por encima de las hojas (solo hay una hoja abierta a la vez)
+function vaultDialog({ title, text = '', fields = 1, okTxt = 'Abrir', min = 1, extra = '' }){
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'vdlg';
+    ov.innerHTML = `<div class="vbox"><h4>${esc(tr(title))}</h4>${text ? `<p class="small muted" style="margin:0 0 10px">${text}</p>` : ''}
+      <input type="password" id="vd1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(tr(fields > 1 ? 'PIN nuevo' : 'PIN del viaje'))}">
+      ${fields > 1 ? `<input type="password" id="vd2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(tr('Repite el PIN'))}" style="margin-top:8px">` : ''}
+      <label class="small muted" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="vdshow" style="width:auto"> ${esc(tr('Mostrar'))}</label>
+      <div id="vdmsg" class="small" style="min-height:18px;margin-top:6px;color:var(--danger)"></div>${extra}
+      <div class="actions"><button class="btn ghost" id="vdno" type="button">${esc(tr('Cancelar'))}</button><button class="btn" id="vdok" type="button">${esc(tr(okTxt))}</button></div></div>`;
+    document.body.appendChild(ov);
+    const i1 = ov.querySelector('#vd1'), i2 = ov.querySelector('#vd2'), msg = ov.querySelector('#vdmsg');
+    setTimeout(() => i1.focus(), 50);
+    ov.querySelector('#vdshow').onchange = e => { const t = e.target.checked ? 'text' : 'password'; i1.type = t; if(i2) i2.type = t; };
+    const done = v => { ov.remove(); res(v); };
+    ov.querySelector('#vdno').onclick = () => done(null);
+    const ok = async () => {
+      const v = i1.value;
+      if(v.length < min) return msg.textContent = tr('Mínimo') + ' ' + min + ' ' + tr('caracteres');
+      if(i2 && v !== i2.value) return msg.textContent = tr('Los dos PIN no coinciden');
+      if(ov.check){ msg.style.color = 'var(--muted)'; msg.textContent = tr('Comprobando…'); ov.querySelector('#vdok').disabled = true;
+        const e = await ov.check(v); ov.querySelector('#vdok').disabled = false; msg.style.color = 'var(--danger)';
+        if(e){ msg.textContent = e; i1.select(); return; } }
+      done(v);
+    };
+    ov.querySelector('#vdok').onclick = ok;
+    [i1, i2].forEach(x => x && x.addEventListener('keydown', e => { if(e.key === 'Enter') ok(); }));
+    vaultDialog.last = ov;
+  });
+}
+async function askPinUnlock(v){
+  let priv = null;
+  const p = vaultDialog({ title: '🔐 PIN de documentos', text: esc(tr('Escribe el PIN del viaje para abrir los documentos protegidos.')), min: 1 });
+  vaultDialog.last.check = async pin => {
+    try{ const pk8 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(v.iv) }, await pinKey(pin, b64d(v.salt), v.iterations), b64d(v.enc_private)); priv = { key: await importPriv(pk8), pk8 }; return null; }
+    catch(_){ await new Promise(r => setTimeout(r, 800)); return tr('PIN incorrecto'); }
+  };
+  return (await p) == null ? null : priv;
+}
+// --- Face ID / huella: passkey con la extensión PRF ---
+async function hkdfAes(out){
+  const base = await crypto.subtle.importKey('raw', out, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('viajes-vault-v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function prfGet(rawId, salt){
+  const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: rawId }], userVerification: 'required', timeout: 60000, extensions: { prf: { eval: { first: salt } } } } });
+  const r = a.getClientExtensionResults?.()?.prf?.results?.first;
+  if(!r) throw new Error(tr('Este móvil no permite usar') + ' ' + tr(BIO) + ' ' + tr('para esto. Seguirás usando el PIN.'));
+  return r;
+}
+function deviceLabel(){
+  const ua = navigator.userAgent;
+  const m = ua.match(/iPhone|iPad|Android[^;)]*/); const b = /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return [m ? m[0].trim() : (navigator.platform || 'Navegador'), b].filter(Boolean).join(' · ');
+}
+async function enrollBio(tid, v, pk8){
+  if(!window.PublicKeyCredential) throw new Error(tr('Este navegador no admite') + ' ' + tr(BIO) + '.');
+  const salt = rnd(32);
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { name: 'Mis viajes', id: location.hostname },
+    user: { id: rnd(16), name: session.user.email, displayName: (state.myName || session.user.email) + ' · ' + (state.trip?.name || '') },
+    challenge: rnd(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { userVerification: 'required', residentKey: 'preferred' }, timeout: 60000,
+    extensions: { prf: { eval: { first: salt } } } } });
+  const ext = cred.getClientExtensionResults?.()?.prf;
+  if(ext && ext.enabled === false) throw new Error(tr('Este móvil no permite usar') + ' ' + tr(BIO) + ' ' + tr('para esto. Seguirás usando el PIN.'));
+  const out = ext?.results?.first || await prfGet(cred.rawId, salt);
+  const iv = rnd(12);
+  const wrapped = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await hkdfAes(out), pk8);
+  const row = { trip_id: tid, vault_version: v.version, label: deviceLabel(), credential_id: b64e(cred.rawId), prf_salt: b64e(salt), wrapped: b64e(wrapped), iv: b64e(iv) };
+  const { data, error } = await sb.from('vault_devices').insert(row).select().single();
+  if(error) throw error;
+  LS.set(devKey(tid), data);
+  return data;
+}
+async function bioUnlock(tid, v, dev){
+  const out = await prfGet(b64d(dev.credential_id), b64d(dev.prf_salt));
+  const pk8 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(dev.iv) }, await hkdfAes(out), b64d(dev.wrapped));
+  if(navigator.onLine) sb.from('vault_devices').update({ last_used: new Date().toISOString() }).eq('id', dev.id).then(() => {}, () => {});
+  return importPriv(pk8);
+}
+async function myDevice(tid, v){
+  let dev = LS.get(devKey(tid));
+  if(dev && navigator.onLine){
+    const { data, error } = await sb.from('vault_devices').select('*').eq('id', dev.id).maybeSingle();
+    if(!error && !data){ localStorage.removeItem(devKey(tid)); dev = null; }
+  }
+  return dev && dev.vault_version === v.version ? dev : null;
+}
+// Devuelve la clave privada del viaje (o null si se cancela)
+async function unlockVault(tid, { offerBio = true } = {}){
+  const m = vaultMem[tid];
+  if(m && m.until > Date.now()){ m.until = Date.now() + VAULT_TTL; return m.priv; }
+  const v = await getVault(tid);
+  if(!v) throw new Error(tr('Este viaje aún no tiene PIN de documentos.'));
+  const dev = await myDevice(tid, v);
+  if(dev){
+    try{ return remember(tid, v, await bioUnlock(tid, v, dev)); }
+    catch(e){ if(e?.name !== 'NotAllowedError' && e?.name !== 'AbortError') toast(tr(BIO) + ': ' + (e.message || e)); }
+  }
+  const got = await askPinUnlock(v);
+  if(!got) return null;
+  remember(tid, v, got.key);
+  if(offerBio && !dev && window.PublicKeyCredential && !LS.get('vaultbio-no:' + tid)) offerBioEnroll(tid, v, got.pk8);
+  return got.key;
+}
+async function offerBioEnroll(tid, v, pk8){
+  const ov = document.createElement('div'); ov.className = 'vdlg';
+  ov.innerHTML = `<div class="vbox"><h4>${IS_ANDROID ? '👆' : '🙂'} ${esc(tr('¿Abrir con'))} ${esc(tr(BIO))}?</h4>
+    <p class="small muted" style="margin:0 0 12px">${esc(tr('La próxima vez no tendrás que escribir el PIN en este móvil. Tu cara o tu huella nunca salen del móvil.'))}</p>
+    <div class="actions"><button class="btn ghost" id="bo_no" type="button">${esc(tr('Ahora no'))}</button><button class="btn" id="bo_ok" type="button">${esc(tr('Activar'))}</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#bo_no').onclick = () => { LS.set('vaultbio-no:' + tid, 1); ov.remove(); };
+  ov.querySelector('#bo_ok').onclick = async () => {
+    ov.remove();
+    try{ await enrollBio(tid, v, pk8); toast('✓ ' + tr(BIO) + ' ' + tr('activado en este móvil')); }
+    catch(e){ if(e?.name === 'NotAllowedError' || e?.name === 'AbortError') return; toast(e.message || String(e)); }
+  };
+}
+// Crear o cambiar el PIN (solo administrador). Vuelve a cifrar las llaves de todos los documentos.
+async function setVaultPin(tid){
+  const old = await getVault(tid);
+  let oldPriv = null;
+  if(old){ oldPriv = await unlockVault(tid, { offerBio: false }); if(!oldPriv) return false; }
+  const pin = await vaultDialog({ title: old ? '🔐 Cambiar el PIN de documentos' : '🔐 Crear el PIN de documentos', fields: 2, min: VAULT_MIN, okTxt: 'Guardar',
+    text: esc(tr('Mínimo 8 caracteres; mejor una palabra y unos números. Díselo a los del viaje en persona. Si todos lo olvidáis, las copias no se pueden recuperar.')) + (old ? '<br><br>' + esc(tr('Los móviles con Face ID o huella tendrán que activarlo otra vez.')) : '') });
+  if(!pin) return false;
+  toast(tr('Preparando las claves…'));
+  const nk = await newVaultKeys(pin);
+  const { data: docs, error } = await sb.from('trip_docs').select('*').eq('trip_id', tid);
+  if(error) throw error;
+  const upd = [];
+  for(const d of docs || []){
+    let enc = d.enc ? { ...d.enc } : null;
+    if(enc && oldPriv){ if(enc.file) enc.file = await rewrapBox(enc.file, oldPriv, nk.pub); if(enc.ref) enc.ref = await rewrapBox(enc.ref, oldPriv, nk.pub); }
+    // documentos antiguos sin cifrar: se cifran ahora
+    if(!d.enc && (d.path || d.ref)){
+      enc = {};
+      if(d.ref){ enc.ref = await sealText(d.ref, nk.pub); await sb.from('trip_docs').update({ ref: null }).eq('id', d.id); }
+      if(d.path){
+        const plain = await (await attBlob({ path: d.path })).arrayBuffer();
+        const s = await sealBytes(plain, nk.pub);
+        const path = `${tid}/docs/${crypto.randomUUID()}.bin`;
+        const { error: ue } = await sb.storage.from('docs').upload(path, new Blob([s.ct]), { contentType: 'application/octet-stream' });
+        if(ue) throw ue;
+        await sb.from('trip_docs').update({ path }).eq('id', d.id);
+        sb.storage.from('docs').remove([d.path]);
+        enc.file = { wk: s.wk, iv: s.iv };
+      }
+    }
+    if(enc) upd.push({ id: d.id, enc });
+  }
+  const { error: re } = await sb.rpc('rotate_trip_vault', { tid, vault: nk.row, docs: upd });
+  if(re) throw re;
+  localStorage.removeItem(devKey(tid)); localStorage.removeItem('vaultbio-no:' + tid);
+  const v = await getVault(tid);
+  remember(tid, v, await importPriv(nk.pk8));
+  toast(old ? tr('PIN cambiado') : tr('PIN creado'));
+  return true;
+}
+
 /* ---------- 🛂 documentos de viaje ---------- */
 const DOC_KINDS = { pasaporte: '🛂 Pasaporte', dni: '🪪 DNI', seguro: '🩺 Seguro de viaje', llegada: '🛬 Tarjeta de llegada', visado: '📑 Visado', conducir: '🚗 Permiso de conducir internacional', otro: '📄 Otro' };
 function docStatus(d){
@@ -3668,16 +3968,39 @@ async function docsSheet(){
   let docs = LS.get('cache:docs:' + state.trip.id) || [];
   const people = state.names.length ? state.names : [state.myName];
   const sh = openSheet(`<div class="sheethead"><span></span><b>🛂 ${esc(tr('Documentos'))}</b><button class="link" data-close>Cerrar</button></div><div id="dc"></div>`);
+  const tid = state.trip.id;
+  let vault = LS.get('cache:vault:' + tid);
+  const hasDev = () => { const d = LS.get(devKey(tid)); return !!(d && vault && d.vault_version === vault.version); };
+  const vaultBoxHTML = () => !vault
+    ? `<div class="box small">🔐 ${state.admin ? esc(tr('Las copias y los números se guardan cifrados con un PIN del viaje. Créalo para empezar.')) + `<div class="actions" style="margin-top:8px"><button class="btn" id="vb_new" type="button">${esc(tr('Crear PIN'))}</button></div>` : esc(tr('Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.'))}</div>`
+    : (() => { const btns = (vaultOpenFor(tid) ? `<button class="btn ghost" id="vb_lock" type="button">🔒 ${esc(tr('Bloquear'))}</button>` : '')
+        + (!hasDev() && window.PublicKeyCredential ? `<button class="btn ghost" id="vb_bio" type="button">${IS_ANDROID ? '👆' : '🙂'} ${esc(tr('Activar'))} ${esc(tr(BIO))}</button>` : '');
+      return `<div class="box small">🔐 <b>${esc(tr('Protegidos con el PIN del viaje'))}</b><br><span class="muted">${vaultOpenFor(tid) ? '🔓 ' + esc(tr('Abiertos durante 15 min')) : hasDev() ? (IS_ANDROID ? '👆 ' : '🙂 ') + esc(tr('Se abren con')) + ' ' + esc(tr(BIO)) : '🔒 ' + esc(tr('Bloqueados'))}</span>${btns ? `<div class="actions" style="margin-top:8px">${btns}</div>` : ''}</div>`; })();
+  const wireVaultBox = () => {
+    sh.querySelector('#vb_new')?.addEventListener('click', async () => { try{ if(await setVaultPin(tid)){ vault = await getVault(tid); draw(); } }catch(e){ err(e); } });
+    sh.querySelector('#vb_lock')?.addEventListener('click', () => { lockVault(tid); draw(); });
+    sh.querySelector('#vb_bio')?.addEventListener('click', async () => {
+      try{
+        localStorage.removeItem('vaultbio-no:' + tid);
+        const v = await getVault(tid);
+        const got = await askPinUnlock(v); if(!got) return;
+        remember(tid, v, got.key);
+        await enrollBio(tid, v, got.pk8); toast('✓ ' + tr(BIO) + ' ' + tr('activado en este móvil')); draw();
+      }catch(e){ if(e?.name === 'NotAllowedError' || e?.name === 'AbortError') return; toast(e.message || String(e)); }
+    });
+  };
   const taiwan = /taiw/i.test(state.trip.destination || '');
   const draw = () => {
     const issues = docIssues(docs);
     sh.querySelector('#dc').innerHTML = `
       ${issues.length ? `<div class="box" style="padding:4px 12px">${issues.map(x => `<div class="rev ${x.lvl}" style="cursor:default"><span class="ri">${x.ico}</span><span class="grow"><b>${esc(tr(x.title))}</b><br><span class="small">${esc(x.text)}</span></span></div>`).join('')}</div>` : ''}
+      ${vaultBoxHTML()}
       ${taiwan ? `<div class="box small">🛬 <b>${esc(tr('Tarjeta de llegada a Taiwán'))}</b>: ${esc(tr('es obligatoria y se rellena online en los 3 días antes de llegar, gratis. Puedes subir la confirmación aquí.'))} <a href="https://twac.immigration.gov.tw" target="_blank" rel="noopener">twac.immigration.gov.tw ↗</a></div>` : ''}
       ${people.concat(docs.some(d => !d.person) ? [''] : []).map(p => { const xs = docs.filter(d => (d.person || '') === p); return `<div class="box" style="padding:6px 12px"><h4 style="margin:4px 0">${p ? '👤 ' + esc(p) : '👥 ' + esc(tr('Del grupo'))}</h4>
-        ${xs.map(d => { const s = docStatus(d); return `<button class="docrow" data-doc="${d.id}"><span class="grow"><b>${esc(tr(DOC_KINDS[d.kind] || DOC_KINDS.otro))}</b>${d.title ? ` · ${esc(d.title)}` : ''}${d.ref ? `<br><span class="small muted">Nº ••••${esc(String(d.ref).slice(-4))}</span>` : ''}${s.txt ? `<br><span class="small ${s.cls}">${esc(s.txt)}</span>` : ''}</span>${d.path ? '<span>📎</span>' : ''}<span class="muted">›</span></button>`; }).join('') || `<div class="small muted" style="padding:4px 0 8px">${esc(tr('Sin documentos'))}</div>`}
+        ${xs.map(d => { const s = docStatus(d); return `<button class="docrow" data-doc="${d.id}"><span class="grow"><b>${esc(tr(DOC_KINDS[d.kind] || DOC_KINDS.otro))}</b>${d.title ? ` · ${esc(d.title)}` : ''}${d.enc?.ref ? `<br><span class="small muted">Nº 🔒</span>` : d.ref ? `<br><span class="small muted">Nº ••••${esc(String(d.ref).slice(-4))}</span>` : ''}${s.txt ? `<br><span class="small ${s.cls}">${esc(s.txt)}</span>` : ''}</span>${d.path ? '<span>📎</span>' : ''}<span class="muted">›</span></button>`; }).join('') || `<div class="small muted" style="padding:4px 0 8px">${esc(tr('Sin documentos'))}</div>`}
         <button class="link" data-newdoc="${esc(p)}" style="padding:6px 0">＋ ${esc(tr('Añadir documento'))}</button></div>`; }).join('')}
-      <p class="small muted">${esc(tr('Solo los ven los miembros del viaje. Guarda una foto o PDF de cada documento: sirve de copia si se pierde el original y funciona sin conexión.'))}</p>`;
+      <p class="small muted">${esc(tr('Las copias y los números se cifran en el móvil con el PIN del viaje antes de subirse: el servidor solo guarda datos ilegibles. Funcionan también sin conexión.'))}</p>`;
+    wireVaultBox();
     sh.querySelectorAll('[data-newdoc]').forEach(b => b.onclick = () => editDoc({ person: b.dataset.newdoc || null, kind: 'pasaporte' }));
     sh.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => editDoc(docs.find(d => d.id === b.dataset.doc)));
   };
@@ -3688,31 +4011,65 @@ async function docsSheet(){
         <div class="grid2"><label class="field"><span>Tipo</span><select id="dc_kind">${Object.entries(DOC_KINDS).map(([k,v]) => `<option value="${k}" ${k===d.kind?'selected':''}>${esc(tr(v))}</option>`).join('')}</select></label>
           <label class="field"><span>De quién</span>${peopleSelect('id="dc_person"', d.person || '', 'Del grupo')}</label></div>
         <label class="field"><span>Descripción (opcional)</span><input id="dc_title" value="${esc(d.title||'')}" placeholder="${esc(tr('p. ej. Mapfre, póliza anual'))}"></label>
-        <div class="grid2"><label class="field"><span>Número (opcional)</span><input id="dc_ref" value="${esc(d.ref||'')}" autocomplete="off"></label>
+        <div class="grid2"><label class="field"><span>Número (opcional)</span><input id="dc_ref" value="${esc(d.enc?.ref ? '' : (d.ref||''))}" autocomplete="off" placeholder="${d.enc?.ref ? esc('🔒 ' + tr('Cifrado')) : ''}">${d.enc?.ref ? `<button class="link small" type="button" id="dc_showref" style="padding:4px 0">👁️ ${esc(tr('Ver número'))}</button>` : ''}</label>
           <label class="field"><span>Caduca el</span><input id="dc_exp" type="date" value="${esc(d.expires||'')}"></label></div>
         <label class="field"><span>Notas</span><textarea id="dc_note" style="min-height:50px">${esc(d.note||'')}</textarea></label>
         <div class="inrow">${d.path ? `<button class="btn ghost" type="button" id="dc_view">👁️ ${esc(tr('Ver copia'))}</button>` : ''}<button class="btn ghost" type="button" id="dc_file">📎 ${esc(d.path ? tr('Cambiar copia') : tr('Adjuntar foto o PDF'))}</button></div>
         <input type="file" id="dc_inp" accept="image/*,application/pdf" hidden><div id="dc_fname" class="small muted" style="margin-top:6px"></div>
       </div>${isNew ? '' : `<button class="btn danger block" id="dc_del" type="button">🗑️ ${esc(tr('Eliminar documento'))}</button>`}`);
-    let file = null;
+    let file = null, refShown = false;
     ed.querySelector('#dc_back').onclick = () => { closeSheet(); docsSheet(); };
+    ed.querySelector('#dc_showref')?.addEventListener('click', async e => {
+      try{ const priv = await unlockVault(tid); if(!priv) return;
+        ed.querySelector('#dc_ref').value = await openText(d.enc.ref, priv); ed.querySelector('#dc_ref').placeholder = ''; refShown = true; e.target.remove();
+      }catch(x){ toast(x.message || String(x)); }
+    });
     ed.querySelector('#dc_file').onclick = () => ed.querySelector('#dc_inp').click();
     ed.querySelector('#dc_inp').onchange = async e => { const f = e.target.files[0]; if(!f) return; file = await fileToPayload(f); ed.querySelector('#dc_fname').textContent = '📎 ' + file.name; };
-    ed.querySelector('#dc_view')?.addEventListener('click', () => viewAttachment({ path: d.path, name: tr(DOC_KINDS[d.kind] || 'Documento'), mime: d.mime || '' }));
+    ed.querySelector('#dc_view')?.addEventListener('click', async () => {
+      const a = { path: d.path, name: tr(DOC_KINDS[d.kind] || 'Documento') + (d.person ? ' · ' + d.person : ''), mime: d.mime || '' };
+      if(d.enc?.file){
+        let priv; try{ priv = await unlockVault(tid); }catch(x){ return toast(x.message || String(x)); }
+        if(!priv) return;
+        a.dec = async blob => new Blob([await openBytes(d.enc.file, await blob.arrayBuffer(), priv)], { type: d.mime || 'application/octet-stream' });
+      }
+      viewAttachment(a);
+    });
     ed.querySelector('#dc_save').onclick = async () => {
+      const refTxt = ed.querySelector('#dc_ref').value.trim();
       const row = { trip_id: state.trip.id, kind: ed.querySelector('#dc_kind').value, person: ed.querySelector('#dc_person').value || null, title: ed.querySelector('#dc_title').value.trim() || null,
-        ref: ed.querySelector('#dc_ref').value.trim() || null, expires: ed.querySelector('#dc_exp').value || null, note: ed.querySelector('#dc_note').value.trim() || null };
+        ref: null, expires: ed.querySelector('#dc_exp').value || null, note: ed.querySelector('#dc_note').value.trim() || null };
+      const btn = ed.querySelector('#dc_save');
       try{
-        if(file){
-          const ext = /pdf/.test(file.mime) ? 'pdf' : 'jpg'; const path = `${state.trip.id}/docs/${crypto.randomUUID()}.${ext}`;
-          const { error } = await sb.storage.from('docs').upload(path, file.blob, { contentType: file.mime }); if(error) throw error;
-          row.path = path; row.mime = file.mime;
+        const enc = { ...(d.enc || {}) };
+        const needKey = file || refTxt;
+        if(needKey){
+          if(!navigator.onLine) throw new Error(tr('Necesitas conexión para guardar copias o números'));
+          let v = await getVault(tid);
+          if(!v){
+            if(!state.admin) throw new Error(tr('Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.'));
+            if(!(await setVaultPin(tid))) return;
+            v = await getVault(tid); vault = v;
+          }
+          btn.disabled = true; btn.textContent = tr('Cifrando…');
+          const pub = await importPub(v.public_key);
+          if(refTxt) enc.ref = await sealText(refTxt, pub);
+          if(file){
+            const s = await sealBytes(await file.blob.arrayBuffer(), pub);
+            const path = `${tid}/docs/${crypto.randomUUID()}.bin`;
+            const { error } = await sb.storage.from('docs').upload(path, new Blob([s.ct]), { contentType: 'application/octet-stream' }); if(error) throw error;
+            if(d.path) sb.storage.from('docs').remove([d.path]);
+            row.path = path; row.mime = file.mime; enc.file = { wk: s.wk, iv: s.iv };
+          }
         }
+        if(!refTxt && refShown) delete enc.ref;           // lo has borrado tras verlo
+        if(!refTxt && !d.enc?.ref && d.ref) row.ref = null;
+        row.enc = Object.keys(enc).length ? enc : null;
         const r = isNew ? await sb.from('trip_docs').insert(row).select().single() : await sb.from('trip_docs').update(row).eq('id', d.id).select().single();
         if(r.error) throw r.error;
         docs = isNew ? [...docs, r.data] : docs.map(x => x.id === d.id ? r.data : x);
         LS.set('cache:docs:' + state.trip.id, docs); state.docs = docs; closeSheet(); toast(tr('Documento guardado')); docsSheet();
-      }catch(e){ err(e); }
+      }catch(e){ btn.disabled = false; btn.textContent = tr('Guardar'); err(e); }
     };
     ed.querySelector('#dc_del')?.addEventListener('click', async () => {
       if(!confirm(tr('¿Eliminar este documento?'))) return;
@@ -3722,7 +4079,12 @@ async function docsSheet(){
     });
   };
   draw();
-  if(navigator.onLine){ const { data } = await sb.from('trip_docs').select('*').eq('trip_id', state.trip.id).order('created_at'); if(data){ docs = data; LS.set('cache:docs:' + state.trip.id, docs); state.docs = docs; if(document.body.contains(sh)) draw(); } }
+  if(navigator.onLine){
+    const [{ data }, v] = await Promise.all([sb.from('trip_docs').select('*').eq('trip_id', state.trip.id).order('created_at'), getVault(tid).catch(() => vault)]);
+    vault = v;
+    if(data){ docs = data; LS.set('cache:docs:' + state.trip.id, docs); state.docs = docs; prefetchDocs(docs.filter(x => x.path)); }
+    if(document.body.contains(sh)) draw();
+  }
 }
 
 /* ---------- ✈️ check-in online ---------- */
@@ -4504,6 +4866,7 @@ async function tripAdminSheet(t, back){
     <div class="box"><h4>💶 Gastos compartidos</h4>
       <label class="acc${t.expenses_enabled?' on':''}" id="ta_expl"><span class="grow">Activar los gastos en este viaje<br><span class="small muted">Si están activados, todos los del viaje pueden apuntar gastos.</span></span><input type="checkbox" class="sw" id="ta_exp" ${t.expenses_enabled?'checked':''}></label>
     </div>
+    <div class="box"><h4>🔐 PIN de documentos</h4><div id="ta_vault" class="small muted">Cargando…</div></div>
     <div class="box"><h4>👥 Quién tiene acceso</h4><div id="ta_acc" class="small muted">Cargando…</div>
       <p class="muted small" style="margin:8px 0 0">Eliges qué usuarios ven y pueden editar este viaje. Los cambios se guardan al momento.</p></div>`);
   sh.querySelector('#ta_back').onclick = () => { closeSheet(); back?.(); };
@@ -4517,6 +4880,21 @@ async function tripAdminSheet(t, back){
     if(state.trip?.id === t.id){ state.trip.expenses_enabled = on; showTrip(t.id, true).catch(()=>{}); }
     toast(on ? tr('Gastos activados') : tr('Gastos desactivados'));
   };
+  const vb = sh.querySelector('#ta_vault');
+  const drawVault = async () => {
+    const [v, { data: devs }, { data: who }] = await Promise.all([getVault(t.id), sb.from('vault_devices').select('*').eq('trip_id', t.id).order('created_at'), sb.rpc('admin_trip_access', { tid: t.id })]);
+    const nameOf = uid => (who || []).find(u => u.user_id === uid)?.name || '';
+    vb.classList.remove('muted');
+    vb.innerHTML = (v ? `<p style="margin:0 0 8px">✓ ${esc(tr('Creado'))} · ${esc(tr('cambiado por última vez el'))} ${esc(fmtDay(v.updated_at.slice(0,10)))}</p>` : `<p style="margin:0 0 8px">${esc(tr('Aún no hay PIN: no se pueden guardar copias ni números de documentos.'))}</p>`)
+      + `<button class="btn ${v ? 'ghost' : ''}" id="ta_pin" type="button">${esc(tr(v ? 'Cambiar PIN' : 'Crear PIN'))}</button>`
+      + (devs?.length ? `<p class="small muted" style="margin:12px 0 4px">${esc(tr('Móviles con Face ID o huella'))}</p>` + devs.map(x => `<div class="acc"><span class="grow"><b>${esc(nameOf(x.user_id) || tr('Usuario'))}</b> · ${esc(x.label || '')}<br><span class="small muted">${esc(tr('desde el'))} ${esc(fmtDay(x.created_at.slice(0,10)))}</span></span><button class="hbtn" data-deldev="${x.id}" type="button">✕</button></div>`).join('') : '');
+    vb.querySelector('#ta_pin').onclick = async () => { try{ if(await setVaultPin(t.id)) drawVault(); }catch(e){ err(e); } };
+    vb.querySelectorAll('[data-deldev]').forEach(bt => bt.onclick = async () => {
+      if(!confirm(tr('¿Quitar este móvil? Tendrá que usar el PIN para abrir los documentos.'))) return;
+      const { error } = await sb.from('vault_devices').delete().eq('id', bt.dataset.deldev); if(error) return err(error); drawVault();
+    });
+  };
+  drawVault().catch(e => vb.textContent = e.message);
   const box = sh.querySelector('#ta_acc');
   const loadAccess = async () => {
     const [{ data, error }, { data: ml }] = await Promise.all([sb.rpc('admin_trip_access', { tid: t.id }), sb.rpc('trip_member_list', { tid: t.id })]);
