@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-5.4.3';
+const V = 'viajes-app-5.5.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
@@ -35,10 +35,12 @@ async function cacheFirst(r, name) {
   if (hit) return hit;
   try {
     const res = await fetch(r);
-    if (res.ok || res.type === 'opaque') { const c = await caches.open(name); c.put(r, res.clone()); }
+    if (res.ok || res.type === 'opaque') { const c = await caches.open(name); await c.put(r, res.clone()); if (name === 'viajes-tiles' && Math.random() < 0.05) trimCache(c, 4000); }
     return res;
   } catch (_) { return Response.error(); }
 }
+// Los mapas que se ven se guardan para usarlos sin conexión, hasta un límite (se borran los más antiguos)
+async function trimCache(c, max) { const ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }
 // Un documento se guarda por su ruta (sin el token de acceso), así se puede abrir sin conexión
 async function docFetch(r, u) {
   const key = new Request(u.origin + u.pathname);
@@ -57,7 +59,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch (_) { d = { title: 'Mis viajes', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Mis viajes', {
-    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' }
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' }, ...(d.tag ? { tag: d.tag, renotify: true } : {})
   }));
 });
 self.addEventListener('notificationclick', e => {
