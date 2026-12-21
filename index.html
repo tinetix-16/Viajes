@@ -325,7 +325,7 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
   'Dictado por voz en actividades y notas',
@@ -805,6 +805,7 @@ const I18N_ROWS = [
 ['Falta configurar la clave de Gemini en Supabase (GEMINI_API_KEY).','Falta configurar la clau de Gemini a Supabase (GEMINI_API_KEY).','The Gemini key is not set up in Supabase (GEMINI_API_KEY).'],
 ['Se ha llegado al límite gratuito de Gemini por ahora. Prueba en unos minutos.',"S'ha arribat al límit gratuït de Gemini de moment. Prova-ho d'aquí a uns minuts.",'The free Gemini limit has been reached for now. Try again in a few minutes.'],
 ['La clave de Gemini no es válida o no tiene permiso.','La clau de Gemini no és vàlida o no té permís.','The Gemini key is invalid or lacks permission.'],
+['Google está saturado ahora mismo. Prueba en un par de minutos.','Google està saturat ara mateix. Prova-ho en un parell de minuts.','Google is overloaded right now. Try again in a couple of minutes.'],
 ['La IA no ha podido leerlo ahora mismo. Inténtalo otra vez.',"La IA no ho ha pogut llegir ara mateix. Torna-ho a provar.","The AI couldn't read it right now. Try again."],
 ['📤 Atajo "Compartir → Mis viajes"','📤 Drecera "Comparteix → Els meus viatges"','📤 "Share → My trips" shortcut'],
 ['• Añadir reservas desde capturas, PDF o email con IA (Gemini)','• Afegir reserves des de captures, PDF o correu amb IA (Gemini)','• Add bookings from screenshots, PDF or email with AI (Gemini)'],
@@ -2728,12 +2729,14 @@ async function lookupLocalAddress(name, near){
     return parts.slice(0, -1).join(', ');
   }catch(_){ return null; }
 }
-async function aiExtract(files, text, day){
+async function aiExtract(files, text, day, retry = true){
   const { data, error } = await sb.functions.invoke('extract-booking', { body: { files: files.map(f=>({ mime: f.mime, data: f.data })), text, context: { destination: state.trip.destination, start: state.trip.start_date, end: state.trip.end_date, day: day?.day_date || null } } });
   let res = data;
   if(error){ try{ res = await error.context?.json(); }catch(_){ res = null; } if(!res) throw new Error(isNetErr(error) ? 'Necesitas conexión' : (error.message || 'Error')); }
   if(res?.error){
-    const msg = { falta_clave: 'Falta configurar la clave de Gemini en Supabase (GEMINI_API_KEY).', limite: 'Se ha llegado al límite gratuito de Gemini por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida o no tiene permiso.', ia: 'La IA no ha podido leerlo ahora mismo. Inténtalo otra vez.' }[res.error];
+    logClientError('IA: ' + res.error + ' · ' + String(res.detail || '').slice(0, 400), '', 'aiExtract');
+    if(retry && (res.error === 'ocupado' || res.error === 'ia')){ await new Promise(r => setTimeout(r, 3000)); return aiExtract(files, text, day, false); }
+    const msg = { ocupado: 'Google está saturado ahora mismo. Prueba en un par de minutos.', falta_clave: 'Falta configurar la clave de Gemini en Supabase (GEMINI_API_KEY).', limite: 'Se ha llegado al límite gratuito de Gemini por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida o no tiene permiso.', ia: 'La IA no ha podido leerlo ahora mismo. Inténtalo otra vez.' }[res.error];
     throw new Error(msg || res.error);
   }
   return res;
