@@ -1267,9 +1267,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.23.4';
+const APP_VERSION = '5.23.5';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.23.5', date: '2026-12-22', items: [ '📌 Al cambiar de app y volver, se mantiene lo que tenías abierto: el viaje y la pestaña, y la ruta del día si estaba abierta', '🔄 Las versiones nuevas ya no se instalan mientras tienes algo abierto o a medio escribir: esperan a que lo cierres' ] },
   { v: '5.23.4', date: '2026-12-22', items: [ '✨ Ruta del día: botón «Leer con IA» para añadir sitios desde capturas, PDF, listas de Google Maps o texto; al guardar vuelves a la ruta' ] },
   { v: '5.23.3', date: '2026-12-22', items: [ '📝 Notas del día alineadas a la izquierda, aprovechando todo el ancho', '🛠️ iPhone: la barra de abajo vuelve a su sitio al cerrar el teclado' ] },
   { v: '5.23.2', date: '2026-12-22', items: [ '📝 Notas del día: se respetan los saltos de línea; cada línea sale como un punto con la hora en negrita, y se quitan las marcas «Viñeta» que se cuelan al pegar' ] },
@@ -2856,6 +2857,7 @@ async function showTrip(id, keepScroll=false){
   const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
   try{ await loadTrip(id); }catch(e){ if(early) return; app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
   state.loadedAt = Date.now();
+  if(!keepScroll && !window.__resumed){ window.__resumed = true; setTimeout(resumeOpen, 350); }
   if(early){ if(location.hash.includes(id) && (state.offline || snap !== JSON.stringify([state.trip, state.days, state.transports, state.places, state.atts, state.tasks, state.docs]))) drawTripKeep(); }
   else { drawTrip(); if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0); }
   const sd = sessionStorage.getItem('scrollDay');
@@ -2890,7 +2892,12 @@ function unifyHead(root){
   const h = root.querySelector('.sheethead'); if(!h) return;
   h.querySelectorAll('[data-close]').forEach(b => { if(/^(Cerrar|Close|Tanca|Tancar|Hecho|Fet|Done|Listo)$/i.test(b.textContent.trim())){ b.classList.add('hx'); b.setAttribute('aria-label', b.textContent.trim()); b.innerHTML = ico('x'); } });
 }
+// Lo que tienes abierto (p. ej. la ruta del día) se recuerda: si el iPhone cierra la app en segundo plano
+// o se instala una versión nueva, al volver se abre otra vez.
+let nextResume = null, resumeMain = null, pendingUpd = null;
+function setResume(r){ try{ r ? localStorage.setItem('resume', JSON.stringify({ ...r, trip: state.trip?.id, at: Date.now() })) : localStorage.removeItem('resume'); }catch(_){} }
 function openSheet(html, o = {}){
+  { const r = nextResume; nextResume = null; if(o.sub){ if(r) setResume(r); } else { resumeMain = r; setResume(r); } }
   // hoja encima de otra (p. ej. editar un sitio sin perder «Editar día»)
   if(o.sub){
     let sr = $('#sheetSub'); if(!sr){ sr = document.createElement('div'); sr.id = 'sheetSub'; document.body.appendChild(sr); }
@@ -2910,7 +2917,22 @@ function openSheet(html, o = {}){
   return root.querySelector('.sheet');
 }
 function closeSheetRec(){ if(activeRec) activeRec.stop(true); }
-function closeSheet(){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; const f = sr._onClose; sr._onClose = null; if(f) f(); return; } $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; }
+function closeSheet(){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
+  if(pendingUpd){ const v = pendingUpd; pendingUpd = null; setTimeout(() => { if(!document.querySelector('.backdrop')) doUpdate(v); else pendingUpd = v; }, 400); } }
+// ¿se puede recargar la app ahora sin perder nada? (nada escrito a medias; solo vistas que se pueden volver a abrir)
+function canReloadNow(){
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return false;
+  if(document.querySelector('.vdlg, .taxi, .gwel')) return false;
+  if(!document.querySelector('.backdrop')) return true;
+  if(document.querySelector('#sheetSub .backdrop')) return false;
+  try{ return JSON.parse(localStorage.getItem('resume') || 'null')?.k === 'route'; }catch(_){ return false; }
+}
+function resumeOpen(){
+  let r = null; try{ r = JSON.parse(localStorage.getItem('resume') || 'null'); }catch(_){}
+  if(!r || r.trip !== state.trip?.id || Date.now() - r.at > 3 * 3600e3 || document.querySelector('.backdrop')) return;
+  const d = state.days.find(x => x.id === r.day); if(!d) return setResume(null);
+  if(r.k === 'route') dayPlanSheet(d);
+}
 const seg = (name, val) => `<div class="seg" data-seg="${name}">${Object.keys(STATUS).map(k=>`<button type="button" class="${k} ${val===k?'on':''}" data-v="${k}">${STATUS[k].short}</button>`).join('')}</div>`;
 function wireSegs(root){
   root.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -3876,8 +3898,9 @@ async function autoUpdateCheck(){
   try{
     const v = await checkUpdate(true);
     if(!v) return;
-    const busy = document.querySelector('.backdrop, .vdlg, .taxi') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+    const busy = !canReloadNow();
     const tried = new URLSearchParams(location.search).get('v') === v;
+    if(busy && !tried) pendingUpd = v;
     if(!busy && !tried){ toast(tr('Actualizando a la versión') + ' ' + v + '…', 1500); setTimeout(() => doUpdate(v), 600); }
     else if($('#updBanner') && !$('#doUpd')){ $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">${esc(tr('Hay una versión nueva'))} (${esc(v)}) · ${esc(tr('Actualizar'))}</button>`; $('#doUpd').onclick = () => doUpdate(v); }
   } finally { updBusy = false; }
@@ -4595,6 +4618,11 @@ function applyTextSize(){
   document.documentElement.classList.toggle('tz', z > 1.001);
 }
 try{ applyTextSize(); }catch(_){}
+// Si el iPhone cerró la app en segundo plano, al volver se abre donde estabas (viaje y pestaña), no en el inicio
+try{ const lh = JSON.parse(localStorage.getItem('lastHash') || 'null');
+  if((!location.hash || location.hash === '#' || location.hash === '#/') && lh && /^#\/viaje\//.test(lh.h) && Date.now() - lh.at < 3 * 3600e3) history.replaceState(null, '', location.pathname + location.search + lh.h); }catch(_){}
+const saveHash = () => { try{ localStorage.setItem('lastHash', JSON.stringify({ h: location.hash, at: Date.now() })); }catch(_){} };
+window.addEventListener('hashchange', saveHash); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ saveHash(); try{ const r = JSON.parse(localStorage.getItem('resume') || 'null'); if(r){ r.at = Date.now(); localStorage.setItem('resume', JSON.stringify(r)); } }catch(_){} } });
 // iPhone: al cerrar el teclado, la barra de abajo a veces se queda a media pantalla hasta que se mueve la página.
 // Se fuerza a recolocarla en cuanto el teclado se va.
 (() => { const vv = window.visualViewport; let full = vv ? vv.height : innerHeight;
@@ -6452,6 +6480,7 @@ async function autoUpdate(){
   if(!navigator.onLine) return;
   const v = await checkUpdate(true); if(!v) return;
   const k = 'autoupd:' + v; if(sessionStorage.getItem(k)) return;   // evita bucles si algo falla
+  if(!canReloadNow()){ pendingUpd = v; return; }                   // se instalará al cerrar lo que tienes abierto
   sessionStorage.setItem(k, '1');
   if(outbox().length) await flushOutbox();
   toast(tr('Actualizando a la versión') + ' ' + v + '…');
@@ -7826,6 +7855,7 @@ async function dayPlanSheet(d, opts = {}){
   const AI = () => (d.ai_tips || {})[LANG];
   const mode = () => localStorage.getItem('routeMode') || 'walking';
   const reopen = () => dayPlanSheet(d, { sub: opts.sub, onClose: opts.onClose });
+  nextResume = { k: 'route', day: d.id };
   const sh = openSheet(`<div class="dpf">
       <div class="dpf-map" id="dp_map"></div>
       <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Día'))} ${i + 1}${d.title ? ' · ' + txs(d.title) : ''}</b></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
