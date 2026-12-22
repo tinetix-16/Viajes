@@ -359,6 +359,12 @@
   .ntacc>summary span{flex:none}.ntacc>summary em{flex:1;text-align:right;font-style:normal;color:var(--muted);font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntacc>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.ntacc[open]>summary svg{transform:rotate(90deg)}
   .ntin{padding:0 14px 12px}
+  .egin{padding:0 2px 8px}
+  .ntblk{background:var(--bg);border-radius:16px;margin-bottom:10px;padding:0 0 2px}
+  .ntblk>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;list-style:none;cursor:pointer;font-weight:700;background:var(--card);border-radius:14px}
+  .ntblk>summary::-webkit-details-marker{display:none}.ntblk>summary .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ntblk>summary svg{width:18px;height:18px;flex:none;color:var(--muted)}.ntblk>summary svg:last-child{transition:transform .2s}.ntblk[open]>summary svg:last-child{transform:rotate(90deg)}
+  .ntblk[open]>summary{margin-bottom:8px}
   .hsf .ntt input[type=date]{font:700 15px var(--hfont);text-align:center;-webkit-appearance:none;appearance:none;min-height:26px}
   .hsn{display:flex;flex-direction:column;align-items:center;font-size:13px;color:#0369A1;margin-top:8px}.hsn b{font:800 16px var(--hfont)}
   html[data-theme=dark] .hsn{color:#7DD3FC}
@@ -990,14 +996,15 @@
   .tk-ic svg{width:15px;height:15px}
   .tk-k{font-size:12px;font-weight:800;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tk-h .pill{flex:none}
-  .tk-rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;margin-top:10px}
+  .tk-rt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;margin-top:10px}
+  .tk-rt .tk-p{min-width:0;max-width:34vw}
   .tk-p{display:flex;flex-direction:column;min-width:0}
   .tk-p.r{text-align:right;align-items:flex-end}
   .tk-p b{font-family:var(--hfont);font-size:22px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
   .tk-p b sup{font-size:11px;font-weight:700;color:var(--warn);margin-left:2px}
   .tk-c{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink);margin-top:2px}
   .tk-n{font-size:13px;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
-  .tk-mid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:84px;margin-top:8px;column-gap:4px;row-gap:3px}
+  .tk-mid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:auto;margin-top:12px;column-gap:6px;row-gap:3px}
   .tk-ln{height:0;border-top:2px dotted currentColor;opacity:.45}
   .tk-mi svg{width:16px;height:16px;display:block}
   .tk-d{grid-column:1/-1;text-align:center;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -1034,7 +1041,9 @@
   .hk .tt.hk-pend{color:var(--warn)}
   .hk-ext{font-size:13px;color:var(--muted);margin-left:4px;font-weight:600}
   .hk-ad{font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hk-dt{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+  .hk-dt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;margin-top:8px}
+  .hk-dt .tk-mid{margin-top:14px}
+  .hkm{color:#0369A1}html[data-theme=dark] .hkm{color:#7DD3FC}
   .hk-dt small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
   .hk-dt b{font-family:var(--hfont);font-size:17px;font-weight:800}
   .hk-dt .r{text-align:right}
@@ -1086,9 +1095,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.16.1';
+const APP_VERSION = '5.17.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.17.0', date: '2026-12-22', items: [ '✏️ «Editar día» usa las mismas pantallas de hotel y trayecto, cada una con «Leer con IA»', '〰️ Trayecto y hotel con la misma línea central: icono en medio y la duración o las noches debajo' ] },
   { v: '5.16.1', date: '2026-12-22', items: [ '🏨 Nueva pantalla del hotel: nombre, entrada y salida con las noches, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
   { v: '5.16.0', date: '2026-12-22', items: [ '🚆 Nueva pantalla de trayecto: tipo con iconos, horas en grande, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
   { v: '5.15.1', date: '2026-12-22', items: [ '🧹 Fuera el lápiz del hotel: se edita deslizando la caja a la derecha' ] },
@@ -2815,171 +2825,6 @@ function trBlock(t={}){
     <button type="button" class="link" style="color:var(--danger)" data-rm>Quitar este transporte</button>
   </div>`;
 }
-function daySheet(d, opts={}){
-  const isNew = !d;
-  const lastDate = state.days.length ? state.days[state.days.length-1].day_date : state.trip.start_date;
-  d = d || { day_date: lastDate ? (state.days.length? addDays(lastDate,1) : lastDate) : todayISO(), hotel_status:'pendiente' };
-  const trs = isNew ? [] : state.transports.filter(t=>t.day_id===d.id);
-  const sh = openSheet(`
-    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
-    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y notas'))}</span></span>${ico('chev')}</summary>
-    <div class="box">
-      <div class="grid2">
-        <label class="field"><span>Fecha</span><input type="date" id="f_date" value="${esc(d.day_date)}"></label>
-        <label class="field"><span>Destino / título</span><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label>
-      </div>
-      <div class="field"><span class="flabel"><span>Actividades y ruta</span>${micBtn('f_acts')}</span><textarea id="f_acts">${esc(d.activities)}</textarea></div>
-      <div class="field"><span class="flabel"><span>Notas</span>${micBtn('f_notes')}</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></div>
-      <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
-    </div></details>
-    ${isNew ? '' : `<details class="egrp"><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Restaurantes, templos, mercados…')); })()}</span></span>${ico('chev')}</summary>${placesBoxHTML(d)}</details>`}
-    <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}" ${d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${esc(d.hotel_status === 'no_necesario' ? tr('No hace falta') : [d.hotel_name, d.hotel_status === 'reservado' ? '✓ ' + tr('reservado') : tr('pendiente')].filter(Boolean).join(' · '))}</span></span>${ico('chev')}</summary>
-    <div class="box" id="hotelBox">
-      <h4>🏨 Hotel ${isNew?'':'<button type="button" class="link" id="f_multi">Varias noches / enlace ›</button>'}</h4>
-      <div class="inrow" style="margin-bottom:6px"><button class="btn ghost" type="button" data-paste="#f_paste" title="Pegar">📋</button><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(d.hotel_link)}"><button class="btn" type="button" id="f_read" >Extraer</button></div>
-      <div id="f_readinfo" class="small muted" style="margin-bottom:6px"></div>
-      ${isNew ? '' : '<button class="btn block" type="button" id="f_ai" style="margin-bottom:10px">📥 Leer reserva del hotel (captura, PDF, email o enlace)</button>'}
-      ${seg('hotel', d.hotel_status)}
-      <label class="field"><span>Nombre del alojamiento</span><input id="f_hname" value="${esc(d.hotel_name)}"></label>
-      <div class="grid2">
-        <label class="field"><span>Plataforma</span><input id="f_hplat" value="${esc(d.hotel_platform)}" placeholder="Booking, Agoda…"></label>
-        <label class="field"><span>Reservado por</span>${peopleSelect('id="f_hby"', d.hotel_booked_by)}</label>
-      </div>
-      <div class="grid2">
-        <label class="field"><span>Nº de reserva</span><input id="f_href" value="${esc(d.hotel_ref)}"></label>
-        <label class="field"><span>Precio</span>${priceHTML('id="f_hprice"', d.hotel_price, d.hotel_price_cur)}</label>
-      </div>
-      <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea id="f_haddr" style="min-height:56px" placeholder="Ej. 台北市中正區忠孝西路一段3號">${esc(d.hotel_address)}</textarea></label>
-      ${LOCAL_LANG(state.trip.destination) ? '<button class="link" type="button" id="f_findaddr" style="margin:-6px 0 8px">🔍 Buscar la dirección en el idioma local</button>' : ''}
-      <label class="field"><span>Teléfono</span><input id="f_hphone" type="tel" value="${esc(d.hotel_phone)}"></label>
-      ${payCancelHTML({ paid: d.hotel_paid, cancel: d.hotel_cancel, until: d.hotel_cancel_until, pay_by: d.hotel_pay_by }, 'id="f_hpay"')}
-      ${isNew ? '' : attBoxHTML('📎 Adjuntar reserva del hotel')}
-      ${isNew || !d.hotel_name ? '' : '<button type="button" class="link" id="f_hdel" style="color:var(--danger);display:block;margin-top:6px">🗑️ Quitar este hotel</button><div id="f_hdelbox"></div>'}
-      ${d.hotel_link?`<a class="link" href="${esc(d.hotel_link)}" target="_blank" rel="noopener">Abrir enlace ↗</a>`:''}
-    </div></details>
-    <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) + (trs.some(t => t.status === 'pendiente') ? ' · ' + esc(tr('con pendientes')) : '') : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
-    <div class="box">
-      <h4>🚆 Transportes <button type="button" class="link" id="addTr">＋ Añadir</button></h4>
-      ${isNew ? '' : '<button class="btn ghost block" type="button" id="f_aitr" style="margin-bottom:10px">📥 Leer billete (captura, PDF o email)</button>'}
-      <div id="trList">${trs.map(trBlock).join('')}</div>
-    </div></details>
-    ${peopleDatalist()}
-  `);
-  let stay = null;
-  autoExtract(sh.querySelector('#f_paste'), () => sh.querySelector('#f_read').click());
-  wirePasteButtons(sh);
-  wireMics(sh); wirePrices(sh); wirePayCancel(sh.querySelector('#hotelBox'));
-  if(!isNew) wirePlaces(sh, d);
-  const hdel = sh.querySelector('#f_hdel');
-  if(hdel) hdel.onclick = () => {
-    const stay = hotelStay(d); const box = sh.querySelector('#f_hdelbox');
-    box.innerHTML = `<div class="box" style="margin:8px 0 0;border-color:var(--danger)"><div class="small" style="margin-bottom:8px">${esc(tr('¿Quitar'))} <b>${esc(d.hotel_name)}</b>?</div>
-      <div style="display:grid;gap:8px">${stay.length > 1 ? `<button class="btn danger block" type="button" data-hdel="all">${esc(tr('De las'))} ${stay.length} ${esc(tr('noches'))}<br><span class="small" style="font-weight:400">${esc(fmtDay(stay[0].day_date))} – ${esc(fmtDay(stay.at(-1).day_date))}</span></button>` : ''}
-      <button class="btn danger block" type="button" data-hdel="one">${esc(stay.length > 1 ? tr('Solo de este día') : tr('Quitar'))}</button><button class="btn ghost block" type="button" data-hdel="no">${esc(tr('Cancelar'))}</button></div></div>`;
-    box.querySelectorAll('[data-hdel]').forEach(b => b.onclick = async () => {
-      if(b.dataset.hdel === 'no'){ box.innerHTML = ''; return; }
-      const ids = (b.dataset.hdel === 'all' ? stay : [d]).map(x => x.id);
-      b.disabled = true;
-      const clear = { hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null };
-      const { error } = await sb.from('trip_days').update(clear).in('id', ids);
-      if(error){ b.disabled = false; return err(error); }
-      const hatt = (state.atts || []).filter(a => a.kind === 'hotel' && ids.includes(a.day_id)).map(a => a.id);
-      if(hatt.length) await sb.from('attachments').delete().in('id', hatt);
-      closeSheet(); toast(ids.length > 1 ? `${tr('Hotel quitado de')} ${ids.length} ${tr('noches')}` : tr('Hotel quitado')); showTrip(state.trip.id, true);
-    });
-  };
-  if(!isNew) sh.querySelector('#f_ai').onclick = () => { closeSheet(); importSheet({ day: d, kind: 'hotel', text: sh.querySelector('#f_paste').value.trim() && !d.hotel_link ? sh.querySelector('#f_paste').value.trim() : '' }); };
-  if(!isNew) sh.querySelector('#f_aitr').onclick = () => { closeSheet(); importSheet({ day: d }); };
-  sh.querySelector('#f_findaddr') && (sh.querySelector('#f_findaddr').onclick = async () => {
-    const b = sh.querySelector('#f_findaddr'), name = sh.querySelector('#f_hname').value.trim(); if(!name) return toast('Ponle nombre al alojamiento');
-    b.textContent = 'Buscando…'; const a = await lookupLocalAddress(name, d.map_stops?.stops?.at(-1));
-    if(a){ sh.querySelector('#f_haddr').value = a; b.textContent = '✓ Dirección encontrada'; } else b.textContent = 'No la he encontrado; escríbela tú o cópiala de Google Maps';
-  });
-  if(!isNew) sh.querySelector('#f_multi').onclick = () => { closeSheet(); hotelLinkSheet(d); };
-  sh.querySelector('#f_read').onclick = async () => {
-    const url = sh.querySelector('#f_paste').value.trim(); if(!url) return toast('Pega primero el enlace');
-    const info = sh.querySelector('#f_readinfo'); info.textContent = 'Leyendo el enlace…';
-    try{
-      const p = await readHotelLink(url);
-      if(p.name) sh.querySelector('#f_hname').value = p.name;
-      sh.querySelector('#f_hplat').value = p.platform || '';
-      if(p.ref) sh.querySelector('#f_href').value = p.ref;
-      stay = (p.checkin && p.checkout) ? p : null;
-      const others = stay ? daysInStay(p.checkin,p.checkout).filter(x=>x.id!==d.id) : [];
-      sh.querySelector('#f_paste').value = p.url;
-      info.innerHTML = (p.name||p.checkin ? `✓ <b style="color:var(--ink)">${esc(p.platform)}</b>${p.name?' · '+esc(p.name):''}<br>${esc(stayText(p))}` : `<span style="color:var(--warn)">${esc(linkHint(p))}</span>`) +
-        (others.length ? `<label style="display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--ink)"><input type="checkbox" id="f_applyall" checked> Aplicar también ${others.length===1?'al otro día':'a los otros '+others.length+' días'} de la estancia</label>` : '');
-    }catch(e){ info.textContent = e.message; }
-  };
-  const removed = [];
-  const wireTr = el => { wireSegs(el); wireSeats(el); wirePayCancel(el); const ks = el.querySelector('[data-k="kind"]'); ks && ks.addEventListener('change', () => { const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; }); const ab = el.querySelector('.attbox'); if(ab && el.dataset.trid) wireAttBox(sh, ab, () => state.atts.filter(a=>a.transport_id===el.dataset.trid), () => ({ transport_id: el.dataset.trid, day_id: d.id, kind:'transporte' })); el.querySelector('[data-rm]').onclick = () => { if(el.dataset.trid) removed.push(el.dataset.trid); el.remove(); }; };
-  wireSegs(sh.querySelector('#hotelBox'));
-  const hab = sh.querySelector('#hotelBox .attbox'); if(hab) wireAttBox(sh, hab, () => state.atts.filter(a=>a.day_id===d.id && a.kind==='hotel'), () => ({ day_id: d.id, kind:'hotel' }));
-  sh.querySelectorAll('.tr').forEach(wireTr);
-  sh.querySelector('#addTr').onclick = () => {
-    const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
-    sh.querySelector('#trList').appendChild(el); wireTr(el); wirePrices(el); el.querySelector('[data-k="description"]').focus();
-  };
-  if(opts.hotel){ sh.querySelector('#trGrp')?.removeAttribute('open'); setTimeout(() => sh.querySelector('#hotelGrp')?.scrollIntoView({ block: 'start' }), 60); }
-  if(opts.addTransport){ sh.querySelector('#addTr').click(); setTimeout(()=>sh.querySelector('#trList').lastElementChild?.scrollIntoView({block:'center'}), 50); }
-
-  sh.querySelector('#save').onclick = async () => {
-    const btn = sh.querySelector('#save'); btn.disabled = true;
-    try{
-      const row = {
-        trip_id: state.trip.id,
-        day_date: sh.querySelector('#f_date').value || null,
-        title: sh.querySelector('#f_title').value.trim() || null,
-        activities: sh.querySelector('#f_acts').value.trim() || null,
-        notes: sh.querySelector('#f_notes').value.trim() || null,
-        map_places: sh.querySelector('#f_places').value.trim() || null,
-        hotel_status: sh.querySelector('[data-seg="hotel"]').dataset.val,
-        hotel_name: sh.querySelector('#f_hname').value.trim() || null,
-        hotel_ref: sh.querySelector('#f_href').value.trim() || null,
-        hotel_price: readPrice(sh.querySelector('#f_hprice')).v, hotel_price_cur: readPrice(sh.querySelector('#f_hprice')).cur,
-        hotel_link: sh.querySelector('#f_paste').value.trim() || null,
-        hotel_platform: sh.querySelector('#f_hplat').value.trim() || null,
-        hotel_booked_by: sh.querySelector('#f_hby').value.trim() || null,
-        hotel_address: sh.querySelector('#f_haddr').value.trim() || null,
-        hotel_phone: sh.querySelector('#f_hphone').value.trim() || null,
-        hotel_pay_by: sh.querySelector('#f_hpay').value || null,
-      };
-      { const pc = readPayCancel(sh.querySelector('#hotelBox .paycan')); Object.assign(row, { hotel_paid: pc.paid, hotel_cancel: pc.cancel, hotel_cancel_until: pc.until }); if(pc.paid) row.hotel_pay_by = null; }
-      if(row.hotel_status==='reservado' && !row.hotel_booked_by) row.hotel_booked_by = state.myName;
-      let dayId = d.id;
-      if(isNew){
-        row.position = (state.days.reduce((m,x)=>Math.max(m,x.position||0),0)) + 1;
-        const { data, error } = await sb.from('trip_days').insert(row).select().single();
-        if(error) throw error; dayId = data.id;
-      }else{
-        const { error } = await sb.from('trip_days').update(row).eq('id', d.id);
-        if(error) throw error;
-      }
-      if(stay && sh.querySelector('#f_applyall')?.checked){
-        const ids = daysInStay(stay.checkin, stay.checkout).map(x=>x.id).filter(x=>x!==dayId);
-        if(ids.length){
-          const { error } = await sb.from('trip_days').update({ hotel_name: row.hotel_name, hotel_platform: row.hotel_platform, hotel_link: row.hotel_link,
-            hotel_ref: row.hotel_ref, hotel_status: row.hotel_status, hotel_booked_by: row.hotel_booked_by, hotel_address: row.hotel_address, hotel_phone: row.hotel_phone, hotel_paid: row.hotel_paid, hotel_cancel: row.hotel_cancel, hotel_cancel_until: row.hotel_cancel_until }).in('id', ids);
-          if(error) throw error;
-        }
-      }
-      if(removed.length){ const { error } = await sb.from('trip_transports').delete().in('id', removed); if(error) throw error; }
-      const blocks = [...sh.querySelectorAll('.tr')];
-      for(let i=0;i<blocks.length;i++){
-        const el = blocks[i]; const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
-        const tr = { trip_id: state.trip.id, day_id: dayId, position: i+1, kind: g('kind'), dep_time: g('dep_time')||null,
-          description: g('description')||null, ref: g('ref')||null, price: readPrice(el.querySelector('[data-k="price"]')).v, price_cur: readPrice(el.querySelector('[data-k="price"]')).cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'), status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by')||null,
-          arr_time: g('arr_time')||null, seats: readSeats(el) };
-        if(tr.kind === 'vuelo') tr.checkin_done = !!el.querySelector('[data-ci]')?.checked;
-        { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(tr, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by')||null) }); }
-        if(tr.status==='reservado' && !tr.booked_by) tr.booked_by = state.myName;
-        const q = el.dataset.trid ? sb.from('trip_transports').update(tr).eq('id', el.dataset.trid) : sb.from('trip_transports').insert(tr);
-        const { error } = await q; if(error) throw error;
-      }
-      closeSheet(); toast('Guardado'); showTrip(state.trip.id, !isNew);
-    }catch(e){ err(e); btn.disabled=false; }
-  };
-}
 
 /* --- deslizar un trayecto u hotel: a la derecha editar, a la izquierda eliminar --- */
 const SWBG = () => `<div class="swbg"><span class="swe">${ico('pencil')} ${esc(tr('Editar'))}</span><span class="swd">${esc(tr('Eliminar'))} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span></div>`;
@@ -3037,227 +2882,331 @@ function deleteTransport(t){
   };
 }
 
-/* --- nuevo trayecto o editar uno (botón + y deslizar a la derecha) --- */
-function newTransportSheet(d, t = null){
-  let cur = { ...(t || { kind: 'tren', status: 'pendiente' }) }, files = [];
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(t ? 'Editar trayecto' : 'Nuevo trayecto'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
-    <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
-    <button type="button" class="ntai" id="nt_ai"><span class="ic">✨</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr('Captura, PDF o email del billete: lo relleno yo'))}</span></span></button>
-    <div id="nt_aibox" class="box hidden"></div>
-    <div id="ntForm"></div>${peopleDatalist()}`);
-  const form = sh.querySelector('#ntForm');
-  const seatsTxt = x => { const a = Array.isArray(x.seats) ? x.seats : []; if(!a.length) return tr('Ninguno'); const cars = [...new Set(a.map(z => z.car).filter(Boolean))]; return (cars.length === 1 ? tr('Coche') + ' ' + cars[0] + ' · ' : '') + a.map(z => z.seat).filter(Boolean).join(', '); };
-  const nAtt = () => t ? (state.atts || []).filter(a => a.transport_id === t.id).length : 0;
-  const draw = () => {
-    const x = cur, lv = x.leave_min == null ? tr('Automático') : +x.leave_min === 0 ? tr('Sin aviso') : x.leave_min >= 60 ? (x.leave_min / 60) + ' h' : x.leave_min + ' min';
-    form.innerHTML = `<div class="tr ntr" data-trid="${t?.id || ''}">
-      <div class="box">
-        <select data-k="kind" hidden>${Object.keys(KINDS).map(k => `<option value="${k}" ${x.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
-        <div class="ntk">${['vuelo', 'tren', 'bus', 'metro', 'ferry', 'taxi', 'coche', 'otro'].map(k => `<button type="button" data-kd="${k}" class="${x.kind === k ? 'on' : ''}" style="--kc:${TR_COLOR[k] || '#475467'}">${ico(k)}<span>${esc(tr(KIND_LABEL[k].split(' / ')[0]))}</span></button>`).join('')}</div>
-        <label class="ntf"><small>${esc(tr('Trayecto'))}</small><input data-k="description" value="${esc(x.description)}" placeholder="${esc(tr('Tren Taipéi → Taichung'))}"></label>
-        <div class="ntt"><label class="ntf"><small>${esc(tr('Sale'))}</small><input data-k="dep_time" value="${esc(x.dep_time)}" placeholder="08:30" inputmode="numeric"></label><span>→</span><label class="ntf"><small>${esc(tr('Llega'))}</small><input data-k="arr_time" value="${esc(x.arr_time)}" placeholder="09:18" inputmode="numeric"></label></div>
-      </div>
-      <div class="box">${seg('tr', x.status || 'pendiente')}
-        <div class="ntg"><label class="ntf"><small>${esc(tr('Localizador'))}</small><input data-k="ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio'))}</small>${priceHTML('data-k="price"', x.price, x.price_cur)}</div></div>
-      </div>
-      <details class="ntacc"><summary><span>💺 ${esc(tr('Asientos'))}</span><em>${esc(seatsTxt(x))}</em>${ico('chev')}</summary><div class="ntin">${seatsBoxHTML(x.seats)}</div></details>
-      <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc(x.paid ? tr('Pagado') : tr('Sin pagar'))}${x.booked_by ? ' · ' + esc(x.booked_by) : ''}</em>${ico('chev')}</summary><div class="ntin">
-        <label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('data-k="booked_by"', x.booked_by)}</label>
-        ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.cancel_until, pay_by: x.pay_by }, 'data-k="pay_by"')}</div></details>
-      <details class="ntacc"><summary><span>🚶 ${esc(tr('Aviso para salir'))}</span><em>${esc(lv)}</em>${ico('chev')}</summary><div class="ntin">${leaveSelectHTML(x)}
-        <div class="cibox"${x.kind === 'vuelo' ? '' : ' hidden'}><label class="pcpaid" style="margin-bottom:4px"><input type="checkbox" class="sw" data-ci ${x.checkin_done ? 'checked' : ''}><span>✈️ ${esc(tr('Check-in online hecho'))}</span></label></div></div></details>
-      <details class="ntacc"><summary><span>📎 ${esc(tr('Billete'))}</span><em>${t ? (nAtt() ? nAtt() + ' ' + esc(tr(nAtt() === 1 ? 'archivo' : 'archivos')) : esc(tr('Ninguno'))) : files.length ? files.length + ' ' + esc(tr('del lector')) : esc(tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${t ? attBoxHTML() : `<div class="muted small">${esc(tr(files.length ? 'Se adjuntará al guardar lo que ha leído la IA.' : 'Para adjuntar el billete, guarda primero el trayecto o léelo con la IA.'))}</div>`}</div></details>
-      ${t ? `<button type="button" class="link" data-rm style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Eliminar este trayecto'))}</button>` : ''}
-    </div>`;
-    const el = form.querySelector('.tr');
-    wireSegs(el); wireSeats(el); wirePayCancel(el); wirePrices(el);
-    const ks = el.querySelector('[data-k="kind"]');
-    el.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { ks.value = b.dataset.kd; el.querySelectorAll('[data-kd]').forEach(z => z.classList.toggle('on', z === b)); const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; });
-    if(t){ el.querySelector('[data-rm]').onclick = () => deleteTransport(t); const ab = el.querySelector('.attbox'); if(ab) wireAttBox(sh, ab, () => state.atts.filter(a => a.transport_id === t.id), () => ({ transport_id: t.id, day_id: d.id, kind: 'transporte' })); }
-  };
-  draw();
-  if(!t) setTimeout(() => form.querySelector('[data-k="description"]').focus(), 250);
-  // ----- leer con IA: rellena esta misma pantalla -----
-  const aiBox = sh.querySelector('#nt_aibox');
-  sh.querySelector('#nt_ai').onclick = () => {
-    aiBox.classList.toggle('hidden'); if(aiBox.dataset.ok) return; aiBox.dataset.ok = '1';
-    aiBox.innerHTML = `<button class="btn block" type="button" id="nt_pick">📷 ${esc(tr('Elegir captura o PDF'))}</button>
-      <div class="thumbs" id="nt_th"></div>
-      <label class="field" style="margin-top:10px"><span>${esc(tr('…o pega aquí el email o el texto'))}</span><textarea id="nt_txt" style="min-height:80px"></textarea></label>
-      <button class="btn block" type="button" id="nt_go">✨ ${esc(tr('Leer'))}</button><div id="nt_msg" class="small" style="margin-top:8px"></div>`;
+/* ===== formularios compartidos de trayecto y hotel (pantalla propia y «Editar día») ===== */
+const TR_KINDS = ['vuelo', 'tren', 'bus', 'metro', 'ferry', 'taxi', 'coche', 'otro'];
+const trSeatsTxt = x => { const a = Array.isArray(x.seats) ? x.seats : []; if(!a.length) return tr('Ninguno'); const cars = [...new Set(a.map(z => z.car).filter(Boolean))]; return (cars.length === 1 ? tr('Coche') + ' ' + cars[0] + ' · ' : '') + a.map(z => z.seat).filter(Boolean).join(', '); };
+const aiBannerHTML = (id, sub) => `<button type="button" class="ntai" id="${id}"><span class="ic">✨</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr(sub))}</span></span></button><div id="${id}box" class="box hidden"></div>`;
+// panel para leer con IA: capturas/PDF o texto; onResult(res) recibe lo que devuelve la IA
+function wireAiPanel(sh, id, files, waitTxt, onResult){
+  const btnA = sh.querySelector('#' + id), box = sh.querySelector('#' + id + 'box'); if(!btnA) return;
+  btnA.onclick = () => {
+    box.classList.toggle('hidden'); if(box.dataset.ok) return; box.dataset.ok = '1';
+    box.innerHTML = `<button class="btn block" type="button" data-aip>📷 ${esc(tr('Elegir captura o PDF'))}</button><div class="thumbs" data-ath></div>
+      <label class="field" style="margin-top:10px"><span>${esc(tr('…o pega aquí el email o el texto'))}</span><textarea data-atx style="min-height:80px"></textarea></label>
+      <button class="btn block" type="button" data-ago>✨ ${esc(tr('Leer'))}</button><div data-amsg class="small" style="margin-top:8px"></div>`;
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.multiple = true; inp.style.cssText = 'position:fixed;left:-9999px;opacity:0;width:1px;height:1px'; sh.appendChild(inp);
-    const thumbs = () => aiBox.querySelector('#nt_th').innerHTML = files.map(f => /image/.test(f.mime) ? `<div class="thumb"><img src="${URL.createObjectURL(f.blob)}"></div>` : '<div class="thumb"><span>📄</span></div>').join('');
-    const onPick = async () => { for(const f of [...inp.files].slice(0, 3 - files.length)){ if(f.size > 12 * 1024 * 1024){ toast(f.name + ': ' + tr('demasiado grande')); continue; } files.push(await fileToPayload(f)); } inp.value = ''; thumbs(); };
-    inp.addEventListener('change', onPick);
-    aiBox.querySelector('#nt_pick').onclick = () => inp.click();
-    aiBox.querySelector('#nt_go').onclick = async () => {
-      const text = aiBox.querySelector('#nt_txt').value.trim(), msg = aiBox.querySelector('#nt_msg'), btn = aiBox.querySelector('#nt_go');
+    const thumbs = () => box.querySelector('[data-ath]').innerHTML = files.map(f => /image/.test(f.mime) ? `<div class="thumb"><img src="${URL.createObjectURL(f.blob)}"></div>` : '<div class="thumb"><span>📄</span></div>').join('');
+    inp.addEventListener('change', async () => { for(const f of [...inp.files].slice(0, 3 - files.length)){ if(f.size > 12 * 1024 * 1024){ toast(f.name + ': ' + tr('demasiado grande')); continue; } files.push(await fileToPayload(f)); } inp.value = ''; thumbs(); });
+    box.querySelector('[data-aip]').onclick = () => inp.click();
+    box.querySelector('[data-ago]').onclick = async () => {
+      const text = box.querySelector('[data-atx]').value.trim(), msg = box.querySelector('[data-amsg]'), b = box.querySelector('[data-ago]');
       if(!files.length && !text) return toast(tr('Elige una captura o pega el texto'));
       if(!navigator.onLine) return toast(tr('Necesitas conexión'));
-      btn.disabled = true; btn.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = `<span class="muted">${esc(tr('La IA está leyendo el billete. Puede tardar hasta un minuto…'))}</span>`;
-      try{
-        const res = await aiExtract(files, text, d);
-        const its = (res.items || []).filter(x => x && x.type === 'transport');
-        if(!its.length){ msg.innerHTML = `<span style="color:var(--warn)">${esc(tr('No he encontrado ningún trayecto. Prueba con una captura más clara.'))}</span>`; return; }
-        const it = its.find(x => x.date === d.day_date) || its[0];
-        const rates = await fxRates(); const c = (it.currency || 'EUR').toUpperCase();
-        let price = it.price ?? cur.price, pcur = it.price != null ? (c === 'EUR' ? null : c) : cur.price_cur;
-        if(it.price != null && c !== 'EUR' && c !== state.trip.currency){ price = rates[c] ? Math.round(it.price / rates[c] * 100) / 100 : it.price; pcur = rates[c] ? null : c; }
-        let seats = (it.seat_list || []).map(z => ({ car: String(z.car ?? '').trim(), seat: String(z.seat ?? '').trim(), who: matchMember(z.passenger) })).filter(z => z.seat || z.car);
-        if(!seats.length && it.seats) seats = parseSeats(it.seats);
-        const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from || it.to || '')].filter(Boolean).join(' ') + (it.notes ? ` · ${it.notes}` : '');
-        cur = { ...cur, kind: it.kind || cur.kind, description: desc.trim() || cur.description, dep_time: it.dep_time || cur.dep_time, arr_time: it.arr_time || cur.arr_time, ref: it.ref || cur.ref,
-          price, price_cur: pcur, seats: seats.length ? seats : cur.seats, status: 'reservado', paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by),
-          cancel: it.free_cancel_until ? 'gratis' : it.refundable === false ? 'no_reembolsable' : (it.refundable === true && it.cancel_note) ? 'con_gastos' : cur.cancel, cancel_until: it.free_cancel_until || cur.cancel_until };
-        draw(); aiBox.classList.add('hidden');
-        toast(its.length > 1 ? tr('He rellenado el trayecto de este día. Había más en el billete: añádelos con «Leer con IA» del día.') : tr('Listo: revisa los datos y pulsa Guardar'), 4500);
-      }catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
-      finally{ btn.disabled = false; btn.textContent = '✨ ' + tr('Leer'); }
+      b.disabled = true; b.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = `<span class="muted">${esc(tr(waitTxt))}</span>`;
+      try{ const res = await aiExtract(files, text, null); const m = await onResult(res); if(m){ msg.innerHTML = `<span style="color:var(--warn)">${esc(m)}</span>`; return; } box.classList.add('hidden'); msg.innerHTML = ''; }
+      catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
+      finally{ b.disabled = false; b.textContent = '✨ ' + tr('Leer'); }
     };
   };
+}
+async function aiPrice(it, cur){
+  const c = (it.currency || 'EUR').toUpperCase();
+  if(it.price == null) return { price: cur.price, price_cur: cur.price_cur };
+  if(c === 'EUR') return { price: it.price, price_cur: null };
+  if(c === state.trip.currency) return { price: it.price, price_cur: c };
+  const rates = await fxRates(); return rates[c] ? { price: Math.round(it.price / rates[c] * 100) / 100, price_cur: null } : { price: it.price, price_cur: c };
+}
+const aiCancel = (it, cur) => ({ cancel: it.free_cancel_until ? 'gratis' : it.refundable === false ? 'no_reembolsable' : (it.refundable === true && it.cancel_note) ? 'con_gastos' : cur.cancel, until: it.free_cancel_until || cur.until || cur.cancel_until || null });
+async function aiToTransport(it, cur){
+  let seats = (it.seat_list || []).map(z => ({ car: String(z.car ?? '').trim(), seat: String(z.seat ?? '').trim(), who: matchMember(z.passenger) })).filter(z => z.seat || z.car);
+  if(!seats.length && it.seats) seats = parseSeats(it.seats);
+  const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from || it.to || '')].filter(Boolean).join(' ') + (it.notes ? ` · ${it.notes}` : '');
+  const cc = aiCancel(it, cur);
+  return { ...cur, ...(await aiPrice(it, cur)), kind: it.kind || cur.kind, description: desc.trim() || cur.description, dep_time: it.dep_time || cur.dep_time, arr_time: it.arr_time || cur.arr_time, ref: it.ref || cur.ref,
+    seats: seats.length ? seats : cur.seats, status: 'reservado', paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, cancel_until: cc.until, _ai: true };
+}
+function trFormHTML(x, t, attNote){
+  const lv = x.leave_min == null ? tr('Automático') : +x.leave_min === 0 ? tr('Sin aviso') : x.leave_min >= 60 ? (x.leave_min / 60) + ' h' : x.leave_min + ' min';
+  const nAtt = t ? (state.atts || []).filter(a => a.transport_id === t.id).length : 0;
+  return `<div class="tr ntr" data-trid="${t?.id || ''}"${x._ai ? ' data-ai="1"' : ''}>
+    <div class="box">
+      <select data-k="kind" hidden>${Object.keys(KINDS).map(k => `<option value="${k}" ${x.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+      <div class="ntk">${TR_KINDS.map(k => `<button type="button" data-kd="${k}" class="${x.kind === k ? 'on' : ''}" style="--kc:${TR_COLOR[k] || '#475467'}">${ico(k)}<span>${esc(tr(KIND_LABEL[k].split(' / ')[0]))}</span></button>`).join('')}</div>
+      <label class="ntf"><small>${esc(tr('Trayecto'))}</small><input data-k="description" value="${esc(x.description)}" placeholder="${esc(tr('Tren Taipéi → Taichung'))}"></label>
+      <div class="ntt"><label class="ntf"><small>${esc(tr('Sale'))}</small><input data-k="dep_time" value="${esc(x.dep_time)}" placeholder="08:30" inputmode="numeric"></label><span>→</span><label class="ntf"><small>${esc(tr('Llega'))}</small><input data-k="arr_time" value="${esc(x.arr_time)}" placeholder="09:18" inputmode="numeric"></label></div>
+    </div>
+    <div class="box">${seg('tr', x.status || 'pendiente')}
+      <div class="ntg"><label class="ntf"><small>${esc(tr('Localizador'))}</small><input data-k="ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio'))}</small>${priceHTML('data-k="price"', x.price, x.price_cur)}</div></div>
+    </div>
+    <details class="ntacc"><summary><span>💺 ${esc(tr('Asientos'))}</span><em>${esc(trSeatsTxt(x))}</em>${ico('chev')}</summary><div class="ntin">${seatsBoxHTML(x.seats)}</div></details>
+    <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc(x.paid ? tr('Pagado') : tr('Sin pagar'))}${x.booked_by ? ' · ' + esc(x.booked_by) : ''}</em>${ico('chev')}</summary><div class="ntin">
+      <label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('data-k="booked_by"', x.booked_by)}</label>
+      ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.cancel_until, pay_by: x.pay_by }, 'data-k="pay_by"')}</div></details>
+    <details class="ntacc"><summary><span>🚶 ${esc(tr('Aviso para salir'))}</span><em>${esc(lv)}</em>${ico('chev')}</summary><div class="ntin">${leaveSelectHTML(x)}
+      <div class="cibox"${x.kind === 'vuelo' ? '' : ' hidden'}><label class="pcpaid" style="margin-bottom:4px"><input type="checkbox" class="sw" data-ci ${x.checkin_done ? 'checked' : ''}><span>✈️ ${esc(tr('Check-in online hecho'))}</span></label></div></div></details>
+    <details class="ntacc"><summary><span>📎 ${esc(tr('Billete'))}</span><em>${t ? (nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : esc(tr('Ninguno'))) : esc(attNote || tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${t ? attBoxHTML() : `<div class="muted small">${esc(tr(x._ai ? 'Se adjuntará al guardar lo que ha leído la IA.' : 'Para adjuntar el billete, guarda primero el trayecto o léelo con la IA.'))}</div>`}</div></details>
+    <button type="button" class="link" data-rm style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Eliminar este trayecto'))}</button>
+  </div>`;
+}
+function wireTrForm(el, sh, d, t, onRm){
+  wireSegs(el); wireSeats(el); wirePayCancel(el); wirePrices(el);
+  const ks = el.querySelector('[data-k="kind"]');
+  el.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { ks.value = b.dataset.kd; el.querySelectorAll('[data-kd]').forEach(z => z.classList.toggle('on', z === b)); const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const rm = el.querySelector('[data-rm]'); if(rm) rm.onclick = () => onRm();
+  const ab = el.querySelector('.attbox'); if(ab && t) wireAttBox(sh, ab, () => state.atts.filter(a => a.transport_id === t.id), () => ({ transport_id: t.id, day_id: d.id, kind: 'transporte' }));
+}
+function readTrForm(el, d, pos){
+  const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
+  const pr = readPrice(el.querySelector('[data-k="price"]'));
+  const row = { trip_id: state.trip.id, day_id: d.id, position: pos, kind: g('kind'), dep_time: g('dep_time') || null, arr_time: g('arr_time') || null,
+    description: g('description') || null, ref: g('ref') || null, price: pr.v, price_cur: pr.cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'),
+    status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by') || null, seats: readSeats(el) };
+  if(row.kind === 'vuelo') row.checkin_done = !!el.querySelector('[data-ci]')?.checked;
+  { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
+  if(row.status === 'reservado' && !row.booked_by) row.booked_by = state.myName;
+  return row;
+}
+async function attachFiles(files, meta){
+  for(const f of files){
+    const safe = (f.name || 'reserva').normalize('NFD').replace(/[^\w.\-]+/g, '_').slice(-80) || 'reserva';
+    const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
+    const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
+    await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name || safe, mime: f.mime, size: f.blob.size, ...meta });
+  }
+}
+
+/* --- hotel --- */
+function hotelState(d){
+  const stay = d.hotel_name ? hotelStay(d) : [d], h = stay[0];
+  return { stay, cur: { name: d.hotel_name || '', platform: d.hotel_platform || '', link: d.hotel_link || '', ref: d.hotel_ref || '', status: d.hotel_status === 'no_necesario' ? 'no_necesario' : d.hotel_name ? d.hotel_status : 'reservado',
+    ci: stay[0].day_date, co: stay.at(-1).day_date ? addDays(stay.at(-1).day_date, 1) : null, price: h.hotel_price, price_cur: h.hotel_price_cur, addr: d.hotel_address || '', phone: d.hotel_phone || '', by: d.hotel_booked_by || '',
+    paid: h.hotel_paid, cancel: d.hotel_cancel, until: d.hotel_cancel_until, pay_by: h.hotel_pay_by } };
+}
+const hsNights = c => c.ci && c.co && c.co > c.ci ? daysBetween(c.ci, c.co) : 0;
+function hotelFormHTML(x, d, stay, nFiles){
+  const n = hsNights(x), nAtt = (state.atts || []).filter(a => a.kind === 'hotel' && stay.some(z => z.id === a.day_id)).length;
+  return `<div class="hsf">
+    <div class="box">
+      <label class="ntf"><small>${esc(tr('Alojamiento'))}</small><input id="hs_name" value="${esc(x.name)}" placeholder="${esc(tr('Nombre del hotel'))}" style="font:800 18px var(--hfont)"></label>
+      <div class="ntt"><label class="ntf"><small>${esc(tr('Entrada'))}</small><input type="date" id="hs_ci" value="${esc(x.ci)}"></label><span class="hsn">🌙<b id="hs_n">${n}</b></span><label class="ntf"><small>${esc(tr('Salida'))}</small><input type="date" id="hs_co" value="${esc(x.co)}"></label></div>
+      <div class="small muted" id="hs_days" style="margin-top:6px"></div>
+    </div>
+    <div class="box">${seg('h', x.status)}
+      <div class="ntg"><label class="ntf"><small>${esc(tr('Nº de reserva'))}</small><input id="hs_ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio total'))}</small>${priceHTML('id="hs_price"', x.price, x.price_cur)}</div></div>
+    </div>
+    <details class="ntacc"><summary><span>📍 ${esc(tr('Dirección y teléfono'))}</span><em>${esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
+      <label class="field"><span>${esc(tr('Dirección (en el idioma del país, para el taxi)'))}</span><textarea id="hs_addr" style="min-height:56px">${esc(x.addr)}</textarea></label>
+      ${LOCAL_LANG(state.trip.destination) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
+      <label class="field"><span>${esc(tr('Teléfono'))}</span><input id="hs_phone" type="tel" value="${esc(x.phone)}"></label>
+      <label class="field"><span>${esc(tr('Enlace del hotel'))}</span><input id="hs_link" type="url" value="${esc(x.link)}" placeholder="https://…"></label></div></details>
+    <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc([x.platform, x.paid ? tr('Pagado') : tr('Sin pagar')].filter(Boolean).join(' · '))}</em>${ico('chev')}</summary><div class="ntin" id="hs_pay">
+      <div class="grid2"><label class="field"><span>${esc(tr('Plataforma'))}</span><input id="hs_plat" value="${esc(x.platform)}" placeholder="Booking, Agoda…"></label><label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('id="hs_by"', x.by)}</label></div>
+      ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.until, pay_by: x.pay_by }, 'id="hs_payby"')}</div></details>
+    ${d.id ? `<details class="ntacc"><summary><span>📎 ${esc(tr('Reserva'))}</span><em>${nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : nFiles ? nFiles + ' ' + esc(tr('del lector')) : esc(tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${attBoxHTML('📎 ' + tr('Adjuntar reserva del hotel'))}</div></details>` : ''}
+    ${d.hotel_name ? `<button type="button" class="link" id="hs_del" style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Quitar este hotel'))}</button>` : ''}
+  </div>`;
+}
+function wireHotelForm(form, sh, d, stay, cur){
+  const sd = iso => iso ? parseDate(iso).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '') : '';
+  wireSegs(form); wirePrices(form); wirePayCancel(form.querySelector('#hs_pay'));
+  const ab = form.querySelector('.attbox'); if(ab && d.id) wireAttBox(sh, ab, () => state.atts.filter(a => a.kind === 'hotel' && a.day_id === stay[0].id), () => ({ day_id: stay[0].id, kind: 'hotel' }));
+  const upd = () => { const c = { ci: form.querySelector('#hs_ci').value, co: form.querySelector('#hs_co').value }; const n = hsNights(c); form.querySelector('#hs_n').textContent = n;
+    const ds = n ? daysInStay(c.ci, c.co) : []; const nm = form.querySelector('#hs_name').value.trim();
+    form.querySelector('#hs_days').innerHTML = !nm ? '' : !n ? `<span style="color:var(--warn)">${esc(tr('La salida tiene que ser después de la entrada'))}</span>` : !ds.length && d.id ? `<span style="color:var(--warn)">${esc(tr('Ningún día del viaje cae entre esas fechas.'))}</span>`
+      : `${esc(tr('Se guarda en'))} ${ds.length} ${esc(tr(ds.length === 1 ? 'día' : 'días'))}: ${ds.map(z => esc(sd(z.day_date))).join(', ')}${ds.some(z => z.hotel_status === 'reservado' && z.hotel_name && z.hotel_name !== nm && !stay.some(s => s.id === z.id)) ? ` <span style="color:var(--warn)">(${esc(tr('sustituye otro hotel'))})</span>` : ''}`; };
+  ['#hs_ci', '#hs_co'].forEach(q => form.querySelector(q).addEventListener('change', upd)); form.querySelector('#hs_name').addEventListener('input', upd); upd();
+  const fb = form.querySelector('#hs_find'); if(fb) fb.onclick = async () => { const nm = form.querySelector('#hs_name').value.trim(); if(!nm) return toast(tr('Ponle nombre al alojamiento')); fb.textContent = tr('Buscando…'); const a = await lookupLocalAddress(nm, d.map_stops?.stops?.at(-1)); if(a){ form.querySelector('#hs_addr').value = a; fb.remove(); } else fb.textContent = tr('No la he encontrado; escríbela tú o cópiala de Google Maps'); };
+  const del = form.querySelector('#hs_del'); if(del) del.onclick = () => deleteHotel(d);
+}
+function readHotelForm(form, cur){
+  if(!form.querySelector('#hs_name')) return cur; const v = q => form.querySelector(q)?.value?.trim?.() ?? '';
+  const pr = readPrice(form.querySelector('#hs_price')), pc = readPayCancel(form.querySelector('#hs_pay .paycan'));
+  return { ...cur, name: v('#hs_name'), ci: v('#hs_ci'), co: v('#hs_co'), ref: v('#hs_ref'), price: pr.v, price_cur: pr.cur, addr: v('#hs_addr'), phone: v('#hs_phone'), link: v('#hs_link'), platform: v('#hs_plat'), by: v('#hs_by'),
+    status: form.querySelector('[data-seg="h"]').dataset.val, paid: pc.paid, cancel: pc.cancel, until: pc.until, pay_by: v('#hs_payby') };
+}
+async function aiToHotel(res, cur, d){
+  const its = (res.items || []).filter(z => z && z.type === 'hotel'); if(!its.length) return null;
+  const it = its.find(z => z.checkin && z.checkin <= d.day_date && (!z.checkout || z.checkout > d.day_date)) || its[0];
+  const ci = it.checkin || cur.ci, co = it.checkout || (it.checkin ? addDays(it.checkin, 1) : cur.co), cc = aiCancel(it, cur);
+  return { ...cur, ...(await aiPrice(it, cur)), name: it.name || cur.name, platform: it.platform || cur.platform, ref: it.ref || cur.ref, addr: it.address_local || it.address || cur.addr, phone: it.phone || cur.phone, ci, co, status: 'reservado',
+    paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, until: cc.until };
+}
+const HOTEL_CLEAR = { hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null };
+const hotelUpd = cur => ({ hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
+  hotel_booked_by: cur.by || (cur.status === 'reservado' ? state.myName : null), hotel_address: cur.addr || null, hotel_phone: cur.phone || null, hotel_paid: cur.paid, hotel_cancel: cur.cancel, hotel_cancel_until: cur.until });
+// guarda el hotel en todas sus noches; devuelve cuántas
+async function saveHotel(d, stay, cur, files){
+  if(!cur.name){ // sin nombre: solo el estado de este día
+    if(cur.status !== d.hotel_status || d.hotel_name){ const { error } = await sb.from('trip_days').update(d.hotel_name ? { ...HOTEL_CLEAR, hotel_status: cur.status } : { hotel_status: cur.status }).eq('id', d.id); if(error) throw error; }
+    return 0;
+  }
+  if(!hsNights(cur)) throw new Error(tr('La salida tiene que ser después de la entrada'));
+  const ds = daysInStay(cur.ci, cur.co); if(!ds.length) throw new Error(tr('Ningún día del viaje cae entre esas fechas.'));
+  const upd = hotelUpd(cur), ids = ds.map(z => z.id), first = ids[0], rest = ids.slice(1);
+  let r;
+  if(rest.length){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null, hotel_price_cur: null, hotel_pay_by: null }).in('id', rest); if(r.error) throw r.error; }
+  r = await sb.from('trip_days').update({ ...upd, hotel_price: cur.price, hotel_price_cur: cur.price_cur, hotel_pay_by: cur.paid ? null : (cur.pay_by || null) }).eq('id', first); if(r.error) throw r.error;
+  const gone = d.hotel_name ? stay.filter(z => !ids.includes(z.id)).map(z => z.id) : [];
+  if(gone.length){ r = await sb.from('trip_days').update(HOTEL_CLEAR).in('id', gone); if(r.error) throw r.error; }
+  await attachFiles(files, { day_id: first, kind: 'hotel' });
+  return ids.length;
+}
+
+/* --- pantalla propia: nuevo trayecto o editar uno --- */
+function newTransportSheet(d, t = null){
+  let cur = { ...(t || { kind: 'tren', status: 'pendiente' }) }; const files = [];
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(t ? 'Editar trayecto' : 'Nuevo trayecto'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
+    <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
+    ${aiBannerHTML('nt_ai', 'Captura, PDF o email del billete: lo relleno yo')}
+    <div id="ntForm"></div>${peopleDatalist()}`);
+  const form = sh.querySelector('#ntForm');
+  const draw = () => { form.innerHTML = trFormHTML(cur, t, files.length ? files.length + ' ' + tr('del lector') : ''); const el = form.querySelector('.tr'); if(!t) el.querySelector('[data-rm]').remove(); wireTrForm(el, sh, d, t, () => deleteTransport(t)); };
+  draw();
+  if(!t) setTimeout(() => form.querySelector('[data-k="description"]').focus(), 250);
+  wireAiPanel(sh, 'nt_ai', files, 'La IA está leyendo el billete. Puede tardar hasta un minuto…', async res => {
+    const its = (res.items || []).filter(x => x && x.type === 'transport');
+    if(!its.length) return tr('No he encontrado ningún trayecto. Prueba con una captura más clara.');
+    cur = await aiToTransport(its.find(x => x.date === d.day_date) || its[0], cur); draw();
+    toast(its.length > 1 ? tr('He rellenado el trayecto de este día. Había más en el billete: añádelos con «Leer con IA» del día.') : tr('Listo: revisa los datos y pulsa Guardar'), 4500);
+  });
   sh.querySelector('#save').onclick = async () => {
-    const el = form.querySelector('.tr');
-    const btn = sh.querySelector('#save'); const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
+    const el = form.querySelector('.tr'), g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
     if(!g('description') && !g('dep_time') && !g('ref')) return toast(tr('Escribe al menos el trayecto o la hora'));
-    btn.disabled = true;
+    const btn = sh.querySelector('#save'); btn.disabled = true;
     try{
-      const pos = t ? t.position : state.transports.filter(x => x.day_id === d.id).reduce((m, x) => Math.max(m, x.position || 0), 0) + 1;
-      const pr = readPrice(el.querySelector('[data-k="price"]'));
-      const row = { trip_id: state.trip.id, day_id: d.id, position: pos, kind: g('kind'), dep_time: g('dep_time') || null, arr_time: g('arr_time') || null,
-        description: g('description') || null, ref: g('ref') || null, price: pr.v, price_cur: pr.cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'),
-        status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by') || null, seats: readSeats(el) };
-      if(row.kind === 'vuelo') row.checkin_done = !!el.querySelector('[data-ci]')?.checked;
-      { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
-      if(row.status === 'reservado' && !row.booked_by) row.booked_by = state.myName;
+      const row = readTrForm(el, d, t ? t.position : state.transports.filter(x => x.day_id === d.id).reduce((m, x) => Math.max(m, x.position || 0), 0) + 1);
       let id = t?.id;
       if(t){ const { error } = await sb.from('trip_transports').update(row).eq('id', t.id); if(error) throw error; }
       else{ const { data, error } = await sb.from('trip_transports').insert(row).select().single(); if(error) throw error; id = data?.id; }
-      // el billete que ha leído la IA queda adjunto al trayecto
-      for(const f of (id ? files : [])){
-        const safe = (f.name || 'billete').normalize('NFD').replace(/[^\w.\-]+/g, '_').slice(-80) || 'billete';
-        const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
-        const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
-        await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name || safe, mime: f.mime, size: f.blob.size, transport_id: id, day_id: d.id, kind: 'transporte' });
-      }
+      if(id) await attachFiles(files, { transport_id: id, day_id: d.id, kind: 'transporte' });
       closeSheet(); toast(tr('Guardado')); showTrip(state.trip.id, true);
     }catch(e){ err(e); btn.disabled = false; }
   };
 }
 
-/* --- editar el hotel (deslizar a la derecha): mismo estilo que el trayecto --- */
+/* --- pantalla propia: hotel --- */
 function hotelSheet(d){
-  const ok = d.hotel_status === 'reservado' && d.hotel_name;
-  const stay = d.hotel_name ? hotelStay(d) : [d], h = stay[0];
-  let cur = { name: d.hotel_name || '', platform: d.hotel_platform || '', link: d.hotel_link || '', ref: d.hotel_ref || '', status: d.hotel_status === 'no_necesario' ? 'no_necesario' : d.hotel_name ? d.hotel_status : 'reservado',
-    ci: stay[0].day_date, co: addDays(stay.at(-1).day_date, 1), price: h.hotel_price, price_cur: h.hotel_price_cur, addr: d.hotel_address || '', phone: d.hotel_phone || '', by: d.hotel_booked_by || '',
-    paid: h.hotel_paid, cancel: d.hotel_cancel, until: d.hotel_cancel_until, pay_by: h.hotel_pay_by };
-  let files = [];
-  const sd = iso => iso ? parseDate(iso).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '') : '';
+  const { stay } = hotelState(d); let { cur } = hotelState(d); const files = [];
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(d.hotel_name ? 'Editar hotel' : 'Hotel'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
     <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
-    <button type="button" class="ntai" id="hs_ai"><span class="ic">✨</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr('Captura, PDF o email de la reserva: lo relleno yo'))}</span></span></button>
-    <div id="hs_aibox" class="box hidden"></div>
+    ${aiBannerHTML('hs_ai', 'Captura, PDF o email de la reserva: lo relleno yo')}
     <div id="hsForm"></div>${peopleDatalist()}`);
   const form = sh.querySelector('#hsForm');
-  const nAtt = () => (state.atts || []).filter(a => a.kind === 'hotel' && stay.some(x => x.id === a.day_id)).length;
-  const nights = () => cur.ci && cur.co && cur.co > cur.ci ? daysBetween(cur.ci, cur.co) : 0;
-  const draw = () => {
-    const x = cur, n = nights();
-    form.innerHTML = `<div class="hsf">
-      <div class="box">
-        <label class="ntf"><small>${esc(tr('Alojamiento'))}</small><input id="hs_name" value="${esc(x.name)}" placeholder="${esc(tr('Nombre del hotel'))}" style="font:800 18px var(--hfont)"></label>
-        <div class="ntt"><label class="ntf"><small>${esc(tr('Entrada'))}</small><input type="date" id="hs_ci" value="${esc(x.ci)}"></label><span class="hsn">🌙<b id="hs_n">${n}</b></span><label class="ntf"><small>${esc(tr('Salida'))}</small><input type="date" id="hs_co" value="${esc(x.co)}"></label></div>
-        <div class="small muted" id="hs_days" style="margin-top:6px"></div>
-      </div>
-      <div class="box">${seg('h', x.status)}
-        <div class="ntg"><label class="ntf"><small>${esc(tr('Nº de reserva'))}</small><input id="hs_ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio total'))}</small>${priceHTML('id="hs_price"', x.price, x.price_cur)}</div></div>
-      </div>
-      <details class="ntacc"><summary><span>📍 ${esc(tr('Dirección y teléfono'))}</span><em>${esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
-        <label class="field"><span>${esc(tr('Dirección (en el idioma del país, para el taxi)'))}</span><textarea id="hs_addr" style="min-height:56px">${esc(x.addr)}</textarea></label>
-        ${LOCAL_LANG(state.trip.destination) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
-        <label class="field"><span>${esc(tr('Teléfono'))}</span><input id="hs_phone" type="tel" value="${esc(x.phone)}"></label>
-        <label class="field"><span>${esc(tr('Enlace del hotel'))}</span><input id="hs_link" type="url" value="${esc(x.link)}" placeholder="https://…"></label></div></details>
-      <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc([x.platform, x.paid ? tr('Pagado') : tr('Sin pagar')].filter(Boolean).join(' · '))}</em>${ico('chev')}</summary><div class="ntin" id="hs_pay">
-        <div class="grid2"><label class="field"><span>${esc(tr('Plataforma'))}</span><input id="hs_plat" value="${esc(x.platform)}" placeholder="Booking, Agoda…"></label><label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('id="hs_by"', x.by)}</label></div>
-        ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.until, pay_by: x.pay_by }, 'id="hs_payby"')}</div></details>
-      <details class="ntacc"><summary><span>📎 ${esc(tr('Reserva'))}</span><em>${nAtt() ? nAtt() + ' ' + esc(tr(nAtt() === 1 ? 'archivo' : 'archivos')) : files.length ? files.length + ' ' + esc(tr('del lector')) : esc(tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${attBoxHTML('📎 ' + tr('Adjuntar reserva del hotel'))}</div></details>
-      ${d.hotel_name ? `<button type="button" class="link" id="hs_del" style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Quitar este hotel'))}</button>` : ''}
-    </div>`;
-    wireSegs(form); wirePrices(form); wirePayCancel(form.querySelector('#hs_pay'));
-    const ab = form.querySelector('.attbox'); if(ab) wireAttBox(sh, ab, () => state.atts.filter(a => a.kind === 'hotel' && a.day_id === h.id), () => ({ day_id: h.id, kind: 'hotel' }));
-    const upd = () => { cur.ci = form.querySelector('#hs_ci').value; cur.co = form.querySelector('#hs_co').value; const n = nights(); form.querySelector('#hs_n').textContent = n;
-      const ds = n ? daysInStay(cur.ci, cur.co) : []; const nm = form.querySelector('#hs_name').value.trim();
-      form.querySelector('#hs_days').innerHTML = !n ? `<span style="color:var(--warn)">${esc(tr('La salida tiene que ser después de la entrada'))}</span>` : !ds.length ? `<span style="color:var(--warn)">${esc(tr('Ningún día del viaje cae entre esas fechas.'))}</span>`
-        : `${esc(tr('Se guarda en'))} ${ds.length} ${esc(tr(ds.length === 1 ? 'día' : 'días'))}: ${ds.map(z => esc(sd(z.day_date))).join(', ')}${ds.some(z => z.hotel_status === 'reservado' && z.hotel_name && z.hotel_name !== nm && !stay.some(s => s.id === z.id)) ? ` <span style="color:var(--warn)">(${esc(tr('sustituye otro hotel'))})</span>` : ''}`; };
-    ['#hs_ci', '#hs_co'].forEach(q => form.querySelector(q).addEventListener('change', upd)); form.querySelector('#hs_name').addEventListener('input', upd); upd();
-    const fb = form.querySelector('#hs_find'); if(fb) fb.onclick = async () => { const near = d.map_stops?.stops?.at(-1); fb.textContent = tr('Buscando…'); const a = await lookupLocalAddress(form.querySelector('#hs_name').value.trim(), near); if(a){ form.querySelector('#hs_addr').value = a; fb.remove(); } else fb.textContent = tr('No la he encontrado; escríbela tú o cópiala de Google Maps'); };
-    const del = form.querySelector('#hs_del'); if(del) del.onclick = () => deleteHotel(d);
-  };
-  const keep = () => { if(!form.querySelector('#hs_name')) return; const v = q => form.querySelector(q)?.value?.trim?.() ?? '';
-    const pr = readPrice(form.querySelector('#hs_price')), pc = readPayCancel(form.querySelector('#hs_pay .paycan'));
-    cur = { ...cur, name: v('#hs_name'), ci: v('#hs_ci'), co: v('#hs_co'), ref: v('#hs_ref'), price: pr.v, price_cur: pr.cur, addr: v('#hs_addr'), phone: v('#hs_phone'), link: v('#hs_link'), platform: v('#hs_plat'), by: v('#hs_by'),
-      status: form.querySelector('[data-seg="h"]').dataset.val, paid: pc.paid, cancel: pc.cancel, until: pc.until, pay_by: v('#hs_payby') }; };
+  const draw = () => { form.innerHTML = hotelFormHTML(cur, d, stay, files.length); wireHotelForm(form, sh, d, stay, cur); };
   draw();
-  // ----- leer con IA -----
-  const aiBox = sh.querySelector('#hs_aibox');
-  sh.querySelector('#hs_ai').onclick = () => {
-    aiBox.classList.toggle('hidden'); if(aiBox.dataset.ok) return; aiBox.dataset.ok = '1';
-    aiBox.innerHTML = `<button class="btn block" type="button" id="hs_pick">📷 ${esc(tr('Elegir captura o PDF'))}</button><div class="thumbs" id="hs_th"></div>
-      <label class="field" style="margin-top:10px"><span>${esc(tr('…o pega aquí el email o el texto'))}</span><textarea id="hs_txt" style="min-height:80px"></textarea></label>
-      <button class="btn block" type="button" id="hs_go">✨ ${esc(tr('Leer'))}</button><div id="hs_msg" class="small" style="margin-top:8px"></div>`;
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.multiple = true; inp.style.cssText = 'position:fixed;left:-9999px;opacity:0;width:1px;height:1px'; sh.appendChild(inp);
-    const thumbs = () => aiBox.querySelector('#hs_th').innerHTML = files.map(f => /image/.test(f.mime) ? `<div class="thumb"><img src="${URL.createObjectURL(f.blob)}"></div>` : '<div class="thumb"><span>📄</span></div>').join('');
-    inp.addEventListener('change', async () => { for(const f of [...inp.files].slice(0, 3 - files.length)){ if(f.size > 12 * 1024 * 1024){ toast(f.name + ': ' + tr('demasiado grande')); continue; } files.push(await fileToPayload(f)); } inp.value = ''; thumbs(); });
-    aiBox.querySelector('#hs_pick').onclick = () => inp.click();
-    aiBox.querySelector('#hs_go').onclick = async () => {
-      const text = aiBox.querySelector('#hs_txt').value.trim(), msg = aiBox.querySelector('#hs_msg'), btn = aiBox.querySelector('#hs_go');
-      if(!files.length && !text) return toast(tr('Elige una captura o pega el texto'));
-      if(!navigator.onLine) return toast(tr('Necesitas conexión'));
-      btn.disabled = true; btn.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = `<span class="muted">${esc(tr('La IA está leyendo la reserva. Puede tardar hasta un minuto…'))}</span>`;
-      try{
-        const res = await aiExtract(files, text, d);
-        const its = (res.items || []).filter(z => z && z.type === 'hotel');
-        if(!its.length){ msg.innerHTML = `<span style="color:var(--warn)">${esc(tr('No he encontrado ninguna reserva de hotel. Prueba con una captura más clara.'))}</span>`; return; }
-        const it = its.find(z => z.checkin && z.checkin <= d.day_date && (!z.checkout || z.checkout > d.day_date)) || its[0];
-        keep();
-        const rates = await fxRates(); const c = (it.currency || 'EUR').toUpperCase();
-        let price = it.price ?? cur.price, pcur = it.price != null ? (c === 'EUR' ? null : c) : cur.price_cur;
-        if(it.price != null && c !== 'EUR' && c !== state.trip.currency){ price = rates[c] ? Math.round(it.price / rates[c] * 100) / 100 : it.price; pcur = rates[c] ? null : c; }
-        const ci = it.checkin || cur.ci, co = it.checkout || (it.checkin ? addDays(it.checkin, 1) : cur.co);
-        cur = { ...cur, name: it.name || cur.name, platform: it.platform || cur.platform, ref: it.ref || cur.ref, addr: it.address_local || it.address || cur.addr, phone: it.phone || cur.phone, ci, co, price, price_cur: pcur, status: 'reservado',
-          paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: it.free_cancel_until ? 'gratis' : it.refundable === false ? 'no_reembolsable' : (it.refundable === true && it.cancel_note) ? 'con_gastos' : cur.cancel, until: it.free_cancel_until || cur.until };
-        draw(); aiBox.classList.add('hidden'); toast(tr('Listo: revisa los datos y pulsa Guardar'), 4000);
-      }catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
-      finally{ btn.disabled = false; btn.textContent = '✨ ' + tr('Leer'); }
-    };
-  };
+  wireAiPanel(sh, 'hs_ai', files, 'La IA está leyendo la reserva. Puede tardar hasta un minuto…', async res => {
+    cur = readHotelForm(form, cur); const n = await aiToHotel(res, cur, d);
+    if(!n) return tr('No he encontrado ninguna reserva de hotel. Prueba con una captura más clara.');
+    cur = n; draw(); toast(tr('Listo: revisa los datos y pulsa Guardar'), 4000);
+  });
   sh.querySelector('#save').onclick = async () => {
-    keep();
-    if(!cur.name) return toast(tr('Ponle nombre al alojamiento'));
-    if(!nights()) return toast(tr('La salida tiene que ser después de la entrada'));
-    const ds = daysInStay(cur.ci, cur.co); if(!ds.length) return toast(tr('Ningún día del viaje cae entre esas fechas.'));
+    cur = readHotelForm(form, cur);
+    if(!cur.name && cur.status === 'reservado') return toast(tr('Ponle nombre al alojamiento'));
     const btn = sh.querySelector('#save'); btn.disabled = true;
-    try{
-      const upd = { hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
-        hotel_booked_by: cur.by || (cur.status === 'reservado' ? state.myName : null), hotel_address: cur.addr || null, hotel_phone: cur.phone || null,
-        hotel_paid: cur.paid, hotel_cancel: cur.cancel, hotel_cancel_until: cur.until };
-      const ids = ds.map(z => z.id), first = ids[0], rest = ids.slice(1);
-      let r;
-      if(rest.length){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null, hotel_price_cur: null, hotel_pay_by: null }).in('id', rest); if(r.error) throw r.error; }
-      r = await sb.from('trip_days').update({ ...upd, hotel_price: cur.price, hotel_price_cur: cur.price_cur, hotel_pay_by: cur.paid ? null : (cur.pay_by || null) }).eq('id', first); if(r.error) throw r.error;
-      // noches que tenía antes este hotel y ya no: se dejan sin hotel
-      const gone = d.hotel_name ? stay.filter(z => !ids.includes(z.id)).map(z => z.id) : [];
-      if(gone.length){ r = await sb.from('trip_days').update({ hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null }).in('id', gone); if(r.error) throw r.error; }
-      for(const f of files){
-        const safe = (f.name || 'reserva').normalize('NFD').replace(/[^\w.\-]+/g, '_').slice(-80) || 'reserva';
-        const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
-        const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
-        await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name || safe, mime: f.mime, size: f.blob.size, day_id: first, kind: 'hotel' });
-      }
-      closeSheet(); toast(ids.length > 1 ? `${tr('Hotel guardado en')} ${ids.length} ${tr('noches')}` : tr('Guardado')); showTrip(state.trip.id, true);
-    }catch(e){ err(e); btn.disabled = false; }
+    try{ const n = await saveHotel(d, stay, cur, files); closeSheet(); toast(n > 1 ? `${tr('Hotel guardado en')} ${n} ${tr('noches')}` : tr('Guardado')); showTrip(state.trip.id, true); }
+    catch(e){ toast(e.message); btn.disabled = false; }
   };
 }
+
+/* --- Editar día: el día, sitios, hotel y trayectos con los mismos formularios --- */
+function daySheet(d, opts={}){
+  const isNew = !d;
+  const lastDate = state.days.length ? state.days[state.days.length-1].day_date : state.trip.start_date;
+  d = d || { day_date: lastDate ? (state.days.length? addDays(lastDate,1) : lastDate) : todayISO(), hotel_status:'pendiente' };
+  const trs = isNew ? [] : state.transports.filter(t=>t.day_id===d.id).sort((a,b)=>(a.position||0)-(b.position||0));
+  const { stay } = hotelState(d); let { cur: hcur } = hotelState(d); const hfiles = [], tfiles = [];
+  const trSum = x => `${ico(x.kind || 'otro')}<span class="grow">${esc([x.dep_time, x.description || tr(KIND_LABEL[x.kind] || 'Trayecto')].filter(Boolean).join(' · '))}</span>`;
+  const sh = openSheet(`
+    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
+    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y notas'))}</span></span>${ico('chev')}</summary>
+    <div class="box">
+      <div class="grid2">
+        <label class="field"><span>Fecha</span><input type="date" id="f_date" value="${esc(d.day_date)}"></label>
+        <label class="field"><span>Destino / título</span><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label>
+      </div>
+      <div class="field"><span class="flabel"><span>Actividades y ruta</span>${micBtn('f_acts')}</span><textarea id="f_acts">${esc(d.activities)}</textarea></div>
+      <div class="field"><span class="flabel"><span>Notas</span>${micBtn('f_notes')}</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></div>
+      <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
+    </div></details>
+    ${isNew ? '' : `<details class="egrp"><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Restaurantes, templos, mercados…')); })()}</span></span>${ico('chev')}</summary>${placesBoxHTML(d)}</details>`}
+    <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
+      <div class="egin">${isNew ? '' : aiBannerHTML('hd_ai', 'Captura, PDF o email de la reserva: lo relleno yo')}<div id="hdForm"></div></div></details>
+    <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
+      <div class="egin">${isNew ? '' : aiBannerHTML('td_ai', 'Captura, PDF o email de billetes: los añado yo')}
+      <div id="trList"></div>
+      <button type="button" class="btn ghost block" id="addTr" style="margin-top:4px">＋ ${esc(tr('Añadir trayecto'))}</button></div></details>
+    ${peopleDatalist()}
+  `);
+  wireMics(sh);
+  if(!isNew) wirePlaces(sh, d);
+  // hotel
+  const hform = sh.querySelector('#hdForm');
+  const drawH = () => { hform.innerHTML = hotelFormHTML(hcur, d, stay, hfiles.length); wireHotelForm(hform, sh, d, stay, hcur); };
+  drawH();
+  wireAiPanel(sh, 'hd_ai', hfiles, 'La IA está leyendo la reserva. Puede tardar hasta un minuto…', async res => {
+    hcur = readHotelForm(hform, hcur); const n = await aiToHotel(res, hcur, d);
+    if(!n) return tr('No he encontrado ninguna reserva de hotel. Prueba con una captura más clara.');
+    hcur = n; drawH(); toast(tr('Listo: revisa los datos y pulsa Guardar'), 4000);
+  });
+  // trayectos: cada uno con el mismo formulario que su pantalla
+  const removed = [], list = sh.querySelector('#trList');
+  const addBlock = (x, t, open) => {
+    const w = document.createElement('details'); w.className = 'ntblk'; if(open) w.open = true;
+    w.innerHTML = `<summary>${trSum(x)}${ico('chev')}</summary>${trFormHTML(x, t, x._ai ? (tfiles.length + ' ' + tr('del lector')) : '')}`;
+    list.appendChild(w); const el = w.querySelector('.tr');
+    wireTrForm(el, sh, d, t, () => { if(t) removed.push(t.id); w.remove(); });
+    el.addEventListener('input', () => { const g = k => el.querySelector(`[data-k="${k}"]`).value.trim(); w.querySelector('summary').innerHTML = trSum({ kind: g('kind'), dep_time: g('dep_time'), description: g('description') }) + ico('chev'); });
+    return w;
+  };
+  trs.forEach(t => addBlock(t, t, false));
+  sh.querySelector('#addTr').onclick = () => { const w = addBlock({ kind: 'tren', status: 'pendiente' }, null, true); w.querySelector('[data-k="description"]').focus(); };
+  wireAiPanel(sh, 'td_ai', tfiles, 'La IA está leyendo los billetes. Puede tardar hasta un minuto…', async res => {
+    let its = (res.items || []).filter(x => x && x.type === 'transport'); if(!its.length) return tr('No he encontrado ningún trayecto. Prueba con una captura más clara.');
+    const mine = its.filter(x => x.date === (sh.querySelector('#f_date').value || d.day_date)); if(mine.length) its = mine;
+    for(const it of its) addBlock(await aiToTransport(it, { kind: 'otro', status: 'reservado' }), null, true);
+    toast(its.length === 1 ? tr('He añadido 1 trayecto: revísalo y pulsa Guardar') : `${tr('He añadido')} ${its.length} ${tr('trayectos: revísalos y pulsa Guardar')}`, 4500);
+  });
+  if(opts.hotel){ sh.querySelector('#trGrp')?.removeAttribute('open'); setTimeout(() => sh.querySelector('#hotelGrp')?.scrollIntoView({ block: 'start' }), 60); }
+  if(opts.addTransport){ sh.querySelector('#addTr').click(); setTimeout(()=>list.lastElementChild?.scrollIntoView({block:'center'}), 50); }
+
+  sh.querySelector('#save').onclick = async () => {
+    const btn = sh.querySelector('#save'); btn.disabled = true;
+    try{
+      hcur = readHotelForm(hform, hcur);
+      const row = {
+        trip_id: state.trip.id,
+        day_date: sh.querySelector('#f_date').value || null,
+        title: sh.querySelector('#f_title').value.trim() || null,
+        activities: sh.querySelector('#f_acts').value.trim() || null,
+        notes: sh.querySelector('#f_notes').value.trim() || null,
+        map_places: sh.querySelector('#f_places').value.trim() || null,
+      };
+      let dayId = d.id;
+      if(isNew){
+        Object.assign(row, hcur.name ? { ...hotelUpd(hcur), hotel_price: hcur.price, hotel_price_cur: hcur.price_cur, hotel_pay_by: hcur.paid ? null : (hcur.pay_by || null) } : { hotel_status: hcur.status });
+        row.position = (state.days.reduce((m,x)=>Math.max(m,x.position||0),0)) + 1;
+        const { data, error } = await sb.from('trip_days').insert(row).select().single();
+        if(error) throw error; dayId = data.id;
+      }else{
+        const { error } = await sb.from('trip_days').update(row).eq('id', d.id);
+        if(error) throw error;
+        const ch = JSON.stringify(hcur) !== JSON.stringify(hotelState(d).cur);
+        if(ch || hfiles.length) await saveHotel(d, stay, hcur, hfiles);
+      }
+      if(removed.length){ const { error } = await sb.from('trip_transports').delete().in('id', removed); if(error) throw error; }
+      const blocks = [...list.querySelectorAll('.tr')];
+      for(let i=0;i<blocks.length;i++){
+        const el = blocks[i], g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
+        if(!el.dataset.trid && !g('description') && !g('dep_time') && !g('ref')) continue;
+        const r = readTrForm(el, { id: dayId }, i + 1);
+        if(el.dataset.trid){ const { error } = await sb.from('trip_transports').update(r).eq('id', el.dataset.trid); if(error) throw error; }
+        else{ const { data, error } = await sb.from('trip_transports').insert(r).select().single(); if(error) throw error; if(el.dataset.ai && data?.id) await attachFiles(tfiles, { transport_id: data.id, day_id: dayId, kind: 'transporte' }); }
+      }
+      closeSheet(); toast('Guardado'); showTrip(state.trip.id, !isNew);
+    }catch(e){ err(e); btn.disabled=false; }
+  };
+}
+
 
 /* --- hotel para una o varias noches, desde el día (con o sin enlace) --- */
 function hotelLinkSheet(day){
@@ -6701,7 +6650,7 @@ function drawTrip(){
       <div class="tcard tkc hk${pend ? ' pend' : ''}"><div class="tk-h"><span class="tk-k" style="background:${pend ? '#F97316' : '#0369A1'}">${ico('hotel')}<span>${esc(tr('Hotel'))}${ok && nN > 1 ? ' · ' + nN + ' ' + esc(tr('noches')) : ''}</span></span><span class="grow"></span><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button></div>
         <div class="tt${pend ? ' hk-pend' : ''}">${name}</div>
         ${ok && d.hotel_address ? `<div class="hk-ad">${esc(d.hotel_address)}</div>` : pend ? `<div class="hk-ad">${esc(tr('Noche del'))} ${esc(sd(d.day_date))}${dayCity(d) ? ' · ' + esc(dayCity(d)) : ''}</div>` : ''}
-        ${ok && ci && co ? `<div class="hk-dt"><span><small>${esc(tr('Entrada'))}</small><b>${esc(sd(ci))}</b></span><span class="hk-mid"><span>🌙 ${nN} ${esc(tr(nN === 1 ? 'noche' : 'noches'))}</span><i></i></span><span class="r"><small>${esc(tr('Salida'))}</small><b>${esc(sd(co))}</b></span></div>` : ''}
+        ${ok && ci && co ? `<div class="hk-dt"><span><small>${esc(tr('Entrada'))}</small><b>${esc(sd(ci))}</b></span><span class="tk-mid hkm"><span class="tk-ln"></span><span class="tk-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="tk-ln"></span><span class="tk-d">${nN} ${esc(tr(nN === 1 ? 'noche' : 'noches'))}</span></span><span class="r"><small>${esc(tr('Salida'))}</small><b>${esc(sd(co))}</b></span></div>` : ''}
         ${chips.length || nAtt ? `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>` : ''}
         ${pend ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}
       </div></div>`; })();
