@@ -359,6 +359,9 @@
   .ntacc>summary span{flex:none}.ntacc>summary em{flex:1;text-align:right;font-style:normal;color:var(--muted);font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntacc>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.ntacc[open]>summary svg{transform:rotate(90deg)}
   .ntin{padding:0 14px 12px}
+  .hsf .ntt input[type=date]{font:700 15px var(--hfont);text-align:center;-webkit-appearance:none;appearance:none;min-height:26px}
+  .hsn{display:flex;flex-direction:column;align-items:center;font-size:13px;color:#0369A1;margin-top:8px}.hsn b{font:800 16px var(--hfont)}
+  html[data-theme=dark] .hsn{color:#7DD3FC}
   .imgh{margin:16px 4px 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .implace{padding:10px 12px}
   .dayb .dbfoot{gap:14px}
@@ -1083,9 +1086,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.16.0';
+const APP_VERSION = '5.16.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.16.1', date: '2026-12-22', items: [ '🏨 Nueva pantalla del hotel: nombre, entrada y salida con las noches, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
   { v: '5.16.0', date: '2026-12-22', items: [ '🚆 Nueva pantalla de trayecto: tipo con iconos, horas en grande, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
   { v: '5.15.1', date: '2026-12-22', items: [ '🧹 Fuera el lápiz del hotel: se edita deslizando la caja a la derecha' ] },
   { v: '5.15.0', date: '2026-12-22', items: [ '🏨 Nueva caja del hotel: noches, entrada y salida en una línea, datos en etiquetas y nombre sin subrayar' ] },
@@ -3136,6 +3140,121 @@ function newTransportSheet(d, t = null){
         await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name || safe, mime: f.mime, size: f.blob.size, transport_id: id, day_id: d.id, kind: 'transporte' });
       }
       closeSheet(); toast(tr('Guardado')); showTrip(state.trip.id, true);
+    }catch(e){ err(e); btn.disabled = false; }
+  };
+}
+
+/* --- editar el hotel (deslizar a la derecha): mismo estilo que el trayecto --- */
+function hotelSheet(d){
+  const ok = d.hotel_status === 'reservado' && d.hotel_name;
+  const stay = d.hotel_name ? hotelStay(d) : [d], h = stay[0];
+  let cur = { name: d.hotel_name || '', platform: d.hotel_platform || '', link: d.hotel_link || '', ref: d.hotel_ref || '', status: d.hotel_status === 'no_necesario' ? 'no_necesario' : d.hotel_name ? d.hotel_status : 'reservado',
+    ci: stay[0].day_date, co: addDays(stay.at(-1).day_date, 1), price: h.hotel_price, price_cur: h.hotel_price_cur, addr: d.hotel_address || '', phone: d.hotel_phone || '', by: d.hotel_booked_by || '',
+    paid: h.hotel_paid, cancel: d.hotel_cancel, until: d.hotel_cancel_until, pay_by: h.hotel_pay_by };
+  let files = [];
+  const sd = iso => iso ? parseDate(iso).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '') : '';
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(d.hotel_name ? 'Editar hotel' : 'Hotel'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
+    <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
+    <button type="button" class="ntai" id="hs_ai"><span class="ic">✨</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr('Captura, PDF o email de la reserva: lo relleno yo'))}</span></span></button>
+    <div id="hs_aibox" class="box hidden"></div>
+    <div id="hsForm"></div>${peopleDatalist()}`);
+  const form = sh.querySelector('#hsForm');
+  const nAtt = () => (state.atts || []).filter(a => a.kind === 'hotel' && stay.some(x => x.id === a.day_id)).length;
+  const nights = () => cur.ci && cur.co && cur.co > cur.ci ? daysBetween(cur.ci, cur.co) : 0;
+  const draw = () => {
+    const x = cur, n = nights();
+    form.innerHTML = `<div class="hsf">
+      <div class="box">
+        <label class="ntf"><small>${esc(tr('Alojamiento'))}</small><input id="hs_name" value="${esc(x.name)}" placeholder="${esc(tr('Nombre del hotel'))}" style="font:800 18px var(--hfont)"></label>
+        <div class="ntt"><label class="ntf"><small>${esc(tr('Entrada'))}</small><input type="date" id="hs_ci" value="${esc(x.ci)}"></label><span class="hsn">🌙<b id="hs_n">${n}</b></span><label class="ntf"><small>${esc(tr('Salida'))}</small><input type="date" id="hs_co" value="${esc(x.co)}"></label></div>
+        <div class="small muted" id="hs_days" style="margin-top:6px"></div>
+      </div>
+      <div class="box">${seg('h', x.status)}
+        <div class="ntg"><label class="ntf"><small>${esc(tr('Nº de reserva'))}</small><input id="hs_ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio total'))}</small>${priceHTML('id="hs_price"', x.price, x.price_cur)}</div></div>
+      </div>
+      <details class="ntacc"><summary><span>📍 ${esc(tr('Dirección y teléfono'))}</span><em>${esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
+        <label class="field"><span>${esc(tr('Dirección (en el idioma del país, para el taxi)'))}</span><textarea id="hs_addr" style="min-height:56px">${esc(x.addr)}</textarea></label>
+        ${LOCAL_LANG(state.trip.destination) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
+        <label class="field"><span>${esc(tr('Teléfono'))}</span><input id="hs_phone" type="tel" value="${esc(x.phone)}"></label>
+        <label class="field"><span>${esc(tr('Enlace del hotel'))}</span><input id="hs_link" type="url" value="${esc(x.link)}" placeholder="https://…"></label></div></details>
+      <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc([x.platform, x.paid ? tr('Pagado') : tr('Sin pagar')].filter(Boolean).join(' · '))}</em>${ico('chev')}</summary><div class="ntin" id="hs_pay">
+        <div class="grid2"><label class="field"><span>${esc(tr('Plataforma'))}</span><input id="hs_plat" value="${esc(x.platform)}" placeholder="Booking, Agoda…"></label><label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('id="hs_by"', x.by)}</label></div>
+        ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.until, pay_by: x.pay_by }, 'id="hs_payby"')}</div></details>
+      <details class="ntacc"><summary><span>📎 ${esc(tr('Reserva'))}</span><em>${nAtt() ? nAtt() + ' ' + esc(tr(nAtt() === 1 ? 'archivo' : 'archivos')) : files.length ? files.length + ' ' + esc(tr('del lector')) : esc(tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${attBoxHTML('📎 ' + tr('Adjuntar reserva del hotel'))}</div></details>
+      ${d.hotel_name ? `<button type="button" class="link" id="hs_del" style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Quitar este hotel'))}</button>` : ''}
+    </div>`;
+    wireSegs(form); wirePrices(form); wirePayCancel(form.querySelector('#hs_pay'));
+    const ab = form.querySelector('.attbox'); if(ab) wireAttBox(sh, ab, () => state.atts.filter(a => a.kind === 'hotel' && a.day_id === h.id), () => ({ day_id: h.id, kind: 'hotel' }));
+    const upd = () => { cur.ci = form.querySelector('#hs_ci').value; cur.co = form.querySelector('#hs_co').value; const n = nights(); form.querySelector('#hs_n').textContent = n;
+      const ds = n ? daysInStay(cur.ci, cur.co) : []; const nm = form.querySelector('#hs_name').value.trim();
+      form.querySelector('#hs_days').innerHTML = !n ? `<span style="color:var(--warn)">${esc(tr('La salida tiene que ser después de la entrada'))}</span>` : !ds.length ? `<span style="color:var(--warn)">${esc(tr('Ningún día del viaje cae entre esas fechas.'))}</span>`
+        : `${esc(tr('Se guarda en'))} ${ds.length} ${esc(tr(ds.length === 1 ? 'día' : 'días'))}: ${ds.map(z => esc(sd(z.day_date))).join(', ')}${ds.some(z => z.hotel_status === 'reservado' && z.hotel_name && z.hotel_name !== nm && !stay.some(s => s.id === z.id)) ? ` <span style="color:var(--warn)">(${esc(tr('sustituye otro hotel'))})</span>` : ''}`; };
+    ['#hs_ci', '#hs_co'].forEach(q => form.querySelector(q).addEventListener('change', upd)); form.querySelector('#hs_name').addEventListener('input', upd); upd();
+    const fb = form.querySelector('#hs_find'); if(fb) fb.onclick = async () => { const near = d.map_stops?.stops?.at(-1); fb.textContent = tr('Buscando…'); const a = await lookupLocalAddress(form.querySelector('#hs_name').value.trim(), near); if(a){ form.querySelector('#hs_addr').value = a; fb.remove(); } else fb.textContent = tr('No la he encontrado; escríbela tú o cópiala de Google Maps'); };
+    const del = form.querySelector('#hs_del'); if(del) del.onclick = () => deleteHotel(d);
+  };
+  const keep = () => { if(!form.querySelector('#hs_name')) return; const v = q => form.querySelector(q)?.value?.trim?.() ?? '';
+    const pr = readPrice(form.querySelector('#hs_price')), pc = readPayCancel(form.querySelector('#hs_pay .paycan'));
+    cur = { ...cur, name: v('#hs_name'), ci: v('#hs_ci'), co: v('#hs_co'), ref: v('#hs_ref'), price: pr.v, price_cur: pr.cur, addr: v('#hs_addr'), phone: v('#hs_phone'), link: v('#hs_link'), platform: v('#hs_plat'), by: v('#hs_by'),
+      status: form.querySelector('[data-seg="h"]').dataset.val, paid: pc.paid, cancel: pc.cancel, until: pc.until, pay_by: v('#hs_payby') }; };
+  draw();
+  // ----- leer con IA -----
+  const aiBox = sh.querySelector('#hs_aibox');
+  sh.querySelector('#hs_ai').onclick = () => {
+    aiBox.classList.toggle('hidden'); if(aiBox.dataset.ok) return; aiBox.dataset.ok = '1';
+    aiBox.innerHTML = `<button class="btn block" type="button" id="hs_pick">📷 ${esc(tr('Elegir captura o PDF'))}</button><div class="thumbs" id="hs_th"></div>
+      <label class="field" style="margin-top:10px"><span>${esc(tr('…o pega aquí el email o el texto'))}</span><textarea id="hs_txt" style="min-height:80px"></textarea></label>
+      <button class="btn block" type="button" id="hs_go">✨ ${esc(tr('Leer'))}</button><div id="hs_msg" class="small" style="margin-top:8px"></div>`;
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.multiple = true; inp.style.cssText = 'position:fixed;left:-9999px;opacity:0;width:1px;height:1px'; sh.appendChild(inp);
+    const thumbs = () => aiBox.querySelector('#hs_th').innerHTML = files.map(f => /image/.test(f.mime) ? `<div class="thumb"><img src="${URL.createObjectURL(f.blob)}"></div>` : '<div class="thumb"><span>📄</span></div>').join('');
+    inp.addEventListener('change', async () => { for(const f of [...inp.files].slice(0, 3 - files.length)){ if(f.size > 12 * 1024 * 1024){ toast(f.name + ': ' + tr('demasiado grande')); continue; } files.push(await fileToPayload(f)); } inp.value = ''; thumbs(); });
+    aiBox.querySelector('#hs_pick').onclick = () => inp.click();
+    aiBox.querySelector('#hs_go').onclick = async () => {
+      const text = aiBox.querySelector('#hs_txt').value.trim(), msg = aiBox.querySelector('#hs_msg'), btn = aiBox.querySelector('#hs_go');
+      if(!files.length && !text) return toast(tr('Elige una captura o pega el texto'));
+      if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+      btn.disabled = true; btn.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = `<span class="muted">${esc(tr('La IA está leyendo la reserva. Puede tardar hasta un minuto…'))}</span>`;
+      try{
+        const res = await aiExtract(files, text, d);
+        const its = (res.items || []).filter(z => z && z.type === 'hotel');
+        if(!its.length){ msg.innerHTML = `<span style="color:var(--warn)">${esc(tr('No he encontrado ninguna reserva de hotel. Prueba con una captura más clara.'))}</span>`; return; }
+        const it = its.find(z => z.checkin && z.checkin <= d.day_date && (!z.checkout || z.checkout > d.day_date)) || its[0];
+        keep();
+        const rates = await fxRates(); const c = (it.currency || 'EUR').toUpperCase();
+        let price = it.price ?? cur.price, pcur = it.price != null ? (c === 'EUR' ? null : c) : cur.price_cur;
+        if(it.price != null && c !== 'EUR' && c !== state.trip.currency){ price = rates[c] ? Math.round(it.price / rates[c] * 100) / 100 : it.price; pcur = rates[c] ? null : c; }
+        const ci = it.checkin || cur.ci, co = it.checkout || (it.checkin ? addDays(it.checkin, 1) : cur.co);
+        cur = { ...cur, name: it.name || cur.name, platform: it.platform || cur.platform, ref: it.ref || cur.ref, addr: it.address_local || it.address || cur.addr, phone: it.phone || cur.phone, ci, co, price, price_cur: pcur, status: 'reservado',
+          paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: it.free_cancel_until ? 'gratis' : it.refundable === false ? 'no_reembolsable' : (it.refundable === true && it.cancel_note) ? 'con_gastos' : cur.cancel, until: it.free_cancel_until || cur.until };
+        draw(); aiBox.classList.add('hidden'); toast(tr('Listo: revisa los datos y pulsa Guardar'), 4000);
+      }catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
+      finally{ btn.disabled = false; btn.textContent = '✨ ' + tr('Leer'); }
+    };
+  };
+  sh.querySelector('#save').onclick = async () => {
+    keep();
+    if(!cur.name) return toast(tr('Ponle nombre al alojamiento'));
+    if(!nights()) return toast(tr('La salida tiene que ser después de la entrada'));
+    const ds = daysInStay(cur.ci, cur.co); if(!ds.length) return toast(tr('Ningún día del viaje cae entre esas fechas.'));
+    const btn = sh.querySelector('#save'); btn.disabled = true;
+    try{
+      const upd = { hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
+        hotel_booked_by: cur.by || (cur.status === 'reservado' ? state.myName : null), hotel_address: cur.addr || null, hotel_phone: cur.phone || null,
+        hotel_paid: cur.paid, hotel_cancel: cur.cancel, hotel_cancel_until: cur.until };
+      const ids = ds.map(z => z.id), first = ids[0], rest = ids.slice(1);
+      let r;
+      if(rest.length){ r = await sb.from('trip_days').update({ ...upd, hotel_price: null, hotel_price_cur: null, hotel_pay_by: null }).in('id', rest); if(r.error) throw r.error; }
+      r = await sb.from('trip_days').update({ ...upd, hotel_price: cur.price, hotel_price_cur: cur.price_cur, hotel_pay_by: cur.paid ? null : (cur.pay_by || null) }).eq('id', first); if(r.error) throw r.error;
+      // noches que tenía antes este hotel y ya no: se dejan sin hotel
+      const gone = d.hotel_name ? stay.filter(z => !ids.includes(z.id)).map(z => z.id) : [];
+      if(gone.length){ r = await sb.from('trip_days').update({ hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null }).in('id', gone); if(r.error) throw r.error; }
+      for(const f of files){
+        const safe = (f.name || 'reserva').normalize('NFD').replace(/[^\w.\-]+/g, '_').slice(-80) || 'reserva';
+        const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
+        const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
+        await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name || safe, mime: f.mime, size: f.blob.size, day_id: first, kind: 'hotel' });
+      }
+      closeSheet(); toast(ids.length > 1 ? `${tr('Hotel guardado en')} ${ids.length} ${tr('noches')}` : tr('Guardado')); showTrip(state.trip.id, true);
     }catch(e){ err(e); btn.disabled = false; }
   };
 }
@@ -6633,7 +6752,7 @@ function drawTrip(){
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
   app.querySelectorAll('[data-swipe]').forEach(el => { const t = state.transports.find(x => x.id === el.dataset.swipe); if(t) wireSwipe(el, () => newTransportSheet(state.days.find(x => x.id === t.day_id), t), () => deleteTransport(t)); });
-  app.querySelectorAll('[data-hswipe]').forEach(el => { const d = state.days.find(x => x.id === el.dataset.hswipe); if(d) wireSwipe(el, () => daySheet(d, { hotel: true }), d.hotel_name ? () => deleteHotel(d) : null); });
+  app.querySelectorAll('[data-hswipe]').forEach(el => { const d = state.days.find(x => x.id === el.dataset.hswipe); if(d) wireSwipe(el, () => hotelSheet(d), d.hotel_name ? () => deleteHotel(d) : null); });
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => newTransportSheet(state.days.find(d => d.id === b.dataset.addtr)));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
   app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
