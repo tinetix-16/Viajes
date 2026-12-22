@@ -1006,6 +1006,7 @@
   .dayb .tl{padding:2px 0 0}.dayb .tl::before{display:none}
   .tkh .tkc .tx{min-width:0}
   .tkh .tkc .tt{font-family:var(--hfont);font-size:17px;font-weight:800}
+  .tkh .tkc .tt a{text-decoration:none}
   .tk-k{display:inline-flex!important;align-items:center;gap:5px;color:#fff!important;border-radius:999px;padding:4px 11px 4px 8px;font-size:13px!important;font-weight:800;letter-spacing:.02em;max-width:62%}
   .tk-k svg{width:14px;height:14px;flex:none;stroke-width:2.4}
   .tk-k span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1049,9 +1050,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.14.3';
+const APP_VERSION = '5.14.4';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.14.4', date: '2026-12-22', items: [ '👉 El hotel también se desliza: a la derecha editar, a la izquierda quitar' ] },
   { v: '5.14.3', date: '2026-12-22', items: [ '➕ El + de Trayectos abre solo el formulario de un trayecto nuevo', '👉 Desliza un trayecto a la derecha para editarlo a mano y a la izquierda para eliminarlo' ] },
   { v: '5.14.1', date: '2026-12-22', items: [ '↔️ Iconos de trayectos, sitios y nombre del hotel alineados a la izquierda, junto al título' ] },
   { v: '5.14.0', date: '2026-12-22', items: [ '🗺️ «Sitios y ruta» rediseñado: iconos por tipo, mapa pequeño con la ruta numerada, lista compacta, atajos de la IA y botón de ruta andando', '⚙️ El mapa de la caja se puede ocultar en Funciones del viaje' ] },
@@ -2939,8 +2941,9 @@ function daySheet(d, opts={}){
   };
 }
 
-/* --- deslizar un trayecto: a la derecha editar, a la izquierda eliminar --- */
-function wireSwipe(el){
+/* --- deslizar un trayecto u hotel: a la derecha editar, a la izquierda eliminar --- */
+const SWBG = () => `<div class="swbg"><span class="swe">${ico('pencil')} ${esc(tr('Editar'))}</span><span class="swd">${esc(tr('Eliminar'))} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span></div>`;
+function wireSwipe(el, onEdit, onDel){
   const card = el.querySelector('.tkc'), bg = el.querySelector('.swbg');
   let x0 = 0, y0 = 0, dx = 0, mode = null, id = null;
   const reset = () => { el.classList.remove('drag'); card.style.transform = ''; setTimeout(() => el.classList.remove('swing'), 220); };
@@ -2950,22 +2953,38 @@ function wireSwipe(el){
     const mx = e.clientX - x0, my = e.clientY - y0;
     if(!mode){ if(Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3){ mode = 'h'; bg.style.top = card.offsetTop + 'px'; bg.style.height = card.offsetHeight + 'px'; bg.style.bottom = 'auto'; el.classList.add('drag'); try{ el.setPointerCapture(id); }catch(_){} } else if(Math.abs(my) > 10){ mode = 'v'; } }
     if(mode !== 'h') return;
-    dx = Math.max(-140, Math.min(140, mx)); card.style.transform = `translateX(${dx}px)`;
+    dx = Math.max(onDel ? -140 : 0, Math.min(140, mx)); card.style.transform = `translateX(${dx}px)`;
     bg.className = 'swbg ' + (dx > 0 ? 'e' : 'd');
   });
   const end = e => {
     if(e.pointerId !== id) return; id = null;
     if(mode !== 'h'){ mode = null; return; }
-    el.classList.add('swing'); const t = state.transports.find(x => x.id === el.dataset.swipe); const d = t && state.days.find(x => x.id === t.day_id);
+    el.classList.add('swing');
     // que el toque no cuente como clic en los botones de la tarjeta
     el._sw = Date.now();
     const go = dx; reset(); mode = null;
-    if(!t) return;
-    if(go > 80) newTransportSheet(d, t);
-    else if(go < -80) deleteTransport(t);
+    if(go > 80) onEdit && onEdit();
+    else if(go < -80) onDel && onDel();
   };
   el.addEventListener('click', ev => { if(Date.now() - (el._sw || 0) < 450){ ev.stopPropagation(); ev.preventDefault(); } }, true);
+  el.addEventListener('dragstart', e => e.preventDefault());
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', e => { if(e.pointerId === id){ id = null; mode = null; reset(); } });
+}
+function deleteHotel(d){
+  const stay = hotelStay(d);
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Quitar hotel'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
+    <div class="box"><p style="margin:0 0 12px">${esc(tr('¿Quitar'))} <b>${esc(d.hotel_name)}</b>?</p>
+    <p class="small muted" style="margin:0 0 12px">${esc(tr('Se borran sus datos y los documentos adjuntos del hotel. No se puede deshacer.'))}</p>
+    <div style="display:grid;gap:8px">${stay.length > 1 ? `<button class="btn danger block" type="button" data-hdel="all">${esc(tr('De las'))} ${stay.length} ${esc(tr('noches'))}<br><span class="small" style="font-weight:400">${esc(fmtDay(stay[0].day_date))} – ${esc(fmtDay(stay.at(-1).day_date))}</span></button>` : ''}
+    <button class="btn danger block" type="button" data-hdel="one">${esc(stay.length > 1 ? tr('Solo de este día') : tr('Quitar'))}</button></div></div>`);
+  sh.querySelectorAll('[data-hdel]').forEach(b => b.onclick = async () => {
+    const ids = (b.dataset.hdel === 'all' ? stay : [d]).map(x => x.id); b.disabled = true;
+    const clear = { hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null };
+    const { error } = await sb.from('trip_days').update(clear).in('id', ids); if(error){ b.disabled = false; return err(error); }
+    const hatt = (state.atts || []).filter(a => a.kind === 'hotel' && ids.includes(a.day_id)).map(a => a.id);
+    if(hatt.length) await sb.from('attachments').delete().in('id', hatt);
+    closeSheet(); toast(ids.length > 1 ? `${tr('Hotel quitado de')} ${ids.length} ${tr('noches')}` : tr('Hotel quitado')); showTrip(state.trip.id, true);
+  });
 }
 function deleteTransport(t){
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Eliminar trayecto'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
@@ -6441,7 +6460,7 @@ function drawTrip(){
     const list = trByDay[d.id] || [];
     const nOk = list.filter(t => t.status === 'reservado').length + (d.hotel_status === 'reservado' ? 1 : 0);
     const nPend = list.filter(t => t.status === 'pendiente').length;
-    const hotelItem = `<div class="ti2 tk tkh st-${d.hotel_status}"><span class="dot k-hotel" style="background:#0369A1"></span>
+    const hotelItem = `<div class="ti2 tk tkh swk st-${d.hotel_status}" data-hswipe="${d.id}">${SWBG()}<span class="dot k-hotel" style="background:#0369A1"></span>
       <div class="tcard tkc${d.hotel_status === 'pendiente' ? ' pend' : ''}"><div class="tk-h" style="margin-bottom:8px"><span class="tk-k" style="background:#0369A1">${ico('hotel')}<span>${esc(tr('Hotel'))}</span></span></div>
         <div class="tx"><div class="tt">${d.hotel_link ? `<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || tr('Alojamiento'))} ↗</a>` : esc(d.hotel_name || tr('Alojamiento'))}</div>${subLine([d.hotel_platform, d.hotel_ref && 'Ref. ' + d.hotel_ref, d.hotel_price != null && priceText(d.hotel_price, d.hotel_price_cur), d.hotel_status === 'reservado' && d.hotel_booked_by && 'Reservó ' + d.hotel_booked_by, ...((i === 0 || days[i - 1]?.hotel_name !== d.hotel_name || d.hotel_price != null) ? payCancelTags(d.hotel_paid, d.hotel_cancel, d.hotel_cancel_until, d.hotel_status) : [])])}
         <div class="tfoot"><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
@@ -6495,7 +6514,8 @@ function drawTrip(){
   app.querySelectorAll('[data-hotel]').forEach(b => b.onclick = () => cycleHotel(b.dataset.hotel));
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
-  app.querySelectorAll('[data-swipe]').forEach(wireSwipe);
+  app.querySelectorAll('[data-swipe]').forEach(el => { const t = state.transports.find(x => x.id === el.dataset.swipe); if(t) wireSwipe(el, () => newTransportSheet(state.days.find(x => x.id === t.day_id), t), () => deleteTransport(t)); });
+  app.querySelectorAll('[data-hswipe]').forEach(el => { const d = state.days.find(x => x.id === el.dataset.hswipe); if(d) wireSwipe(el, () => daySheet(d, { hotel: true }), d.hotel_name ? () => deleteHotel(d) : null); });
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => newTransportSheet(state.days.find(d => d.id === b.dataset.addtr)));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
   app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
@@ -6882,7 +6902,7 @@ function trCard(t, d){
     </div>${r.note ? `<div class="tk-note">${txs(r.note)}</div>` : ''}`
     : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
   const foot = `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
-  return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}"><div class="swbg"><span class="swe">${ico('pencil')} ${esc(tr('Editar'))}</span><span class="swd">${esc(tr('Eliminar'))} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span></div><div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
+  return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}">${SWBG()}<div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
 const DCK_ICON = {
