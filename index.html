@@ -984,6 +984,13 @@
   .tk-k span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tk-wm{display:none}
   .tkh .tkc{display:block}
+  .dayb .dgrp>summary .gacts{display:inline-flex;gap:6px;flex:none}
+  .gib{width:34px;height:34px;border-radius:17px;border:none;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+  .gib svg{width:18px;height:18px}
+  .gib:active{transform:scale(.94)}
+  html[data-theme=dark] .gib{background:rgba(255,255,255,.08)}
+  .dayb .dgrp>summary .gs{max-width:46%}
+  .gempty{font-size:14px;color:var(--muted);padding:2px 0 8px}
 </style>
 </head>
 <body>
@@ -1013,9 +1020,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.12.0';
+const APP_VERSION = '5.12.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.12.1', date: '2026-12-22', items: [ '✨ Trayectos y Hotel: leer reserva con IA y añadir, como iconos junto al título' ] },
   { v: '5.12.0', date: '2026-12-22', items: [ '🎫 Trayectos rediseñados como billetes: horas grandes, origen y destino, duración, código y detalles', '🏷️ Cada trayecto y hotel con su etiqueta de color e icono (avión, tren, bus, cama)' ] },
   { v: '5.11.0', date: '2026-12-22', items: [ '🎨 Nuevo diseño de cada día: tarjeta compacta con banda de color, fecha, tiempo e iconos de hotel, avión, tren y bus', '🌤️ Iconos del tiempo dibujados', '✏️ «Editar día» dentro de cada día al abrirlo' ] },
   { v: '5.10.4', date: '2026-12-22', items: [ '🎨 Iconos propios junto al tiempo: hotel, avión, tren y autobús, con ✓ o ! según estén reservados' ] },
@@ -1553,6 +1561,12 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Leer reserva con IA','Llegir reserva amb IA','Read booking with AI'],
+['Añadir trayecto','Afegeix un trajecte','Add journey'],
+['Leer reserva del hotel con IA','Llegir la reserva de l\'hotel amb IA','Read hotel booking with AI'],
+['Editar hotel','Edita l\'hotel','Edit hotel'],
+['Añadir hotel','Afegeix un hotel','Add hotel'],
+['Sin trayectos. Añade uno con + o léelo de una reserva.','Sense trajectes. Afegeix-ne un amb + o llegeix-lo d\'una reserva.','No journeys. Add one with + or read it from a booking.'],
 ['Reservó','Ho va reservar','Booked by'],
 ['pagar antes del','pagar abans del','pay before'],
 ['Sugerencias de la IA','Suggeriments de la IA','AI suggestions'],
@@ -2742,7 +2756,7 @@ function daySheet(d, opts={}){
       <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
     </div></details>
     ${isNew ? '' : `<details class="egrp"><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Restaurantes, templos, mercados…')); })()}</span></span>${ico('chev')}</summary>${placesBoxHTML(d)}</details>`}
-    <details class="egrp" ${isNew ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}" ${d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${esc(d.hotel_status === 'no_necesario' ? tr('No hace falta') : [d.hotel_name, d.hotel_status === 'reservado' ? '✓ ' + tr('reservado') : tr('pendiente')].filter(Boolean).join(' · '))}</span></span>${ico('chev')}</summary>
+    <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}" ${d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${esc(d.hotel_status === 'no_necesario' ? tr('No hace falta') : [d.hotel_name, d.hotel_status === 'reservado' ? '✓ ' + tr('reservado') : tr('pendiente')].filter(Boolean).join(' · '))}</span></span>${ico('chev')}</summary>
     <div class="box" id="hotelBox">
       <h4>🏨 Hotel ${isNew?'':'<button type="button" class="link" id="f_multi">Varias noches / enlace ›</button>'}</h4>
       <div class="inrow" style="margin-bottom:6px"><button class="btn ghost" type="button" data-paste="#f_paste" title="Pegar">📋</button><input id="f_paste" type="url" placeholder="Pega aquí el enlace del hotel" value="${esc(d.hotel_link)}"><button class="btn" type="button" id="f_read" >Extraer</button></div>
@@ -2829,6 +2843,7 @@ function daySheet(d, opts={}){
     const wrap = document.createElement('div'); wrap.innerHTML = trBlock({}); const el = wrap.firstElementChild;
     sh.querySelector('#trList').appendChild(el); wireTr(el); wirePrices(el); el.querySelector('[data-k="description"]').focus();
   };
+  if(opts.hotel){ sh.querySelector('#trGrp')?.removeAttribute('open'); setTimeout(() => sh.querySelector('#hotelGrp')?.scrollIntoView({ block: 'start' }), 60); }
   if(opts.addTransport){ sh.querySelector('#addTr').click(); setTimeout(()=>sh.querySelector('#trList').lastElementChild?.scrollIntoView({block:'center'}), 50); }
 
   sh.querySelector('#save').onclick = async () => {
@@ -5975,6 +5990,7 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  aidoc:'<path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6.5"/><path d="M8 13h5M8 17h6M8 9h2"/><path fill="#F59E0B" stroke="#F59E0B" stroke-width="1.2" d="M18.5 1.3l1.34 2.86 2.86 1.34-2.86 1.34-1.34 2.86-1.34-2.86-2.86-1.34 2.86-1.34z"/>',
   pencil:'<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -6258,13 +6274,14 @@ function drawTrip(){
         <div class="tx"><div class="tt">${d.hotel_link ? `<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || tr('Alojamiento'))} ↗</a>` : esc(d.hotel_name || tr('Alojamiento'))}</div>${subLine([d.hotel_platform, d.hotel_ref && 'Ref. ' + d.hotel_ref, d.hotel_price != null && priceText(d.hotel_price, d.hotel_price_cur), d.hotel_status === 'reservado' && d.hotel_booked_by && 'Reservó ' + d.hotel_booked_by, ...((i === 0 || days[i - 1]?.hotel_name !== d.hotel_name || d.hotel_price != null) ? payCancelTags(d.hotel_paid, d.hotel_cancel, d.hotel_cancel_until, d.hotel_status) : [])])}
         <div class="tfoot"><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
           <div class="hb2">${(() => { const n = (state.atts || []).filter(a => a.day_id === d.id && a.kind === 'hotel').length; return n ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${n > 1 ? n : ''}</button>` : ''; })()}
-          ${d.hotel_status !== 'no_necesario' ? `<button class="hbtn" data-himp="${d.id}" title="${esc(tr('Leer reserva del hotel'))}">📥</button><button class="hbtn" data-hlink="${d.id}" title="${esc(tr('Hotel desde enlace'))}">🔗</button>` : ''}</div></div>
+          ${d.hotel_status !== 'no_necesario' ? `<button class="hbtn" data-hlink="${d.id}" title="${esc(tr('Hotel desde enlace'))}">🔗</button>` : ''}</div></div>
           ${d.hotel_status === 'pendiente' ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}</div>
       </div></div>`;
     const dotColor = { vuelo: '#4338CA', tren: '#0B6E6E', bus: '#BE185D', metro: '#6D28D9', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207' };
     const trItems = list.map(t => trCard(t, d)).join('');
     const nPl = (state.places || []).filter(p => p.day_id === d.id).length;
-    const gRow = (key, title, sum, warn, inner, def) => `<details class="dgrp" data-g="${d.id}:${key}" ${grpOpen(d.id + ':' + key, def) ? 'open' : ''}><summary><b>${esc(tr(title))}</b><span class="gs${warn ? ' warn' : ''}">${sum}</span>${ico('chev')}</summary><div class="gin">${inner}</div></details>`;
+    const gRow = (key, title, sum, warn, inner, def, acts = '') => `<details class="dgrp" data-g="${d.id}:${key}" ${grpOpen(d.id + ':' + key, def) ? 'open' : ''}><summary><b>${esc(tr(title))}</b><span class="gs${warn ? ' warn' : ''}">${sum}</span>${acts ? `<span class="gacts">${acts}</span>` : ''}${ico('chev')}</summary><div class="gin">${inner}</div></details>`;
+    const gib = (attr, icon, lbl) => `<button type="button" class="gib" ${attr}="${d.id}" aria-label="${esc(tr(lbl))}" title="${esc(tr(lbl))}">${ico(icon)}</button>`;
     return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
       <details class="dcard" data-g="${d.id}:d" ${grpOpen(d.id + ':d', isToday || filter !== 'todo') ? 'open' : ''}>
       <summary class="dbh">
@@ -6275,8 +6292,8 @@ function drawTrip(){
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
-      ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, `<div class="tl">${trItems}</div><div class="dayfoot"><button data-addtr="${d.id}">${ico('plus')} ${esc(tr('Trayecto'))}</button><button data-import="${d.id}">${ico('download')} ${esc(tr('Leer reserva'))}</button></div>`, isToday || filter === 'transporte' || filter === 'pendiente')}
-      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente') : ''}
+      ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, list.length ? `<div class="tl">${trItems}</div>` : `<div class="gempty">${esc(tr('Sin trayectos. Añade uno con + o léelo de una reserva.'))}</div>`, isToday || filter === 'transporte' || filter === 'pendiente', gib('data-import', 'aidoc', 'Leer reserva con IA') + gib('data-addtr', 'plus', 'Añadir trayecto'))}
+      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente', gib('data-himp', 'aidoc', 'Leer reserva del hotel con IA') + gib('data-hedit', d.hotel_name ? 'pencil' : 'plus', d.hotel_name ? 'Editar hotel' : 'Añadir hotel')) : ''}
       ${gRow('p', 'Sitios y ruta', nPl ? nPl + ' ' + esc(tr(nPl === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA')), false, `${placesChips(d)}
       <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
 `, isToday)}
@@ -6323,6 +6340,8 @@ function drawTrip(){
   app.querySelectorAll('[data-wx]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.wx; state.wxOpen ||= new Set(); state.wxOpen.has(id) ? state.wxOpen.delete(id) : state.wxOpen.add(id); drawTripKeep(); });
   app.querySelectorAll('[data-himp]').forEach(b => b.onclick = () => importSheet({ day: state.days.find(d => d.id === b.dataset.himp), kind: 'hotel' }));
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d => d.id === b.dataset.hlink)));
+  app.querySelectorAll('[data-hedit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.hedit), { hotel: true }));
+  app.querySelectorAll('.gacts .gib').forEach(b => b.addEventListener('click', e => e.preventDefault()));
   app.querySelectorAll('[data-hsearch]').forEach(b => b.onclick = () => hotelSearchSheet(state.days.find(d => d.id === b.dataset.hsearch)));
   clearInterval(hoyTimer);
   drawTabbar();
@@ -6882,7 +6901,7 @@ async function gmImportSheet(){
 const FEATURES = [
   ['Planificar el viaje', [
     ['route', '🗺️', 'Sitios y ruta del día', 'Sugerencias de la IA, imprescindibles, orden, mapa y Google Maps', 'details.dgrp[data-g$=":p"], .sec:has(> .dplan), .egrp:has(#plBox)'],
-    ['import', '📥', 'Leer reservas con IA', 'Leer billetes y reservas de capturas, PDF, emails o Gmail', '[data-act=import], #openImport, [data-import], #f_ai, #f_aitr'],
+    ['import', '📥', 'Leer reservas con IA', 'Leer billetes y reservas de capturas, PDF, emails o Gmail', '[data-act=import], #openImport, [data-import], [data-himp], #f_ai, #f_aitr'],
     ['hotelsearch', '🏨', 'Buscar hotel', 'Botón para buscar en Booking, Agoda o Google las noches sin reservar', '.hsearch'],
     ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
     ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
