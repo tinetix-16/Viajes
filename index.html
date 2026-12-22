@@ -1301,9 +1301,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.25.1';
+const APP_VERSION = '5.26.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.26.0', date: '2026-12-22', items: [ '🤖 Segunda IA (Groq): si Gemini está saturada o sin cupo, responde Groq automáticamente', '⚙️ Ajustes › Inteligencia artificial: elige cuál va primero (Gemini o Groq); la app te avisa si ha respondido la otra' ] },
   { v: '5.25.1', date: '2026-12-22', items: [ '🗺️ Leer el Planning para la ruta: ahora saca todos los sitios del día (antes se quedaba en uno); los que ya están en la ruta salen desmarcados' ] },
   { v: '5.25.0', date: '2026-12-22', items: [ '🗓️ «Descripción» del día pasa a llamarse «Planning»', '✨ Botón de IA junto al micro del Planning: sugiere un planning por horas según la ciudad, los trayectos (horas de llegada y salida), el hotel y los sitios del día' ] },
   { v: '5.24.3', date: '2026-12-22', items: [ '🏨 Buscar en Agoda: ahora abre la ciudad con las fechas y personas (antes llegaba vacío)' ] },
@@ -1477,6 +1478,10 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Inteligencia artificial','Intel·ligència artificial','Artificial intelligence'],['Gemini primero','Gemini primer','Gemini first'],['Groq primero','Groq primer','Groq first'],['IA principal','IA principal','Main AI'],
+['La app usa primero la IA elegida y, si no responde (saturada o sin cupo), prueba con la otra. Groq no lee PDF escaneados ni audio: para eso siempre usa Gemini.','L\'app fa servir primer la IA triada i, si no respon (saturada o sense quota), prova amb l\'altra. Groq no llegeix PDF escanejats ni àudio: per a això sempre fa servir Gemini.','The app uses the chosen AI first and, if it does not answer (busy or out of quota), tries the other one. Groq cannot read scanned PDFs or audio: Gemini is always used for those.'],
+['Ha respondido','Ha respost','Answered by'],['no estaba disponible','no estava disponible','was not available'],
+['Las IA están saturadas ahora mismo (Gemini y Groq). Prueba en un momento.','Les IA estan saturades ara mateix (Gemini i Groq). Prova-ho d\'aquí a un moment.','Both AIs (Gemini and Groq) are busy right now. Try again in a moment.'],['Se ha llegado al límite gratuito de las IA por ahora. Prueba en unos minutos.','S\'ha arribat al límit gratuït de les IA per ara. Prova-ho d\'aquí a uns minuts.','The free AI limit has been reached for now. Try again in a few minutes.'],
 ['No he encontrado sitios en el planning.','No he trobat llocs al planning.','No places found in the plan.'],['Ya está en la ruta de ese día','Ja és a la ruta d\'aquell dia','Already in that day\'s route'],
 ['Planning','Planning','Plan'],['Sugerir planning con IA','Suggerir planning amb IA','Suggest a plan with AI'],['Fecha, destino, actividades y planning','Data, destinació, activitats i planning','Date, destination, activities and plan'],
 ['Ya hay un planning escrito. ¿Lo sustituyo por el que sugiera la IA? (la IA lo tendrá en cuenta)','Ja hi ha un planning escrit. El substitueixo pel que suggereixi la IA? (la IA el tindrà en compte)','There is already a plan. Replace it with the AI suggestion? (the AI will take it into account)'],
@@ -4033,6 +4038,9 @@ function settingsSheet(){
     <div class="box"><h4>🌓 Apariencia</h4>
       <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
+    <div class="box"><h4>${esc(tr('Inteligencia artificial'))}</h4>
+      <div class="seg" id="s_ai">${[['gemini', tr('Gemini primero')], ['groq', tr('Groq primero')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${AI_ORDER() === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:6px">${esc(tr('La app usa primero la IA elegida y, si no responde (saturada o sin cupo), prueba con la otra. Groq no lee PDF escaneados ni audio: para eso siempre usa Gemini.'))}</div></div>
     <div class="box"><h4>${esc(tr('Tamaño del texto'))}</h4>
       <div class="seg" id="s_tsz">${[['auto', tr(IS_ANDROID ? 'Como el móvil' : 'Como el iPhone')], ['1', tr('Normal')], ['1.12', tr('Grande')], ['1.25', tr('Muy grande')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${(localStorage.getItem('textSize') || 'auto') === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:6px">${esc(tr('«Como el iPhone» sigue el tamaño de letra que tengas en Ajustes › Pantalla y brillo › Tamaño del texto.'))}</div></div>
@@ -4055,6 +4063,7 @@ function settingsSheet(){
     sh.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado');
     LS.set('wxPref', { ...wxPref(), [key]: b.dataset.v }); toast(tr('Guardado'));
   }));
+  sh.querySelectorAll('#s_ai button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_ai button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado'); localStorage.setItem('aiOrder', b.dataset.v); toast(tr('IA principal') + ': ' + AI_NAME[b.dataset.v]); });
   sh.querySelectorAll('#s_tsz button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_tsz button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado'); localStorage.setItem('textSize', b.dataset.v); applyTextSize(); });
   sh.querySelectorAll('#s_theme button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_theme button').forEach(x=>x.classList.remove('on','reservado')); b.classList.add('on','reservado'); setTheme(b.dataset.v); });
   sh.querySelector('#s_saveName').onclick = async () => {
@@ -5267,13 +5276,17 @@ async function offlineSheet(){
 }
 
 /* ---------- 🤖 ayudas con IA (foto y voz) ---------- */
-const AI_ERR = { ocupado: 'Google está saturado ahora mismo. Prueba en un momento.', falta_clave: 'Falta configurar la clave de Gemini en Supabase.', limite: 'Se ha llegado al límite gratuito de Gemini por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida.', ia: 'La IA no ha podido hacerlo ahora mismo. Inténtalo otra vez.' };
+// Orden de las IA (en este móvil): Gemini (Google) primero o Groq primero; si la primera falla, responde la otra
+const AI_ORDER = () => localStorage.getItem('aiOrder') === 'groq' ? 'groq' : 'gemini';
+const AI_NAME = { gemini: 'Gemini', groq: 'Groq' };
+function aiWho(res){ if(res?.provider && res.provider !== AI_ORDER()) toast(tr('Ha respondido') + ' ' + AI_NAME[res.provider] + ' · ' + AI_NAME[AI_ORDER()] + ' ' + tr('no estaba disponible'), 3500); }
+const AI_ERR = { ocupado: 'Las IA están saturadas ahora mismo (Gemini y Groq). Prueba en un momento.', falta_clave: 'Falta configurar la clave de Gemini en Supabase.', limite: 'Se ha llegado al límite gratuito de las IA por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida.', ia: 'La IA no ha podido hacerlo ahora mismo. Inténtalo otra vez.' };
 async function aiAssist(body){
   if(!navigator.onLine) throw new Error(tr('Necesitas conexión'));
-  let { data, error } = await sb.functions.invoke('ai-assist', { body: { ...body, lang: LANG, target: LOCAL_LANG(state.trip?.destination) || 'zh-TW', destination: state.trip?.destination } });
+  let { data, error } = await sb.functions.invoke('ai-assist', { body: { ...body, ai: AI_ORDER(), lang: LANG, target: LOCAL_LANG(state.trip?.destination) || 'zh-TW', destination: state.trip?.destination } });
   if(error){ try{ data = await error.context?.json(); }catch(_){ data = null; } }
   if(!data || data.error){ logClientError('ai-assist: ' + (data?.error || error?.message) + ' · ' + String(data?.detail||'').slice(0,300), '', 'ai'); throw new Error(tr(AI_ERR[data?.error] || AI_ERR.ia)); }
-  return data;
+  aiWho(data); return data;
 }
 const cjkTight = s => String(s || '').replace(/([\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF])\s+(?=[\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF])/g, '$1');
 const FLAG_ICO = { picante: '🌶️', cerdo: '🐷', ternera: '🐮', pollo: '🐔', marisco: '🦐', pescado: '🐟', vegetariano: '🥬', huevo: '🥚', 'frutos secos': '🥜', alcohol: '🍺', recomendado: '⭐' };
@@ -5880,15 +5893,16 @@ async function lookupLocalAddress(name, near){
   }catch(_){ return null; }
 }
 async function aiExtract(files, text, day, retry = true){
-  const { data, error } = await sb.functions.invoke('extract-booking', { body: { files: files.map(f=>({ mime: f.mime, data: f.data })), text, context: { destination: state.trip.destination, start: state.trip.start_date, end: state.trip.end_date, day: day?.day_date || null } } });
+  const { data, error } = await sb.functions.invoke('extract-booking', { body: { ai: AI_ORDER(), files: files.map(f=>({ mime: f.mime, data: f.data })), text, context: { destination: state.trip.destination, start: state.trip.start_date, end: state.trip.end_date, day: day?.day_date || null } } });
   let res = data;
   if(error){ try{ res = await error.context?.json(); }catch(_){ res = null; } if(!res) throw new Error(isNetErr(error) ? 'Necesitas conexión' : (error.message || 'Error')); }
   if(res?.error){
     logClientError('IA: ' + res.error + ' · ' + String(res.detail || '').slice(0, 400), '', 'aiExtract');
     if(retry && (res.error === 'ocupado' || res.error === 'ia')){ await new Promise(r => setTimeout(r, 3000)); return aiExtract(files, text, day, false); }
-    const msg = { ocupado: 'Google está saturado ahora mismo. Prueba en un par de minutos.', falta_clave: 'Falta configurar la clave de Gemini en Supabase (GEMINI_API_KEY).', limite: 'Se ha llegado al límite gratuito de Gemini por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida o no tiene permiso.', ia: 'La IA no ha podido leerlo ahora mismo. Inténtalo otra vez.' }[res.error];
+    const msg = { ocupado: 'Las IA están saturadas ahora mismo (Gemini y Groq). Prueba en un par de minutos.', falta_clave: 'Falta configurar la clave de Gemini en Supabase (GEMINI_API_KEY).', limite: 'Se ha llegado al límite gratuito de las IA por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida o no tiene permiso.', ia: 'La IA no ha podido leerlo ahora mismo. Inténtalo otra vez.' }[res.error];
     throw new Error(msg || res.error);
   }
+  aiWho(res);
   return res;
 }
 function matchMember(name){
