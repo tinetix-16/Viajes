@@ -1205,6 +1205,25 @@
   .nxb .btn{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;margin:0}
   .nxb .btn svg{width:18px;height:18px}
   .nxdone{display:flex;align-items:center;gap:12px}
+
+  /* la familia se presenta al entrar */
+  html.gwlock,html.gwlock body{overflow:hidden}
+  .gwel{position:fixed;inset:0;z-index:60;background:rgba(15,23,32,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gwcard{position:relative;width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .gwic{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:color-mix(in srgb,#0B6E6E 13%,transparent);color:#0B6E6E}
+  html[data-theme=dark] .gwic{color:#45B8B3}
+  .gwic svg{width:28px;height:28px}
+  .gwcard h2{margin:0 0 6px;font-size:21px}
+  .gwcard p{margin:0 0 16px;color:var(--muted);font-size:14.5px;line-height:1.4}
+  .gwcard .ntf{width:100%;height:50px;font-size:17px;text-align:center;margin-bottom:12px}
+  .gwx{position:absolute;top:10px;right:10px}
+  .gme{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
+  .gme svg{width:16px;height:16px;color:var(--muted)}
+  .gme u{color:var(--accent);text-decoration:none;font-weight:600;margin-left:4px}
+  .gseen{width:100%;display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
+  .gseen:empty{display:none}
+  .gseen svg{width:15px;height:15px;flex:none;margin-top:1px}
+  .gseen b{color:var(--ink);font-weight:600}.gseen i{font-style:normal}
 </style>
 </head>
 <body>
@@ -1234,9 +1253,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.22.1';
+const APP_VERSION = '5.23.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.23.0', date: '2026-12-22', items: [ '👋 Invitados: al abrir el enlace por primera vez se presentan con su nombre; queda guardado y lo pueden cambiar arriba («Hola, Mamá · Cambiar»). Sus reacciones y mensajes salen con ese nombre', '👀 En Ajustes del viaje › Seguimiento en vivo ves quién ha abierto cada enlace y cuándo' ] },
   { v: '5.22.1', date: '2026-12-22', items: [ '🧹 Limpieza interna: fuera código y estilos que ya no se usaban; la app pesa menos y pinta más rápido (fechas y traducciones se calculan una sola vez)', '📶 Con mala cobertura la app se abre con la copia guardada en vez de esperar a la red' ] },
   { v: '5.22.0', date: '2026-12-22', items: [ '📴 Sin cobertura: ahora también guarda el camino de la ruta de cada día (del hotel a cada sitio), ubica los hoteles en el mapa y guarda la información de cada sitio', '⚡ Arranque más rápido: el viaje aparece al momento con la copia guardada y se actualiza solo al llegar los datos; las letras ya no frenan la carga', '🔠 Tamaño del texto: sigue el del iPhone o elige Normal, Grande o Muy grande en Ajustes; mejoras para VoiceOver' ] },
   { v: '5.21.0', date: '2026-12-22', items: [ '🎨 Diseño unificado: un color por significado en los botones (principal, IA, secundario, borrar), iconos dibujados en lugar de emojis, colores fijos por tipo, estados con icono, títulos centrados con ✕ para cerrar y los mismos campos y medidas en todas las pantallas' ] },
@@ -1397,6 +1417,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Cambiar','Canvia','Change'],['Cambiar tu nombre','Canvia el teu nom','Change your name'],['¡Hola! ¿Quién eres?','Hola! Qui ets?','Hi! Who are you?'],['Lo han abierto','L\'han obert','Opened by'],['Nadie lo ha abierto todavía','Encara no l\'ha obert ningú','Nobody has opened it yet'],
+['Escribe tu nombre para seguir el viaje. Los viajeros lo verán cuando abras el enlace, reacciones o les escribas.','Escriu el teu nom per seguir el viatge. Els viatgers el veuran quan obris l\'enllaç, reaccionis o els escriguis.','Type your name to follow the trip. The travellers will see it when you open the link, react or write to them.'],
 ['Siguiente sitio','Següent lloc','Next place'],['Has visto todos los sitios de hoy','Has vist tots els llocs d\'avui','You\'ve seen all of today\'s places'],['Deshacer','Desfés','Undo'],['desde aquí','des d\'aquí','from here'],['desde','des de','from'],['desde el hotel','des de l\'hotel','from the hotel'],['mejor en transporte','millor en transport','better by transport'],['Calcular desde mi ubicación','Calcula des de la meva ubicació','Use my location'],['Ir andando','Hi vaig a peu','Walk there'],
 ['Tamaño del texto','Mida del text','Text size'],['Como el móvil','Com el mòbil','Like the phone'],['Como el iPhone','Com l\'iPhone','Like the iPhone'],['Normal','Normal','Normal'],['Grande','Gran','Large'],['Muy grande','Molt gran','Extra large'],
 ['«Como el iPhone» sigue el tamaño de letra que tengas en Ajustes › Pantalla y brillo › Tamaño del texto.','«Com l\'iPhone» segueix la mida de lletra que tinguis a Configuració › Pantalla i brillantor › Mida del text.','«Like the iPhone» follows the text size set in Settings › Display & Brightness › Text Size.'],
@@ -6649,6 +6671,7 @@ const ICP = {
   share:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   offline:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8"/><path d="M12 12v8M9 17l3 3 3-3"/>',
   sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
   nav:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -7196,6 +7219,31 @@ function rxHTML(list, jid, guest){
   return `<div class="rx">${chips}${guest ? `<span class="rxbtns">${RX_EMOJIS.map(e => `<button type="button" data-rx="${jid}" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}<button type="button" data-rxt="${jid}" aria-label="${esc(tr('Escribir un mensaje'))}">💬</button></span>`
       : `<button type="button" class="rxheart" data-heart="${jid}">❤️</button>`}</div>
     ${msgs.length ? `<div class="rxm">${msgs.map(r => `<div><b>${esc(r.name)}</b> ${guest ? esc(r.text_t || r.text) : txs(r.text)}</div>`).join('')}</div>` : ''}`;
+}
+// La familia se presenta al entrar: así los viajeros ven quién ha abierto el enlace y quién reacciona
+function gHello(tok){
+  const n = localStorage.getItem('guestName'); if(!n || IS_DEMO() || session) return;
+  fetch(`${SUPABASE_URL}/functions/v1/live`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ t: tok, action: 'hello', name: n }) }).catch(() => {});
+}
+function guestWelcome(tok, edit){
+  if(document.querySelector('.gwel')) return;
+  const cur = localStorage.getItem('guestName') || '';
+  const el = document.createElement('div'); el.className = 'gwel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="gwcard">
+    ${edit ? `<button type="button" class="hx gwx" aria-label="${esc(tr('Cerrar'))}">${ico('x')}</button>` : ''}
+    <div class="gwic">${ico('user')}</div>
+    <h2>${esc(edit ? tr('Cambiar tu nombre') : tr('¡Hola! ¿Quién eres?'))}</h2>
+    <p>${esc(tr('Escribe tu nombre para seguir el viaje. Los viajeros lo verán cuando abras el enlace, reacciones o les escribas.'))}</p>
+    <input id="gw_name" class="ntf" maxlength="40" autocomplete="given-name" enterkeyhint="go" aria-label="${esc(tr('Tu nombre'))}" placeholder="${esc(tr('Mamá, tío Jordi…'))}" value="${esc(cur)}">
+    <button type="button" class="btn block" id="gw_go">${esc(edit ? tr('Guardar') : tr('Entrar'))}</button></div>`;
+  document.body.appendChild(el); document.documentElement.classList.add('gwlock');
+  const inp = el.querySelector('#gw_name');
+  const close = () => { el.remove(); document.documentElement.classList.remove('gwlock'); };
+  const go = () => { const v = inp.value.trim().replace(/\s+/g, ' '); if(v.length < 2){ inp.focus(); return toast(tr('Escribe tu nombre')); }
+    localStorage.setItem('guestName', v); close(); gHello(tok); const y = window.scrollY; showLiveGuest(tok, true).then(() => window.scrollTo(0, y)); };
+  el.querySelector('#gw_go').onclick = go; inp.onkeydown = e => { if(e.key === 'Enter') go(); };
+  el.querySelector('.gwx') && (el.querySelector('.gwx').onclick = close);
+  setTimeout(() => inp.focus(), 250);
 }
 function guestName(cb){
   const n = localStorage.getItem('guestName'); if(n) return cb(n);
@@ -8191,7 +8239,8 @@ async function showLiveGuest(tok, quiet){
   const needInstall = !canPush && /iPhone|iPad/.test(navigator.userAgent) && !isStandalone();
   app.innerHTML = `${IS_DEMO() ? demoBar() : ''}<div id="guestRoot" class="gv">
     <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}</div>
-      <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div></div>
+      <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div>
+      ${localStorage.getItem('guestName') ? `<button type="button" class="gme" id="g_me">${ico('user')}<span>${esc(tr('Hola'))}, <b>${esc(localStorage.getItem('guestName'))}</b></span><u>${esc(tr('Cambiar'))}</u></button>` : ''}</div>
     ${P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
       ${P.phase !== 'before' ? `<div class="tk" style="margin-top:14px"><i style="width:${pct}%;background:#FACC15"></i></div><div class="sub" style="margin-top:6px;font-size:12px">${pct}% ${esc(tr('del viaje'))}</div>` : ''}${P.phase === 'before' ? '<div class="gcd" id="g_cd"></div>' : ''}</div>`}
     ${flight}
@@ -8239,6 +8288,8 @@ async function showLiveGuest(tok, quiet){
   });
   if(SH.map) gDrawMap();
   $('#g_follow') && ($('#g_follow').onclick = () => gFollow(true));
+  $('#g_me') && ($('#g_me').onclick = () => guestWelcome(tok, true));
+  if(!localStorage.getItem('guestName') && !session) guestWelcome(tok); else if(!quiet) gHello(tok);
   clearInterval(liveGuestTimer);
   liveGuestTimer = setInterval(async () => {
     if(!location.hash.includes(tok) || document.visibilityState !== 'visible') return;
@@ -8246,6 +8297,8 @@ async function showLiveGuest(tok, quiet){
     if(!document.querySelector('.backdrop, .lbox, .pcfull, .garr')){ const y = window.scrollY; showLiveGuest(tok, true).then(() => window.scrollTo(0, y)); }
   }, 60000);
 }
+function agoShort(iso){ const m = Math.round((Date.now() - new Date(iso)) / 6e4); if(m < 2) return tr('ahora'); if(m < 60) return tr('hace') + ' ' + m + ' min'; const h = Math.round(m / 60); if(h < 24) return tr('hace') + ' ' + h + ' h';
+  return new Date(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }); }
 async function guestLinksBox(box, t){
   const LANGN = { es: 'Castellano', ca: 'Català', en: 'English' };
   const draw = async () => {
@@ -8261,7 +8314,8 @@ async function guestLinksBox(box, t){
     box.classList.remove('muted');
     box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
       ${live.map(l => `<div class="acc" style="flex-wrap:wrap"><span class="grow"><b>${esc(l.label || tr('Enlace'))}</b><br><span class="small muted">${LANGN[l.lang] || ''} · ${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</span></span>
-        <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-open="${l.token}" type="button">${esc(tr('Ver'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-open="${l.token}" type="button">${esc(tr('Ver'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
+        <div class="gseen" data-seen="${l.token}"></div>
         <div class="hidden" data-cfgbox="${l.token}" style="width:100%;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--bg)">
           <div class="grid2"><label class="field" style="margin:8px 0"><span>${esc(tr('Idioma'))}</span>${langSel('data-llang="' + l.token + '"', l.lang)}</label>
           <label class="field" style="margin:8px 0"><span>${esc(tr('Ubicación'))}</span><select data-lmode="${l.token}"><option value="city" ${l.loc_mode === 'city' ? 'selected' : ''}>${esc(tr('Solo la zona'))}</option><option value="exact" ${l.loc_mode === 'exact' ? 'selected' : ''}>${esc(tr('Exacta'))}</option><option value="off" ${l.loc_mode === 'off' ? 'selected' : ''}>${esc(tr('Sin ubicación'))}</option></select></label></div>
@@ -8279,6 +8333,10 @@ async function guestLinksBox(box, t){
       try{ await navigator.clipboard.writeText(url); toast(tr('Enlace copiado')); }catch(_){ prompt(tr('Copia el enlace'), url); }
     };
     box.querySelectorAll('[data-share]').forEach(b => b.onclick = () => share(b.dataset.share));
+    // quién ha abierto cada enlace
+    if(live.length){ try{ const { data: vs } = await sb.from('trip_live_visitors').select('token,name,last_seen,visits').eq('trip_id', t.id).order('last_seen', { ascending: false });
+      live.forEach(l => { const v = (vs || []).filter(x => x.token === l.token), el = box.querySelector(`[data-seen="${l.token}"]`); if(!el) return;
+        el.innerHTML = v.length ? `${ico('eye')}<span>${esc(tr('Lo han abierto'))}: ${v.map(x => `<b>${esc(x.name)}</b> <i>${esc(agoShort(x.last_seen))}</i>`).join(', ')}</span>` : `${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span>`; }); }catch(_){} }
     box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(base + b.dataset.open, '_blank'));
     box.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => box.querySelector(`[data-cfgbox="${b.dataset.cfg}"]`).classList.toggle('hidden'));
     box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => c.closest('.acc').classList.toggle('on', c.checked));
