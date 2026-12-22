@@ -330,8 +330,8 @@
   .imitem h4{margin-bottom:8px}
   .imgh{margin:16px 4px 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .implace{padding:10px 12px}
-  .dbh .dread{width:30px;height:30px;margin-left:6px;background:rgba(255,255,255,.7)}
-  .dbh .dread .i{width:18px;height:18px}
+  .dayb .dbfoot{gap:14px}
+  .dayb .dbfoot .dread svg{width:19px;height:19px}
   .flabel{display:flex!important;justify-content:space-between;align-items:center;margin-bottom:4px}
   .mic{border:1px solid var(--line);background:var(--card);border-radius:20px;height:30px;min-width:42px;font-size:15px;padding:0 10px}
   .mic.busy{opacity:.7}
@@ -1027,9 +1027,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.13.0';
+const APP_VERSION = '5.13.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.13.1', date: '2026-12-22', items: [ '✨ «Leer con IA» ahora está al lado de «Editar día»' ] },
   { v: '5.13.0', date: '2026-12-22', items: [ '✨ Un solo botón de IA por día: lee reservas (hotel, vuelo, tren, bus), listas de sitios y enlaces o archivos de Google Maps, y pone cada cosa en su sitio', '🚆 Trayectos muestra iconos de avión, tren o bus en lugar del número (naranja si falta reservar)', '📧 Fuera la opción de Gmail al leer' ] },
   { v: '5.12.2', date: '2026-12-22', items: [ '🧹 Tarjeta del hotel más limpia: fuera el botón de enlace (ya está leer con IA y editar)' ] },
   { v: '5.12.1', date: '2026-12-22', items: [ '✨ Trayectos y Hotel: leer reserva con IA y añadir, como iconos junto al título' ] },
@@ -6318,7 +6319,7 @@ function drawTrip(){
     return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
       <details class="dcard" data-g="${d.id}:d" ${grpOpen(d.id + ':d', isToday || filter !== 'todo') ? 'open' : ''}>
       <summary class="dbh">
-        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}<button type="button" class="gib dread" data-dread="${d.id}" aria-label="${esc(tr('Leer con IA'))}" title="${esc(tr('Leer con IA'))}">${ico('aidoc')}</button></div>
+        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}</div>
         <div class="r2"><h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>${dayChecks(d, list, nPend)}</div>
       </summary>
       <div class="dbody">
@@ -6330,7 +6331,7 @@ function drawTrip(){
       ${gRow('p', 'Sitios y ruta', nPl ? nPl + ' ' + esc(tr(nPl === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA')), false, `${placesChips(d)}
       <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
 `, isToday)}
-      <div class="dbfoot"><button class="edit" data-edit="${d.id}">${ico('pencil')} ${esc(tr('Editar día'))}</button></div>
+      <div class="dbfoot"><button type="button" class="edit dread" data-dread="${d.id}">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button><button class="edit" data-edit="${d.id}">${ico('pencil')} ${esc(tr('Editar día'))}</button></div>
       </div>
       </details>
     </article>`;
