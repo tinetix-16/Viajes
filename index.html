@@ -1265,6 +1265,13 @@
   .dnotes.open .nmore svg{transform:rotate(-90deg)}
   .nmore span:nth-child(2),.dnotes.open .nmore span:first-child{display:none}
   .dnotes.open .nmore span:nth-child(2){display:inline}
+
+  /* planning: botón de IA junto al micro */
+  .ntfbtns{display:inline-flex;gap:6px;align-items:center}
+  .mic.aiplan{color:#7C3AED;border-color:color-mix(in srgb,#7C3AED 35%,transparent);background:color-mix(in srgb,#7C3AED 10%,transparent)}
+  html[data-theme=dark] .mic.aiplan{color:#C4B5FD}
+  .mic.aiplan.busy{animation:aipulse 1s ease-in-out infinite}
+  @keyframes aipulse{50%{opacity:.4}}
 </style>
 </head>
 <body>
@@ -1294,9 +1301,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.24.3';
+const APP_VERSION = '5.25.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.25.0', date: '2026-12-22', items: [ '🗓️ «Descripción» del día pasa a llamarse «Planning»', '✨ Botón de IA junto al micro del Planning: sugiere un planning por horas según la ciudad, los trayectos (horas de llegada y salida), el hotel y los sitios del día' ] },
   { v: '5.24.3', date: '2026-12-22', items: [ '🏨 Buscar en Agoda: ahora abre la ciudad con las fechas y personas (antes llegaba vacío)' ] },
   { v: '5.24.2', date: '2026-12-22', items: [ '📝 «Notas» del día pasa a llamarse «Descripción»', '✨ Leer con IA del día: nuevo botón «Descripción» que saca los sitios de la descripción del día y los añade a la ruta' ] },
   { v: '5.24.1', date: '2026-12-22', items: [ '📝 Notas: el cuadro para escribirlas es mucho más grande y crece con el texto', '📝 En cada día las notas largas salen resumidas, con «Ver todo» para desplegarlas' ] },
@@ -1468,6 +1476,9 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Planning','Planning','Plan'],['Sugerir planning con IA','Suggerir planning amb IA','Suggest a plan with AI'],['Fecha, destino, actividades y planning','Data, destinació, activitats i planning','Date, destination, activities and plan'],
+['Ya hay un planning escrito. ¿Lo sustituyo por el que sugiera la IA? (la IA lo tendrá en cuenta)','Ja hi ha un planning escrit. El substitueixo pel que suggereixi la IA? (la IA el tindrà en compte)','There is already a plan. Replace it with the AI suggestion? (the AI will take it into account)'],
+['La IA está preparando el planning…','La IA està preparant el planning…','The AI is preparing the plan…'],['La IA no ha devuelto un planning','La IA no ha retornat cap planning','The AI returned no plan'],['Planning sugerido. Revísalo y pulsa Guardar.','Planning suggerit. Revisa\'l i prem Desa.','Plan suggested. Review it and tap Save.'],
 ['Descripción','Descripció','Description'],['Fecha, destino, actividades y descripción','Data, destinació, activitats i descripció','Date, destination, activities and description'],
 ['Saca solo los lugares que se visitan (sitios, mercados, templos, barrios, restaurantes…) para la ruta de este día, en el orden en que aparecen. No incluyas vuelos, trenes ni hoteles.','Treu només els llocs que es visiten (llocs, mercats, temples, barris, restaurants…) per a la ruta d\'aquest dia, en l\'ordre en què apareixen. No incloguis vols, trens ni hotels.','Extract only the places to visit (sights, markets, temples, neighbourhoods, restaurants…) for this day\'s route, in the order they appear. Do not include flights, trains or hotels.'],
 ['Ver menos','Veure\'n menys','Show less'],
@@ -3546,6 +3557,32 @@ function hotelSheet(d){
 }
 
 /* --- Editar día: el día, sitios, hotel y trayectos con los mismos formularios --- */
+// Planning sugerido por la IA a partir de la ciudad, los trayectos (horas de salida y llegada), el hotel y los sitios del día
+function wireAiPlan(sh, d){
+  const b = sh.querySelector('#f_aiplan'); if(!b) return;
+  b.onclick = async () => {
+    const ta = sh.querySelector('#f_notes'), cur = ta.value.trim();
+    if(cur && !confirm(tr('Ya hay un planning escrito. ¿Lo sustituyo por el que sugiera la IA? (la IA lo tendrá en cuenta)'))) return;
+    if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+    const date = sh.querySelector('#f_date')?.value || d?.day_date || '', title = sh.querySelector('#f_title')?.value.trim() || d?.title || '';
+    const i = d ? state.days.indexOf(d) : -1, fh = d ? startHotelDay(d) : null, wx = d ? state.wx?.[d.id] : null;
+    const trs = d ? state.transports.filter(t => t.day_id === d.id).sort((a, b) => String(a.dep_time || '').localeCompare(String(b.dep_time || ''))) : [];
+    b.disabled = true; b.classList.add('busy'); const old = ta.placeholder; ta.placeholder = tr('La IA está preparando el planning…');
+    try{
+      const r = await aiAssist({ mode: 'plan', destination: state.trip.destination || state.trip.name, day: {
+        n: i + 1, date, weekday: date ? parseDate(date).toLocaleDateString('es-ES', { weekday: 'long' }) : '', city: d ? dayCity(d) : title, title,
+        activities: sh.querySelector('#f_acts')?.value.trim() || '', current: cur,
+        transports: trs.map(t => [t.dep_time && t.arr_time ? `${t.dep_time}–${t.arr_time}` : (t.dep_time || ''), t.description, t.from && t.to ? `(${t.from} → ${t.to})` : ''].filter(Boolean).join(' ')),
+        from_hotel: fh && fh !== d ? fh.hotel_name : '', hotel: d && d.hotel_status !== 'no_necesario' ? d.hotel_name : '', hotel_address: d?.hotel_address || '',
+        places: d ? dayPlaces(d).map(p => p.name) : [], weather: wx ? `${wx.max}° / ${wx.min}°` : '' } });
+      const items = (r.items || []).filter(x => x.title);
+      if(!items.length) throw new Error(tr('La IA no ha devuelto un planning'));
+      ta.value = items.map(x => `${x.from}${x.to ? ' – ' + x.to : ''} h | ${x.title}${x.detail ? ': ' + x.detail : ''}`).join('\n');
+      ta.dispatchEvent(new Event('input')); toast(r.note ? r.note : tr('Planning sugerido. Revísalo y pulsa Guardar.'), 4500);
+    }catch(e){ err(e); }
+    finally{ b.disabled = false; b.classList.remove('busy'); ta.placeholder = old; }
+  };
+}
 function growNotes(root){ const t = root?.querySelector('#f_notes'); if(!t) return; const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(240, Math.min(t.scrollHeight + 4, innerHeight * .7)) + 'px'; }; t.addEventListener('input', fit); setTimeout(fit, 30); }
 function daySheet(d, opts={}){
   const isNew = !d;
@@ -3556,11 +3593,11 @@ function daySheet(d, opts={}){
   const trSum = x => `${ico(x.kind || 'otro')}<span class="grow">${esc([x.dep_time, x.description || tr(KIND_LABEL[x.kind] || 'Trayecto')].filter(Boolean).join(' · '))}</span>`;
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
-    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y descripción'))}</span></span>${ico('chev')}</summary>
+    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y planning'))}</span></span>${ico('chev')}</summary>
     <div class="box hsf">
       <div class="ntg" style="grid-template-columns:1fr 1fr;margin-top:0"><label class="ntf"><small>${esc(tr('Fecha'))}</small><input type="date" id="f_date" value="${esc(d.day_date)}"></label><label class="ntf"><small>${esc(tr('Destino / título'))}</small><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label></div>
       <div class="ntf ntfx"><small>${esc(tr('Actividades y ruta'))}${micBtn('f_acts')}</small><textarea id="f_acts" rows="3" aria-label="${esc(tr('Actividades y ruta'))}">${esc(d.activities)}</textarea></div>
-      <div class="ntf ntfx"><small>${esc(tr('Descripción'))}${micBtn('f_notes')}</small><textarea id="f_notes" class="notesed" rows="10" aria-label="${esc(tr('Descripción'))}">${esc(d.notes)}</textarea></div>
+      <div class="ntf ntfx"><small>${esc(tr('Planning'))}<span class="ntfbtns"><button class="mic aiplan" type="button" id="f_aiplan" aria-label="${esc(tr('Sugerir planning con IA'))}">${ico('spark', 'si')}</button>${micBtn('f_notes')}</span></small><textarea id="f_notes" class="notesed" rows="10" aria-label="${esc(tr('Planning'))}">${esc(d.notes)}</textarea></div>
     </div></details>
     ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s" style="background:#7C3AED;color:#fff">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
     <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s" style="background:#0369A1;color:#fff">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
@@ -3586,7 +3623,7 @@ function daySheet(d, opts={}){
     hcur = r.cur; drawH(); toast(r.found ? tr('Hotel ubicado en el mapa: pulsa Guardar') : tr('Listo: revisa los datos y pulsa Guardar'), 4000);
   });
   // trayectos: cada uno con el mismo formulario que su pantalla
-  growNotes(sh);
+  growNotes(sh); wireAiPlan(sh, d);
   const removed = [], list = sh.querySelector('#trList');
   const addBlock = (x, t, open) => {
     const w = document.createElement('details'); w.className = 'ntblk'; if(open) w.open = true;
@@ -5882,7 +5919,7 @@ function importSheet(opts = {}){
       </div>
       <input type="file" id="im_files" accept="${opts.all ? 'image/*,application/pdf,.csv,.kml,.geojson,text/csv,application/vnd.google-earth.kml+xml' : 'image/*,application/pdf'}" multiple hidden>
       <input type="file" id="im_cam" accept="image/*" capture="environment" hidden>
-      <div class="imbtns"><button type="button" id="im_paste">${ico('paste','si')} ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">${ico('camera','si')} ${esc(tr('Cámara'))}</button>${day?.notes ? `<button type="button" id="im_desc">${ico('file','si')} ${esc(tr('Descripción'))}</button>` : ''}</div>
+      <div class="imbtns"><button type="button" id="im_paste">${ico('paste','si')} ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">${ico('camera','si')} ${esc(tr('Cámara'))}</button>${day?.notes ? `<button type="button" id="im_desc">${ico('file','si')} ${esc(tr('Planning'))}</button>` : ''}</div>
       <button class="btn ghost block hidden" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
       <div id="im_gm"></div>
       <div class="box" style="margin-top:12px"><textarea id="im_text" style="min-height:84px;width:100%" placeholder="${esc(tr(opts.all ? '…o escribe un email, texto o enlace de Google Maps' : '…o pega aquí el email de confirmación'))}">${esc(opts.text||'')}</textarea></div>
