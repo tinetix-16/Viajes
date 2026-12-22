@@ -1301,9 +1301,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.25.0';
+const APP_VERSION = '5.25.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.25.1', date: '2026-12-22', items: [ '🗺️ Leer el Planning para la ruta: ahora saca todos los sitios del día (antes se quedaba en uno); los que ya están en la ruta salen desmarcados' ] },
   { v: '5.25.0', date: '2026-12-22', items: [ '🗓️ «Descripción» del día pasa a llamarse «Planning»', '✨ Botón de IA junto al micro del Planning: sugiere un planning por horas según la ciudad, los trayectos (horas de llegada y salida), el hotel y los sitios del día' ] },
   { v: '5.24.3', date: '2026-12-22', items: [ '🏨 Buscar en Agoda: ahora abre la ciudad con las fechas y personas (antes llegaba vacío)' ] },
   { v: '5.24.2', date: '2026-12-22', items: [ '📝 «Notas» del día pasa a llamarse «Descripción»', '✨ Leer con IA del día: nuevo botón «Descripción» que saca los sitios de la descripción del día y los añade a la ruta' ] },
@@ -1476,6 +1477,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['No he encontrado sitios en el planning.','No he trobat llocs al planning.','No places found in the plan.'],['Ya está en la ruta de ese día','Ja és a la ruta d\'aquell dia','Already in that day\'s route'],
 ['Planning','Planning','Plan'],['Sugerir planning con IA','Suggerir planning amb IA','Suggest a plan with AI'],['Fecha, destino, actividades y planning','Data, destinació, activitats i planning','Date, destination, activities and plan'],
 ['Ya hay un planning escrito. ¿Lo sustituyo por el que sugiera la IA? (la IA lo tendrá en cuenta)','Ja hi ha un planning escrit. El substitueixo pel que suggereixi la IA? (la IA el tindrà en compte)','There is already a plan. Replace it with the AI suggestion? (the AI will take it into account)'],
 ['La IA está preparando el planning…','La IA està preparant el planning…','The AI is preparing the plan…'],['La IA no ha devuelto un planning','La IA no ha retornat cap planning','The AI returned no plan'],['Planning sugerido. Revísalo y pulsa Guardar.','Planning suggerit. Revisa\'l i prem Desa.','Plan suggested. Review it and tap Save.'],
@@ -5945,8 +5947,9 @@ function importSheet(opts = {}){
   // la descripción del día → sitios de la ruta (se le pide a la IA que saque solo los lugares a visitar)
   sh.querySelector('#im_desc') && (sh.querySelector('#im_desc').onclick = () => {
     const ta = sh.querySelector('#im_text');
-    ta.value = tr('Saca solo los lugares que se visitan (sitios, mercados, templos, barrios, restaurantes…) para la ruta de este día, en el orden en que aparecen. No incluyas vuelos, trenes ni hoteles.') + '\n\n' + cleanNoteText(day.notes);
+    ta.value = cleanNoteText(day.notes); sh._fromPlan = true;
     setGo(); sh.querySelector('#im_go').click(); });
+  sh.querySelector('#im_text').addEventListener('input', () => { sh._fromPlan = false; });
   cam.onchange = async () => { const f = cam.files[0]; cam.value = ''; if(f && files.length < 3){ files.push(await fileToPayload(f)); thumbs(); } };
   sh.querySelector('#im_paste').onclick = async () => {
     const ta = sh.querySelector('#im_text');
@@ -6061,6 +6064,13 @@ function importSheet(opts = {}){
         sh._link = p.url;
         return;
       }
+      // desde el Planning: un lector propio que saca todos los sitios del día (no reservas)
+      if(sh._fromPlan && !files.length && day){
+        const r = await aiAssist({ mode: 'places', text, city: dayCity(day), destination: state.trip.destination || state.trip.name });
+        const ps = (r.items || []).filter(x => x && x.name).map(x => ({ type: 'place', name: x.name_local && !String(x.name).includes(x.name_local) ? `${x.name} (${x.name_local})` : x.name, category: x.kind, date: day.day_date, notes: x.note || '' }));
+        if(!ps.length){ msg.innerHTML = '<span style="color:var(--warn)">' + esc(tr('No he encontrado sitios en el planning.')) + '</span>'; return; }
+        review(ps); return;
+      }
       const res = await aiExtract(files, text, day);
       const items = (res.items || []).filter(x => x && x.type);
       if(!items.length){ msg.innerHTML = '<span style="color:var(--warn)">No he encontrado ninguna reserva ni sitio. Prueba con una captura más clara o pega el texto del email.</span>'; return; }
@@ -6082,7 +6092,9 @@ function importSheet(opts = {}){
       if(it.type === 'place'){
         const di = (it.date && state.days.findIndex(x => x.day_date === it.date) + 1) || (day ? state.days.indexOf(day) + 1 : 0);
         const kind = PLACE_KINDS[it.category] ? it.category : guessKind(it.name || '');
-        return { i, type: 'place', name: it.name || '', kind, di, note: it.notes || '' };
+        const dd = state.days[di - 1], nm = String(it.name || '').toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim();
+        const dup = !!(dd && nm && dayPlaces(dd).some(p => { const q = String(p.name).toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim(); if(q === nm) return true; const [sh, lg] = q.length < nm.length ? [q, nm] : [nm, q]; return sh.length >= 6 && sh !== String(dayCity(dd) || '').toLowerCase() && lg.includes(sh); }));
+        return { i, type: 'place', name: it.name || '', kind, di, dup, note: dup ? tr('Ya está en la ruta de ese día') : (it.notes || '') };
       }
       if(it.type === 'hotel'){
         let ci = it.checkin, co = it.checkout;
@@ -6100,7 +6112,7 @@ function importSheet(opts = {}){
     });
     const GH = { transport: tr('Trayectos'), hotel: tr('Hotel'), place: tr('Sitios') };
     const placeHTML = r => `<div class="box imitem implace" data-i="${r.i}"><div class="inrow" style="gap:8px;align-items:center">
-        <input type="checkbox" data-k="on" checked style="width:20px;height:20px;flex:none">
+        <input type="checkbox" data-k="on" ${r.dup ? '' : 'checked'} style="width:20px;height:20px;flex:none">
         <select data-k="kind" style="width:58px;flex:none">${Object.entries(PLACE_KINDS).map(([k, e]) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${e}</option>`).join('')}</select>
         <input data-k="name" value="${esc(r.name)}" style="flex:1;min-width:0"></div>
         <div class="inrow" style="margin-top:6px;gap:8px;align-items:center"><span class="small muted">${esc(tr('Día'))}</span><select data-k="di" style="flex:1">${state.days.map((d, k) => `<option value="${k + 1}" ${r.di === k + 1 ? 'selected' : ''}>${k + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></div>
