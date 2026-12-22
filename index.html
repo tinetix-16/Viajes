@@ -890,7 +890,7 @@
   .gstats span{display:block;font-size:12px;opacity:.85}.gstats b{font-size:18px}.gstats small{display:block;font-size:11px;opacity:.75}
 
   .gnext{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-bottom:16px}
-  .gmap{border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .gmap{isolation:isolate;border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
   #g_mapbox{height:340px;background:#e5e7eb}
   .gpin{width:100%;height:100%;border-radius:50%;background:#94A3B8;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .gpin.done{background:#0D9488}.gpin.now{background:#F25C3B;font-size:14px;box-shadow:0 0 0 6px rgba(242,92,59,.25)}
@@ -1208,7 +1208,7 @@
 
   /* la familia se presenta al entrar */
   html.gwlock,html.gwlock body{overflow:hidden}
-  .gwel{position:fixed;inset:0;z-index:60;background:rgba(15,23,32,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gwel{position:fixed;inset:0;z-index:5000;background:rgba(15,23,32,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:max(14vh,env(safe-area-inset-top)) 20px 20px}
   .gwcard{position:relative;width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
   .gwic{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:color-mix(in srgb,#0B6E6E 13%,transparent);color:#0B6E6E}
   html[data-theme=dark] .gwic{color:#45B8B3}
@@ -1253,9 +1253,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.23.0';
+const APP_VERSION = '5.23.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.23.1', date: '2026-12-22', items: [ '🛠️ Invitados: el mapa ya no tapa la ventana para poner el nombre, y la ventana queda más arriba para que no la tape el teclado' ] },
   { v: '5.23.0', date: '2026-12-22', items: [ '👋 Invitados: al abrir el enlace por primera vez se presentan con su nombre; queda guardado y lo pueden cambiar arriba («Hola, Mamá · Cambiar»). Sus reacciones y mensajes salen con ese nombre', '👀 En Ajustes del viaje › Seguimiento en vivo ves quién ha abierto cada enlace y cuándo' ] },
   { v: '5.22.1', date: '2026-12-22', items: [ '🧹 Limpieza interna: fuera código y estilos que ya no se usaban; la app pesa menos y pinta más rápido (fechas y traducciones se calculan una sola vez)', '📶 Con mala cobertura la app se abre con la copia guardada en vez de esperar a la red' ] },
   { v: '5.22.0', date: '2026-12-22', items: [ '📴 Sin cobertura: ahora también guarda el camino de la ruta de cada día (del hotel a cada sitio), ubica los hoteles en el mapa y guarda la información de cada sitio', '⚡ Arranque más rápido: el viaje aparece al momento con la copia guardada y se actualiza solo al llegar los datos; las letras ya no frenan la carga', '🔠 Tamaño del texto: sigue el del iPhone o elige Normal, Grande o Muy grande en Ajustes; mejoras para VoiceOver' ] },
