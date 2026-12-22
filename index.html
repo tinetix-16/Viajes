@@ -371,8 +371,9 @@
   .dpban button{border:none;background:#7C3AED;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;flex:none}
   html[data-theme=dark] .dpban{background:rgba(167,139,250,.16);color:#C4B5FD}
   .dprow .plm .grow{flex:1;min-width:0}.dprow .plm .grow b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dprow .plm small{display:block;font-size:12px;color:var(--muted)}
-  .dpf .dprow{display:block;padding:0;border:none;background:none;margin:0}
-  .dpf .dprow .plm{padding:9px 0}
+  .dpf .dprow,#edPl .dprow{display:block;padding:0;border:none;background:none;margin:0;min-height:0}
+  .dpf .dprow .plm,#edPl .dprow .plm{padding:9px 0}
+  #edPl .plmap{margin:4px 0 6px}
   .pinfo{flex:none;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--accent);background:none;color:var(--accent);font:700 italic 14px Georgia,serif;padding:0;display:inline-flex;align-items:center;justify-content:center}
   .pinfo.on{background:var(--accent);color:#fff}
   .dprow .dph{color:var(--muted);font-size:18px;padding:0 2px;flex:none}
@@ -483,6 +484,7 @@
   .fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);border:none;border-radius:28px;padding:14px 20px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(15,110,110,.35)}
 
   /* Sheet */
+  #sheetSub .backdrop{z-index:40}
   .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
   .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
   .sheet h2{margin:4px 0 14px;font-size:20px}
@@ -501,6 +503,7 @@
   .actions .btn{flex:1}
   .member{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s}
+  .toast:not(:has(button,a)){pointer-events:none}
   .toast.show{opacity:1}
 .vdlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
 .vdlg .vbox{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -1159,9 +1162,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.19.3';
+const APP_VERSION = '5.20.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.20.0', date: '2026-12-22', items: [ '🗺️ «Editar día»: Sitios y ruta igual que en el día (mapa con el hotel, deslizar para editar o quitar, ⓘ, atajos de la IA y ruta en grande)', '🧹 Fuera el campo «Lugares en el mapa separados por comas»' ] },
   { v: '5.19.3', date: '2026-12-22', items: [ '🔗 Los enlaces de Google Maps compartidos desde el móvil ya se leen: ubicación exacta, nombre local y dirección del hotel' ] },
   { v: '5.19.2', date: '2026-12-22', items: [ '🔗 En hotel, «Leer con IA» entiende enlaces de Google Maps (nombre y ubicación exacta) y de Booking, Agoda…', '💜 El lector de hotel y trayecto con el mismo estilo morado' ] },
   { v: '5.19.1', date: '2026-12-22', items: [ '🏨 Si sales desde el hotel, el hotel aparece en el mapa y la ruta empieza ahí; si no se encuentra, te lo dice' ] },
@@ -2735,7 +2739,17 @@ function subLine(arr){ const a = arr.filter(Boolean); return a.length ? `<div cl
 function drawTripKeep(){ const y=window.scrollY; drawTrip(); window.scrollTo(0,y); }
 
 /* ---------- hojas (formularios) ---------- */
-function openSheet(html){
+function openSheet(html, o = {}){
+  // hoja encima de otra (p. ej. editar un sitio sin perder «Editar día»)
+  if(o.sub){
+    let sr = $('#sheetSub'); if(!sr){ sr = document.createElement('div'); sr.id = 'sheetSub'; document.body.appendChild(sr); }
+    if(o.onClose) sr._onClose = o.onClose;
+    sr.innerHTML = `<div class="backdrop sub"><div class="sheet">${html}</div></div>`;
+    sr.querySelector('.backdrop').addEventListener('click', e => { if(e.target.classList.contains('backdrop')) closeSheet(); });
+    sr.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet);
+    return sr.querySelector('.sheet');
+  }
+  { const sr = $('#sheetSub'); if(sr){ sr.innerHTML = ''; sr._onClose = null; } }
   const root = $('#sheetRoot');
   root.innerHTML = `<div class="backdrop"><div class="sheet">${html}</div></div>`;
   document.body.style.overflow='hidden';
@@ -2744,7 +2758,7 @@ function openSheet(html){
   return root.querySelector('.sheet');
 }
 function closeSheetRec(){ if(activeRec) activeRec.stop(true); }
-function closeSheet(){ closeSheetRec(); $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; }
+function closeSheet(){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; const f = sr._onClose; sr._onClose = null; if(f) f(); return; } $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; }
 const seg = (name, val) => `<div class="seg" data-seg="${name}">${Object.keys(STATUS).map(k=>`<button type="button" class="${k} ${val===k?'on':''}" data-v="${k}">${STATUS[k].label}</button>`).join('')}</div>`;
 function wireSegs(root){
   root.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -2903,6 +2917,81 @@ function trBlock(t={}){
   </div>`;
 }
 
+/* --- «Sitios y ruta» dentro de Editar día: igual que en la caja del día --- */
+function wireEditPlaces(sh, d){
+  const box = sh.querySelector('#edPl'); if(!box) return;
+  let mm = null, pop = null;
+  const render = () => {
+    const ps = dayPlaces(d), geo = ps.filter(p => p.lat != null), hd = startHotelDay(d);
+    let km = 0; const line = [...(hd?.hotel_lat != null ? [{ lat: +hd.hotel_lat, lng: +hd.hotel_lng }] : []), ...geo]; for(let k = 1; k < line.length; k++) km += distKmF(line[k - 1], line[k]);
+    sh.querySelector('#plSum').textContent = ps.length ? `${ps.length} ${tr(ps.length === 1 ? 'sitio' : 'sitios')}${km ? ' · ≈ ' + km.toLocaleString(LOCALE, { maximumFractionDigits: 0 }) + ' km' : ''}` : tr('Sin sitios');
+    box.innerHTML = `${geo.length ? `<div class="plmap" id="ed_map" role="button" aria-label="${esc(tr('Ver mapa'))}"></div>` : ''}
+      <div class="pllist" id="ed_list">${ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
+        return `<div class="plsw swk dprow" data-id="${p.id}">${SWBG()}<div class="plm tkc${p.done ? ' done' : ''}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><span class="grow" style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b></span><button type="button" class="pinfo" data-info aria-label="${esc(tr('Qué es'))}">i</button><span class="dph" aria-hidden="true">⠿</span></div></div>`; }).join('')}</div>
+      <div class="inrow" style="margin-top:8px;gap:8px"><input id="pl_name" placeholder="${esc(tr('Añadir sitio o enlace de Maps…'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px">${micBtn('pl_name')}<button class="btn" id="pl_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div>
+      <div class="plchips">${[[0, '⭐', 'Imprescindibles'], [2, '🍜', 'Comer'], [4, '🏮', 'Mercados']].map(([c, e, l]) => `<button type="button" class="plchip" data-edcat="${c}">${e} ${esc(tr(l))}</button>`).join('')}</div>
+      <button type="button" class="plgo" id="ed_big">🗺️ ${esc(tr('Abrir la ruta en grande'))}</button>
+      ${ps.length ? `<p class="small muted" style="margin:8px 2px 0">${esc(tr('Desliza un sitio a la derecha para editarlo y a la izquierda para quitarlo. Mantén pulsado para ordenarlo.'))}</p>` : ''}`;
+    wireMics(box);
+    const list = box.querySelector('#ed_list');
+    list.querySelectorAll('.dprow').forEach(r => { const p = state.places.find(x => x.id === r.dataset.id); if(!p) return;
+      wireSwipe(r, () => placeSheet(p, render, true), () => deletePlace(p, render, true));
+      r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); showInfo(e.currentTarget, p); };
+      r.querySelector('.plm').addEventListener('click', e => { if(e.target.closest('[data-info],.dph') || p.lat == null || !mm) return; mm.setView([p.lat, p.lng], Math.max(mm.getZoom(), 15)); }); });
+    makeSortable(list, '.dprow', async () => { const rows = [...list.querySelectorAll('.dprow')].map(r => state.places.find(p => p.id === r.dataset.id)).filter(Boolean);
+      for(let k = 0; k < rows.length; k++) if(rows[k].position !== k + 1){ rows[k].position = k + 1; await saveOrQueue('trip_places', 'update', { position: k + 1 }, rows[k].id); } render(); });
+    box.querySelector('#pl_add').onclick = add;
+    const inp = box.querySelector('#pl_name'); inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } };
+    inp.addEventListener('input', e => { if(e.inputType === undefined && e.target.value.trim()) add(); });   // tras dictar con 🎤
+    box.querySelectorAll('[data-edcat]').forEach(b => b.onclick = () => dayPlanSheet(d, { cat: +b.dataset.edcat, sub: true, onClose: render }));
+    box.querySelector('#ed_big').onclick = () => dayPlanSheet(d, { sub: true, onClose: render });
+    drawMini(geo, hd);
+  };
+  const drawMini = async (geo, hd) => {
+    const el = box.querySelector('#ed_map'); if(!el) return; let L; try{ L = await loadLeaflet(); }catch(_){ el.remove(); return; }
+    if(!el.isConnected) return;
+    mm = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OSM' }).addTo(mm);
+    const all = dayPlaces(d), hc = hd?.hotel_lat != null ? [+hd.hotel_lat, +hd.hotel_lng] : null, ll = [...(hc ? [hc] : []), ...geo.map(p => [+p.lat, +p.lng])];
+    if(ll.length > 1) L.polyline(ll, { color: '#0f6e6e', weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(mm);
+    if(hc) L.marker(hc, { interactive: false, icon: L.divIcon({ className: 'plpin hotel', html: `<span>${dckSvg('hotel')}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(mm);
+    geo.forEach(p => L.marker([p.lat, p.lng], { interactive: false, icon: L.divIcon({ className: 'plpin', html: `<span style="background:${PK_COLOR[p.kind] || PK_COLOR.otro}">${all.indexOf(p) + 1}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(mm));
+    if(ll.length > 1) mm.fitBounds(ll, { padding: [22, 22], maxZoom: 16 }); else mm.setView(ll[0], 15);
+    el.onclick = () => dayPlanSheet(d, { sub: true, onClose: render });
+  };
+  const showInfo = async (btn, p) => {
+    if(pop){ pop.remove(); pop = null; if(btn.classList.contains('on')){ btn.classList.remove('on'); return; } }
+    sh.querySelectorAll('.pinfo.on').forEach(b => b.classList.remove('on')); btn.classList.add('on');
+    pop = document.createElement('div'); pop.className = 'pinpop'; sh.appendChild(pop);
+    const put = () => { const inf = (p.info || {})[LANG]; pop.innerHTML = `<b>${esc(p.name)}</b><div>${inf ? esc(inf.summary || '') + (inf.tip ? `<div class="pinf-tip">💡 ${esc(inf.tip)}</div>` : '') : `<span class="muted">⏳ ${esc(tr('Buscando información…'))}</span>`}</div>`;
+      const r = btn.getBoundingClientRect(), W = sh.getBoundingClientRect(), w = Math.min(300, W.width - 24); pop.style.width = w + 'px';
+      pop.style.left = Math.max(12, Math.min(r.right - W.left - w + 14, W.width - w - 12)) + 'px'; const h = pop.offsetHeight, above = r.top - W.top + sh.scrollTop - h - 10;
+      pop.style.top = (above > sh.scrollTop + 10 ? above : r.bottom - W.top + sh.scrollTop + 10) + 'px'; pop.classList.toggle('below', !(above > sh.scrollTop + 10)); };
+    put();
+    const close = e => { if(pop && !e.target.closest('.pinpop,[data-info]')){ pop.remove(); pop = null; btn.classList.remove('on'); sh.removeEventListener('pointerdown', close, true); } };
+    sh.addEventListener('pointerdown', close, true);
+    if(!(p.info || {})[LANG]){ try{ const r = await aiAssist({ mode: 'info', places: [{ name: p.name, city: dayCity(d) }] }); const x = (r.items || [])[0];
+      p.info = { ...(p.info || {}), [LANG]: { summary: x?.summary || tr('Sin información.'), tip: x?.tip || '' } }; if(x?.summary) saveOrQueue('trip_places', 'update', { info: p.info }, p.id); }catch(e){ p.info = { ...(p.info || {}), [LANG]: { summary: e.message } }; } if(pop) put(); }
+  };
+  const add = async () => {
+    const inp = box.querySelector('#pl_name'); let raw = inp.value.trim(); if(!raw) return inp.focus(); inp.value = '';
+    const url = raw.match(/https?:\/\/\S+/)?.[0];
+    if(url && /maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google\./i.test(url)){
+      toast(tr('Leyendo el enlace…'));
+      const { data, error } = await sb.functions.invoke('maps-import', { body: { url } });
+      const pts = !error && data && !data.error ? (data.points || []) : [];
+      if(!pts.length){ let m = data?.error; if(error && !m){ try{ m = (await error.context.json()).error; }catch(_){} } toast(m || tr('No he podido leer ese enlace de Google Maps.'), 4000); return; }
+      for(const pt of pts.slice(0, 30)){ const p = await addPlaceToDay(d, pt.name || raw.replace(url, '').trim() || tr('Sitio'), guessKind(pt.name || ''), { noGeo: pt.lat != null });
+        if(p && pt.lat != null){ Object.assign(p, { lat: pt.lat, lng: pt.lng, maps_url: url, name_local: pt.name_local || p.name_local || null }); saveOrQueue('trip_places', 'update', { lat: p.lat, lng: p.lng, maps_url: url, name_local: p.name_local }, p.id); } }
+      render(); toast(pts.length === 1 ? tr('Sitio añadido') : `${pts.length} ${tr('sitios añadidos')}`); return;
+    }
+    const names = raw.replace(/\.$/, '').split(/\s*(?:,|;|\n|\s+y\s+|\s+i\s+|\s+and\s+)\s*/i).map(n => n.replace(/^(y|i|and)\s+/i, '').trim()).filter(n => n.length > 1).slice(0, 10);
+    for(const name of names){ await addPlaceToDay(d, name[0].toUpperCase() + name.slice(1)); render(); }
+    toast(names.length === 1 ? tr('Sitio añadido') : `${names.length} ${tr('sitios añadidos')}`);
+  };
+  render();
+}
+
 /* --- deslizar un trayecto u hotel: a la derecha editar, a la izquierda eliminar --- */
 const SWBG = () => `<div class="swbg"><span class="swe">${ico('pencil')} ${esc(tr('Editar'))}</span><span class="swd">${esc(tr('Eliminar'))} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span></div>`;
 function wireSwipe(el, onEdit, onDel){
@@ -2948,7 +3037,7 @@ function deleteHotel(d){
     closeSheet(); toast(ids.length > 1 ? `${tr('Hotel quitado de')} ${ids.length} ${tr('noches')}` : tr('Hotel quitado')); showTrip(state.trip.id, true);
   });
 }
-function placeSheet(p, back){
+function placeSheet(p, back, sub){
   let kind = PK_COLOR[p.kind] ? p.kind : 'otro';
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr('Editar sitio'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
     <div class="box">
@@ -2958,10 +3047,10 @@ function placeSheet(p, back){
       <label class="pcpaid" style="margin:12px 0 0;height:auto"><input type="checkbox" class="sw" id="pe_done" ${p.done ? 'checked' : ''}><span>${esc(tr('Ya visitado'))}</span></label>
     </div>
     <a class="btn ghost block" href="${esc(placeMapUrl(p))}" target="_blank" rel="noopener">🗺️ ${esc(tr('Ver en Google Maps'))}</a>
-    <button type="button" class="link" id="pe_del" style="color:var(--danger);display:block;margin:14px auto 0">${esc(tr('Eliminar este sitio'))}</button>`);
+    <button type="button" class="link" id="pe_del" style="color:var(--danger);display:block;margin:14px auto 0">${esc(tr('Eliminar este sitio'))}</button>`, { sub });
   sh.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { kind = b.dataset.pk; sh.querySelectorAll('[data-pk]').forEach(z => z.classList.toggle('on', z === b)); });
-  if(back) sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => back());
-  sh.querySelector('#pe_del').onclick = () => deletePlace(p, back);
+  if(back) sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { closeSheet(); back(); });
+  sh.querySelector('#pe_del').onclick = () => deletePlace(p, back, sub);
   sh.querySelector('#save').onclick = async () => {
     const name = sh.querySelector('#pe_name').value.trim(); if(!name) return toast(tr('Escribe el nombre'));
     const dayId = sh.querySelector('#pe_day').value, upd = { name, kind, done: sh.querySelector('#pe_done').checked };
@@ -2973,11 +3062,11 @@ function placeSheet(p, back){
     closeSheet(); toast(tr('Guardado')); drawTripKeep(); if(back) back();
   };
 }
-function deletePlace(p, back){
+function deletePlace(p, back, sub){
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Eliminar sitio'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
     <div class="box"><p style="margin:0 0 12px">${esc(tr('¿Eliminar'))} <b>${esc(p.name)}</b> ${esc(tr('de la ruta del día?'))}</p>
-    <button class="btn danger block" id="dp_yes" type="button">${esc(tr('Eliminar'))}</button></div>`);
-  if(back) sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => back());
+    <button class="btn danger block" id="dp_yes" type="button">${esc(tr('Eliminar'))}</button></div>`, { sub });
+  if(back) sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { closeSheet(); back(); });
   sh.querySelector('#dp_yes').onclick = async () => {
     state.places = state.places.filter(x => x.id !== p.id); closeSheet(); toast(tr('Sitio eliminado')); drawTripKeep(); if(back) back();
     await saveOrQueue('trip_places', 'delete', null, p.id);
@@ -3259,9 +3348,8 @@ function daySheet(d, opts={}){
       </div>
       <div class="field"><span class="flabel"><span>Actividades y ruta</span>${micBtn('f_acts')}</span><textarea id="f_acts">${esc(d.activities)}</textarea></div>
       <div class="field"><span class="flabel"><span>Notas</span>${micBtn('f_notes')}</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></div>
-      <label class="field"><span>Lugares en el mapa (separados por comas)</span><input id="f_places" value="${esc(d.map_places ?? '')}" placeholder="${esc(derivePlaces({ ...d, map_places: null }) || 'Ej. Shifen, Jiufen, Taipéi')}"></label>
     </div></details>
-    ${isNew ? '' : `<details class="egrp"><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Restaurantes, templos, mercados…')); })()}</span></span>${ico('chev')}</summary>${placesBoxHTML(d)}</details>`}
+    ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
     <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
       <div class="egin">${isNew ? '' : aiBannerHTML('hd_ai', 'Captura, PDF, email o enlace (Google Maps, Booking…)')}<div id="hdForm"></div></div></details>
     <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
@@ -3271,7 +3359,7 @@ function daySheet(d, opts={}){
     ${peopleDatalist()}
   `);
   wireMics(sh);
-  if(!isNew) wirePlaces(sh, d);
+  if(!isNew) wireEditPlaces(sh, d);
   // hotel
   const hform = sh.querySelector('#hdForm');
   const drawH = () => { hform.innerHTML = hotelFormHTML(hcur, d, stay, hfiles.length); wireHotelForm(hform, sh, d, stay, hcur); };
@@ -3315,7 +3403,6 @@ function daySheet(d, opts={}){
         title: sh.querySelector('#f_title').value.trim() || null,
         activities: sh.querySelector('#f_acts').value.trim() || null,
         notes: sh.querySelector('#f_notes').value.trim() || null,
-        map_places: sh.querySelector('#f_places').value.trim() || null,
       };
       let dayId = d.id;
       if(isNew){
@@ -7607,11 +7694,11 @@ function orderByNearest(ps){
   while(withC.length){ const last = out.at(-1); let bi = 0, bd = 1e9; withC.forEach((p, i) => { const dd = distKmF(last, p); if(dd < bd){ bd = dd; bi = i; } }); out.push(withC.splice(bi, 1)[0]); }
   return [...out, ...without];
 }
-async function addPlaceToDay(d, name, kind){
+async function addPlaceToDay(d, name, kind, o = {}){
   let pos = dayPlaces(d).reduce((m, p) => Math.max(m, p.position), 0);
   const p = { id: crypto.randomUUID(), trip_id: state.trip.id, day_id: d.id, name: name[0].toUpperCase() + name.slice(1), kind: kind || guessKind(name), maps_url: null, position: pos + 1, done: false };
   (state.places ||= []).push(p);
-  if(navigator.onLine) Object.assign(p, await geocodePlace(p, d));
+  if(navigator.onLine && !o.noGeo) Object.assign(p, await geocodePlace(p, d));
   await saveOrQueue('trip_places', 'insert', p);
   return p;
 }
@@ -7619,7 +7706,7 @@ async function dayPlanSheet(d, opts = {}){
   const i = state.days.indexOf(d);
   const AI = () => (d.ai_tips || {})[LANG];
   const mode = () => localStorage.getItem('routeMode') || 'walking';
-  const reopen = () => dayPlanSheet(d);
+  const reopen = () => dayPlanSheet(d, { sub: opts.sub, onClose: opts.onClose });
   const sh = openSheet(`<div class="dpf">
       <div class="dpf-map" id="dp_map"></div>
       <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Día'))} ${i + 1}${d.title ? ' · ' + txs(d.title) : ''}</b></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -7639,7 +7726,7 @@ async function dayPlanSheet(d, opts = {}){
           <div class="dpf-h"><button class="link" id="dp_back" type="button">‹ ${esc(tr('Tu ruta'))}</button><b>✨ ${esc(tr('Ideas de la IA'))}</b></div>
           <div id="dp_ai"></div>
         </div>
-      </div></div>`);
+      </div></div>`, { sub: opts.sub, onClose: opts.onClose });
   sh.classList.add('full');
   const dr = sh.querySelector('#dp_dr');
   // la hoja se baja o se sube arrastrando (o tocando la barrita): se cambia su altura siguiendo el dedo
@@ -7753,7 +7840,7 @@ async function dayPlanSheet(d, opts = {}){
       const p = state.places.find(x => x.id === r.dataset.id);
       r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); if(infoFor === p.id){ closePop(); return; } closePop(); infoFor = p.id; e.currentTarget.classList.add('on'); placePop(); loadInfo(); };
       r.querySelector('.plm').addEventListener('click', e => { if(e.target.closest('[data-info],.dph') || p.lat == null || !map) return; focusPin(p); });
-      wireSwipe(r, () => placeSheet(p, reopen), () => deletePlace(p, reopen));
+      wireSwipe(r, () => placeSheet(p, reopen, opts.sub), () => deletePlace(p, reopen, opts.sub));
     });
     drawBan();
   };
