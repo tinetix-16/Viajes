@@ -1255,6 +1255,16 @@
   .dqmi.ai i{background:color-mix(in srgb,#7C3AED 14%,transparent);color:#7C3AED}
   html[data-theme=dark] .dqmi.ai i{color:#A78BFA}
   .dqmi svg{width:20px;height:20px}
+
+  /* notas: más espacio al editar; en la caja del día, resumen con «Ver todo» */
+  .ntf textarea.notesed{min-height:240px;line-height:1.45;resize:vertical}
+  .dnotes.clamp ul{max-height:7.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+  .dnotes.clamp.open ul{max-height:none;-webkit-mask-image:none;mask-image:none}
+  .nmore{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:6px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--accent)}
+  .nmore svg{width:15px;height:15px;transform:rotate(90deg);transition:transform .2s}
+  .dnotes.open .nmore svg{transform:rotate(-90deg)}
+  .nmore span:nth-child(2),.dnotes.open .nmore span:first-child{display:none}
+  .dnotes.open .nmore span:nth-child(2){display:inline}
 </style>
 </head>
 <body>
@@ -1284,9 +1294,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.24.0';
+const APP_VERSION = '5.24.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.24.1', date: '2026-12-22', items: [ '📝 Notas: el cuadro para escribirlas es mucho más grande y crece con el texto', '📝 En cada día las notas largas salen resumidas, con «Ver todo» para desplegarlas' ] },
   { v: '5.24.0', date: '2026-12-22', items: [ '⚡ Accesos rápidos en cada día: con el día abierto, «Leer con IA» y «Editar» arriba, junto al tiempo', '👆 Mantén pulsada la cabecera de un día (abierto o plegado) para Leer con IA, Editar día o abrir la Ruta del día' ] },
   { v: '5.23.6', date: '2026-12-22', items: [ '📌 Al volver a la app ya no se cierra lo que tenías abierto ni vuelve arriba del todo (la renovación de la sesión repintaba la pantalla)' ] },
   { v: '5.23.5', date: '2026-12-22', items: [ '📌 Al cambiar de app y volver, se mantiene lo que tenías abierto: el viaje y la pestaña, y la ruta del día si estaba abierta', '🔄 Las versiones nuevas ya no se instalan mientras tienes algo abierto o a medio escribir: esperan a que lo cierres' ] },
@@ -1455,6 +1466,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ver menos','Veure\'n menys','Show less'],
 ['Capturas, PDF, listas de Google Maps o texto con sitios','Captures, PDF, llistes de Google Maps o text amb llocs','Screenshots, PDFs, Google Maps lists or text with places'],
 ['Cambiar','Canvia','Change'],['Cambiar tu nombre','Canvia el teu nom','Change your name'],['¡Hola! ¿Quién eres?','Hola! Qui ets?','Hi! Who are you?'],['Lo han abierto','L\'han obert','Opened by'],['Nadie lo ha abierto todavía','Encara no l\'ha obert ningú','Nobody has opened it yet'],
 ['Escribe tu nombre para seguir el viaje. Los viajeros lo verán cuando abras el enlace, reacciones o les escribas.','Escriu el teu nom per seguir el viatge. Els viatgers el veuran quan obris l\'enllaç, reaccionis o els escriguis.','Type your name to follow the trip. The travellers will see it when you open the link, react or write to them.'],
@@ -2557,7 +2569,8 @@ function notesHTML(t){
   const lines = cleanNoteText(t).split('\n').map(l => l.trim()).filter(Boolean); if(!lines.length) return '';
   const row = l => { const m = l.match(/^((?:\d{1,2}[:.]\d{2})(?:\s*[–—-]\s*\d{1,2}[:.]\d{2})?\s*h?)\s*[|·:]\s*(.*)$/);
     return m ? `<li><b class="ntime">${esc(m[1].replace(/\s*h$/, ''))}</b><span>${esc(m[2])}</span></li>` : `<li><span>${esc(l)}</span></li>`; };
-  return `<div class="note dnotes"><ul>${lines.map(row).join('')}</ul></div>`;
+  const long = lines.length > 2 || cleanNoteText(t).length > 240;
+  return `<div class="note dnotes${long ? ' clamp' : ''}"><ul>${lines.map(row).join('')}</ul>${long ? `<button type="button" class="nmore" data-nmore aria-expanded="false"><span>${esc(tr('Ver todo'))}</span><span>${esc(tr('Ver menos'))}</span>${ico('chev')}</button>` : ''}</div>`;
 }
 // mantener pulsado (≈0,5 s) sin mover el dedo; anula el toque que vendría después
 function wireLongPress(el, fn){
@@ -3529,6 +3542,7 @@ function hotelSheet(d){
 }
 
 /* --- Editar día: el día, sitios, hotel y trayectos con los mismos formularios --- */
+function growNotes(root){ const t = root?.querySelector('#f_notes'); if(!t) return; const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(240, Math.min(t.scrollHeight + 4, innerHeight * .7)) + 'px'; }; t.addEventListener('input', fit); setTimeout(fit, 30); }
 function daySheet(d, opts={}){
   const isNew = !d;
   const lastDate = state.days.length ? state.days[state.days.length-1].day_date : state.trip.start_date;
@@ -3542,7 +3556,7 @@ function daySheet(d, opts={}){
     <div class="box hsf">
       <div class="ntg" style="grid-template-columns:1fr 1fr;margin-top:0"><label class="ntf"><small>${esc(tr('Fecha'))}</small><input type="date" id="f_date" value="${esc(d.day_date)}"></label><label class="ntf"><small>${esc(tr('Destino / título'))}</small><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label></div>
       <div class="ntf ntfx"><small>${esc(tr('Actividades y ruta'))}${micBtn('f_acts')}</small><textarea id="f_acts" rows="3" aria-label="${esc(tr('Actividades y ruta'))}">${esc(d.activities)}</textarea></div>
-      <div class="ntf ntfx"><small>${esc(tr('Notas'))}${micBtn('f_notes')}</small><textarea id="f_notes" rows="2" aria-label="${esc(tr('Notas'))}">${esc(d.notes)}</textarea></div>
+      <div class="ntf ntfx"><small>${esc(tr('Notas'))}${micBtn('f_notes')}</small><textarea id="f_notes" class="notesed" rows="10" aria-label="${esc(tr('Notas'))}">${esc(d.notes)}</textarea></div>
     </div></details>
     ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s" style="background:#7C3AED;color:#fff">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
     <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s" style="background:#0369A1;color:#fff">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
@@ -3568,6 +3582,7 @@ function daySheet(d, opts={}){
     hcur = r.cur; drawH(); toast(r.found ? tr('Hotel ubicado en el mapa: pulsa Guardar') : tr('Listo: revisa los datos y pulsa Guardar'), 4000);
   });
   // trayectos: cada uno con el mismo formulario que su pantalla
+  growNotes(sh);
   const removed = [], list = sh.querySelector('#trList');
   const addBlock = (x, t, open) => {
     const w = document.createElement('details'); w.className = 'ntblk'; if(open) w.open = true;
@@ -7114,6 +7129,7 @@ function drawTrip(){
   app.querySelectorAll('details.dgrp[data-g$=":p"], details.dcard').forEach(g => g.addEventListener('toggle', () => { if(g.open) setTimeout(drawMiniMaps, 60); }));
   // accesos rápidos del día: iconos en la cabecera (día abierto) y menú al mantener pulsada la cabecera
   const dOf = id => state.days.find(x => x.id === id);
+  app.querySelectorAll('[data-nmore]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const n = b.closest('.dnotes'); const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); if(!o) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   app.querySelectorAll('[data-qai]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); importSheet({ day: dOf(b.dataset.qai), all: true }); });
   app.querySelectorAll('[data-qed]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); daySheet(dOf(b.dataset.qed)); });
   app.querySelectorAll('summary.dbh').forEach(sm => wireLongPress(sm, () => { const d = dOf(sm.closest('details')?.dataset.g?.split(':')[0]); d && dayQuickMenu(d); }));
