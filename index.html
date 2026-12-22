@@ -1229,6 +1229,15 @@
   .gseen:empty{display:none}
   .gseen svg{width:15px;height:15px;flex:none;margin-top:1px}
   .gseen b{color:var(--ink);font-weight:600}.gseen i{font-style:normal}
+
+  /* Ruta del día: leer sitios con IA */
+  .dpread{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,#7C3AED 30%,transparent);background:color-mix(in srgb,#7C3AED 9%,transparent);color:var(--ink);font:inherit;text-align:left}
+  .dpread>svg:first-child{width:22px;height:22px;color:#7C3AED;flex:none}
+  html[data-theme=dark] .dpread>svg:first-child{color:#A78BFA}
+  .dpread span{flex:1;min-width:0;display:flex;flex-direction:column}
+  .dpread b{color:#6D28D9;font-size:15px}html[data-theme=dark] .dpread b{color:#C4B5FD}
+  .dpread small{color:var(--muted);font-size:12.5px}
+  .dpread>svg:last-child{width:16px;height:16px;color:var(--muted);flex:none}
 </style>
 </head>
 <body>
@@ -1258,9 +1267,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.23.3';
+const APP_VERSION = '5.23.4';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.23.4', date: '2026-12-22', items: [ '✨ Ruta del día: botón «Leer con IA» para añadir sitios desde capturas, PDF, listas de Google Maps o texto; al guardar vuelves a la ruta' ] },
   { v: '5.23.3', date: '2026-12-22', items: [ '📝 Notas del día alineadas a la izquierda, aprovechando todo el ancho', '🛠️ iPhone: la barra de abajo vuelve a su sitio al cerrar el teclado' ] },
   { v: '5.23.2', date: '2026-12-22', items: [ '📝 Notas del día: se respetan los saltos de línea; cada línea sale como un punto con la hora en negrita, y se quitan las marcas «Viñeta» que se cuelan al pegar' ] },
   { v: '5.23.1', date: '2026-12-22', items: [ '🛠️ Invitados: el mapa ya no tapa la ventana para poner el nombre, y la ventana queda más arriba para que no la tape el teclado' ] },
@@ -1425,6 +1435,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Capturas, PDF, listas de Google Maps o texto con sitios','Captures, PDF, llistes de Google Maps o text amb llocs','Screenshots, PDFs, Google Maps lists or text with places'],
 ['Cambiar','Canvia','Change'],['Cambiar tu nombre','Canvia el teu nom','Change your name'],['¡Hola! ¿Quién eres?','Hola! Qui ets?','Hi! Who are you?'],['Lo han abierto','L\'han obert','Opened by'],['Nadie lo ha abierto todavía','Encara no l\'ha obert ningú','Nobody has opened it yet'],
 ['Escribe tu nombre para seguir el viaje. Los viajeros lo verán cuando abras el enlace, reacciones o les escribas.','Escriu el teu nom per seguir el viatge. Els viatgers el veuran quan obris l\'enllaç, reaccionis o els escriguis.','Type your name to follow the trip. The travellers will see it when you open the link, react or write to them.'],
 ['Siguiente sitio','Següent lloc','Next place'],['Has visto todos los sitios de hoy','Has vist tots els llocs d\'avui','You\'ve seen all of today\'s places'],['Deshacer','Desfés','Undo'],['desde aquí','des d\'aquí','from here'],['desde','des de','from'],['desde el hotel','des de l\'hotel','from the hotel'],['mejor en transporte','millor en transport','better by transport'],['Calcular desde mi ubicación','Calcula des de la meva ubicació','Use my location'],['Ir andando','Hi vaig a peu','Walk there'],
@@ -6073,7 +6084,8 @@ function importSheet(opts = {}){
         for(const t of targets){ const { data } = await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name, mime: f.mime, size: f.blob.size, ...t }).select().single(); if(data) (state.atts ||= []).push(data); }
       }
       if(gmailIds.length) await sb.from('gmail_imports').upsert(gmailIds.map(msg_id => ({ trip_id: state.trip.id, msg_id })), { ignoreDuplicates: true });
-      closeSheet(); toast(saved === 1 ? 'Reserva guardada' : `${saved} reservas guardadas`); showTrip(state.trip.id, true);
+      closeSheet(); toast(saved === 1 ? 'Reserva guardada' : `${saved} reservas guardadas`); const st = showTrip(state.trip.id, true);
+      if(opts.after) Promise.resolve(st).then(() => setTimeout(opts.after, 150));
     }catch(e){ err(e); btns.forEach(b => b.disabled = false); }
   }
 }
@@ -7825,6 +7837,7 @@ async function dayPlanSheet(d, opts = {}){
           <div id="dp_ban"></div>
           <div id="dp_list"></div>
           <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio…'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div>
+          <button type="button" class="dpread" id="dp_read">${ico('aidoc')}<span><b>${esc(tr('Leer con IA'))}</b><small>${esc(tr('Capturas, PDF, listas de Google Maps o texto con sitios'))}</small></span>${ico('chev')}</button>
           <div class="seg" id="dp_mode" style="margin-top:12px">${[['walking', '🚶 ' + tr('Andando')], ['transit', '🚇 ' + tr('Transporte')], ['driving', '🚗 ' + tr('Coche')]].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === mode() ? 'on reservado' : ''}">${esc(l)}</button>`).join('')}</div>
           ${startHotel(d) ? `<label class="pcpaid" style="margin:10px 0 0;height:auto"><input type="checkbox" class="sw" id="dp_hotel" ${localStorage.getItem('routeFromHotel') !== '0' ? 'checked' : ''}><span>${esc(tr('Salir desde el hotel'))} · ${esc(startHotel(d))}</span></label><div id="dp_hmsg"></div>` : ''}
           <div id="dp_go" style="margin-top:10px"></div>
@@ -8002,6 +8015,7 @@ async function dayPlanSheet(d, opts = {}){
   makeSortable(sh.querySelector('#dp_list'), '.dprow', async () => { await savePositions(); drawList(); drawMap(); });
   sh.querySelector('#dp_near').onclick = async () => { const ps = orderByNearest(dayPlaces(d)); ps.forEach((p, k) => p.position = k + 1); drawList(); drawMap(); for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id); toast(tr('Ordenado por cercanía')); };
   const addTyped = async () => { const inp = sh.querySelector('#dp_name'); const v = inp.value.trim(); if(!v) return inp.focus(); inp.value = ''; await addPlaceToDay(d, v); drawList(); drawMap(); drawAI(); };
+  sh.querySelector('#dp_read').onclick = () => { const id = d.id; closeSheet(); if(opts.sub) closeSheet(); importSheet({ day: d, all: true, after: () => { const nd = state.days.find(x => x.id === id); nd && dayPlanSheet(nd, { ...opts, sub: false, onClose: null }); } }); };
   sh.querySelector('#dp_add').onclick = addTyped; sh.querySelector('#dp_name').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); addTyped(); } };
   sh.querySelectorAll('#dp_mode button').forEach(b => b.onclick = () => { localStorage.setItem('routeMode', b.dataset.v); sh.querySelectorAll('#dp_mode button').forEach(x => { x.classList.toggle('on', x === b); x.classList.toggle('reservado', x === b); }); drawMap(); });
   sh.querySelector('#dp_hotel') && (sh.querySelector('#dp_hotel').onchange = e => { localStorage.setItem('routeFromHotel', e.target.checked ? '1' : '0'); drawMap(); });
