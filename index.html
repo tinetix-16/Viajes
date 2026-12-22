@@ -1294,9 +1294,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.24.1';
+const APP_VERSION = '5.24.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.24.2', date: '2026-12-22', items: [ '📝 «Notas» del día pasa a llamarse «Descripción»', '✨ Leer con IA del día: nuevo botón «Descripción» que saca los sitios de la descripción del día y los añade a la ruta' ] },
   { v: '5.24.1', date: '2026-12-22', items: [ '📝 Notas: el cuadro para escribirlas es mucho más grande y crece con el texto', '📝 En cada día las notas largas salen resumidas, con «Ver todo» para desplegarlas' ] },
   { v: '5.24.0', date: '2026-12-22', items: [ '⚡ Accesos rápidos en cada día: con el día abierto, «Leer con IA» y «Editar» arriba, junto al tiempo', '👆 Mantén pulsada la cabecera de un día (abierto o plegado) para Leer con IA, Editar día o abrir la Ruta del día' ] },
   { v: '5.23.6', date: '2026-12-22', items: [ '📌 Al volver a la app ya no se cierra lo que tenías abierto ni vuelve arriba del todo (la renovación de la sesión repintaba la pantalla)' ] },
@@ -1466,6 +1467,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Descripción','Descripció','Description'],['Fecha, destino, actividades y descripción','Data, destinació, activitats i descripció','Date, destination, activities and description'],
+['Saca solo los lugares que se visitan (sitios, mercados, templos, barrios, restaurantes…) para la ruta de este día, en el orden en que aparecen. No incluyas vuelos, trenes ni hoteles.','Treu només els llocs que es visiten (llocs, mercats, temples, barris, restaurants…) per a la ruta d\'aquest dia, en l\'ordre en què apareixen. No incloguis vols, trens ni hotels.','Extract only the places to visit (sights, markets, temples, neighbourhoods, restaurants…) for this day\'s route, in the order they appear. Do not include flights, trains or hotels.'],
 ['Ver menos','Veure\'n menys','Show less'],
 ['Capturas, PDF, listas de Google Maps o texto con sitios','Captures, PDF, llistes de Google Maps o text amb llocs','Screenshots, PDFs, Google Maps lists or text with places'],
 ['Cambiar','Canvia','Change'],['Cambiar tu nombre','Canvia el teu nom','Change your name'],['¡Hola! ¿Quién eres?','Hola! Qui ets?','Hi! Who are you?'],['Lo han abierto','L\'han obert','Opened by'],['Nadie lo ha abierto todavía','Encara no l\'ha obert ningú','Nobody has opened it yet'],
@@ -3552,11 +3555,11 @@ function daySheet(d, opts={}){
   const trSum = x => `${ico(x.kind || 'otro')}<span class="grow">${esc([x.dep_time, x.description || tr(KIND_LABEL[x.kind] || 'Trayecto')].filter(Boolean).join(' · '))}</span>`;
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
-    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y notas'))}</span></span>${ico('chev')}</summary>
+    <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y descripción'))}</span></span>${ico('chev')}</summary>
     <div class="box hsf">
       <div class="ntg" style="grid-template-columns:1fr 1fr;margin-top:0"><label class="ntf"><small>${esc(tr('Fecha'))}</small><input type="date" id="f_date" value="${esc(d.day_date)}"></label><label class="ntf"><small>${esc(tr('Destino / título'))}</small><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label></div>
       <div class="ntf ntfx"><small>${esc(tr('Actividades y ruta'))}${micBtn('f_acts')}</small><textarea id="f_acts" rows="3" aria-label="${esc(tr('Actividades y ruta'))}">${esc(d.activities)}</textarea></div>
-      <div class="ntf ntfx"><small>${esc(tr('Notas'))}${micBtn('f_notes')}</small><textarea id="f_notes" class="notesed" rows="10" aria-label="${esc(tr('Notas'))}">${esc(d.notes)}</textarea></div>
+      <div class="ntf ntfx"><small>${esc(tr('Descripción'))}${micBtn('f_notes')}</small><textarea id="f_notes" class="notesed" rows="10" aria-label="${esc(tr('Descripción'))}">${esc(d.notes)}</textarea></div>
     </div></details>
     ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s" style="background:#7C3AED;color:#fff">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
     <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s" style="background:#0369A1;color:#fff">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
@@ -5878,7 +5881,7 @@ function importSheet(opts = {}){
       </div>
       <input type="file" id="im_files" accept="${opts.all ? 'image/*,application/pdf,.csv,.kml,.geojson,text/csv,application/vnd.google-earth.kml+xml' : 'image/*,application/pdf'}" multiple hidden>
       <input type="file" id="im_cam" accept="image/*" capture="environment" hidden>
-      <div class="imbtns"><button type="button" id="im_paste">${ico('paste','si')} ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">${ico('camera','si')} ${esc(tr('Cámara'))}</button></div>
+      <div class="imbtns"><button type="button" id="im_paste">${ico('paste','si')} ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">${ico('camera','si')} ${esc(tr('Cámara'))}</button>${day?.notes ? `<button type="button" id="im_desc">${ico('file','si')} ${esc(tr('Descripción'))}</button>` : ''}</div>
       <button class="btn ghost block hidden" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
       <div id="im_gm"></div>
       <div class="box" style="margin-top:12px"><textarea id="im_text" style="min-height:84px;width:100%" placeholder="${esc(tr(opts.all ? '…o escribe un email, texto o enlace de Google Maps' : '…o pega aquí el email de confirmación'))}">${esc(opts.text||'')}</textarea></div>
@@ -5901,6 +5904,11 @@ function importSheet(opts = {}){
   const full = () => { if(files.length >= 3){ toast(tr('Máximo 3 archivos')); return true; } return false; };
   sh.querySelector('#im_pick').onclick = () => { if(!full()) input.click(); };
   sh.querySelector('#im_camb').onclick = () => { if(!full()) cam.click(); };
+  // la descripción del día → sitios de la ruta (se le pide a la IA que saque solo los lugares a visitar)
+  sh.querySelector('#im_desc') && (sh.querySelector('#im_desc').onclick = () => {
+    const ta = sh.querySelector('#im_text');
+    ta.value = tr('Saca solo los lugares que se visitan (sitios, mercados, templos, barrios, restaurantes…) para la ruta de este día, en el orden en que aparecen. No incluyas vuelos, trenes ni hoteles.') + '\n\n' + cleanNoteText(day.notes);
+    setGo(); sh.querySelector('#im_go').click(); });
   cam.onchange = async () => { const f = cam.files[0]; cam.value = ''; if(f && files.length < 3){ files.push(await fileToPayload(f)); thumbs(); } };
   sh.querySelector('#im_paste').onclick = async () => {
     const ta = sh.querySelector('#im_text');
