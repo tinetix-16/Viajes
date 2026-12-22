@@ -1294,9 +1294,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.24.2';
+const APP_VERSION = '5.24.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.24.3', date: '2026-12-22', items: [ '🏨 Buscar en Agoda: ahora abre la ciudad con las fechas y personas (antes llegaba vacío)' ] },
   { v: '5.24.2', date: '2026-12-22', items: [ '📝 «Notas» del día pasa a llamarse «Descripción»', '✨ Leer con IA del día: nuevo botón «Descripción» que saca los sitios de la descripción del día y los añade a la ruta' ] },
   { v: '5.24.1', date: '2026-12-22', items: [ '📝 Notas: el cuadro para escribirlas es mucho más grande y crece con el texto', '📝 En cada día las notas largas salen resumidas, con «Ver todo» para desplegarlas' ] },
   { v: '5.24.0', date: '2026-12-22', items: [ '⚡ Accesos rápidos en cada día: con el día abierto, «Leer con IA» y «Editar» arriba, junto al tiempo', '👆 Mantén pulsada la cabecera de un día (abierto o plegado) para Leer con IA, Editar día o abrir la Ruta del día' ] },
@@ -7161,13 +7162,29 @@ function searchStay(d){
   const city = String(d.map_stops?.stops?.slice(-1)[0]?.name || derivePlaces(d).split(',').slice(-1)[0] || d.title || '').replace(/\(.*?\)/g, '').trim();
   return { city, checkin: first.day_date, checkout: last.day_date ? addDays(last.day_date, 1) : null, nights: b - a + 1 };
 }
+// Agoda no rellena nada con «textToSearch»: necesita su número de ciudad (search?city=…).
+// Para las ciudades conocidas se usa ese número; si no, la página de la ciudad (city/<ciudad>-<país>.html).
+const AGODA_CITY = { taipei: 4951, 'new-taipei': 4951, taichung: 12080, kaohsiung: 756, hualien: 23127, chiayi: 11977 };
+const AGODA_CC = [[/taiw[aá]n/i, 'tw'], [/jap[oó]n|japan/i, 'jp'], [/corea|korea/i, 'kr'], [/tailandia|thailand/i, 'th'], [/vietnam/i, 'vn'], [/china/i, 'cn'], [/hong kong/i, 'hk'], [/singapur|singapore/i, 'sg'], [/malasia|malaysia/i, 'my'], [/indonesia|bali/i, 'id'], [/filipinas|philippines/i, 'ph'], [/espa[ñn]a|spain/i, 'es'], [/francia|france/i, 'fr'], [/italia|italy/i, 'it'], [/portugal/i, 'pt']];
+function agodaUrl(st, dest, adults){
+  let slug = String(st.city || '').split(/→|->/).pop().replace(/\(.*?\)/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const dates = st.checkin ? `checkIn=${st.checkin}&checkOut=${st.checkout}&los=${st.nights}&` : '';
+  const occ = `rooms=1&adults=${adults}&children=0`;
+  const ALIAS = { 'sun-moon-lake': 'nantou', yuchi: 'nantou', alishan: 'chiayi', taroko: 'hualien', jiufen: 'new-taipei', shifen: 'new-taipei', taipei: 'taipei' };
+  slug = ALIAS[slug] || slug;
+  const id = AGODA_CITY[slug];
+  if(id) return `https://www.agoda.com/search?city=${id}&${dates}${occ}`;
+  const cc = (AGODA_CC.find(([r]) => r.test([state.trip.destination, state.trip.name, dest].join(' '))) || [])[1];
+  if(slug && cc) return `https://www.agoda.com/city/${slug}-${cc}.html?${dates}${occ}`;
+  return `https://www.agoda.com/search?textToSearch=${encodeURIComponent([st.city, dest].filter(Boolean).join(', '))}&${dates}${occ}`;
+}
 function hotelSearchSheet(d){
   const st = searchStay(d);
   const adults = Math.max(1, (state.members || []).filter(m => !m.pending).length || (state.names || []).length || 2);
   const dest = (state.trip.destination || '').split(',')[0].trim();
   const q = encodeURIComponent([st.city, dest].filter(Boolean).join(', '));
   const bk = `https://www.booking.com/searchresults.html?ss=${q}${st.checkin ? `&checkin=${st.checkin}&checkout=${st.checkout}` : ''}&group_adults=${adults}&no_rooms=1&group_children=0`;
-  const ag = `https://www.agoda.com/search?textToSearch=${q}${st.checkin ? `&checkIn=${st.checkin}&checkOut=${st.checkout}&los=${st.nights}` : ''}&rooms=1&adults=${adults}&children=0`;
+  const ag = agodaUrl(st, dest, adults);
   const gm = `https://www.google.com/travel/search?q=${encodeURIComponent('hoteles ' + st.city + (st.checkin ? ' ' + st.checkin + ' a ' + st.checkout : ''))}`;
   openSheet(`<div class="sheethead"><span></span><b>🔎 ${esc(tr('Buscar hotel'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div class="box"><div style="font-size:20px;font-weight:800;font-family:var(--hfont)">${esc(st.city || tr('Sin ciudad'))}</div>
