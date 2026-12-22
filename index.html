@@ -340,8 +340,10 @@
   .dpf-x{border:none;background:var(--card);color:var(--accent);font-weight:700;border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   .dpf-ideas{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 74px);z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:800;border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(124,58,237,.4)}
   .dpf-dr{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:58dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .25s ease}
-  .dpf-dr.low{max-height:96px;overflow:hidden}
-  .dpf-dr .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);border:none;margin:4px auto 10px;padding:0}
+  .dpf-dr.low{max-height:104px;overflow:hidden}
+  .dpf-hd{display:flex;justify-content:center;align-items:center;height:28px;margin:-6px -16px 4px;touch-action:none;cursor:grab}
+  .dpf-hd .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--muted);opacity:.45}
+  .dpf-dr.dragging{transition:none}
   .dpf-h{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}.dpf-h b{font-size:15px}
   .dpban{display:flex;align-items:center;gap:10px;background:#EDE9FE;color:#5B21B6;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:6px}.dpban small{display:block;font-weight:400;opacity:.85;margin-top:2px}
   .dpban button{border:none;background:#7C3AED;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;flex:none}
@@ -1126,9 +1128,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.18.0';
+const APP_VERSION = '5.18.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.18.1', date: '2026-12-22', items: [ '👇 En la ruta del día, la hoja de abajo se baja y se sube arrastrando con el dedo' ] },
   { v: '5.18.0', date: '2026-12-22', items: [ '🗺️ Ruta del día estilo Google Maps: mapa a pantalla completa y la ruta en una hoja abajo; ideas de la IA en un botón aparte', 'ℹ️ Botón (i) en cada sitio con un breve resumen de qué es', '✨ El botón de arriba del viaje ahora es «Leer con IA», igual que el resto' ] },
   { v: '5.17.2', date: '2026-12-22', items: [ '👉 Los sitios de la ruta también se deslizan: a la derecha editar, a la izquierda eliminar' ] },
   { v: '5.17.1', date: '2026-12-22', items: [ '📰 Novedades más simples: agrupadas por día y lo antiguo plegado' ] },
@@ -7519,7 +7522,7 @@ async function dayPlanSheet(d, opts = {}){
       <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Ruta del día'))} ${i + 1}</b><span>${d.day_date ? esc(longDay(d.day_date)) : ''}${d.title ? ' · ' + txs(d.title) : ''}</span></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}">${esc(tr('Cerrar'))}</button></div>
       <button type="button" class="dpf-ideas" id="dp_ideas">✨ ${esc(tr('Ideas'))}</button>
       <div class="dpf-dr" id="dp_dr">
-        <button type="button" class="grab" id="dp_grab" aria-label="${esc(tr('Subir o bajar'))}"></button>
+        <div class="dpf-hd" id="dp_grab" role="button" aria-label="${esc(tr('Subir o bajar'))}"><span class="grab"></span></div>
         <div id="dp_vr">
           <div class="dpf-h"><b id="dp_tt"></b><button class="link small" id="dp_near" type="button" style="white-space:nowrap">🧭 ${esc(tr('Por cercanía'))}</button></div>
           <div id="dp_ban"></div>
@@ -7536,7 +7539,22 @@ async function dayPlanSheet(d, opts = {}){
       </div></div>`);
   sh.classList.add('full');
   const dr = sh.querySelector('#dp_dr');
-  sh.querySelector('#dp_grab').onclick = () => { dr.classList.toggle('low'); setTimeout(() => map && map.invalidateSize(), 260); };
+  // la hoja se baja o se sube arrastrando (o tocando la barrita)
+  const setLow = on => { dr.classList.toggle('low', on); dr.style.transform = ''; if(on) dr.scrollTop = 0; setTimeout(() => map && map.invalidateSize(), 260); };
+  let dg = null;
+  const dStart = (y, fromHandle) => { if(!fromHandle && dr.scrollTop > 0) return; dg = { y, dy: 0, handle: fromHandle }; dr.classList.add('dragging'); };
+  const dMove = (y, ev) => { if(!dg) return false; const dy = y - dg.y;
+    if(!dg.handle && !dr.classList.contains('low') && dy < 0){ dg = null; dr.classList.remove('dragging'); return false; } // subir = desplazar la lista
+    dg.dy = dy; const lim = dr.classList.contains('low') ? Math.min(0, dy) : Math.max(0, dy); dr.style.transform = `translateY(${lim}px)`; if(ev && ev.cancelable) ev.preventDefault(); return true; };
+  const dEnd = () => { if(!dg) return; const dy = dg.dy, h = dg.handle; dg = null; dr.classList.remove('dragging'); dr.style.transform = '';
+    if(dy > 50) setLow(true); else if(dy < -30) setLow(false); else if(h && Math.abs(dy) < 6) setLow(!dr.classList.contains('low')); };
+  const hd = sh.querySelector('#dp_grab');
+  hd.addEventListener('pointerdown', e => { hd.setPointerCapture?.(e.pointerId); dStart(e.clientY, true); });
+  hd.addEventListener('pointermove', e => dMove(e.clientY, e));
+  hd.addEventListener('pointerup', dEnd); hd.addEventListener('pointercancel', dEnd);
+  dr.addEventListener('touchstart', e => { if(e.target.closest('#dp_grab') || e.touches.length > 1) return; if(dr.classList.contains('low') || dr.scrollTop <= 0) dStart(e.touches[0].clientY, false); }, { passive: true });
+  dr.addEventListener('touchmove', e => { if(dg && !dg.handle) dMove(e.touches[0].clientY, e); }, { passive: false });
+  dr.addEventListener('touchend', () => { if(dg && !dg.handle) dEnd(); });
   const showIdeas = on => { sh.querySelector('#dp_vr').hidden = on; sh.querySelector('#dp_vi').hidden = !on; sh.querySelector('#dp_ideas').hidden = on; dr.classList.remove('low'); dr.scrollTop = 0; };
   sh.querySelector('#dp_ideas').onclick = () => showIdeas(true);
   sh.querySelector('#dp_back').onclick = () => showIdeas(false);
