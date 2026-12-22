@@ -1041,6 +1041,12 @@
   .dayb .dbody .wxp{padding:0 0 8px}
   .dayb .dbody .dacts{padding:0;margin:2px 0 8px}
   .dayb .dbody .note{margin:0 0 8px}
+  .note.dnotes{display:flex;gap:8px;align-items:flex-start;color:var(--warn);line-height:1.4}
+  .note.dnotes>svg{width:16px;height:16px;flex:none;margin-top:2px}
+  .dnotes ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;min-width:0}
+  .dnotes li{display:block;overflow-wrap:anywhere}
+  .dnotes .ntime{display:block;font-weight:700;font-variant-numeric:tabular-nums;font-size:.95em}
+  .tripnotes{white-space:pre-line}
   .dayb .dgrp{margin:0;border:none;border-top:1px solid var(--line);border-radius:0;background:none}
   .dayb .dgrp>summary{padding:12px 0;min-height:24px;gap:8px}
   .dayb .dgrp>summary b{font-size:15px;flex:1}
@@ -1253,9 +1259,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.23.1';
+const APP_VERSION = '5.23.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.23.2', date: '2026-12-22', items: [ '📝 Notas del día: se respetan los saltos de línea; cada línea sale como un punto con la hora en negrita, y se quitan las marcas «Viñeta» que se cuelan al pegar' ] },
   { v: '5.23.1', date: '2026-12-22', items: [ '🛠️ Invitados: el mapa ya no tapa la ventana para poner el nombre, y la ventana queda más arriba para que no la tape el teclado' ] },
   { v: '5.23.0', date: '2026-12-22', items: [ '👋 Invitados: al abrir el enlace por primera vez se presentan con su nombre; queda guardado y lo pueden cambiar arriba («Hola, Mamá · Cambiar»). Sus reacciones y mensajes salen con ese nombre', '👀 En Ajustes del viaje › Seguimiento en vivo ves quién ha abierto cada enlace y cuándo' ] },
   { v: '5.22.1', date: '2026-12-22', items: [ '🧹 Limpieza interna: fuera código y estilos que ya no se usaban; la app pesa menos y pinta más rápido (fechas y traducciones se calculan una sola vez)', '📶 Con mala cobertura la app se abre con la copia guardada en vez de esperar a la red' ] },
@@ -2511,6 +2518,16 @@ function toast(t, ms = 1800){ const el=$('#toast'); el.textContent=t; el.classLi
 function parseDate(d){ if(!d) return null; const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd); }
 // las fechas se formatean muchas veces al pintar: se guarda el resultado (no cambia para la misma fecha e idioma)
 const _memo = new Map(); const memo = (k, f) => { k = LOCALE + '|' + k; let v = _memo.get(k); if(v === undefined){ v = f(); if(_memo.size > 4000) _memo.clear(); _memo.set(k, v); } return v; };
+// Notas del día: se respetan los saltos de línea; cada línea es un punto y la hora inicial («14:00 – 15:15 h |») va en negrita.
+// Las marcas de viñeta que se cuelan al pegar («Viñeta», «Bullet», •, -) se quitan solo al mostrar.
+const NOTE_BULLET = /^\s*(?:vi[ñn]eta|bullet|vinyeta|[•·▪◦‣*–-])\s*[:.]?\s+/i;
+function cleanNoteText(t){ return String(t || '').split(/\r?\n/).map(l => l.replace(NOTE_BULLET, '')).join('\n'); }
+function notesHTML(t){
+  const lines = cleanNoteText(t).split('\n').map(l => l.trim()).filter(Boolean); if(!lines.length) return '';
+  const row = l => { const m = l.match(/^((?:\d{1,2}[:.]\d{2})(?:\s*[–—-]\s*\d{1,2}[:.]\d{2})?\s*h?)\s*[|·:]\s*(.*)$/);
+    return m ? `<li><b class="ntime">${esc(m[1].replace(/\s*h$/, ''))}</b><span>${esc(m[2])}</span></li>` : `<li><span>${esc(l)}</span></li>`; };
+  return `<div class="note dnotes">${ico('file')}<ul>${lines.map(row).join('')}</ul></div>`;
+}
 function fmtDay(d){ if(!d) return ''; return memo('d' + d, () => { const x=parseDate(d); return x ? x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}) : ''; }); }
 function fmtRange(a,b){ if(!a) return ''; return memo('r' + a + b, () => { const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }); }
 function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
@@ -6065,7 +6082,7 @@ function itineraryHTML(trip, days, trs, opts={}){
       ${d.activities?`<div>${esc(d.activities)}</div>`:''}
       ${(byDay[d.id]||[]).sort((a,b)=>a.position-b.position).map(t=>`<div class="iline">${KINDS[t.kind]||'📍'} ${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> `:''}${esc(t.description||KIND_LABEL[t.kind])}${opts.refs&&t.ref?` · Ref. ${esc(t.ref)}`:''}${opts.refs&&seatsText(t.seats)?` · 🎫 ${esc(seatsText(t.seats))}`:''}${t.status==='pendiente'?' · <i>pendiente</i>':''}</div>`).join('')}
       ${d.hotel_status!=='no_necesario' && d.hotel_name ? `<div class="iline">🏨 ${esc(d.hotel_name)}${d.hotel_address?` · ${esc(d.hotel_address)}`:''}${opts.refs&&d.hotel_ref?` · Ref. ${esc(d.hotel_ref)}`:''}${d.hotel_status==='pendiente'?' · <i>pendiente</i>':''}</div>`:''}
-      ${d.notes?`<div class="iline">📝 ${esc(d.notes)}</div>`:''}
+      ${d.notes?`<div class="iline" style="white-space:pre-line">📝 ${esc(cleanNoteText(d.notes))}</div>`:''}
     </div>`).join('')}
     <div class="muted small" style="margin-top:16px">Generado con Mis viajes · ${esc(new Date().toLocaleDateString(LOCALE))}</div>
   </div>`;
@@ -6948,7 +6965,7 @@ function drawTrip(){
       <div class="dbody">
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
-      ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
+      ${d.notes ? notesHTML(d.notes) : ''}
       ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, list.length ? `<div class="tl">${trItems}</div>` : `<div class="gempty">${esc(tr('Sin trayectos. Añade uno con + o léelo con la IA del día.'))}</div>`, isToday || filter === 'transporte' || filter === 'pendiente', gib('data-addtr', 'plus', 'Añadir trayecto'))}
       ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente') : ''}
       ${gRow('p', 'Sitios y ruta', grpSumPl(d), false, placesBlock(d), isToday, gib('data-pladd', 'plus', 'Añadir sitio'))}
