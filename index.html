@@ -888,6 +888,7 @@
   .gichk{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#0D9488}
   .giopts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
   .giopts select{height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;padding:0 6px;max-width:100%}
+  .improw svg{width:18px;height:18px;color:var(--muted);flex:none}
   .gibar{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(transparent,var(--bg) 30%)}
   .wxc{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.72);color:#1F2937;font-size:13px;font-weight:700;white-space:nowrap}
   .wxc small{font-weight:600;opacity:.7;font-size:12px}
@@ -922,9 +923,11 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.10.0';
+const APP_VERSION = '5.10.2';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.10.2', date: '2026-12-22', items: [ '📂 Trayectos y Hotel en cajas separadas en cada día' ] },
+  { v: '5.10.1', date: '2026-12-22', items: [ '📥 Nuevo menú Importar para todos (Más → Importar): sitios de Google Maps y reservas' ] },
   { v: '5.10.0', date: '2026-12-22', items: [ '🌡️ Icono del tiempo y temperatura junto al número de cada día (se configura en Ajustes y en Funciones del viaje)' ] },
   { v: '5.9.2', date: '2026-12-21', items: [ '📥 Importar: elegir archivo ya funciona en iPhone' ] },
   { v: '5.9.1', date: '2026-12-21', items: [ '📥 Importar: el CSV también lee coordenadas en enlaces con query=' ] },
@@ -1456,6 +1459,14 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Sin hotel','Sense hotel','No hotel'],
+['Trayectos','Trajectes','Journeys'],
+['Sitios de Google Maps, reservas y más','Llocs de Google Maps, reserves i més','Google Maps places, bookings and more'],
+['Trae al viaje lo que ya tienes en otras apps.','Porta al viatge el que ja tens en altres apps.','Bring in what you already have in other apps.'],
+['Sitios de Google Maps','Llocs de Google Maps','Google Maps places'],
+['Una lista o mapa de Google Maps (o su archivo): se reparten por días','Una llista o mapa de Google Maps (o el seu fitxer): es reparteixen per dies','A Google Maps list or map (or its file): split by day'],
+['Reservas y billetes','Reserves i bitllets','Bookings & tickets'],
+['Vuelos, trenes y hoteles desde capturas, PDF, emails o Gmail','Vols, trens i hotels des de captures, PDF, correus o Gmail','Flights, trains and hotels from screenshots, PDFs, emails or Gmail'],
 ['Tiempo junto al día','Temps al costat del dia','Weather next to the day'],
 ['Icono y temperatura al lado del número de cada día','Icona i temperatura al costat del número de cada dia','Icon and temperature next to each day number'],
 ['Máx. y mín.','Màx. i mín.','High & low'],
@@ -5984,7 +5995,7 @@ function moreSheet(){
     </div>` : ''}
     ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
-      ${state.admin && id && inTrip ? M('mo_gmimp', 'download', 'c-teal', 'Importar de Google Maps', tr('Puntos de una lista o mapa, repartidos por días')) : ''}
+      ${id && inTrip ? M('mo_import', 'download', 'c-teal', 'Importar', tr('Sitios de Google Maps, reservas y más')) : ''}
       ${state.admin && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
       ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
       ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
@@ -5996,7 +6007,7 @@ function moreSheet(){
   const go = (sel, fn) => { const b = sh.querySelector(sel); if(b) b.onclick = () => { closeSheet(); fn(); }; };
   go('#mo_settings', () => settingsSheet());
   go('#mo_feat', () => featuresSheet());
-  go('#mo_gmimp', () => gmImportSheet());
+  go('#mo_import', () => importHubSheet());
   go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
   go('#mo_admin', () => adminSheet());
   go('#mo_install', () => installSheet());
@@ -6158,9 +6169,11 @@ function drawTrip(){
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
-      <details class="dgrp" data-g="${d.id}:t" ${grpOpen(d.id + ':t', isToday || filter !== 'todo') ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Trayectos y hotel'))}</b><br><span class="small ${nPend || d.hotel_status === 'pendiente' ? '' : 'muted'}" ${nPend || d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${grpSumT(d, list, nPend)}</span></span>${ico('chev')}</summary>
-        <div class="tl">${trItems}${hotelItem}</div>
+      <details class="dgrp" data-g="${d.id}:t" ${grpOpen(d.id + ':t', isToday || filter === 'transporte' || filter === 'pendiente') ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Trayectos'))}</b><br><span class="small ${nPend ? '' : 'muted'}" ${nPend ? 'style="color:var(--warn)"' : ''}>${grpSumTr(list, nPend)}</span></span>${ico('chev')}</summary>
+        <div class="tl">${trItems}</div>
         <div class="dayfoot"><button data-addtr="${d.id}">${ico('plus')} ${esc(tr('Trayecto'))}</button><button data-import="${d.id}">${ico('download')} ${esc(tr('Leer reserva'))}</button></div></details>
+      ${hotelItem ? `<details class="dgrp" data-g="${d.id}:h" ${grpOpen(d.id + ':h', isToday || filter === 'hotel' || filter === 'pendiente') ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}" ${d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${grpSumH(d)}</span></span>${ico('chev')}</summary>
+        <div class="tl">${hotelItem}</div></details>` : ''}
       <details class="dgrp" data-g="${d.id}:p" ${grpOpen(d.id + ':p', isToday) ? 'open' : ''}><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</summary>
         ${placesChips(d)}
       <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
@@ -6522,6 +6535,15 @@ function demoBar(){
 }
 
 function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
+function grpSumTr(list, nPend){
+  const t = list.filter(x => x.status !== 'no_necesario');
+  return esc(t.length ? t.length + ' ' + tr(t.length === 1 ? 'trayecto' : 'trayectos') + (nPend ? ' · ' + nPend + ' ' + tr(nPend === 1 ? 'pendiente' : 'pendientes') : '') : tr('Sin trayectos'));
+}
+function grpSumH(d){
+  if(d.hotel_status === 'reservado') return esc('✓ ' + (d.hotel_name || tr('reservado')));
+  if(d.hotel_status === 'pendiente') return esc(tr('hotel pendiente') + (d.hotel_name ? ' · ' + d.hotel_name : ''));
+  return esc(d.hotel_status === 'no_necesario' ? tr('No hace falta') : (d.hotel_name || tr('Sin hotel')));
+}
 function grpSumT(d, list, nPend){
   const t = list.filter(x => x.status !== 'no_necesario');
   const parts = [];
@@ -6564,8 +6586,19 @@ function nearestDayIdx(p){
   state.days.forEach((d, i) => { const s = d.map_stops?.stops?.at(-1); if(!s) return; const k = distKmF(p, s); if(k < bd - 0.01){ bd = k; best = i; } });
   return bd < 80 ? best : -1;
 }
+// 📥 Menú Importar: cada origen es una entrada (se irán añadiendo más)
+const IMPORTERS = [
+  ['gmaps', '📍', 'Sitios de Google Maps', 'Una lista o mapa de Google Maps (o su archivo): se reparten por días', () => gmImportSheet()],
+  ['bookings', '🎫', 'Reservas y billetes', 'Vuelos, trenes y hoteles desde capturas, PDF, emails o Gmail', () => TRIP_ACTIONS.import()],
+];
+function importHubSheet(){
+  const list = IMPORTERS.filter(([k]) => k !== 'bookings' || featOn('import'));
+  const sh = openSheet(`<div class="sheethead"><span></span><b>📥 ${esc(tr('Importar'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <p class="small muted" style="margin:0 4px 12px">${esc(tr('Trae al viaje lo que ya tienes en otras apps.'))}</p>
+    <div class="box">${list.map(([k, e, n, d]) => `<button type="button" class="featrow improw" data-imp="${k}" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span>${ico('chev')}</button>`).join('')}</div>`);
+  sh.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { const it = IMPORTERS.find(x => x[0] === b.dataset.imp); closeSheet(); setTimeout(it[4], 150); });
+}
 async function gmImportSheet(){
-  if(!state.admin) return;
   const sh = openSheet(`<div class="sheethead"><span></span><b>📥 ${esc(tr('Importar de Google Maps'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div id="gi_body">
       <div class="box"><h4>🔗 ${esc(tr('Enlace de Google Maps'))}</h4>
