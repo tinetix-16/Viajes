@@ -332,6 +332,31 @@
   .plmap .leaflet-control-attribution{font-size:9px;padding:0 4px}
   .plpin span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;color:#fff;font:800 13px/1 var(--hfont);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .pllist{display:flex;flex-direction:column}
+  .sheet.full{height:100dvh;max-height:100dvh;border-radius:0;padding:0;position:relative;overflow:hidden;max-width:none}
+  .dpf{position:absolute;inset:0}
+  .dpf-map{position:absolute;inset:0;background:#e8efe6;z-index:0}
+  .dpf-top{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:500;display:flex;gap:8px;align-items:flex-start}
+  .dpf-t{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}.dpf-t b{display:block;font:800 16px var(--hfont)}.dpf-t span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dpf-x{border:none;background:var(--card);color:var(--accent);font-weight:700;border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .dpf-ideas{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 74px);z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:800;border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(124,58,237,.4)}
+  .dpf-dr{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:58dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .25s ease}
+  .dpf-dr.low{max-height:96px;overflow:hidden}
+  .dpf-dr .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);border:none;margin:4px auto 10px;padding:0}
+  .dpf-h{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}.dpf-h b{font-size:15px}
+  .dpban{display:flex;align-items:center;gap:10px;background:#EDE9FE;color:#5B21B6;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:6px}.dpban small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+  .dpban button{border:none;background:#7C3AED;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;flex:none}
+  html[data-theme=dark] .dpban{background:rgba(167,139,250,.16);color:#C4B5FD}
+  .dprow .plm .grow{flex:1;min-width:0}.dprow .plm .grow b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dprow .plm small{display:block;font-size:12px;color:var(--muted)}
+  .dpf .dprow{display:block;padding:0;border:none;background:none;margin:0}
+  .dpf .dprow .plm{padding:9px 0}
+  .pinfo{flex:none;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--accent);background:none;color:var(--accent);font:700 italic 14px Georgia,serif;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .pinfo.on{background:var(--accent);color:#fff}
+  .dprow .dph{color:var(--muted);font-size:18px;padding:0 2px;flex:none}
+  .pinf{font-size:13.5px;line-height:1.45;background:var(--bg);border-radius:12px;padding:9px 12px;margin:0 0 8px 54px}.pinf-tip{margin-top:5px;color:var(--muted)}
+  .plpin.big span{width:32px;height:32px;border-radius:16px;font-size:14px}
+  .dpsug2{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.dpsug2 .ci{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
+  .dpsug2 .grow{flex:1;min-width:0}.dpsug2 b{display:block;font-size:14.5px}.dpsug2 small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+  .sgadd{flex:none;width:34px;height:34px;border-radius:17px;border:none;background:var(--accent);color:#fff;font-size:20px;font-weight:700}.sgadd.on{background:var(--ok-bg);color:var(--ok)}
   .plsw{position:relative}.plsw .plm{background:var(--card);position:relative;z-index:1}.plsw .swbg{border-radius:10px;font-size:14px;padding:0 12px}
   .plm{display:flex;align-items:center;gap:10px;padding:8px 0;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;width:100%;font:inherit}
   .plm:last-child{border-bottom:none}.plm .n{width:16px;font:800 13px var(--hfont);color:var(--muted);flex:none}
@@ -1024,9 +1049,9 @@
   .tk-f .tk-fr{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
   .swk{position:relative;touch-action:pan-y}
   .swk .tkc{transition:transform .2s ease;will-change:transform}
-  .swk.drag .tkc{transition:none}
+  .swk.swdrag .tkc{transition:none}
   .swbg{position:absolute;inset:0 0 10px 0;border-radius:16px;display:none;align-items:center;justify-content:space-between;padding:0 18px;font-weight:800;font-size:15px;color:#fff}
-  .swk.drag .swbg,.swk.swing .swbg{display:flex}
+  .swk.swdrag .swbg,.swk.swing .swbg{display:flex}
   .swbg.e{background:#2563EB}.swbg.d{background:#DC2626}
   .swbg span{display:inline-flex;align-items:center;gap:6px}.swbg svg{width:18px;height:18px}
   .swbg.e .swd,.swbg.d .swe{visibility:hidden}
@@ -1101,9 +1126,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.17.2';
+const APP_VERSION = '5.18.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.18.0', date: '2026-12-22', items: [ '🗺️ Ruta del día estilo Google Maps: mapa a pantalla completa y la ruta en una hoja abajo; ideas de la IA en un botón aparte', 'ℹ️ Botón (i) en cada sitio con un breve resumen de qué es', '✨ El botón de arriba del viaje ahora es «Leer con IA», igual que el resto' ] },
   { v: '5.17.2', date: '2026-12-22', items: [ '👉 Los sitios de la ruta también se deslizan: a la derecha editar, a la izquierda eliminar' ] },
   { v: '5.17.1', date: '2026-12-22', items: [ '📰 Novedades más simples: agrupadas por día y lo antiguo plegado' ] },
   { v: '5.17.0', date: '2026-12-22', items: [ '✏️ «Editar día» usa las mismas pantallas de hotel y trayecto, cada una con «Leer con IA»', '〰️ Trayecto y hotel con la misma línea central: icono en medio y la duración o las noches debajo' ] },
@@ -2839,12 +2865,12 @@ const SWBG = () => `<div class="swbg"><span class="swe">${ico('pencil')} ${esc(t
 function wireSwipe(el, onEdit, onDel){
   const card = el.querySelector('.tkc'), bg = el.querySelector('.swbg');
   let x0 = 0, y0 = 0, dx = 0, mode = null, id = null;
-  const reset = () => { el.classList.remove('drag'); card.style.transform = ''; setTimeout(() => el.classList.remove('swing'), 220); };
+  const reset = () => { el.classList.remove('swdrag'); card.style.transform = ''; setTimeout(() => el.classList.remove('swing'), 220); };
   el.addEventListener('pointerdown', e => { if(e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; mode = null; id = e.pointerId; });
   el.addEventListener('pointermove', e => {
     if(e.pointerId !== id) return;
     const mx = e.clientX - x0, my = e.clientY - y0;
-    if(!mode){ if(Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3){ mode = 'h'; bg.style.top = card.offsetTop + 'px'; bg.style.height = card.offsetHeight + 'px'; bg.style.bottom = 'auto'; el.classList.add('drag'); try{ el.setPointerCapture(id); }catch(_){} } else if(Math.abs(my) > 10){ mode = 'v'; } }
+    if(!mode){ if(Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3){ mode = 'h'; bg.style.top = card.offsetTop + 'px'; bg.style.height = card.offsetHeight + 'px'; bg.style.bottom = 'auto'; el.classList.add('swdrag'); try{ el.setPointerCapture(id); }catch(_){} } else if(Math.abs(my) > 10){ mode = 'v'; } }
     if(mode !== 'h') return;
     dx = Math.max(onDel ? -140 : 0, Math.min(140, mx)); card.style.transform = `translateX(${dx}px)`;
     bg.className = 'swbg ' + (dx > 0 ? 'e' : 'd');
@@ -2879,7 +2905,7 @@ function deleteHotel(d){
     closeSheet(); toast(ids.length > 1 ? `${tr('Hotel quitado de')} ${ids.length} ${tr('noches')}` : tr('Hotel quitado')); showTrip(state.trip.id, true);
   });
 }
-function placeSheet(p){
+function placeSheet(p, back){
   let kind = PK_COLOR[p.kind] ? p.kind : 'otro';
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr('Editar sitio'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
     <div class="box">
@@ -2891,7 +2917,8 @@ function placeSheet(p){
     <a class="btn ghost block" href="${esc(placeMapUrl(p))}" target="_blank" rel="noopener">🗺️ ${esc(tr('Ver en Google Maps'))}</a>
     <button type="button" class="link" id="pe_del" style="color:var(--danger);display:block;margin:14px auto 0">${esc(tr('Eliminar este sitio'))}</button>`);
   sh.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { kind = b.dataset.pk; sh.querySelectorAll('[data-pk]').forEach(z => z.classList.toggle('on', z === b)); });
-  sh.querySelector('#pe_del').onclick = () => deletePlace(p);
+  if(back) sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => back());
+  sh.querySelector('#pe_del').onclick = () => deletePlace(p, back);
   sh.querySelector('#save').onclick = async () => {
     const name = sh.querySelector('#pe_name').value.trim(); if(!name) return toast(tr('Escribe el nombre'));
     const dayId = sh.querySelector('#pe_day').value, upd = { name, kind, done: sh.querySelector('#pe_done').checked };
@@ -2900,15 +2927,16 @@ function placeSheet(p){
     Object.assign(p, upd);
     if('lat' in upd && navigator.onLine){ try{ const d = state.days.find(x => x.id === p.day_id); const g = await geocodePlace(p, d); Object.assign(p, g); Object.assign(upd, g); }catch(_){} }
     await saveOrQueue('trip_places', 'update', upd, p.id);
-    closeSheet(); toast(tr('Guardado')); drawTripKeep();
+    closeSheet(); toast(tr('Guardado')); drawTripKeep(); if(back) back();
   };
 }
-function deletePlace(p){
+function deletePlace(p, back){
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Eliminar sitio'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
     <div class="box"><p style="margin:0 0 12px">${esc(tr('¿Eliminar'))} <b>${esc(p.name)}</b> ${esc(tr('de la ruta del día?'))}</p>
     <button class="btn danger block" id="dp_yes" type="button">${esc(tr('Eliminar'))}</button></div>`);
+  if(back) sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => back());
   sh.querySelector('#dp_yes').onclick = async () => {
-    state.places = state.places.filter(x => x.id !== p.id); closeSheet(); toast(tr('Sitio eliminado')); drawTripKeep();
+    state.places = state.places.filter(x => x.id !== p.id); closeSheet(); toast(tr('Sitio eliminado')); drawTripKeep(); if(back) back();
     await saveOrQueue('trip_places', 'delete', null, p.id);
   };
 }
@@ -4765,6 +4793,7 @@ PK_ICON.walk = '<circle cx="13" cy="4" r="2"/><path d="m9 20 3-7 3 3v4M7 12l3-4 
 const miniMaps = new Map();
 async function drawMiniMaps(){
   const els = [...app.querySelectorAll('details[open] [data-plmap]')].filter(el => !el._done); if(!els.length) return;
+  els.forEach(el => el._done = true);
   let L; try{ L = await loadLeaflet(); }catch(_){ els.forEach(el => el.remove()); return; }
   for(const el of els){
     el._done = true; const d = state.days.find(x => x.id === el.dataset.plmap); if(!d) continue;
@@ -5561,7 +5590,7 @@ function parseSeats(txt){
 function importSheet(opts = {}){
   const day = opts.day || null;
   let files = [];
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>${opts.all && day ? '✨ ' + esc(tr('Leer para el día')) + ' ' + (state.days.indexOf(day) + 1) : opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>${opts.all && day ? '✨ ' + esc(tr('Leer para el día')) + ' ' + (state.days.indexOf(day) + 1) : opts.all ? '✨ ' + esc(tr('Leer con IA')) : opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
     <div id="im_step1">
       <div class="box">
         <p class="small" style="margin:0 0 10px">${opts.all ? esc(tr('Captura, PDF o email de una reserva (hotel, vuelo, tren, bus), una lista de sitios o un enlace o archivo de Google Maps. La IA reconoce qué es cada cosa y lo pone en su sitio.')) : opts.kind === 'hotel' ? esc(tr('Sube la captura o el PDF de la reserva del hotel, pega el email de confirmación o el enlace del hotel (Booking, Agoda…). La IA rellena el hotel y las noches; tú lo revisas antes de guardar.')) : 'Sube las capturas o el PDF de la reserva (hotel, vuelo, tren, bus…) o pega el texto del email de confirmación. La IA lo lee y rellena los datos; tú lo revisas antes de guardar.'}</p>
@@ -6497,7 +6526,7 @@ function drawTabbar(){
   });
 }
 const TRIP_ACTIONS = {
-  map: () => mapSheet(), import: () => importSheet(), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
+  map: () => mapSheet(), import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
   pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
   settings: () => tripSheet(state.trip), journal: () => journalSheet(),
@@ -6521,7 +6550,7 @@ function moreSheet(){
   const tname = tobj?.name;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${id && tname ? esc(tname) : esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     ${id ? `<div class="hdate" style="margin:0 2px 8px">${esc(tr('Herramientas del viaje'))}</div><div class="moregrid" data-notr>
-      ${T('import', 'download', 'Leer reserva', 'c-teal')}
+      ${T('import', 'aidoc', 'Leer con IA', 'c-teal')}
       ${T('journal', 'book', 'Diario', 'c-pink')}
       ${T('phrases', 'translate', 'Traducir', 'c-violet')}
       ${T('live', 'live', 'En vivo', 'c-indigo')}
@@ -6737,7 +6766,7 @@ function drawTrip(){
       ${state.offline ? `<span class="small muted">📴 ${esc(tr('Sin conexión'))}</span>` : ''}
     </div>
     <div class="titlerow"><div style="min-width:0"><div class="hdate">${esc(fmtRange(trip.start_date, trip.end_date))} · ${days.length} ${esc(tr('días'))}</div><h1>${esc(trip.name)}</h1></div>
-      <button class="btn sm" id="openImport" style="flex:none">${ico('download')} ${esc(tr('Leer reserva'))}</button></div>
+      <button class="btn sm" id="openImport" style="flex:none">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button></div>
     ${curDay ? `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc(tr('Día'))} ${P.idx + 1} · ${esc(curDay.title || '')}</span>${ico('chev')}</button>` : ''}
     ${(() => { const r = reviewTrip().filter(x => x.lvl === 'err'); return r.length ? `<button class="revbanner" id="revBanner">⛔ <b>${r.length === 1 ? '1 problema' : r.length + ' problemas'}</b> <span>en el itinerario</span>: ${esc(tr(r[0].title).toLowerCase())}… <u>Revisar</u></button>` : ''; })()}
     <div class="statrow"><span style="color:var(--ok)">${esc(tr('Hoteles'))} ${hOk}/${hotels.length}</span><span style="color:var(--ok)">${esc(tr('Transportes'))} ${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}">${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}</span></div>
@@ -6762,7 +6791,7 @@ function drawTrip(){
   const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll('details.dcard').forEach(g => { g.open = open; m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
   $('#grpOpenAll') && ($('#grpOpenAll').onclick = () => setAll(true)); $('#grpCloseAll') && ($('#grpCloseAll').onclick = () => setAll(false));
   $('#addDay').onclick = () => daySheet(null);
-  $('#openImport').onclick = () => importSheet();
+  $('#openImport').onclick = () => importSheet({ all: true });
   $('#goHoy') && ($('#goHoy').onclick = () => location.hash = '#/viaje/' + trip.id + '/hoy');
   $('#revBanner') && ($('#revBanner').onclick = reviewSheet);
   app.querySelectorAll('[data-import]').forEach(b => b.onclick = () => importSheet({ day: state.days.find(d => d.id === b.dataset.import) }));
@@ -7484,83 +7513,116 @@ async function dayPlanSheet(d, opts = {}){
   const i = state.days.indexOf(d);
   const AI = () => (d.ai_tips || {})[LANG];
   const mode = () => localStorage.getItem('routeMode') || 'walking';
-  const sh = openSheet(`<div class="sheethead"><span></span><b>✨ ${esc(tr('Ruta del día'))} ${i + 1}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    <div class="dp-h"><div class="hdate">${d.day_date ? esc(longDay(d.day_date)) : ''}</div><h2>${txs(d.title || '')}</h2></div>
-    <div class="box" id="dp_ai"></div>
-    <div class="box"><div class="dp-sech"><h4>🗺️ ${esc(tr('Tu ruta'))}</h4><button class="link small" id="dp_near" type="button">🧭 ${esc(tr('Ordenar por cercanía'))}</button></div>
-      <p class="small muted" style="margin:0 0 8px">${esc(tr('Mantén pulsado un sitio y arrástralo con el dedo (o usa las flechas). El mapa y Google Maps siguen este orden.'))}</p>
-      <div id="dp_list"></div>
-      <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio (p. ej. Templo Longshan)'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div></div>
-    <div class="mapbox" id="dp_map" style="height:42vh"></div>
-    <div class="box">
-      <div class="seg" id="dp_mode">${[['walking', '🚶 ' + tr('Andando')], ['transit', '🚇 ' + tr('Transporte')], ['driving', '🚗 ' + tr('Coche')]].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === mode() ? 'on reservado' : ''}">${esc(l)}</button>`).join('')}</div>
-      ${startHotel(d) ? `<label class="pcpaid" style="margin:10px 0 0;height:auto"><input type="checkbox" class="sw" id="dp_hotel" ${localStorage.getItem('routeFromHotel') !== '0' ? 'checked' : ''}><span>${esc(tr('Salir desde el hotel'))} · ${esc(startHotel(d))}</span></label>` : ''}
-      <div id="dp_km" class="small muted" style="margin:10px 0"></div>
-      <div id="dp_go"></div>
-    </div>`);
+  const reopen = () => dayPlanSheet(d);
+  const sh = openSheet(`<div class="dpf">
+      <div class="dpf-map" id="dp_map"></div>
+      <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Ruta del día'))} ${i + 1}</b><span>${d.day_date ? esc(longDay(d.day_date)) : ''}${d.title ? ' · ' + txs(d.title) : ''}</span></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}">${esc(tr('Cerrar'))}</button></div>
+      <button type="button" class="dpf-ideas" id="dp_ideas">✨ ${esc(tr('Ideas'))}</button>
+      <div class="dpf-dr" id="dp_dr">
+        <button type="button" class="grab" id="dp_grab" aria-label="${esc(tr('Subir o bajar'))}"></button>
+        <div id="dp_vr">
+          <div class="dpf-h"><b id="dp_tt"></b><button class="link small" id="dp_near" type="button" style="white-space:nowrap">🧭 ${esc(tr('Por cercanía'))}</button></div>
+          <div id="dp_ban"></div>
+          <div id="dp_list"></div>
+          <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio…'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div>
+          <div class="seg" id="dp_mode" style="margin-top:12px">${[['walking', '🚶 ' + tr('Andando')], ['transit', '🚇 ' + tr('Transporte')], ['driving', '🚗 ' + tr('Coche')]].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === mode() ? 'on reservado' : ''}">${esc(l)}</button>`).join('')}</div>
+          ${startHotel(d) ? `<label class="pcpaid" style="margin:10px 0 0;height:auto"><input type="checkbox" class="sw" id="dp_hotel" ${localStorage.getItem('routeFromHotel') !== '0' ? 'checked' : ''}><span>${esc(tr('Salir desde el hotel'))} · ${esc(startHotel(d))}</span></label>` : ''}
+          <div id="dp_go" style="margin-top:10px"></div>
+        </div>
+        <div id="dp_vi" hidden>
+          <div class="dpf-h"><button class="link" id="dp_back" type="button">‹ ${esc(tr('Tu ruta'))}</button><b>✨ ${esc(tr('Ideas de la IA'))}</b></div>
+          <div id="dp_ai"></div>
+        </div>
+      </div></div>`);
+  sh.classList.add('full');
+  const dr = sh.querySelector('#dp_dr');
+  sh.querySelector('#dp_grab').onclick = () => { dr.classList.toggle('low'); setTimeout(() => map && map.invalidateSize(), 260); };
+  const showIdeas = on => { sh.querySelector('#dp_vr').hidden = on; sh.querySelector('#dp_vi').hidden = !on; sh.querySelector('#dp_ideas').hidden = on; dr.classList.remove('low'); dr.scrollTop = 0; };
+  sh.querySelector('#dp_ideas').onclick = () => showIdeas(true);
+  sh.querySelector('#dp_back').onclick = () => showIdeas(false);
+  // ----- mapa a pantalla completa -----
   let map = null, layer = null, L = null;
   const drawMap = async () => {
-    const ps = dayPlaces(d).filter(p => p.lat != null);
+    const all = dayPlaces(d), ps = all.filter(p => p.lat != null);
+    let km = 0; for(let k = 1; k < ps.length; k++) km += distKmF(ps[k - 1], ps[k]);
+    const walkMin = Math.round(km * 1.3 / 4.5 * 60);
+    sh.querySelector('#dp_tt').textContent = all.length ? `${all.length} ${tr(all.length === 1 ? 'parada' : 'paradas')}${ps.length > 1 ? ` · ≈ ${km.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} km${mode() === 'walking' ? ` · ${walkMin >= 60 ? Math.floor(walkMin / 60) + ' h ' + (walkMin % 60) + ' min' : walkMin + ' min'}` : ''}` : ''}` : tr('Tu ruta');
+    const urls = gmapsRouteUrls(d, all, mode(), sh.querySelector('#dp_hotel')?.checked);
+    sh.querySelector('#dp_go').innerHTML = urls.length ? urls.map((u, k) => `<a class="btn block gmbtn" href="${esc(u)}" target="_blank" rel="noopener">${esc(tr('Abrir en Google Maps'))}${urls.length > 1 ? ` · ${tr('tramo')} ${k + 1}/${urls.length}` : ''}</a>`).join('') : `<div class="small muted">${esc(tr('Añade sitios a tu ruta para verla en el mapa y abrirla en Google Maps.'))}</div>`;
     if(!L){ try{ L = await loadLeaflet(); }catch(_){ sh.querySelector('#dp_map').innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`; return; } }
     if(!map){ map = L.map(sh.querySelector('#dp_map'), { zoomControl: false }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
     layer.clearLayers();
-    const all = dayPlaces(d);
-    if(ps.length > 1) L.polyline(ps.map(p => [p.lat, p.lng]), { color: '#F25C3B', weight: 4, opacity: .85, dashArray: mode() === 'walking' ? '2 8' : null, lineCap: 'round' }).addTo(layer);
-    ps.forEach(p => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="dpin${p.done ? ' done' : ''}">${all.indexOf(p) + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(layer).bindPopup(`<b>${esc(p.name)}</b>${p.name_local ? '<br>' + esc(p.name_local) : ''}`));
+    if(ps.length > 1) L.polyline(ps.map(p => [p.lat, p.lng]), { color: '#0f6e6e', weight: 4, opacity: .9, dashArray: mode() === 'walking' ? '2 9' : null, lineCap: 'round' }).addTo(layer);
+    ps.forEach(p => { const c = PK_COLOR[p.kind] || PK_COLOR.otro; const inf = (p.info || {})[LANG];
+      L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'plpin big', html: `<span style="background:${c}">${all.indexOf(p) + 1}</span>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(layer)
+        .bindPopup(`<b>${esc(p.name)}</b>${p.name_local ? '<br>' + esc(p.name_local) : ''}${inf?.summary ? `<br><span style="font-size:12px">${esc(inf.summary)}</span>` : ''}`); });
+    // deja sitio abajo para la hoja
+    const pad = { paddingTopLeft: [30, 90], paddingBottomRight: [30, Math.round(dr.getBoundingClientRect().height) + 20] };
     const st = d.map_stops?.stops?.at(-1);
-    if(ps.length > 1) map.fitBounds(ps.map(p => [p.lat, p.lng]), { padding: [30, 30] }); else if(ps.length) map.setView([ps[0].lat, ps[0].lng], 15); else if(st) map.setView([st.lat, st.lng], 12); else map.setView([23.7, 121], 7);
-    setTimeout(() => map.invalidateSize(), 120);
-    let km = 0; for(let k = 1; k < ps.length; k++) km += distKmF(ps[k - 1], ps[k]);
-    const walkMin = Math.round(km * 1.3 / 4.5 * 60); // en línea recta ×1,3 a 4,5 km/h
-    sh.querySelector('#dp_km').textContent = ps.length > 1 ? `${ps.length} ${tr('sitios')} · ≈ ${km.toFixed(1)} km${mode() === 'walking' ? ` · ≈ ${walkMin >= 60 ? Math.floor(walkMin / 60) + ' h ' + (walkMin % 60) + ' min' : walkMin + ' min'} ${tr('andando')}` : ''}` : '';
-    const urls = gmapsRouteUrls(d, all, mode(), sh.querySelector('#dp_hotel')?.checked);
-    sh.querySelector('#dp_go').innerHTML = urls.length ? urls.map((u, k) => `<a class="btn block gmbtn" href="${esc(u)}" target="_blank" rel="noopener">📍 ${esc(tr('Abrir la ruta en Google Maps'))}${urls.length > 1 ? ` · ${tr('tramo')} ${k + 1}/${urls.length}` : ''}</a>`).join('') + (all.some(p => p.lat == null) ? `<div class="small muted" style="margin-top:6px">${esc(tr('Los sitios sin ubicación se buscan por su nombre en Google Maps.'))}</div>` : '')
-      : `<div class="small muted">${esc(tr('Añade sitios a tu ruta para verla en el mapa y abrirla en Google Maps.'))}</div>`;
+    if(ps.length > 1) map.fitBounds(ps.map(p => [p.lat, p.lng]), pad); else if(ps.length) map.setView([ps[0].lat, ps[0].lng], 15); else if(st) map.setView([st.lat, st.lng], 12); else map.setView([23.7, 121], 7);
+    setTimeout(() => map.invalidateSize(), 150);
   };
+  // ----- lista: deslizar para editar o borrar, mantener pulsado para ordenar, (i) para saber qué es -----
   const savePositions = async () => { const ps = [...sh.querySelectorAll('#dp_list .dprow')].map(r => state.places.find(p => p.id === r.dataset.id)); for(let k = 0; k < ps.length; k++){ if(ps[k].position !== k + 1){ ps[k].position = k + 1; await saveOrQueue('trip_places', 'update', { position: k + 1 }, ps[k].id); } } };
+  const infoOpen = new Set(); let infoBusy = false;
+  const infoHTML = p => { const inf = (p.info || {})[LANG];
+    return inf ? `${esc(inf.summary || '')}${inf.tip ? `<div class="pinf-tip">💡 ${esc(inf.tip)}</div>` : ''}${p.note ? `<div class="pinf-tip">📝 ${esc(p.note)}</div>` : ''}` : infoBusy ? `<span class="muted">⏳ ${esc(tr('Buscando información…'))}</span>` : `<span class="muted">${esc(tr('Sin información todavía.'))}</span>`; };
+  const loadInfo = async () => {
+    const need = dayPlaces(d).filter(p => !(p.info || {})[LANG]); if(!need.length || infoBusy) return;
+    infoBusy = true; drawList();
+    try{
+      const r = await aiAssist({ mode: 'info', places: need.map(p => ({ name: p.name, city: dayCity(d) })) });
+      (r.items || []).forEach(x => { const p = need[x.i]; if(!p || !x.summary) return; p.info = { ...(p.info || {}), [LANG]: { summary: x.summary, tip: x.tip || '' } }; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); });
+    }catch(e){ toast(e.message); }
+    infoBusy = false; drawList(); drawMap();
+  };
   const drawList = () => {
     const ps = dayPlaces(d); const box = sh.querySelector('#dp_list');
-    box.innerHTML = ps.length ? ps.map((p, k) => `<div class="dprow${p.done ? ' done' : ''}" data-id="${p.id}"><span class="dpn">${k + 1}</span><span class="grow"><b>${PLACE_KINDS[p.kind] || '📍'} ${esc(p.name)}</b>${p.lat == null ? `<br><span class="small" style="color:var(--warn)">${esc(tr('Sin ubicación'))}</span>` : p.name_local ? `<br><span class="small muted">${esc(p.name_local)}</span>` : ''}</span>
-        <button type="button" class="dpb" data-up aria-label="${esc(tr('Subir'))}" ${k ? '' : 'disabled'}>↑</button><button type="button" class="dpb" data-down aria-label="${esc(tr('Bajar'))}" ${k < ps.length - 1 ? '' : 'disabled'}>↓</button>
-        <button type="button" class="dpb" data-done aria-label="${esc(tr('Hecho'))}">${p.done ? '✅' : '⬜'}</button><button type="button" class="dpb" data-del aria-label="${esc(tr('Quitar'))}">✕</button><span class="dph" aria-hidden="true">⠿</span></div>`).join('')
-      : `<div class="muted small">${esc(tr('Aún no hay sitios en la ruta. Añade los que te sugiere la IA o escribe uno.'))}</div>`;
-    const move = async (id, delta) => { const ps2 = dayPlaces(d); const k = ps2.findIndex(p => p.id === id), j = k + delta; if(j < 0 || j >= ps2.length) return; [ps2[k].position, ps2[j].position] = [ps2[j].position, ps2[k].position]; drawList(); drawMap(); await saveOrQueue('trip_places', 'update', { position: ps2[k].position }, ps2[k].id); await saveOrQueue('trip_places', 'update', { position: ps2[j].position }, ps2[j].id); };
+    box.innerHTML = ps.length ? ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
+      return `<div class="dprow plsw swk" data-id="${p.id}" data-plsw="${p.id}">${SWBG()}<div class="plm tkc${p.done ? ' done' : ''}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span>
+        <span class="grow"><b>${esc(p.name)}</b>${p.lat == null ? `<small style="color:var(--warn)">${esc(tr('Sin ubicación'))}</small>` : p.name_local ? `<small>${esc(p.name_local)}</small>` : ''}</span>
+        <button type="button" class="pinfo${infoOpen.has(p.id) ? ' on' : ''}" data-info aria-label="${esc(tr('Qué es'))}">i</button><span class="dph" aria-hidden="true">⠿</span></div>
+        ${infoOpen.has(p.id) ? `<div class="pinf">${infoHTML(p)}</div>` : ''}</div>`; }).join('')
+      : `<div class="muted small" style="padding:6px 0">${esc(tr('Aún no hay sitios en la ruta. Pulsa «✨ Ideas» o escribe uno.'))}</div>`;
     box.querySelectorAll('.dprow').forEach(r => {
       const p = state.places.find(x => x.id === r.dataset.id);
-      r.querySelector('[data-up]').onclick = () => move(p.id, -1);
-      r.querySelector('[data-down]').onclick = () => move(p.id, 1);
-      r.querySelector('[data-done]').onclick = async () => { p.done = !p.done; drawList(); drawMap(); await saveOrQueue('trip_places', 'update', { done: p.done }, p.id); };
-      r.querySelector('[data-del]').onclick = async () => { state.places = state.places.filter(x => x.id !== p.id); drawList(); drawMap(); drawAI(); await saveOrQueue('trip_places', 'delete', null, p.id); };
+      r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); if(infoOpen.has(p.id)) infoOpen.delete(p.id); else infoOpen.add(p.id); drawList(); if(infoOpen.has(p.id)) loadInfo(); };
+      wireSwipe(r, () => placeSheet(p, reopen), () => deletePlace(p, reopen));
     });
+    drawBan();
   };
+  const drawBan = () => {
+    const a = AI(), ps = dayPlaces(d), norm = s => String(s).toLowerCase().trim();
+    const same = a?.order?.length > 1 && a.order.filter(n => ps.some(p => norm(p.name) === norm(n))).map(norm).join('|') === ps.filter(p => a.order.some(n => norm(n) === norm(p.name))).map(p => norm(p.name)).join('|');
+    const box = sh.querySelector('#dp_ban');
+    box.innerHTML = a?.order?.length > 1 && ps.length > 1 && !same ? `<div class="dpban"><span class="grow">✨ ${esc(tr('La IA propone otro orden'))}${a.order_why ? `<small>${esc(a.order_why)}</small>` : ''}</span><button type="button" id="dp_apply">${esc(tr('Aplicar'))}</button></div>` : '';
+    const ap = box.querySelector('#dp_apply'); if(ap) ap.onclick = async () => {
+      let k = 0; const ordered = [...a.order.map(n => ps.find(p => norm(p.name) === norm(n))).filter(Boolean), ...ps.filter(p => !a.order.some(n => norm(n) === norm(p.name)))];
+      [...new Set(ordered)].forEach(p => p.position = ++k);
+      for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id);
+      drawList(); drawMap(); toast(tr('Orden aplicado'));
+    };
+  };
+  // ----- ideas de la IA -----
   const CATS = [['los IMPRESCINDIBLES: los sitios que no se pueden perder sí o sí en esa zona, los más emblemáticos y famosos aunque sean turísticos, ordenados de más a menos imprescindible; en why di por qué es imprescindible', '⭐ ' + tr('Imprescindibles')], ['', '✨ ' + tr('De todo')], ['restaurantes y comida local típica (di el plato a pedir)', '🍜 ' + tr('Restaurantes')], ['sitios de interés: templos, museos, miradores y barrios con encanto', '⛩️ ' + tr('Sitios de interés')],
     ['mercados, mercados nocturnos y compras', '🏮 ' + tr('Mercados y compras')], ['naturaleza, parques, paseos y rutas a pie', '🌿 ' + tr('Naturaleza')], ['cafés, teterías y postres', '🍵 ' + tr('Cafés y té')]];
   let busyFocus = null;
   const drawAI = () => {
     const box = sh.querySelector('#dp_ai'); const a = AI(); const have = new Set(dayPlaces(d).map(p => p.name.toLowerCase()));
     const sug = a?.suggestions || []; const cur = a?.focus || '';
-    box.innerHTML = `<h4>✨ ${esc(tr('Buscar sitios con la IA'))}</h4>
-      <div class="dpcats">${CATS.map(([f, l]) => `<button type="button" data-cat="${esc(f)}" class="${a && f === cur && !a.free ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
-      <div class="inrow" style="margin:8px 0 4px"><input id="dp_q" placeholder="${esc(tr('O busca algo concreto: café con vistas, ramen, templo tranquilo…'))}" value="${esc(a?.free ? cur : '')}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_qgo" type="button" aria-label="${esc(tr('Buscar'))}">🔎</button></div>
+    box.innerHTML = `<div class="dpcats">${CATS.map(([f, l]) => `<button type="button" data-cat="${esc(f)}" class="${a && f === cur && !a.free ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+      <div class="inrow" style="margin:8px 0 4px"><input id="dp_q" placeholder="${esc(tr('O busca algo concreto: café con vistas, ramen…'))}" value="${esc(a?.free ? cur : '')}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_qgo" type="button" aria-label="${esc(tr('Buscar'))}">🔎</button></div>
       ${busyFocus != null ? `<div class="muted small" style="padding:10px 0">⏳ ${esc(tr('Buscando sitios cerca de donde estaréis…'))}</div>`
       : !a ? `<p class="small muted" style="margin:6px 0 0">${esc(tr('Elige qué buscar y la IA te propone sitios cerca de donde estaréis ese día, con el mejor momento para ir.'))}</p>`
-      : `${sug.map((s, k) => { const on = have.has(String(s.name).toLowerCase()); return `<div class="dpsug"><span class="grow"><b>${PLACE_KINDS[s.kind] || '📍'} ${esc(s.name)}</b><br><span class="small">${esc(s.why || '')}</span>${s.time ? `<br><span class="small muted">🕐 ${esc(s.time)}</span>` : ''}</span>
-          <button type="button" class="btn sm ${on ? 'ghost' : ''}" data-sug="${k}" ${on ? 'disabled' : ''}>${on ? '✓' : '＋ ' + esc(tr('Añadir'))}</button></div>`; }).join('')}
+      : `${sug.map((s, k) => { const on = have.has(String(s.name).toLowerCase()), kk = PK_COLOR[s.kind] ? s.kind : 'otro'; return `<div class="dpsug2"><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.why || '')}${s.time ? ' · 🕐 ' + esc(s.time) : ''}</small></span>
+          <button type="button" class="sgadd${on ? ' on' : ''}" data-sug="${k}" ${on ? 'disabled' : ''} aria-label="${esc(tr('Añadir'))}">${on ? '✓' : '+'}</button></div>`; }).join('')}
         <button class="link small" id="dp_re" type="button" style="margin-top:6px">🔄 ${esc(tr('Otras ideas'))}</button>
-        ${a.order?.length > 1 && dayPlaces(d).length > 1 ? `<div class="dporder"><b>🧭 ${esc(tr('Orden que recomienda'))}</b><div class="small">${esc(a.order.join(' → '))}</div>${a.order_why ? `<div class="small muted">${esc(a.order_why)}</div>` : ''}<button class="btn ghost sm" id="dp_apply" type="button" style="margin-top:8px">${esc(tr('Usar este orden'))}</button></div>` : ''}
         ${a.tips?.length ? `<details class="dptips"><summary>💡 ${esc(tr('Consejos para el día'))} (${a.tips.length})</summary><ul>${a.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}`}`;
     box.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ask(b.dataset.cat, false));
     const q = box.querySelector('#dp_q'); const goQ = () => { const v = q.value.trim(); if(!v) return q.focus(); ask(v, true); };
     box.querySelector('#dp_qgo').onclick = goQ; q.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); goQ(); } };
     box.querySelector('#dp_re') && (box.querySelector('#dp_re').onclick = () => ask(cur, !!a.free, true));
-    box.querySelectorAll('[data-sug]').forEach(b => b.onclick = async () => { const s = sug[+b.dataset.sug]; b.disabled = true; b.textContent = '…'; await addPlaceToDay(d, s.name, s.kind); toast('✓ ' + s.name); drawList(); drawMap(); drawAI(); });
-    box.querySelector('#dp_apply') && (box.querySelector('#dp_apply').onclick = async () => {
-      const ps = dayPlaces(d); const norm = s => String(s).toLowerCase().trim(); let k = 0;
-      const ordered = [...a.order.map(n => ps.find(p => norm(p.name) === norm(n))).filter(Boolean), ...ps.filter(p => !a.order.some(n => norm(n) === norm(p.name)))];
-      [...new Set(ordered)].forEach(p => p.position = ++k);
-      for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id);
-      drawList(); drawMap(); toast(tr('Orden aplicado'));
-    });
+    box.querySelectorAll('[data-sug]').forEach(b => b.onclick = async () => { const s = sug[+b.dataset.sug]; b.disabled = true; b.textContent = '…'; const p = await addPlaceToDay(d, s.name, s.kind); if(s.why && p){ p.info = { ...(p.info || {}), [LANG]: { summary: s.why, tip: s.time || '' } }; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); } toast('✓ ' + s.name); drawList(); drawMap(); drawAI(); });
   };
   const ask = async (focus = '', free = false, more = false) => {
     const prev = AI(); busyFocus = focus; drawAI();
@@ -7573,7 +7635,7 @@ async function dayPlanSheet(d, opts = {}){
       busyFocus = null;
       d.ai_tips = { ...(d.ai_tips || {}), [LANG]: { at: new Date().toISOString(), focus, free, suggestions: r.suggestions || [],
         tips: r.tips?.length ? r.tips : prev?.tips || [], order: r.order?.length ? r.order : prev?.order || [], order_why: r.order_why || prev?.order_why || '' } };
-      drawAI();
+      drawAI(); drawBan();
       await saveOrQueue('trip_days', 'update', { ai_tips: d.ai_tips }, d.id);
     }catch(e){ busyFocus = null; drawAI(); err(e); }
   };
@@ -7581,10 +7643,10 @@ async function dayPlanSheet(d, opts = {}){
   sh.querySelector('#dp_near').onclick = async () => { const ps = orderByNearest(dayPlaces(d)); ps.forEach((p, k) => p.position = k + 1); drawList(); drawMap(); for(const p of ps) await saveOrQueue('trip_places', 'update', { position: p.position }, p.id); toast(tr('Ordenado por cercanía')); };
   const addTyped = async () => { const inp = sh.querySelector('#dp_name'); const v = inp.value.trim(); if(!v) return inp.focus(); inp.value = ''; await addPlaceToDay(d, v); drawList(); drawMap(); drawAI(); };
   sh.querySelector('#dp_add').onclick = addTyped; sh.querySelector('#dp_name').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); addTyped(); } };
-  sh.querySelectorAll('#dp_mode button').forEach(b => b.onclick = () => { localStorage.setItem('routeMode', b.dataset.v); sh.querySelectorAll('#dp_mode button').forEach(x => x.classList.toggle('on', x === b)); sh.querySelectorAll('#dp_mode button').forEach(x => x.classList.toggle('reservado', x === b)); drawMap(); });
+  sh.querySelectorAll('#dp_mode button').forEach(b => b.onclick = () => { localStorage.setItem('routeMode', b.dataset.v); sh.querySelectorAll('#dp_mode button').forEach(x => { x.classList.toggle('on', x === b); x.classList.toggle('reservado', x === b); }); drawMap(); });
   sh.querySelector('#dp_hotel') && (sh.querySelector('#dp_hotel').onchange = e => { localStorage.setItem('routeFromHotel', e.target.checked ? '1' : '0'); drawMap(); });
   drawAI(); drawList(); drawMap();
-  if(opts.cat != null && CATS[opts.cat]) ask(CATS[opts.cat][0], false);
+  if(opts.cat != null && CATS[opts.cat]){ showIdeas(true); ask(CATS[opts.cat][0], false); }
   if(opts.add) setTimeout(() => { const n = sh.querySelector('#dp_name'); n.scrollIntoView({ block: 'center' }); n.focus(); }, 300);
 }
 
