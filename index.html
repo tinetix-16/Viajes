@@ -1238,6 +1238,23 @@
   .dpread b{color:#6D28D9;font-size:15px}html[data-theme=dark] .dpread b{color:#C4B5FD}
   .dpread small{color:var(--muted);font-size:12.5px}
   .dpread>svg:last-child{width:16px;height:16px;color:var(--muted);flex:none}
+
+  /* accesos rápidos del día */
+  summary.dbh{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .dqa{display:flex;gap:6px;margin-left:8px}
+  .dcard:not([open]) .dqa{display:none}
+  .dqa button{width:34px;height:34px;border-radius:11px;border:0;display:grid;place-items:center;padding:0;background:color-mix(in srgb,#0B6E6E 12%,transparent);color:#0B6E6E}
+  .dqa button.ai{background:color-mix(in srgb,#7C3AED 14%,transparent);color:#7C3AED}
+  html[data-theme=dark] .dqa button{color:#45B8B3} html[data-theme=dark] .dqa button.ai{color:#A78BFA}
+  .dqa svg{width:18px;height:18px}
+  .dqm{padding:4px 2px 6px}
+  .dqmh{font-size:14px;font-weight:600;color:var(--muted);margin:0 4px 8px}
+  .dqmi{display:flex;align-items:center;gap:14px;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink);text-align:left}
+  .dqmi i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,#0B6E6E 12%,transparent);color:#0B6E6E}
+  html[data-theme=dark] .dqmi i{color:#45B8B3}
+  .dqmi.ai i{background:color-mix(in srgb,#7C3AED 14%,transparent);color:#7C3AED}
+  html[data-theme=dark] .dqmi.ai i{color:#A78BFA}
+  .dqmi svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -1267,9 +1284,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.23.6';
+const APP_VERSION = '5.24.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.24.0', date: '2026-12-22', items: [ '⚡ Accesos rápidos en cada día: con el día abierto, «Leer con IA» y «Editar» arriba, junto al tiempo', '👆 Mantén pulsada la cabecera de un día (abierto o plegado) para Leer con IA, Editar día o abrir la Ruta del día' ] },
   { v: '5.23.6', date: '2026-12-22', items: [ '📌 Al volver a la app ya no se cierra lo que tenías abierto ni vuelve arriba del todo (la renovación de la sesión repintaba la pantalla)' ] },
   { v: '5.23.5', date: '2026-12-22', items: [ '📌 Al cambiar de app y volver, se mantiene lo que tenías abierto: el viaje y la pestaña, y la ruta del día si estaba abierta', '🔄 Las versiones nuevas ya no se instalan mientras tienes algo abierto o a medio escribir: esperan a que lo cierres' ] },
   { v: '5.23.4', date: '2026-12-22', items: [ '✨ Ruta del día: botón «Leer con IA» para añadir sitios desde capturas, PDF, listas de Google Maps o texto; al guardar vuelves a la ruta' ] },
@@ -2540,6 +2558,27 @@ function notesHTML(t){
   const row = l => { const m = l.match(/^((?:\d{1,2}[:.]\d{2})(?:\s*[–—-]\s*\d{1,2}[:.]\d{2})?\s*h?)\s*[|·:]\s*(.*)$/);
     return m ? `<li><b class="ntime">${esc(m[1].replace(/\s*h$/, ''))}</b><span>${esc(m[2])}</span></li>` : `<li><span>${esc(l)}</span></li>`; };
   return `<div class="note dnotes"><ul>${lines.map(row).join('')}</ul></div>`;
+}
+// mantener pulsado (≈0,5 s) sin mover el dedo; anula el toque que vendría después
+function wireLongPress(el, fn){
+  let t = null, x = 0, y = 0, fired = false;
+  const stop = () => { clearTimeout(t); t = null; };
+  el.addEventListener('pointerdown', e => { if(e.target.closest('button,a,input')) return; fired = false; x = e.clientX; y = e.clientY; stop();
+    t = setTimeout(() => { fired = true; t = null; try{ navigator.vibrate?.(12); }catch(_){} fn(); }, 480); });
+  el.addEventListener('pointermove', e => { if(t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => el.addEventListener(k, stop));
+  el.addEventListener('click', e => { if(fired){ e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function dayQuickMenu(d){
+  const i = state.days.indexOf(d);
+  const sh = openSheet(`<div class="dqm"><div class="dqmh">${esc(tr('Día'))} ${i + 1} · ${esc(d.title || '')}</div>
+    <button type="button" class="dqmi ai" data-a="ai"><i>${ico('aidoc')}</i>${esc(tr('Leer con IA'))}</button>
+    <button type="button" class="dqmi" data-a="ed"><i>${ico('pencil')}</i>${esc(tr('Editar día'))}</button>
+    <button type="button" class="dqmi" data-a="rt"><i>${ico('map')}</i>${esc(tr('Ruta del día'))}</button></div>`);
+  sh.querySelector('[data-a=ai]').onclick = () => { closeSheet(); importSheet({ day: d, all: true }); };
+  sh.querySelector('[data-a=ed]').onclick = () => { closeSheet(); daySheet(d); };
+  sh.querySelector('[data-a=rt]').onclick = () => { closeSheet(); dayPlanSheet(d); };
 }
 function fmtDay(d){ if(!d) return ''; return memo('d' + d, () => { const x=parseDate(d); return x ? x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}) : ''; }); }
 function fmtRange(a,b){ if(!a) return ''; return memo('r' + a + b, () => { const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }); }
@@ -7014,7 +7053,7 @@ function drawTrip(){
     return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
       <details class="dcard" data-g="${d.id}:d" ${grpOpen(d.id + ':d', isToday || filter !== 'todo') ? 'open' : ''}>
       <summary class="dbh">
-        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}</div>
+        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}<span class="dqa"><button type="button" class="ai" data-qai="${d.id}" aria-label="${esc(tr('Leer con IA'))}">${ico('aidoc')}</button><button type="button" data-qed="${d.id}" aria-label="${esc(tr('Editar día'))}">${ico('pencil')}</button></span></div>
         <div class="r2"><h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>${dayChecks(d, list, nPend)}</div>
       </summary>
       <div class="dbody">
@@ -7073,6 +7112,11 @@ function drawTrip(){
   app.querySelectorAll('[data-plgo]').forEach(b => b.onclick = () => { const d = state.days.find(x => x.id === b.dataset.plgo); const u = gmapsRouteUrls(d, dayPlaces(d), 'walking', localStorage.getItem('routeFromHotel') !== '0'); if(u.length) window.open(u[0], '_blank', 'noopener'); if(u.length > 1) toast(tr('La ruta es larga: el resto de tramos está en «Sitios y ruta»'), 4000); });
   drawMiniMaps();
   app.querySelectorAll('details.dgrp[data-g$=":p"], details.dcard').forEach(g => g.addEventListener('toggle', () => { if(g.open) setTimeout(drawMiniMaps, 60); }));
+  // accesos rápidos del día: iconos en la cabecera (día abierto) y menú al mantener pulsada la cabecera
+  const dOf = id => state.days.find(x => x.id === id);
+  app.querySelectorAll('[data-qai]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); importSheet({ day: dOf(b.dataset.qai), all: true }); });
+  app.querySelectorAll('[data-qed]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); daySheet(dOf(b.dataset.qed)); });
+  app.querySelectorAll('summary.dbh').forEach(sm => wireLongPress(sm, () => { const d = dOf(sm.closest('details')?.dataset.g?.split(':')[0]); d && dayQuickMenu(d); }));
   app.querySelectorAll('[data-dread]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); importSheet({ day: state.days.find(d => d.id === b.dataset.dread), all: true }); });
   app.querySelectorAll('[data-himp]').forEach(b => b.onclick = () => importSheet({ day: state.days.find(d => d.id === b.dataset.himp), kind: 'hotel' }));
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d => d.id === b.dataset.hlink)));
