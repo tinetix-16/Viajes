@@ -894,6 +894,13 @@
   .wxc small{font-weight:600;opacity:.7;font-size:12px}
   .wxc.typ{background:rgba(255,255,255,.5)}
   html[data-theme=dark] .wxc{background:rgba(0,0,0,.35);color:#F3F4F6}
+  .dck{display:inline-flex;align-items:center;gap:1px;margin-left:5px;padding:3px 7px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.72)}
+  .dck b{font-size:12px;font-weight:900;margin-left:2px}
+  .dck.ok b{color:#059669}.dck.pend b{color:#EA580C}
+  .dck.pend{background:#FFEDD5}
+  html[data-theme=dark] .dck{background:rgba(0,0,0,.35)}
+  html[data-theme=dark] .dck.pend{background:rgba(234,88,12,.25)}
+  html[data-theme=dark] .dck.ok b{color:#34D399}html[data-theme=dark] .dck.pend b{color:#FDBA74}
 </style>
 </head>
 <body>
@@ -923,9 +930,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.10.2';
+const APP_VERSION = '5.10.3';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.10.3', date: '2026-12-22', items: [ '✅ Junto al tiempo de cada día, un check de hotel y otro de trayectos (en lugar de «reservados»)' ] },
   { v: '5.10.2', date: '2026-12-22', items: [ '📂 Trayectos y Hotel en cajas separadas en cada día' ] },
   { v: '5.10.1', date: '2026-12-22', items: [ '📥 Nuevo menú Importar para todos (Más → Importar): sitios de Google Maps y reservas' ] },
   { v: '5.10.0', date: '2026-12-22', items: [ '🌡️ Icono del tiempo y temperatura junto al número de cada día (se configura en Ajustes y en Funciones del viaje)' ] },
@@ -1459,6 +1467,7 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Trayectos reservados','Trajectes reservats','Journeys booked'],
 ['Sin hotel','Sense hotel','No hotel'],
 ['Trayectos','Trajectes','Journeys'],
 ['Sitios de Google Maps, reservas y más','Llocs de Google Maps, reserves i més','Google Maps places, bookings and more'],
@@ -6161,10 +6170,9 @@ function drawTrip(){
       </div></div>`).join('');
     return `<article class="day ${isToday ? 'today' : ''}" id="d-${d.id}">
       <div class="dh ${dayColor(d)}">
-        <div class="top"><span class="dbadge" data-notr>${esc(tr('DÍA'))} ${i + 1}</span>${isToday ? `<span class="dbadge hoyb">${esc(tr('HOY'))}</span>` : ''}${wxChip(state.wx?.[d.id], d)}<span class="grow"></span><button class="edit" data-edit="${d.id}">${esc(tr('Editar'))}</button></div>
+        <div class="top"><span class="dbadge" data-notr>${esc(tr('DÍA'))} ${i + 1}</span>${isToday ? `<span class="dbadge hoyb">${esc(tr('HOY'))}</span>` : ''}${wxChip(state.wx?.[d.id], d)}${dayChecks(d, list, nPend)}<span class="grow"></span><button class="edit" data-edit="${d.id}">${esc(tr('Editar'))}</button></div>
         ${d.day_date ? `<div class="dd">${esc(longDay(d.day_date))}</div>` : ''}
         <h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>
-        ${nOk || nPend || d.hotel_status === 'pendiente' ? `<div class="statrow" style="margin:10px 0 0">${nOk ? `<span>${nOk} ${esc(tr(nOk === 1 ? 'reservado' : 'reservados'))}</span>` : ''}${d.hotel_status === 'pendiente' ? `<span style="color:var(--warn)">${esc(tr('Falta el hotel'))}</span>` : ''}${nPend ? `<span style="color:var(--warn)">${nPend} ${esc(tr(nPend === 1 ? 'trayecto sin reservar' : 'trayectos sin reservar'))}</span>` : ''}</div>` : ''}
       </div>
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
@@ -6535,6 +6543,15 @@ function demoBar(){
 }
 
 function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
+// ✓ / ! pequeños junto al tiempo: hotel y trayectos de ese día
+function dayChecks(d, list, nPend){
+  const out = [];
+  if(d.hotel_status === 'reservado') out.push(`<span class="dck ok" title="${esc(tr('Hotel reservado'))}">🏨<b>✓</b></span>`);
+  else if(d.hotel_status === 'pendiente') out.push(`<span class="dck pend" title="${esc(tr('Falta el hotel'))}">🏨<b>!</b></span>`);
+  const t = list.filter(x => x.status !== 'no_necesario');
+  if(t.length) out.push(nPend ? `<span class="dck pend" title="${esc(nPend + ' ' + tr(nPend === 1 ? 'trayecto sin reservar' : 'trayectos sin reservar'))}">✈️<b>!</b></span>` : `<span class="dck ok" title="${esc(tr('Trayectos reservados'))}">✈️<b>✓</b></span>`);
+  return out.join('');
+}
 function grpSumTr(list, nPend){
   const t = list.filter(x => x.status !== 'no_necesario');
   return esc(t.length ? t.length + ' ' + tr(t.length === 1 ? 'trayecto' : 'trayectos') + (nPend ? ' · ' + nPend + ' ' + tr(nPend === 1 ? 'pendiente' : 'pendientes') : '') : tr('Sin trayectos'));
