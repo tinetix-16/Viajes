@@ -894,13 +894,16 @@
   .wxc small{font-weight:600;opacity:.7;font-size:12px}
   .wxc.typ{background:rgba(255,255,255,.5)}
   html[data-theme=dark] .wxc{background:rgba(0,0,0,.35);color:#F3F4F6}
-  .dck{display:inline-flex;align-items:center;gap:1px;margin-left:5px;padding:3px 7px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.72)}
-  .dck b{font-size:12px;font-weight:900;margin-left:2px}
-  .dck.ok b{color:#059669}.dck.pend b{color:#EA580C}
-  .dck.pend{background:#FFEDD5}
-  html[data-theme=dark] .dck{background:rgba(0,0,0,.35)}
-  html[data-theme=dark] .dck.pend{background:rgba(234,88,12,.25)}
-  html[data-theme=dark] .dck.ok b{color:#34D399}html[data-theme=dark] .dck.pend b{color:#FDBA74}
+  .dcks{--dckring:#fff;display:inline-flex;align-items:center;gap:1px;margin-left:5px;padding:2px 5px;border-radius:999px;background:rgba(255,255,255,.72);flex:none}
+  .dck{display:inline-flex;width:25px;height:23px;align-items:center;justify-content:center}
+  .dck svg{display:block}
+  .dck.ok{color:#065F46}.dck.ok .dckb{fill:#10B981}
+  .dck.pend{color:#C2410C}.dck.pend .dckb{fill:#F97316}
+  html[data-theme=dark] .dcks{background:rgba(0,0,0,.35);--dckring:#2B2B2B}
+  html[data-theme=dark] .dck.ok{color:#A7F3D0}
+  html[data-theme=dark] .dck.pend{color:#FDBA74}
+  .day .dh .top{flex-wrap:nowrap}
+  .day .dh .top .edit{flex:none}
 </style>
 </head>
 <body>
@@ -930,9 +933,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.10.3';
+const APP_VERSION = '5.10.4';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.10.4', date: '2026-12-22', items: [ '🎨 Iconos propios junto al tiempo: hotel, avión, tren y autobús, con ✓ o ! según estén reservados' ] },
   { v: '5.10.3', date: '2026-12-22', items: [ '✅ Junto al tiempo de cada día, un check de hotel y otro de trayectos (en lugar de «reservados»)' ] },
   { v: '5.10.2', date: '2026-12-22', items: [ '📂 Trayectos y Hotel en cajas separadas en cada día' ] },
   { v: '5.10.1', date: '2026-12-22', items: [ '📥 Nuevo menú Importar para todos (Más → Importar): sitios de Google Maps y reservas' ] },
@@ -1467,6 +1471,15 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Vuelo reservado','Vol reservat','Flight booked'],
+['Vuelos reservados','Vols reservats','Flights booked'],
+['vuelo sin reservar','vol sense reservar','flight not booked'],
+['vuelos sin reservar','vols sense reservar','flights not booked'],
+['Tren reservado','Tren reservat','Train booked'],
+['Trenes reservados','Trens reservats','Trains booked'],
+['tren sin reservar','tren sense reservar','train not booked'],
+['trenes sin reservar','trens sense reservar','trains not booked'],
+['Trayecto reservado','Trajecte reservat','Journey booked'],
 ['Trayectos reservados','Trajectes reservats','Journeys booked'],
 ['Sin hotel','Sense hotel','No hotel'],
 ['Trayectos','Trajectes','Journeys'],
@@ -6543,14 +6556,31 @@ function demoBar(){
 }
 
 function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
-// ✓ / ! pequeños junto al tiempo: hotel y trayectos de ese día
+// ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
+const DCK_ICON = {
+  hotel: '<path d="M3.5 18.5v-12"/><path d="M3.5 14.5h17v4"/><path d="M20.5 14.5v-2.2a3 3 0 0 0-3-3H11v5.2"/><circle cx="7.3" cy="11.6" r="1.7"/>',
+  plane: '<path d="M10.3 4.3c.6-1.1 2.2-1.1 2.6 0l.3 5.1 6.6 3.6v2l-6.6-1.6-.4 3.6 2 1.4v1.4l-3.4-.9-3.4.9v-1.4l2-1.4-.4-3.6L3.1 15v-2l6.6-3.6z"/>',
+  train: '<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10.5h14"/><circle cx="8.8" cy="13.6" r=".9" fill="currentColor"/><circle cx="15.2" cy="13.6" r=".9" fill="currentColor"/><path d="M8 16.5l-2 3.5M16 16.5l2 3.5"/>',
+  bus: '<rect x="4.5" y="3.5" width="15" height="14" rx="2.5"/><path d="M4.5 10h15M8 3.5v6.5"/><circle cx="8.3" cy="14" r=".9" fill="currentColor"/><circle cx="15.7" cy="14" r=".9" fill="currentColor"/><path d="M7 17.5v2.3M17 17.5v2.3"/>',
+};
+function dckSvg(kind, ok){
+  const badge = ok ? '<path d="M18.6 5.2l1.5 1.5 2.9-3" stroke="#fff" stroke-width="1.9" fill="none"/>' : '<path d="M20.4 2.6v2.6" stroke="#fff" stroke-width="2"/><circle cx="20.4" cy="7.3" r=".55" fill="#fff" stroke="#fff" stroke-width=".8"/>';
+  return `<svg viewBox="0 0 25 22" width="25" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2)">${DCK_ICON[kind]}</g><circle cx="20.4" cy="5" r="4.4" class="dckb" stroke="var(--dckring)" stroke-width="1.6"/>${badge}</svg>`;
+}
 function dayChecks(d, list, nPend){
   const out = [];
-  if(d.hotel_status === 'reservado') out.push(`<span class="dck ok" title="${esc(tr('Hotel reservado'))}">🏨<b>✓</b></span>`);
-  else if(d.hotel_status === 'pendiente') out.push(`<span class="dck pend" title="${esc(tr('Falta el hotel'))}">🏨<b>!</b></span>`);
-  const t = list.filter(x => x.status !== 'no_necesario');
-  if(t.length) out.push(nPend ? `<span class="dck pend" title="${esc(nPend + ' ' + tr(nPend === 1 ? 'trayecto sin reservar' : 'trayectos sin reservar'))}">✈️<b>!</b></span>` : `<span class="dck ok" title="${esc(tr('Trayectos reservados'))}">✈️<b>✓</b></span>`);
-  return out.join('');
+  if(d.hotel_status === 'reservado') out.push(`<span class="dck ok" title="${esc(tr('Hotel reservado'))}" role="img" aria-label="${esc(tr('Hotel reservado'))}">${dckSvg('hotel', true)}</span>`);
+  else if(d.hotel_status === 'pendiente') out.push(`<span class="dck pend" title="${esc(tr('Falta el hotel'))}" role="img" aria-label="${esc(tr('Falta el hotel'))}">${dckSvg('hotel', false)}</span>`);
+  // un icono por tipo: avión (vuelos), tren (tren y metro) y autobús (el resto)
+  const grp = x => x.kind === 'vuelo' ? 'plane' : (x.kind === 'tren' || x.kind === 'metro') ? 'train' : 'bus';
+  const NAME = { plane: ['Vuelo reservado', 'Vuelos reservados', 'vuelo sin reservar', 'vuelos sin reservar'], train: ['Tren reservado', 'Trenes reservados', 'tren sin reservar', 'trenes sin reservar'], bus: ['Trayecto reservado', 'Trayectos reservados', 'trayecto sin reservar', 'trayectos sin reservar'] };
+  for(const g of ['plane', 'train', 'bus']){
+    const t = list.filter(x => x.status !== 'no_necesario' && grp(x) === g); if(!t.length) continue;
+    const pend = t.filter(x => x.status === 'pendiente').length;
+    const lbl = pend ? pend + ' ' + tr(NAME[g][pend === 1 ? 2 : 3]) : tr(NAME[g][t.length === 1 ? 0 : 1]);
+    out.push(`<span class="dck ${pend ? 'pend' : 'ok'}" title="${esc(lbl)}" role="img" aria-label="${esc(lbl)}">${dckSvg(g, !pend)}</span>`);
+  }
+  return out.length ? `<span class="dcks">${out.join('')}</span>` : '';
 }
 function grpSumTr(list, nPend){
   const t = list.filter(x => x.status !== 'no_necesario');
