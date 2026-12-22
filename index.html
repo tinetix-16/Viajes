@@ -1159,9 +1159,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.19.2';
+const APP_VERSION = '5.19.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.19.3', date: '2026-12-22', items: [ '🔗 Los enlaces de Google Maps compartidos desde el móvil ya se leen: ubicación exacta, nombre local y dirección del hotel' ] },
   { v: '5.19.2', date: '2026-12-22', items: [ '🔗 En hotel, «Leer con IA» entiende enlaces de Google Maps (nombre y ubicación exacta) y de Booking, Agoda…', '💜 El lector de hotel y trayecto con el mismo estilo morado' ] },
   { v: '5.19.1', date: '2026-12-22', items: [ '🏨 Si sales desde el hotel, el hotel aparece en el mapa y la ruta empieza ahí; si no se encuentra, te lo dice' ] },
   { v: '5.19.0', date: '2026-12-22', items: [ '✨ Nueva pantalla «Leer con IA»: zona para añadir con miniaturas, botones Pegar y Cámara, lo que sabe leer y el botón de leer siempre abajo' ] },
@@ -3171,9 +3172,11 @@ async function saveHotel(d, stay, cur, files){
 async function hotelFromLink(url, cur){
   if(/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.)/i.test(url)){
     const { data, error } = await sb.functions.invoke('maps-import', { body: { url } });
+    let emsg = data?.error; if(error && !emsg){ try{ emsg = (await error.context.json()).error; }catch(_){} }
     const pt = !error && data && !data.error ? (data.points || [])[0] : null;
-    if(!pt) return { msg: data?.error || tr('No he podido leer ese enlace de Google Maps.') };
-    return { cur: { ...cur, name: cur.name || pt.name || '', link: cur.link || url, lat: pt.lat ?? cur.lat, lng: pt.lng ?? cur.lng }, found: pt.lat != null };
+    if(!pt) return { msg: emsg || tr('No he podido leer ese enlace de Google Maps.') };
+    const addr = [pt.name_local, pt.address].filter(Boolean).join(' · ');
+    return { cur: { ...cur, name: cur.name || pt.name || '', link: cur.link || url, lat: pt.lat ?? cur.lat, lng: pt.lng ?? cur.lng, addr: cur.addr || addr }, found: pt.lat != null };
   }
   const p = await readHotelLink(url);
   return { cur: { ...cur, name: p.name || cur.name, platform: p.platform || cur.platform, link: url, ref: p.ref || cur.ref, ci: p.checkin || cur.ci, co: p.checkout || (p.checkin ? addDays(p.checkin, 1) : cur.co), status: 'reservado' } };
