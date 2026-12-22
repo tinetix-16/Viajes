@@ -904,6 +904,42 @@
   html[data-theme=dark] .dck.pend{color:#FDBA74}
   .day .dh .top{flex-wrap:nowrap}
   .day .dh .top .edit{flex:none}
+  /* 5.11 · Día con banda lateral (propuesta B) e iconos sólidos */
+  .day.dayb{background:var(--card);border-radius:18px;overflow:hidden;position:relative;padding:0;border:none;box-shadow:0 1px 2px rgba(16,24,40,.05);--dcs:#0B6E6E}
+  .day.dayb::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--dcs)}
+  .dayb.dc0x{--dcs:#C2410C}.dayb.dc1x{--dcs:#0B6E6E}.dayb.dc2x{--dcs:#4F46E5}.dayb.dc3x{--dcs:#0369A1}.dayb.dc4x{--dcs:#A16207}.dayb.dc5x{--dcs:#BE185D}
+  html[data-theme=dark] .dayb.dc0x{--dcs:#FB923C}html[data-theme=dark] .dayb.dc1x{--dcs:#2DD4BF}html[data-theme=dark] .dayb.dc2x{--dcs:#A5B4FC}html[data-theme=dark] .dayb.dc3x{--dcs:#7DD3FC}html[data-theme=dark] .dayb.dc4x{--dcs:#FCD34D}html[data-theme=dark] .dayb.dc5x{--dcs:#F9A8D4}
+  .dayb .dbh{list-style:none;cursor:pointer;padding:12px 14px 12px 22px;display:flex;flex-direction:column;gap:6px}
+  .dayb .dbh::-webkit-details-marker{display:none}
+  .dayb .r1{display:flex;align-items:center;gap:8px;min-height:26px}
+  .dayb .dlbl{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--dcs);white-space:nowrap}
+  .dayb .hoyt{font-size:11px;font-weight:800;letter-spacing:.05em;color:#fff;background:var(--dcs);border-radius:999px;padding:2px 8px}
+  .dayb .r2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dayb .r2 h3{margin:0;font-family:var(--hfont);font-size:21px;font-weight:800;letter-spacing:-.01em;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dayb .wxc{margin:0;background:var(--bg);color:var(--ink);gap:5px;padding:3px 10px 3px 7px;font-size:14px}
+  .dayb .wxc small{font-weight:500;opacity:.65;font-size:13px}
+  html[data-theme=dark] .dayb .wxc{background:rgba(255,255,255,.08)}
+  html[data-theme=dark] .wxcl{fill:#334155;stroke:#CBD5E1}
+  .dayb .dcks{background:none;padding:0;margin:0;gap:6px}
+  .dayb .dck{width:26px;height:26px;border-radius:13px;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.15)}
+  .dayb .dck.ok{background:#16A34A;color:#fff}.dayb .dck.pend{background:#EA580C;color:#fff}
+  .dayb .dbody{padding:0 14px 12px 22px}
+  .dayb .dbody .wxp{padding:0 0 8px}
+  .dayb .dbody .dacts{padding:0;margin:2px 0 8px}
+  .dayb .dbody .note{margin:0 0 8px}
+  .dayb .dgrp{margin:0;border:none;border-top:1px solid var(--line);border-radius:0;background:none}
+  .dayb .dgrp>summary{padding:12px 0;min-height:24px;gap:8px}
+  .dayb .dgrp>summary b{font-size:15px;flex:1}
+  .dayb .dgrp>summary .gs{font-size:13px;color:var(--muted);text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dayb .dgrp>summary .gs.warn{color:var(--warn)}
+  .dayb .dgrp .gin{padding:0 0 8px}
+  .dayb .dgrp .tl{margin:0}
+  .dayb .dgrp .pchips{padding:0}
+  .dayb .dplan.in{width:100%;margin:6px 0 4px}
+  .dayb .dbfoot{border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:flex-end}
+  .dayb .dbfoot .edit{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:none;background:none;color:var(--accent);font-weight:700;font-size:14px}
+  .dayb .dbfoot .edit svg{width:16px;height:16px}
+  .day.dayb.today{box-shadow:0 0 0 2px var(--dcs)!important}
 </style>
 </head>
 <body>
@@ -933,9 +969,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.10.4';
+const APP_VERSION = '5.11.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.11.0', date: '2026-12-22', items: [ '🎨 Nuevo diseño de cada día: tarjeta compacta con banda de color, fecha, tiempo e iconos de hotel, avión, tren y bus', '🌤️ Iconos del tiempo dibujados', '✏️ «Editar día» dentro de cada día al abrirlo' ] },
   { v: '5.10.4', date: '2026-12-22', items: [ '🎨 Iconos propios junto al tiempo: hotel, avión, tren y autobús, con ✓ o ! según estén reservados' ] },
   { v: '5.10.3', date: '2026-12-22', items: [ '✅ Junto al tiempo de cada día, un check de hotel y otro de trayectos (en lugar de «reservados»)' ] },
   { v: '5.10.2', date: '2026-12-22', items: [ '📂 Trayectos y Hotel en cajas separadas en cada día' ] },
@@ -1471,6 +1508,7 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Sugerencias de la IA','Suggeriments de la IA','AI suggestions'],
 ['Vuelo reservado','Vol reservat','Flight booked'],
 ['Vuelos reservados','Vols reservats','Flights booked'],
 ['vuelo sin reservar','vol sense reservar','flight not booked'],
@@ -2446,7 +2484,7 @@ async function showTrip(id, keepScroll=false){
   drawTrip();
   if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0);
   const sd = sessionStorage.getItem('scrollDay');
-  if(sd){ sessionStorage.removeItem('scrollDay'); state.view = 'itin'; if(!document.getElementById('d-'+sd)){ state.filter = 'todo'; drawTrip(); } setTimeout(() => document.getElementById('d-'+sd)?.scrollIntoView({ block: 'start' }), 60); }
+  if(sd){ sessionStorage.removeItem('scrollDay'); state.view = 'itin'; if(!document.getElementById('d-'+sd)){ state.filter = 'todo'; drawTrip(); } setTimeout(() => { const el = document.getElementById('d-'+sd); el?.querySelector('details.dcard')?.setAttribute('open', ''); el?.scrollIntoView({ block: 'start' }); }, 60); }
   const oa = sessionStorage.getItem('openAfter');
   if(oa){ sessionStorage.removeItem('openAfter'); setTimeout(() => TRIP_ACTIONS[oa]?.(), 120); }
   const pend = sessionStorage.getItem('pendingImport');
@@ -3511,13 +3549,13 @@ const wxChip = (w, d) => {
   if(!w || w.max == null || (typeof featOn === 'function' && !featOn('wxhead'))) return '';
   const p = wxPref(); if(p.show === 'off') return '';
   const typ = w.kind === 'typical';
-  return `<span class="wxc${typ ? ' typ' : ''}" data-notr title="${esc(typ ? tr('Tiempo habitual esas fechas') : tr('Previsión'))}">${WX(w.code)} ${typ ? '≈' : ''}${tU(w.max)}°${p.show === 'maxmin' ? `<small>/${tU(w.min)}°</small>` : ''}</span>`;
+  return `<span class="wxc${typ ? ' typ' : ''}" data-notr title="${esc(typ ? tr('Tiempo habitual esas fechas') : tr('Previsión'))}">${wxSvg(w.code, 18)}${typ ? '≈' : ''}${tU(w.max)}°${p.show === 'maxmin' ? `<small>${tU(w.min)}°</small>` : ''}</span>`;
 };
 function wxRow(w, d){
   if(!w?.slots?.length) return '';
   const open = state.wxOpen?.has(d.id);
   return `<button class="wxrow ${open?'on':''}" type="button" data-wx="${d.id}">
-    ${w.slots.map((sl, k) => `<span class="slot"><span class="lbl" data-notr>${({ es:['Mañana','Mediodía','Noche'], ca:['Matí','Migdia','Nit'], en:['Morning','Midday','Night'] })[LANG][['09:00','14:00','21:00'].indexOf(sl.h)]}</span><span class="i">${WX(sl.c)}</span><b>${sl.t}°</b>${sl.p!=null && sl.p>=30 ? `<span class="p">💧${sl.p}%</span>` : ''}</span>`).join('')}
+    ${w.slots.map((sl, k) => `<span class="slot"><span class="lbl" data-notr>${({ es:['Mañana','Mediodía','Noche'], ca:['Matí','Migdia','Nit'], en:['Morning','Midday','Night'] })[LANG][['09:00','14:00','21:00'].indexOf(sl.h)]}</span><span class="i">${wxSvg(sl.c, 26)}</span><b>${sl.t}°</b>${sl.p!=null && sl.p>=30 ? `<span class="p">💧${sl.p}%</span>` : ''}</span>`).join('')}
     <span class="wxmeta">${w.kind==='typical' ? '<span>≈ habitual</span>' : '<span>previsión</span>'} <span class="chev">${open?'▴':'▾'}</span></span>
   </button>`;
 }
@@ -5890,6 +5928,7 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  pencil:'<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
@@ -6181,23 +6220,25 @@ function drawTrip(){
         <div class="tx"><div class="tt">${t.dep_time ? `<b>${esc(t.dep_time)}${t.arr_time ? '–' + esc(t.arr_time) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>${seatsText(t.seats) ? `<div class="seatline">🎫 ${esc(seatsText(t.seats))}</div>` : ''}${subLine([t.ref && 'Ref. ' + t.ref, t.price != null && priceText(t.price, t.price_cur), t.status === 'reservado' && t.booked_by && 'Reservó ' + t.booked_by, ...payCancelTags(t.paid, t.cancel, t.cancel_until, t.status), !t.paid && t.pay_by && t.status !== 'no_necesario' && '💳 pagar antes del ' + fmtDay(t.pay_by)])}
         <div class="tfoot"><button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>${t.status === 'reservado' && leaveAt(t) ? `<span class="leave">${ico('clock')} ${esc(tr('Sal a las'))} ${leaveAt(t)}</span>` : ''}<span class="grow"></span>${(() => { const n = (state.atts || []).filter(a => a.transport_id === t.id).length; return n ? `<button class="hbtn" data-att-tr="${t.id}">📎${n > 1 ? n : ''}</button>` : ''; })()}</div></div>
       </div></div>`).join('');
-    return `<article class="day ${isToday ? 'today' : ''}" id="d-${d.id}">
-      <div class="dh ${dayColor(d)}">
-        <div class="top"><span class="dbadge" data-notr>${esc(tr('DÍA'))} ${i + 1}</span>${isToday ? `<span class="dbadge hoyb">${esc(tr('HOY'))}</span>` : ''}${wxChip(state.wx?.[d.id], d)}${dayChecks(d, list, nPend)}<span class="grow"></span><button class="edit" data-edit="${d.id}">${esc(tr('Editar'))}</button></div>
-        ${d.day_date ? `<div class="dd">${esc(longDay(d.day_date))}</div>` : ''}
-        <h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>
-      </div>
+    const nPl = (state.places || []).filter(p => p.day_id === d.id).length;
+    const gRow = (key, title, sum, warn, inner, def) => `<details class="dgrp" data-g="${d.id}:${key}" ${grpOpen(d.id + ':' + key, def) ? 'open' : ''}><summary><b>${esc(tr(title))}</b><span class="gs${warn ? ' warn' : ''}">${sum}</span>${ico('chev')}</summary><div class="gin">${inner}</div></details>`;
+    return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
+      <details class="dcard" data-g="${d.id}:d" ${grpOpen(d.id + ':d', isToday || filter !== 'todo') ? 'open' : ''}>
+      <summary class="dbh">
+        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}</div>
+        <div class="r2"><h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>${dayChecks(d, list, nPend)}</div>
+      </summary>
+      <div class="dbody">
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
-      <details class="dgrp" data-g="${d.id}:t" ${grpOpen(d.id + ':t', isToday || filter === 'transporte' || filter === 'pendiente') ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Trayectos'))}</b><br><span class="small ${nPend ? '' : 'muted'}" ${nPend ? 'style="color:var(--warn)"' : ''}>${grpSumTr(list, nPend)}</span></span>${ico('chev')}</summary>
-        <div class="tl">${trItems}</div>
-        <div class="dayfoot"><button data-addtr="${d.id}">${ico('plus')} ${esc(tr('Trayecto'))}</button><button data-import="${d.id}">${ico('download')} ${esc(tr('Leer reserva'))}</button></div></details>
-      ${hotelItem ? `<details class="dgrp" data-g="${d.id}:h" ${grpOpen(d.id + ':h', isToday || filter === 'hotel' || filter === 'pendiente') ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}" ${d.hotel_status === 'pendiente' ? 'style="color:var(--warn)"' : ''}>${grpSumH(d)}</span></span>${ico('chev')}</summary>
-        <div class="tl">${hotelItem}</div></details>` : ''}
-      <details class="dgrp" data-g="${d.id}:p" ${grpOpen(d.id + ':p', isToday) ? 'open' : ''}><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</summary>
-        ${placesChips(d)}
+      ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, `<div class="tl">${trItems}</div><div class="dayfoot"><button data-addtr="${d.id}">${ico('plus')} ${esc(tr('Trayecto'))}</button><button data-import="${d.id}">${ico('download')} ${esc(tr('Leer reserva'))}</button></div>`, isToday || filter === 'transporte' || filter === 'pendiente')}
+      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente') : ''}
+      ${gRow('p', 'Sitios y ruta', nPl ? nPl + ' ' + esc(tr(nPl === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA')), false, `${placesChips(d)}
       <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
+`, isToday)}
+      <div class="dbfoot"><button class="edit" data-edit="${d.id}">${ico('pencil')} ${esc(tr('Editar día'))}</button></div>
+      </div>
       </details>
     </article>`;
   };
@@ -6226,8 +6267,8 @@ function drawTrip(){
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.addtr), { addTransport: true }));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
-  app.querySelectorAll('details.dgrp').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
-  const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll('details.dgrp').forEach(g => { g.open = open; m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
+  app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
+  const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll('details.dcard').forEach(g => { g.open = open; m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
   $('#grpOpenAll') && ($('#grpOpenAll').onclick = () => setAll(true)); $('#grpCloseAll') && ($('#grpCloseAll').onclick = () => setAll(false));
   $('#addDay').onclick = () => daySheet(null);
   $('#openImport').onclick = () => importSheet();
@@ -6556,21 +6597,28 @@ function demoBar(){
 }
 
 function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
+const shortDay = iso => parseDate(iso).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(/,/g, '').toUpperCase();
+// Iconos del tiempo dibujados (en vez de emojis)
+function wxSvg(code, size = 18){
+  const k = code === 0 ? 'sun' : code <= 2 ? 'cs' : code <= 48 ? 'cl' : code <= 82 ? 'rn' : code <= 86 ? 'cl' : 'rn';
+  const a = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+  if(k === 'sun') return `<svg ${a}><circle cx="12" cy="12" r="4" fill="#FDE68A" stroke="#F59E0B"/><path stroke="#F59E0B" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+  if(k === 'cs') return `<svg ${a}><path stroke="#F59E0B" d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path class="wxcl" stroke="#64748B" fill="#F1F5F9" d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`;
+  if(k === 'cl') return `<svg ${a}><path class="wxcl" stroke="#64748B" fill="#F1F5F9" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+  return `<svg ${a}><path class="wxcl" stroke="#64748B" d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path stroke="#2563EB" d="M16 14v6M8 14v6M12 16v6"/></svg>`;
+}
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
 const DCK_ICON = {
-  hotel: '<path d="M3.5 18.5v-12"/><path d="M3.5 14.5h17v4"/><path d="M20.5 14.5v-2.2a3 3 0 0 0-3-3H11v5.2"/><circle cx="7.3" cy="11.6" r="1.7"/>',
-  plane: '<path d="M10.3 4.3c.6-1.1 2.2-1.1 2.6 0l.3 5.1 6.6 3.6v2l-6.6-1.6-.4 3.6 2 1.4v1.4l-3.4-.9-3.4.9v-1.4l2-1.4-.4-3.6L3.1 15v-2l6.6-3.6z"/>',
-  train: '<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10.5h14"/><circle cx="8.8" cy="13.6" r=".9" fill="currentColor"/><circle cx="15.2" cy="13.6" r=".9" fill="currentColor"/><path d="M8 16.5l-2 3.5M16 16.5l2 3.5"/>',
-  bus: '<rect x="4.5" y="3.5" width="15" height="14" rx="2.5"/><path d="M4.5 10h15M8 3.5v6.5"/><circle cx="8.3" cy="14" r=".9" fill="currentColor"/><circle cx="15.7" cy="14" r=".9" fill="currentColor"/><path d="M7 17.5v2.3M17 17.5v2.3"/>',
+  hotel: '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  train: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+  bus: '<path d="M4 6 2 7"/><path d="M10 6h4"/><path d="m22 7-2-1"/><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M8 15h.01"/><path d="M16 15h.01"/><path d="M6 19v2"/><path d="M18 21v-2"/>',
 };
-function dckSvg(kind, ok){
-  const badge = ok ? '<path d="M18.6 5.2l1.5 1.5 2.9-3" stroke="#fff" stroke-width="1.9" fill="none"/>' : '<path d="M20.4 2.6v2.6" stroke="#fff" stroke-width="2"/><circle cx="20.4" cy="7.3" r=".55" fill="#fff" stroke="#fff" stroke-width=".8"/>';
-  return `<svg viewBox="0 0 25 22" width="25" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2)">${DCK_ICON[kind]}</g><circle cx="20.4" cy="5" r="4.4" class="dckb" stroke="var(--dckring)" stroke-width="1.6"/>${badge}</svg>`;
-}
+function dckSvg(kind){ return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DCK_ICON[kind]}</svg>`; }
 function dayChecks(d, list, nPend){
   const out = [];
-  if(d.hotel_status === 'reservado') out.push(`<span class="dck ok" title="${esc(tr('Hotel reservado'))}" role="img" aria-label="${esc(tr('Hotel reservado'))}">${dckSvg('hotel', true)}</span>`);
-  else if(d.hotel_status === 'pendiente') out.push(`<span class="dck pend" title="${esc(tr('Falta el hotel'))}" role="img" aria-label="${esc(tr('Falta el hotel'))}">${dckSvg('hotel', false)}</span>`);
+  if(d.hotel_status === 'reservado') out.push(`<span class="dck ok" title="${esc(tr('Hotel reservado'))}" role="img" aria-label="${esc(tr('Hotel reservado'))}">${dckSvg('hotel')}</span>`);
+  else if(d.hotel_status === 'pendiente') out.push(`<span class="dck pend" title="${esc(tr('Falta el hotel'))}" role="img" aria-label="${esc(tr('Falta el hotel'))}">${dckSvg('hotel')}</span>`);
   // un icono por tipo: avión (vuelos), tren (tren y metro) y autobús (el resto)
   const grp = x => x.kind === 'vuelo' ? 'plane' : (x.kind === 'tren' || x.kind === 'metro') ? 'train' : 'bus';
   const NAME = { plane: ['Vuelo reservado', 'Vuelos reservados', 'vuelo sin reservar', 'vuelos sin reservar'], train: ['Tren reservado', 'Trenes reservados', 'tren sin reservar', 'trenes sin reservar'], bus: ['Trayecto reservado', 'Trayectos reservados', 'trayecto sin reservar', 'trayectos sin reservar'] };
@@ -6578,7 +6626,7 @@ function dayChecks(d, list, nPend){
     const t = list.filter(x => x.status !== 'no_necesario' && grp(x) === g); if(!t.length) continue;
     const pend = t.filter(x => x.status === 'pendiente').length;
     const lbl = pend ? pend + ' ' + tr(NAME[g][pend === 1 ? 2 : 3]) : tr(NAME[g][t.length === 1 ? 0 : 1]);
-    out.push(`<span class="dck ${pend ? 'pend' : 'ok'}" title="${esc(lbl)}" role="img" aria-label="${esc(lbl)}">${dckSvg(g, !pend)}</span>`);
+    out.push(`<span class="dck ${pend ? 'pend' : 'ok'}" title="${esc(lbl)}" role="img" aria-label="${esc(lbl)}">${dckSvg(g)}</span>`);
   }
   return out.length ? `<span class="dcks">${out.join('')}</span>` : '';
 }
