@@ -986,7 +986,15 @@
   .tk-chip svg{width:13px;height:13px}
   .tk-chip.lv{background:#EEF2FF;color:#4338CA}
   html[data-theme=dark] .tk-chip.lv{background:rgba(99,102,241,.2);color:#C7D2FE}
-  .tk-f .hbtn{margin-left:auto}
+  .tk-f .tk-fr{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
+  .swk{position:relative;touch-action:pan-y}
+  .swk .tkc{transition:transform .2s ease;will-change:transform}
+  .swk.drag .tkc{transition:none}
+  .swbg{position:absolute;inset:0 0 10px 0;border-radius:16px;display:none;align-items:center;justify-content:space-between;padding:0 18px;font-weight:800;font-size:15px;color:#fff}
+  .swk.drag .swbg,.swk.swing .swbg{display:flex}
+  .swbg.e{background:#2563EB}.swbg.d{background:#DC2626}
+  .swbg span{display:inline-flex;align-items:center;gap:6px}.swbg svg{width:18px;height:18px}
+  .swbg.e .swd,.swbg.d .swe{visibility:hidden}
   .ti2.tk.st-no_necesario .tkc{opacity:.7}
   .tk .tkc{position:relative;overflow:hidden}
   .tk .tkc>*:not(.tk-wm){position:relative;z-index:1}
@@ -1041,9 +1049,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.14.1';
+const APP_VERSION = '5.14.3';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.14.3', date: '2026-12-22', items: [ '➕ El + de Trayectos abre solo el formulario de un trayecto nuevo', '👉 Desliza un trayecto a la derecha para editarlo a mano y a la izquierda para eliminarlo' ] },
   { v: '5.14.1', date: '2026-12-22', items: [ '↔️ Iconos de trayectos, sitios y nombre del hotel alineados a la izquierda, junto al título' ] },
   { v: '5.14.0', date: '2026-12-22', items: [ '🗺️ «Sitios y ruta» rediseñado: iconos por tipo, mapa pequeño con la ruta numerada, lista compacta, atajos de la IA y botón de ruta andando', '⚙️ El mapa de la caja se puede ocultar en Funciones del viaje' ] },
   { v: '5.13.1', date: '2026-12-22', items: [ '✨ «Leer con IA» ahora está al lado de «Editar día»' ] },
@@ -2927,6 +2936,79 @@ function daySheet(d, opts={}){
       }
       closeSheet(); toast('Guardado'); showTrip(state.trip.id, !isNew);
     }catch(e){ err(e); btn.disabled=false; }
+  };
+}
+
+/* --- deslizar un trayecto: a la derecha editar, a la izquierda eliminar --- */
+function wireSwipe(el){
+  const card = el.querySelector('.tkc'), bg = el.querySelector('.swbg');
+  let x0 = 0, y0 = 0, dx = 0, mode = null, id = null;
+  const reset = () => { el.classList.remove('drag'); card.style.transform = ''; setTimeout(() => el.classList.remove('swing'), 220); };
+  el.addEventListener('pointerdown', e => { if(e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; mode = null; id = e.pointerId; });
+  el.addEventListener('pointermove', e => {
+    if(e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if(!mode){ if(Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3){ mode = 'h'; bg.style.top = card.offsetTop + 'px'; bg.style.height = card.offsetHeight + 'px'; bg.style.bottom = 'auto'; el.classList.add('drag'); try{ el.setPointerCapture(id); }catch(_){} } else if(Math.abs(my) > 10){ mode = 'v'; } }
+    if(mode !== 'h') return;
+    dx = Math.max(-140, Math.min(140, mx)); card.style.transform = `translateX(${dx}px)`;
+    bg.className = 'swbg ' + (dx > 0 ? 'e' : 'd');
+  });
+  const end = e => {
+    if(e.pointerId !== id) return; id = null;
+    if(mode !== 'h'){ mode = null; return; }
+    el.classList.add('swing'); const t = state.transports.find(x => x.id === el.dataset.swipe); const d = t && state.days.find(x => x.id === t.day_id);
+    // que el toque no cuente como clic en los botones de la tarjeta
+    el._sw = Date.now();
+    const go = dx; reset(); mode = null;
+    if(!t) return;
+    if(go > 80) newTransportSheet(d, t);
+    else if(go < -80) deleteTransport(t);
+  };
+  el.addEventListener('click', ev => { if(Date.now() - (el._sw || 0) < 450){ ev.stopPropagation(); ev.preventDefault(); } }, true);
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', e => { if(e.pointerId === id){ id = null; mode = null; reset(); } });
+}
+function deleteTransport(t){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Eliminar trayecto'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
+    <div class="box"><p style="margin:0 0 12px">${esc(tr('¿Eliminar este trayecto?'))}<br><b>${esc([t.dep_time, t.description || KIND_LABEL[t.kind]].filter(Boolean).join(' · '))}</b></p>
+    <p class="small muted" style="margin:0 0 12px">${esc(tr('No se puede deshacer. Los documentos adjuntos a este trayecto también se quitan.'))}</p>
+    <button class="btn danger block" id="dt_yes" type="button">${esc(tr('Eliminar'))}</button></div>`);
+  sh.querySelector('#dt_yes').onclick = async () => {
+    const { error } = await sb.from('trip_transports').delete().eq('id', t.id); if(error) return err(error);
+    closeSheet(); toast(tr('Trayecto eliminado')); showTrip(state.trip.id, true);
+  };
+}
+
+/* --- nuevo trayecto a mano (botón + de Trayectos) --- */
+function newTransportSheet(d, t = null){
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(t ? 'Editar trayecto' : 'Nuevo trayecto'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
+    <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
+    <div class="box" id="ntBox">${trBlock(t || {})}</div>${peopleDatalist()}`);
+  const el = sh.querySelector('.tr');
+  const rm = el.querySelector('[data-rm]');
+  if(!t) rm.remove();
+  else{
+    rm.onclick = () => deleteTransport(t);
+    const ab = el.querySelector('.attbox'); if(ab) wireAttBox(sh, ab, () => state.atts.filter(a => a.transport_id === t.id), () => ({ transport_id: t.id, day_id: d.id, kind: 'transporte' }));
+  }
+  wireSegs(el); wireSeats(el); wirePayCancel(el); wirePrices(el);
+  const ks = el.querySelector('[data-k="kind"]'); ks.addEventListener('change', () => { const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; });
+  if(!t) setTimeout(() => el.querySelector('[data-k="description"]').focus(), 250);
+  sh.querySelector('#save').onclick = async () => {
+    const btn = sh.querySelector('#save'); const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
+    if(!g('description') && !g('dep_time') && !g('ref')) return toast(tr('Escribe al menos el trayecto o la hora'));
+    btn.disabled = true;
+    try{
+      const pos = t ? t.position : state.transports.filter(x => x.day_id === d.id).reduce((m, x) => Math.max(m, x.position || 0), 0) + 1;
+      const pr = readPrice(el.querySelector('[data-k="price"]'));
+      const row = { trip_id: state.trip.id, day_id: d.id, position: pos, kind: g('kind'), dep_time: g('dep_time') || null, arr_time: g('arr_time') || null,
+        description: g('description') || null, ref: g('ref') || null, price: pr.v, price_cur: pr.cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'),
+        status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by') || null, seats: readSeats(el) };
+      if(row.kind === 'vuelo') row.checkin_done = !!el.querySelector('[data-ci]')?.checked;
+      { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
+      if(row.status === 'reservado' && !row.booked_by) row.booked_by = state.myName;
+      const { error } = t ? await sb.from('trip_transports').update(row).eq('id', t.id) : await sb.from('trip_transports').insert(row); if(error) throw error;
+      closeSheet(); toast(tr('Guardado')); showTrip(state.trip.id, true);
+    }catch(e){ err(e); btn.disabled = false; }
   };
 }
 
@@ -6413,7 +6495,8 @@ function drawTrip(){
   app.querySelectorAll('[data-hotel]').forEach(b => b.onclick = () => cycleHotel(b.dataset.hotel));
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
-  app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.addtr), { addTransport: true }));
+  app.querySelectorAll('[data-swipe]').forEach(wireSwipe);
+  app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => newTransportSheet(state.days.find(d => d.id === b.dataset.addtr)));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
   app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
   const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll('details.dcard').forEach(g => { g.open = open; m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
@@ -6798,8 +6881,8 @@ function trCard(t, d){
       <div class="tk-p r">${arr ? `<b>${esc(arr)}${plus ? `<sup>+${plus}</sup>` : ''}</b>` : '<b class="tk-nb"></b>'}${r.to.code ? `<span class="tk-c">${esc(r.to.code)}</span>` : ''}<span class="tk-n">${esc(r.to.name)}</span></div>
     </div>${r.note ? `<div class="tk-note">${txs(r.note)}</div>` : ''}`
     : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
-  const foot = chips.length || lv || nAtt ? `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</div>` : '';
-  return `<div class="ti2 tk st-${t.status}"><div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
+  const foot = `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
+  return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}"><div class="swbg"><span class="swe">${ico('pencil')} ${esc(tr('Editar'))}</span><span class="swd">${esc(tr('Eliminar'))} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span></div><div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
 const DCK_ICON = {
