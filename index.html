@@ -359,6 +359,11 @@
   .ntacc>summary span{flex:none}.ntacc>summary em{flex:1;text-align:right;font-style:normal;color:var(--muted);font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntacc>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.ntacc[open]>summary svg{transform:rotate(90deg)}
   .ntin{padding:0 14px 12px}
+  .nwg{border-top:1px solid var(--line)}.nwg:first-of-type{border-top:none}
+  .nwg>summary{display:flex;align-items:center;gap:8px;padding:10px 0;list-style:none;cursor:pointer}.nwg>summary::-webkit-details-marker{display:none}
+  .nwg>summary b{flex:1}.nwg>summary span{font-size:12px;color:var(--muted)}.nwg>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.nwg[open]>summary svg{transform:rotate(90deg)}
+  .nwg ul{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.45}.nwg li{margin:3px 0}
+  .nwm>summary{font-size:13px;color:var(--accent);font-weight:600;cursor:pointer;margin:0 0 8px;list-style:none}.nwm>summary::-webkit-details-marker{display:none}
   .egin{padding:0 2px 8px}
   .ntblk{background:var(--bg);border-radius:16px;margin-bottom:10px;padding:0 0 2px}
   .ntblk>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;list-style:none;cursor:pointer;font-weight:700;background:var(--card);border-radius:14px}
@@ -1095,9 +1100,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.17.0';
-const APP_DATE = '2026-12-20';
+const APP_VERSION = '5.17.1';
+const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.17.1', date: '2026-12-22', items: [ '📰 Novedades más simples: agrupadas por día y lo antiguo plegado' ] },
   { v: '5.17.0', date: '2026-12-22', items: [ '✏️ «Editar día» usa las mismas pantallas de hotel y trayecto, cada una con «Leer con IA»', '〰️ Trayecto y hotel con la misma línea central: icono en medio y la duración o las noches debajo' ] },
   { v: '5.16.1', date: '2026-12-22', items: [ '🏨 Nueva pantalla del hotel: nombre, entrada y salida con las noches, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
   { v: '5.16.0', date: '2026-12-22', items: [ '🚆 Nueva pantalla de trayecto: tipo con iconos, horas en grande, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
@@ -3635,6 +3641,18 @@ function settingsSheet(){
   };
   drawDevs();
 }
+// Novedades agrupadas por día: lo último a la vista y el resto plegado
+function newsHTML(){
+  const byDate = new Map(), old = [];
+  CHANGELOG.forEach(c => { if(typeof c === 'string'){ old.push(c); return; } const k = c.date || ''; if(!byDate.has(k)) byDate.set(k, { vs: [], items: [] }); const g = byDate.get(k); g.vs.push(c.v); g.items.push(...(c.items || [])); });
+  const day = iso => iso ? parseDate(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' }) : '';
+  const grp = ([date, g], open) => { const items = [...new Set(g.items)];
+    return `<details class="nwg"${open ? ' open' : ''}><summary><b>${esc(day(date))}</b><span>${esc(g.vs.length > 1 ? `${g.vs.at(-1)} – ${g.vs[0]}` : g.vs[0])}</span>${ico('chev')}</summary>
+      <ul>${items.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${items.length > 6 ? `<details class="nwm"><summary>${esc(tr('y'))} ${items.length - 6} ${esc(tr('cambios más'))}</summary><ul>${items.slice(6).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</details>`; };
+  const gs = [...byDate.entries()];
+  return gs.slice(0, 1).map(g => grp(g, true)).join('') + gs.slice(1).map(g => grp(g, false)).join('')
+    + (old.length ? `<details class="nwg"><summary><b>${esc(tr('Primeras versiones'))}</b><span>${old.length}</span>${ico('chev')}</summary><ul>${old.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '');
+}
 async function aboutSheet(){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>Acerca de</b><button class="link" data-close>Cerrar</button></div>
@@ -3645,7 +3663,7 @@ async function aboutSheet(){
       <div id="ab_status" class="small" style="margin:14px 0 10px">Buscando actualizaciones…</div>
       <button class="btn block" id="ab_btn" type="button">Buscar actualizaciones</button>
     </div>
-    <div class="box"><h4>Novedades</h4><div class="small">${CHANGELOG.map(c=>'• '+esc(c)).join('<br>')}</div></div>`);
+    <div class="box"><h4>${esc(tr('Novedades'))}</h4>${newsHTML()}</div>`);
   const st = sh.querySelector('#ab_status'), btn = sh.querySelector('#ab_btn');
   const run = async () => {
     st.textContent = 'Buscando actualizaciones…'; btn.disabled = true;
