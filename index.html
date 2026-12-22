@@ -1008,7 +1008,9 @@
   .gib svg{width:18px;height:18px}
   .gib:active{transform:scale(.94)}
   html[data-theme=dark] .gib{background:rgba(255,255,255,.08)}
-  .dayb .dgrp>summary .gs{max-width:46%}
+  .dayb .dgrp>summary b{flex:none;width:112px}
+  .dayb .dgrp>summary .gs{flex:1;min-width:0;max-width:none;text-align:left}
+  .dayb .dgrp>summary .gs .gk:first-child{margin-left:0}
   .gempty{font-size:14px;color:var(--muted);padding:2px 0 8px}
 </style>
 </head>
@@ -1039,9 +1041,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.14.0';
+const APP_VERSION = '5.14.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.14.1', date: '2026-12-22', items: [ '↔️ Iconos de trayectos, sitios y nombre del hotel alineados a la izquierda, junto al título' ] },
   { v: '5.14.0', date: '2026-12-22', items: [ '🗺️ «Sitios y ruta» rediseñado: iconos por tipo, mapa pequeño con la ruta numerada, lista compacta, atajos de la IA y botón de ruta andando', '⚙️ El mapa de la caja se puede ocultar en Funciones del viaje' ] },
   { v: '5.13.1', date: '2026-12-22', items: [ '✨ «Leer con IA» ahora está al lado de «Editar día»' ] },
   { v: '5.13.0', date: '2026-12-22', items: [ '✨ Un solo botón de IA por día: lee reservas (hotel, vuelo, tren, bus), listas de sitios y enlaces o archivos de Google Maps, y pone cada cosa en su sitio', '🚆 Trayectos muestra iconos de avión, tren o bus en lugar del número (naranja si falta reservar)', '📧 Fuera la opción de Gmail al leer' ] },
