@@ -337,9 +337,9 @@
   .dpf-map{position:absolute;inset:0;background:#e8efe6;z-index:0}
   .dpf-top{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:500;display:flex;gap:8px;align-items:center;pointer-events:none}
   .dpf-top>*{pointer-events:auto}
-  .dpf-t{min-width:0;max-width:calc(50% - 60px);background:var(--card);border-radius:12px;padding:5px 11px;box-shadow:0 2px 8px rgba(0,0,0,.14)}.dpf-t b{display:block;font:800 13.5px var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpf-t>span{display:block;font-size:11px;color:var(--muted);text-transform:capitalize}
+  .dpf-t{min-width:0;max-width:calc(50% - 54px);height:34px;display:flex;align-items:center;background:var(--card);border-radius:17px;padding:0 11px;box-shadow:0 2px 8px rgba(0,0,0,.14)}.dpf-t b{display:block;font:800 12.5px var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpf-t>span{display:block;font-size:11px;color:var(--muted);text-transform:capitalize}
   .dpf-x{margin-left:auto;width:34px;height:34px;border:none;border-radius:17px;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-  .dpf-ideas{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 13px);z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:12.5px;border-radius:999px;padding:6px 11px;box-shadow:0 3px 10px rgba(124,58,237,.35)}
+  .dpf-ideas{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);height:34px;display:flex;align-items:center;z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:13px;border-radius:17px;padding:0 11px;box-shadow:0 3px 10px rgba(124,58,237,.35)}
   .dpf-dr{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:58dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .25s ease}
   .dpf-dr.low{max-height:104px;overflow:hidden}
   .dpf-hd{display:flex;justify-content:center;align-items:center;height:28px;margin:-6px -16px 4px;touch-action:none;cursor:grab}
@@ -1133,10 +1133,11 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.18.3';
+const APP_VERSION = '5.18.4';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
-  { v: '5.18.3', date: '2026-12-22', items: [ 'ℹ️ La información de cada sitio sale en una burbuja flotante, sin mover la lista', '✨ Botón de ideas centrado arriba, a la altura de la ✕' ] },
+  { v: '5.18.4', date: '2026-12-22', items: [ '↔️ Ruta del día: día, ideas y ✕ alineados a la misma altura' ] },
+  { v: '5.18.3', date: '2026-12-22', items: [ 'ℹ️ La información de cada sitio sale en una burbuja flotante, sin mover la lista', '✨ Arriba, día, ideas y ✕ con la misma altura: día a la izquierda, ideas en medio y ✕ a la derecha' ] },
   { v: '5.18.2', date: '2026-12-22', items: [ '🗺️ Ruta del día: título, botón de cerrar (una ✕) y botón de ideas más pequeños' ] },
   { v: '5.18.1', date: '2026-12-22', items: [ '👇 En la ruta del día, la hoja de abajo se baja y se sube arrastrando con el dedo' ] },
   { v: '5.18.0', date: '2026-12-22', items: [ '🗺️ Ruta del día estilo Google Maps: mapa a pantalla completa y la ruta en una hoja abajo; ideas de la IA en un botón aparte', 'ℹ️ Botón (i) en cada sitio con un breve resumen de qué es', '✨ El botón de arriba del viaje ahora es «Leer con IA», igual que el resto' ] },
@@ -7526,7 +7527,7 @@ async function dayPlanSheet(d, opts = {}){
   const reopen = () => dayPlanSheet(d);
   const sh = openSheet(`<div class="dpf">
       <div class="dpf-map" id="dp_map"></div>
-      <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Día'))} ${i + 1}${d.title ? ' · ' + txs(d.title) : ''}</b><span>${d.day_date ? esc(shortDay(d.day_date)) : ''}</span></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Día'))} ${i + 1}${d.title ? ' · ' + txs(d.title) : ''}</b></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <button type="button" class="dpf-ideas" id="dp_ideas">✨ ${esc(tr('Ideas'))}</button>
       <div class="dpf-dr" id="dp_dr">
         <div class="dpf-hd" id="dp_grab" role="button" aria-label="${esc(tr('Subir o bajar'))}"><span class="grab"></span></div>
