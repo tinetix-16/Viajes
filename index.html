@@ -1064,9 +1064,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.15.0';
+const APP_VERSION = '5.15.1';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.15.1', date: '2026-12-22', items: [ '🧹 Fuera el lápiz del hotel: se edita deslizando la caja a la derecha' ] },
   { v: '5.15.0', date: '2026-12-22', items: [ '🏨 Nueva caja del hotel: noches, entrada y salida en una línea, datos en etiquetas y nombre sin subrayar' ] },
   { v: '5.14.4', date: '2026-12-22', items: [ '👉 El hotel también se desliza: a la derecha editar, a la izquierda quitar' ] },
   { v: '5.14.3', date: '2026-12-22', items: [ '➕ El + de Trayectos abre solo el formulario de un trayecto nuevo', '👉 Desliza un trayecto a la derecha para editarlo a mano y a la izquierda para eliminarlo' ] },
@@ -6508,7 +6509,7 @@ function drawTrip(){
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
       ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, list.length ? `<div class="tl">${trItems}</div>` : `<div class="gempty">${esc(tr('Sin trayectos. Añade uno con + o léelo con la IA del día.'))}</div>`, isToday || filter === 'transporte' || filter === 'pendiente', gib('data-addtr', 'plus', 'Añadir trayecto'))}
-      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente', gib('data-hedit', d.hotel_name ? 'pencil' : 'plus', d.hotel_name ? 'Editar hotel' : 'Añadir hotel')) : ''}
+      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente') : ''}
       ${gRow('p', 'Sitios y ruta', grpSumPl(d), false, placesBlock(d), isToday, gib('data-pladd', 'plus', 'Añadir sitio'))}
       <div class="dbfoot"><button type="button" class="edit dread" data-dread="${d.id}">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button><button class="edit" data-edit="${d.id}">${ico('pencil')} ${esc(tr('Editar día'))}</button></div>
       </div>
