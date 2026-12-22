@@ -13,7 +13,10 @@
 <title>Mis viajes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://ckzpmfcavfwbevmkqtlj.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
 <style>
   :root{
     --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --line:#e6e4df;
@@ -1182,6 +1185,26 @@
   .ntf,.aitx,#im_text,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:12px}
   .ntf input,.ntf textarea,.ntf select{border-radius:0}
   .tk,.tcard{border-radius:16px}
+
+  /* tamaño de texto: solo agranda las letras (Safari en iPhone y Chrome en Android), sin tocar mapas ni posiciones */
+  html.tz{-webkit-text-size-adjust:calc(var(--tz) * 100%);text-size-adjust:calc(var(--tz) * 100%)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Siguiente sitio (Hoy) */
+  .nxp{padding:14px 16px}
+  .nxrow{display:flex;gap:12px;align-items:flex-start}
+  .nxic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--gk);background:color-mix(in srgb,var(--gk) 13%,transparent)}
+  .nxic svg{width:20px;height:20px}
+  .nxn{font-size:16.5px}
+  .nxs{display:block;font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nxd{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:14px;color:var(--ink)}
+  .nxd svg{width:18px;height:18px;color:#0B6E6E;flex:none}
+  .nxgeo{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:13.5px}
+  .nxgeo svg{width:15px;height:15px}
+  .nxb{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:12px}
+  .nxb .btn{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;margin:0}
+  .nxb .btn svg{width:18px;height:18px}
+  .nxdone{display:flex;align-items:center;gap:12px}
 </style>
 </head>
 <body>
@@ -1211,9 +1234,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.21.0';
+const APP_VERSION = '5.22.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.22.0', date: '2026-12-22', items: [ '📴 Sin cobertura: ahora también guarda el camino de la ruta de cada día (del hotel a cada sitio), ubica los hoteles en el mapa y guarda la información de cada sitio', '⚡ Arranque más rápido: el viaje aparece al momento con la copia guardada y se actualiza solo al llegar los datos; las letras ya no frenan la carga', '🔠 Tamaño del texto: sigue el del iPhone o elige Normal, Grande o Muy grande en Ajustes; mejoras para VoiceOver' ] },
   { v: '5.21.0', date: '2026-12-22', items: [ '🎨 Diseño unificado: un color por significado en los botones (principal, IA, secundario, borrar), iconos dibujados en lugar de emojis, colores fijos por tipo, estados con icono, títulos centrados con ✕ para cerrar y los mismos campos y medidas en todas las pantallas' ] },
   { v: '5.20.0', date: '2026-12-22', items: [ '🗺️ «Editar día»: Sitios y ruta igual que en el día (mapa con el hotel, deslizar para editar o quitar, ⓘ, atajos de la IA y ruta en grande)', '🧹 Fuera el campo «Lugares en el mapa separados por comas»' ] },
   { v: '5.19.3', date: '2026-12-22', items: [ '🔗 Los enlaces de Google Maps compartidos desde el móvil ya se leen: ubicación exacta, nombre local y dirección del hotel' ] },
@@ -1372,6 +1396,11 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Siguiente sitio','Següent lloc','Next place'],['Has visto todos los sitios de hoy','Has vist tots els llocs d\'avui','You\'ve seen all of today\'s places'],['Deshacer','Desfés','Undo'],['desde aquí','des d\'aquí','from here'],['desde','des de','from'],['desde el hotel','des de l\'hotel','from the hotel'],['mejor en transporte','millor en transport','better by transport'],['Calcular desde mi ubicación','Calcula des de la meva ubicació','Use my location'],['Ir andando','Hi vaig a peu','Walk there'],
+['Tamaño del texto','Mida del text','Text size'],['Como el móvil','Com el mòbil','Like the phone'],['Como el iPhone','Com l\'iPhone','Like the iPhone'],['Normal','Normal','Normal'],['Grande','Gran','Large'],['Muy grande','Molt gran','Extra large'],
+['«Como el iPhone» sigue el tamaño de letra que tengas en Ajustes › Pantalla y brillo › Tamaño del texto.','«Com l\'iPhone» segueix la mida de lletra que tinguis a Configuració › Pantalla i brillantor › Mida del text.','«Like the iPhone» follows the text size set in Settings › Display & Brightness › Text Size.'],
+['Información de los sitios','Informació dels llocs','Place information'],['Ubicando el hotel','Situant l\'hotel','Locating the hotel'],['rutas','rutes','routes'],['fichas de sitios','fitxes de llocs','place cards'],
+['Descarga ahora, con wifi, todo lo del viaje para tenerlo aunque no haya cobertura: los datos de cada día, los billetes y documentos adjuntos, las frases, la información de cada sitio, el camino de la ruta de cada día y el mapa de la zona de cada hotel y de cada parada.','Descarrega ara, amb wifi, tot el del viatge per tenir-ho encara que no hi hagi cobertura: les dades de cada dia, els bitllets i documents adjunts, les frases, la informació de cada lloc, el camí de la ruta de cada dia i el mapa de la zona de cada hotel i de cada parada.','Download everything for the trip now, on wifi, so you have it without signal: each day\'s details, tickets and attached documents, the phrases, the info for each place, each day\'s route and the map around every hotel and stop.'],
 // --- entrada y cuenta
 ['Entra con tu cuenta','Entra amb el teu compte','Sign in to your account'],
 ['Crea tu cuenta','Crea el teu compte','Create your account'],
@@ -2758,10 +2787,20 @@ async function loadTrip(id){
 async function showTrip(id, keepScroll=false){
   const y = window.scrollY;
   if(!keepScroll) app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">Cargando…</div>`;
-  try{ await loadTrip(id); }catch(e){ app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
+  // arranque rápido: se enseña al momento la copia guardada del viaje y se actualiza en cuanto llegan los datos
+  const c = !keepScroll && state.trip?.id !== id ? LS.get('cache:trip:' + id) : null; let early = false;
+  if(c?.trip && Array.isArray(c.days)){ try{
+    Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports || [], atts: c.atts || [], tasks: c.tasks || [], admin: c.admin, places: c.places || [], docs: c.docs || [], members: c.members || [], offline: false });
+    const nm = m => m.name || (m.email || '').split('@')[0], me = state.members.find(m => m.user_id === session.user.id);
+    state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
+    state.names = [...new Set([...state.members.filter(m => !m.pending).map(nm), ...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)].filter(Boolean))];
+    state.loadedAt = c.at || Date.now(); drawTrip(); window.scrollTo(0, 0); early = true;
+  }catch(_){ early = false; } }
+  const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
+  try{ await loadTrip(id); }catch(e){ if(early) return; app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
   state.loadedAt = Date.now();
-  drawTrip();
-  if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0);
+  if(early){ if(location.hash.includes(id) && (state.offline || snap !== JSON.stringify([state.trip, state.days, state.transports, state.places, state.atts, state.tasks, state.docs]))) drawTripKeep(); }
+  else { drawTrip(); if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0); }
   const sd = sessionStorage.getItem('scrollDay');
   if(sd){ sessionStorage.removeItem('scrollDay'); state.view = 'itin'; if(!document.getElementById('d-'+sd)){ state.filter = 'todo'; drawTrip(); } setTimeout(() => { const el = document.getElementById('d-'+sd); el?.querySelector('details.dcard')?.setAttribute('open', ''); el?.scrollIntoView({ block: 'start' }); }, 60); }
   const oa = sessionStorage.getItem('openAfter');
@@ -3405,8 +3444,8 @@ function daySheet(d, opts={}){
     <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y notas'))}</span></span>${ico('chev')}</summary>
     <div class="box hsf">
       <div class="ntg" style="grid-template-columns:1fr 1fr;margin-top:0"><label class="ntf"><small>${esc(tr('Fecha'))}</small><input type="date" id="f_date" value="${esc(d.day_date)}"></label><label class="ntf"><small>${esc(tr('Destino / título'))}</small><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label></div>
-      <div class="ntf ntfx"><small>${esc(tr('Actividades y ruta'))}${micBtn('f_acts')}</small><textarea id="f_acts" rows="3">${esc(d.activities)}</textarea></div>
-      <div class="ntf ntfx"><small>${esc(tr('Notas'))}${micBtn('f_notes')}</small><textarea id="f_notes" rows="2">${esc(d.notes)}</textarea></div>
+      <div class="ntf ntfx"><small>${esc(tr('Actividades y ruta'))}${micBtn('f_acts')}</small><textarea id="f_acts" rows="3" aria-label="${esc(tr('Actividades y ruta'))}">${esc(d.activities)}</textarea></div>
+      <div class="ntf ntfx"><small>${esc(tr('Notas'))}${micBtn('f_notes')}</small><textarea id="f_notes" rows="2" aria-label="${esc(tr('Notas'))}">${esc(d.notes)}</textarea></div>
     </div></details>
     ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s" style="background:#7C3AED;color:#fff">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
     <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s" style="background:#0369A1;color:#fff">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
@@ -3864,6 +3903,9 @@ function settingsSheet(){
     <div class="box"><h4>🌓 Apariencia</h4>
       <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
+    <div class="box"><h4>${esc(tr('Tamaño del texto'))}</h4>
+      <div class="seg" id="s_tsz">${[['auto', tr(IS_ANDROID ? 'Como el móvil' : 'Como el iPhone')], ['1', tr('Normal')], ['1.12', tr('Grande')], ['1.25', tr('Muy grande')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${(localStorage.getItem('textSize') || 'auto') === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:6px">${esc(tr('«Como el iPhone» sigue el tamaño de letra que tengas en Ajustes › Pantalla y brillo › Tamaño del texto.'))}</div></div>
     <div class="box"><h4>🌡️ ${esc(tr('Tiempo junto al día'))}</h4>
       <div class="seg" id="s_wxs">${[['maxmin', tr('Máx. y mín.')], ['max', tr('Solo máxima')], ['off', tr('Ocultar')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${wxPref().show === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
       <div class="seg" id="s_wxu" style="margin-top:8px">${[['C', '°C'], ['F', '°F']].map(([k, v]) => `<button type="button" data-v="${k}" class="${wxPref().unit === k ? 'on reservado' : ''}">${v}</button>`).join('')}</div>
@@ -3883,6 +3925,7 @@ function settingsSheet(){
     sh.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado');
     LS.set('wxPref', { ...wxPref(), [key]: b.dataset.v }); toast(tr('Guardado'));
   }));
+  sh.querySelectorAll('#s_tsz button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_tsz button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado'); localStorage.setItem('textSize', b.dataset.v); applyTextSize(); });
   sh.querySelectorAll('#s_theme button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_theme button').forEach(x=>x.classList.remove('on','reservado')); b.classList.add('on','reservado'); setTheme(b.dataset.v); });
   sh.querySelector('#s_saveName').onclick = async () => {
     const name = sh.querySelector('#s_name').value.trim(); if(!name) return toast('Escribe tu nombre');
@@ -4582,6 +4625,17 @@ async function expensesSheet(){
 }
 
 /* ---------- dictado por voz (graba con el micro y Gemini lo pasa a texto) ---------- */
+// Tamaño del texto: sigue el del iPhone (Dynamic Type) o el que elijas; solo agranda letras, no mapas ni posiciones
+function applyTextSize(){
+  const pref = localStorage.getItem('textSize') || 'auto'; let z = 1;
+  if(pref === 'auto'){
+    try{ if(CSS.supports('font', '-apple-system-body')){ const p = document.createElement('span'); p.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'; p.textContent = 'x'; document.body.appendChild(p); const fs = parseFloat(getComputedStyle(p).fontSize); p.remove(); if(fs) z = fs / 17; } }catch(_){}
+  } else z = +pref || 1;
+  z = Math.round(Math.min(1.35, Math.max(1, z)) * 100) / 100;
+  document.documentElement.style.setProperty('--tz', z);
+  document.documentElement.classList.toggle('tz', z > 1.001);
+}
+try{ applyTextSize(); }catch(_){}
 const micBtn = target => `<button class="mic" type="button" data-mic="${target}" aria-label="Dictar">${ico('mic', 'si')}</button>`;
 let activeRec = null;
 function wavBase64(chunks, inRate, outRate = 16000){
@@ -5107,8 +5161,8 @@ async function offlineSheet(){
   const info = LS.get('offline:' + state.trip.id);
   const sh = openSheet(`<div class="sheethead"><span></span><b>📴 Sin cobertura</b><button class="link" data-close>Cerrar</button></div>
     <div class="box">
-      <p class="small" style="margin:0 0 10px">Descarga ahora, con wifi, todo lo del viaje para tenerlo aunque no haya cobertura: los datos de cada día, los billetes y documentos adjuntos, las frases, y el mapa de la zona de cada hotel y de cada parada.</p>
-      ${info ? `<div class="small" style="margin-bottom:10px;color:var(--ok)">✓ <span>Preparado el</span> ${esc(new Date(info.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · ${info.docs} <span>documentos</span> · ${info.tiles} <span>trozos de mapa</span>${info.mb ? ` · ${info.mb} MB` : ''}</div>` : ''}
+      <p class="small" style="margin:0 0 10px">Descarga ahora, con wifi, todo lo del viaje para tenerlo aunque no haya cobertura: los datos de cada día, los billetes y documentos adjuntos, las frases, la información de cada sitio, el camino de la ruta de cada día y el mapa de la zona de cada hotel y de cada parada.</p>
+      ${info ? `<div class="small" style="margin-bottom:10px;color:var(--ok)">✓ <span>Preparado el</span> ${esc(new Date(info.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · ${info.docs} <span>documentos</span> · ${info.tiles} <span>trozos de mapa</span>${info.routes ? ` · ${info.routes} <span>rutas</span>` : ''}${info.infos ? ` · ${info.infos} <span>fichas de sitios</span>` : ''}${info.mb ? ` · ${info.mb} MB` : ''}</div>` : ''}
       <button class="btn block" id="off_go" type="button">${info ? '🔄 Volver a descargar' : '📥 Descargar para sin cobertura'}</button>
       <div class="bbar" style="margin-top:10px" hidden><i id="off_bar" style="width:0;background:var(--accent)"></i></div>
       <div id="off_msg" class="small muted" style="margin-top:6px"></div>
@@ -5134,20 +5188,38 @@ async function offlineSheet(){
       }
     }
     // 3) mapa alrededor de hoteles y paradas (z13–16, ~1,5 km) y vista general (z7–10)
+    // los hoteles que aún no tienen sitio en el mapa: se buscan una vez (y se guardan para todos los días de esa estancia)
+    const hseen = new Set();
+    for(const d of state.days){ if(!d.hotel_name || d.hotel_lat != null || hseen.has(d.hotel_name)) continue; hseen.add(d.hotel_name);
+      msg.textContent = `${tr('Ubicando el hotel')} ${d.hotel_name}…`; try{ await hotelCoords(d); }catch(_){} }
     const pts = []; const seen = new Set();
     const addPt = (lat, lng, km) => { if(lat == null || lng == null) return; const k = lat.toFixed(2) + ',' + lng.toFixed(2); if(seen.has(k)) return; seen.add(k); pts.push({ lat, lng, km }); };
     state.days.forEach(d => (d.map_stops?.stops || []).forEach(s => addPt(s.lat, s.lng, 1.5)));
     (state.places || []).forEach(p => addPt(p.lat, p.lng, .6));
+    state.days.forEach(d => { if(d.hotel_lat != null) addPt(+d.hotel_lat, +d.hotel_lng, 1); });
+    // el camino de cada ruta del día (desde el hotel, sitio a sitio): una franja estrecha a lo largo
+    const corridor = []; let nRoutes = 0;
+    state.days.forEach(d => { const hd = startHotelDay(d), ps = dayPlaces(d).filter(p => p.lat != null);
+      const line = [...(hd?.hotel_lat != null ? [{ lat: +hd.hotel_lat, lng: +hd.hotel_lng }] : []), ...ps]; if(line.length > 1) nRoutes++;
+      for(let i = 1; i < line.length; i++){ const a = line[i - 1], b = line[i], km = distKmF(a, b); if(km > 25) continue; const n = Math.max(1, Math.ceil(km / .35));
+        for(let j = 0; j <= n; j++) corridor.push({ lat: a.lat + (b.lat - a.lat) * j / n, lng: a.lng + (b.lng - a.lng) * j / n }); } });
     let list = new Set();
+    corridor.forEach(c => { [15, 16].forEach(z => tilesAround(c.lat, c.lng, z, .3).forEach(t => list.add(t))); });
     pts.forEach(p => { [13, 14, 15].forEach(z => tilesAround(p.lat, p.lng, z, p.km).forEach(t => list.add(t))); tilesAround(p.lat, p.lng, 16, Math.min(p.km, .8)).forEach(t => list.add(t)); });
     if(pts.length){ const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng); const c = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 }; const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs)) * 111 / 2 + 20; [7, 8, 9, 10].forEach(z => tilesAround(c.lat, c.lng, z, span).forEach(t => list.add(t))); }
-    list = [...list].slice(0, 2500);
+    list = [...list].slice(0, 4000);
     let tiles = 0, k = 0;
     const sub = ['a', 'b', 'c'];
     const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://${sub[k % 3]}.tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; bytes += 15000; } }catch(_){} if(k % 20 === 0){ msg.textContent = `${tr('Mapa')} ${k}/${list.length}…`; bar.style.width = (30 + k / list.length * 70) + '%'; } } };
     await Promise.all([worker(), worker()]);
     bar.style.width = '100%';
-    const res = { at: Date.now(), docs, tiles, mb: Math.round(bytes / 1e6) };
+    // 4) la información (ⓘ) de cada sitio, para leerla sin datos
+    let infos = 0;
+    for(const d of state.days){ const need = dayPlaces(d).filter(p => !(p.info || {})[LANG]); if(!need.length) continue;
+      msg.textContent = `${tr('Información de los sitios')} · ${tr('día')} ${state.days.indexOf(d) + 1}…`;
+      try{ const r = await aiAssist({ mode: 'info', places: need.map(p => ({ name: p.name, city: dayCity(d) })) });
+        (r.items || []).forEach(x => { const p = need[x.i]; if(!p || !x.summary) return; p.info = { ...(p.info || {}), [LANG]: { summary: x.summary, tip: x.tip || '' } }; infos++; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); }); }catch(_){ break; } }
+    const res = { at: Date.now(), docs, tiles, routes: nRoutes, infos, mb: Math.round(bytes / 1e6) };
     LS.set('offline:' + state.trip.id, res);
     msg.innerHTML = `<span style="color:var(--ok)">✓ ${esc(tr('Listo para ir sin cobertura'))}</span>`;
     btn.disabled = false; btn.textContent = '🔄 Volver a descargar';
@@ -7091,6 +7163,44 @@ function hotelSearchSheet(d){
 }
 
 /* ---------------- Hoy ---------------- */
+// «Siguiente sitio» en Hoy: el primer sitio de la ruta de hoy que aún no has marcado como hecho
+let hoyGeo = null, hoyGeoAsk = 0;
+const NX_ON = () => localStorage.getItem('nxPreview') === '1';   // pendiente de aprobar el diseño
+function hoyGeoRefresh(force){
+  if(!navigator.geolocation || (!force && Date.now() - hoyGeoAsk < 60000)) return; hoyGeoAsk = Date.now();
+  const go = () => navigator.geolocation.getCurrentPosition(pos => { const g = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    const moved = !hoyGeo || distKmF(hoyGeo, g) > .05; hoyGeo = g; if(moved && state.view === 'hoy' && document.querySelector('.hoyv') && !document.querySelector('.backdrop')) drawTripKeep(); },
+    () => { if(force) toast(tr('Sin permiso de ubicación')); }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 });
+  if(force) return go();
+  try{ navigator.permissions?.query({ name: 'geolocation' }).then(r => { if(r.state === 'granted') go(); }).catch(() => {}); }catch(_){}
+}
+const fmtKm = km => km < 1 ? Math.round(km * 100) * 10 + ' m' : km.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' km';
+function nextPlaceHTML(d){
+  const ps = dayPlaces(d); if(!ps.length) return '';
+  const left = ps.filter(p => !p.done), n = ps.length - left.length;
+  if(!left.length) return `<section class="sec"><div class="card nxp nxdone"><span class="nxic" style="--gk:#15803D">${ico('check')}</span><span class="grow"><b>${esc(tr('Has visto todos los sitios de hoy'))}</b></span><button class="link" id="nx_undo">${esc(tr('Deshacer'))}</button></div></section>`;
+  const p = left[0], k = PK_COLOR[p.kind] ? p.kind : 'otro', i = ps.indexOf(p);
+  const prev = i > 0 ? ps.slice(0, i).reverse().find(x => x.lat != null) : null, hd = startHotelDay(d);
+  const from = hoyGeo ? { ...hoyGeo, lb: tr('desde aquí') } : prev ? { lat: +prev.lat, lng: +prev.lng, lb: tr('desde') + ' ' + prev.name } : hd?.hotel_lat != null ? { lat: +hd.hotel_lat, lng: +hd.hotel_lng, lb: tr('desde el hotel') } : null;
+  let dist = '', far = false;
+  if(p.lat != null && from){ const km = distKmF(from, { lat: +p.lat, lng: +p.lng }) * 1.25, min = Math.max(1, Math.round(km / 4.8 * 60));
+    far = km > 6; dist = far ? `${ico('taxi')}<span>${fmtKm(km)} · ${esc(from.lb)} · ${esc(tr('mejor en transporte'))}</span>` : `${ico('walk')}<span><b>${min < 60 ? min + ' min' : fmtDur(min * 6e4)}</b> ${esc(tr('andando'))} · ${fmtKm(km)} · ${esc(from.lb)}</span>`; }
+  const sum = (p.info || {})[LANG]?.summary;
+  const dest = p.lat != null ? `${p.lat},${p.lng}` : [p.name, dayCity(d)].filter(Boolean).join(', ');
+  return `<section class="sec"><div class="sech"><h2>${esc(tr('Siguiente sitio'))}</h2><span class="small muted">${n + 1} ${esc(tr('de'))} ${ps.length}</span></div>
+    <div class="card nxp">
+      <div class="nxrow"><span class="nxic" style="--gk:${PK_COLOR[k]}">${pkSvg(k, 20)}</span><span class="grow"><b class="nxn">${esc(p.name)}</b>${p.name_local && p.name_local !== p.name ? `<span class="small muted"> · ${esc(p.name_local)}</span>` : ''}${sum ? `<span class="nxs">${esc(sum)}</span>` : ''}</span></div>
+      ${dist ? `<div class="nxd">${dist}</div>` : ''}${!hoyGeo && navigator.geolocation ? `<button class="link nxgeo" id="nx_geo" type="button">${ico('pin')} ${esc(tr('Calcular desde mi ubicación'))}</button>` : ''}
+      <div class="nxb"><a class="btn" id="nx_go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=${far ? 'transit' : 'walking'}">${ico(far ? 'map' : 'walk')} ${esc(tr(far ? 'Cómo llegar' : 'Ir andando'))}</a><button class="btn ghost" id="nx_done" type="button" data-p="${p.id}">${ico('check')} ${esc(tr('Hecho'))}</button></div>
+    </div></section>`;
+}
+function wireNextPlace(d){
+  const setDone = (p, v) => { if(!p) return; p.done = v; cacheTrip(); drawTripKeep(); saveOrQueue('trip_places', 'update', { done: v }, p.id); };
+  $('#nx_done') && ($('#nx_done').onclick = () => setDone(dayPlaces(d).find(p => p.id === $('#nx_done').dataset.p), true));
+  $('#nx_undo') && ($('#nx_undo').onclick = () => setDone(dayPlaces(d).filter(p => p.done).at(-1), false));
+  $('#nx_geo') && ($('#nx_geo').onclick = () => hoyGeoRefresh(true));
+  hoyGeoRefresh(false);
+}
 function drawHoyView(){
   const { trip } = state;
   if(!trip){ location.hash = '#/'; return; }
@@ -7142,6 +7252,7 @@ function drawHoyView(){
     <div style="padding-top:8px"><div class="hdate">${head}</div><h1>${esc(title)}</h1></div>
     ${flying ? `<button class="hoylink" id="goLive" style="background:#3730A3">${ico('vuelo')}<span class="grow">${esc(tr('En vuelo'))} · ${esc(flying.no || '')} ${esc(flying.from.code)} → ${esc(flying.to.code)} · ${esc(tr('aterriza en'))} ${fmtDur(flying.arrAt - now)}</span>${ico('chev')}</button>` : ''}
     ${big}
+    ${NX_ON() && P.phase === 'during' && d ? nextPlaceHTML(d) : ''}
     <section class="sec"><div class="sech"><h2>${esc(tr('A mano'))}</h2></div><div class="amano">
       <button class="c-violet" id="hv_tr">${ico('translate')}${esc(tr('Traducir'))}</button>
       <button class="c-yellow" id="hv_taxi" ${hotelD ? '' : 'disabled style="opacity:.5"'}>${ico('taxi')}${esc(tr('Taxi'))}</button>
@@ -7174,6 +7285,7 @@ function drawHoyView(){
   $('#hv_scan') && ($('#hv_scan').onclick = () => { expensesSheet.scanNow = true; expensesSheet(); });
   $('#hv_fx') && ($('#hv_fx').onclick = () => fxSheet());
   $('#hv_where').onclick = () => liveSheet();
+  if(NX_ON() && P.phase === 'during' && d) wireNextPlace(d);
   $('#hv_live') && ($('#hv_live').onclick = () => liveSheet());
   $('#hv_map') && ($('#hv_map').onclick = () => mapSheet());
   $('#goLive') && ($('#goLive').onclick = () => liveSheet());
