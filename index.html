@@ -328,6 +328,18 @@
   .thumb img{width:100%;height:100%;object-fit:cover}
   .thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0}
   .imitem h4{margin-bottom:8px}
+  .plmap{height:150px;border-radius:14px;overflow:hidden;margin:2px 0 8px;background:#e8efe6;cursor:pointer;z-index:0;position:relative}
+  .plmap .leaflet-control-attribution{font-size:9px;padding:0 4px}
+  .plpin span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;color:#fff;font:800 13px/1 var(--hfont);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .pllist{display:flex;flex-direction:column}
+  .plm{display:flex;align-items:center;gap:10px;padding:8px 0;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;width:100%;font:inherit}
+  .plm:last-child{border-bottom:none}.plm .n{width:16px;font:800 13px var(--hfont);color:var(--muted);flex:none}
+  .plm .ci{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
+  .plm b{flex:1;font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plm.done b{text-decoration:line-through;opacity:.55}
+  .plchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+  .plchip{font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;border:none;background:#EDE9FE;color:#5B21B6}
+  html[data-theme=dark] .plchip{background:rgba(167,139,250,.18);color:#C4B5FD}
+  .plgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:10px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:15px}
   .imgh{margin:16px 4px 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .implace{padding:10px 12px}
   .dayb .dbfoot{gap:14px}
@@ -1027,9 +1039,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.13.1';
+const APP_VERSION = '5.14.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.14.0', date: '2026-12-22', items: [ '🗺️ «Sitios y ruta» rediseñado: iconos por tipo, mapa pequeño con la ruta numerada, lista compacta, atajos de la IA y botón de ruta andando', '⚙️ El mapa de la caja se puede ocultar en Funciones del viaje' ] },
   { v: '5.13.1', date: '2026-12-22', items: [ '✨ «Leer con IA» ahora está al lado de «Editar día»' ] },
   { v: '5.13.0', date: '2026-12-22', items: [ '✨ Un solo botón de IA por día: lee reservas (hotel, vuelo, tren, bus), listas de sitios y enlaces o archivos de Google Maps, y pone cada cosa en su sitio', '🚆 Trayectos muestra iconos de avión, tren o bus en lugar del número (naranja si falta reservar)', '📧 Fuera la opción de Gmail al leer' ] },
   { v: '5.12.2', date: '2026-12-22', items: [ '🧹 Tarjeta del hotel más limpia: fuera el botón de enlace (ya está leer con IA y editar)' ] },
@@ -4392,6 +4405,46 @@ function phrasesSheet(){
 
 /* ---------- 📍 lugares guardados por día ---------- */
 const PLACE_KINDS = { comer: '🍜', ver: '⛩️', compras: '🛍️', mercado: '🏮', naturaleza: '🌿', otro: '📍' };
+// iconos dibujados y colores de cada tipo de sitio
+const PK_COLOR = { ver: '#B45309', comer: '#EA580C', mercado: '#DC2626', compras: '#7C3AED', naturaleza: '#15803D', otro: '#475467' };
+const PK_ICON = { ver: '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>', mercado: '<path d="M12 3v2M8 5h8l1 4H7zM7 9c0 6 2 9 5 9s5-3 5-9M10 18v3h4v-3"/>', comer: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4"/>',
+  naturaleza: '<path d="M12 3 5 14h14zM12 14v7"/>', compras: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>', otro: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>' };
+const pkSvg = (k, sz = 15) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PK_ICON[k] || PK_ICON.otro}</svg>`;
+const PK_NAME = { ver: 'Ver', comer: 'Comer', mercado: 'Mercado', compras: 'Compras', naturaleza: 'Naturaleza', otro: 'Otro' };
+const plMapOn = () => featOn('plmap');
+function grpSumPl(d){
+  const ps = dayPlaces(d); if(!ps.length) return esc(tr('Sugerencias de la IA'));
+  return Object.keys(PK_COLOR).map(k => { const n = ps.filter(p => (PK_COLOR[p.kind] ? p.kind : 'otro') === k).length; if(!n) return '';
+    return `<span class="gk" style="--gk:${PK_COLOR[k]}" role="img" aria-label="${esc(tr(PK_NAME[k]) + (n > 1 ? ' ×' + n : ''))}">${pkSvg(k)}${n > 1 ? `<i>${n}</i>` : ''}</span>`; }).join('');
+}
+function placesBlock(d){
+  const ps = dayPlaces(d), geo = ps.filter(p => p.lat != null);
+  const list = ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
+    return `<button type="button" class="plm${p.done ? ' done' : ''}" data-plan="${d.id}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><b>${esc(p.name)}</b></button>`; }).join('');
+  const chips = [[0, '⭐', 'Imprescindibles'], [2, '🍜', 'Comer'], [4, '🏮', 'Mercados']].map(([c, e, l]) => `<button type="button" class="plchip" data-plcat="${c}" data-day="${d.id}">${e} ${esc(tr(l))}</button>`).join('');
+  return `${plMapOn() && geo.length ? `<div class="plmap" data-plmap="${d.id}" role="button" aria-label="${esc(tr('Ver mapa'))}"></div>` : ''}
+    ${ps.length ? `<div class="pllist">${list}</div>` : `<p class="small muted" style="margin:2px 0 8px">${esc(tr('Aún no hay sitios. Pide ideas a la IA o añade los tuyos con +.'))}</p>`}
+    <div class="plchips">${chips}</div>
+    ${ps.length ? `<button type="button" class="plgo" data-plgo="${d.id}">${pkSvg('walk', 18)} ${esc(tr('Ruta andando'))} · ${ps.length} ${esc(tr(ps.length === 1 ? 'parada' : 'paradas'))}</button>` : ''}`;
+}
+PK_ICON.walk = '<circle cx="13" cy="4" r="2"/><path d="m9 20 3-7 3 3v4M7 12l3-4 4 1 2 3"/>';
+const miniMaps = new Map();
+async function drawMiniMaps(){
+  const els = [...app.querySelectorAll('details[open] [data-plmap]')].filter(el => !el._done); if(!els.length) return;
+  let L; try{ L = await loadLeaflet(); }catch(_){ els.forEach(el => el.remove()); return; }
+  for(const el of els){
+    el._done = true; const d = state.days.find(x => x.id === el.dataset.plmap); if(!d) continue;
+    const ps = dayPlaces(d).filter(p => p.lat != null); if(!ps.length){ el.remove(); continue; }
+    const m = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false, attributionControl: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OSM' }).addTo(m);
+    const ll = ps.map(p => [+p.lat, +p.lng]);
+    if(ll.length > 1) L.polyline(ll, { color: '#0f6e6e', weight: 3, dashArray: '6 6', opacity: .9 }).addTo(m);
+    ps.forEach((p, k) => { const all = dayPlaces(d); const n = all.indexOf(p) + 1; const c = PK_COLOR[p.kind] || PK_COLOR.otro;
+      L.marker([+p.lat, +p.lng], { interactive: false, icon: L.divIcon({ className: 'plpin', html: `<span style="background:${c}">${n}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(m); });
+    if(ll.length > 1) m.fitBounds(ll, { padding: [22, 22], maxZoom: 16 }); else m.setView(ll[0], 15);
+    el.onclick = () => dayPlanSheet(d);
+  }
+}
 const PLACE_LABEL = { comer: 'Comer', ver: 'Visitar', compras: 'Compras', mercado: 'Mercado', naturaleza: 'Naturaleza', otro: 'Otro' };
 const placeMapUrl = p => p.maps_url || (p.lat != null ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, state.trip?.destination].filter(Boolean).join(' '))}`);
 function guessKind(name){
@@ -6328,9 +6381,7 @@ function drawTrip(){
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
       ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, list.length ? `<div class="tl">${trItems}</div>` : `<div class="gempty">${esc(tr('Sin trayectos. Añade uno con + o léelo con la IA del día.'))}</div>`, isToday || filter === 'transporte' || filter === 'pendiente', gib('data-addtr', 'plus', 'Añadir trayecto'))}
       ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente', gib('data-hedit', d.hotel_name ? 'pencil' : 'plus', d.hotel_name ? 'Editar hotel' : 'Añadir hotel')) : ''}
-      ${gRow('p', 'Sitios y ruta', nPl ? nPl + ' ' + esc(tr(nPl === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA')), false, `${placesChips(d)}
-      <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
-`, isToday)}
+      ${gRow('p', 'Sitios y ruta', grpSumPl(d), false, placesBlock(d), isToday, gib('data-pladd', 'plus', 'Añadir sitio'))}
       <div class="dbfoot"><button type="button" class="edit dread" data-dread="${d.id}">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button><button class="edit" data-edit="${d.id}">${ico('pencil')} ${esc(tr('Editar día'))}</button></div>
       </div>
       </details>
@@ -6372,6 +6423,11 @@ function drawTrip(){
   app.querySelectorAll('[data-att-hotel]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a => a.day_id === b.dataset.attHotel && a.kind === 'hotel')));
   app.querySelectorAll('[data-att-tr]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a => a.transport_id === b.dataset.attTr)));
   app.querySelectorAll('[data-wx]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.wx; state.wxOpen ||= new Set(); state.wxOpen.has(id) ? state.wxOpen.delete(id) : state.wxOpen.add(id); drawTripKeep(); });
+  app.querySelectorAll('[data-pladd]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); dayPlanSheet(state.days.find(d => d.id === b.dataset.pladd), { add: true }); });
+  app.querySelectorAll('[data-plcat]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.day), { cat: +b.dataset.plcat }));
+  app.querySelectorAll('[data-plgo]').forEach(b => b.onclick = () => { const d = state.days.find(x => x.id === b.dataset.plgo); const u = gmapsRouteUrls(d, dayPlaces(d), 'walking', localStorage.getItem('routeFromHotel') !== '0'); if(u.length) window.open(u[0], '_blank', 'noopener'); if(u.length > 1) toast(tr('La ruta es larga: el resto de tramos está en «Sitios y ruta»'), 4000); });
+  drawMiniMaps();
+  app.querySelectorAll('details.dgrp[data-g$=":p"], details.dcard').forEach(g => g.addEventListener('toggle', () => { if(g.open) setTimeout(drawMiniMaps, 60); }));
   app.querySelectorAll('[data-dread]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); importSheet({ day: state.days.find(d => d.id === b.dataset.dread), all: true }); });
   app.querySelectorAll('[data-himp]').forEach(b => b.onclick = () => importSheet({ day: state.days.find(d => d.id === b.dataset.himp), kind: 'hotel' }));
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d => d.id === b.dataset.hlink)));
@@ -6950,6 +7006,7 @@ const FEATURES = [
     ['hotelsearch', '🏨', 'Buscar hotel', 'Botón para buscar en Booking, Agoda o Google las noches sin reservar', '.hsearch'],
     ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
     ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
+    ['plmap', '🗺️', 'Mapa en Sitios y ruta', 'Mapa pequeño con la ruta dentro de la caja de cada día', '.plmap'],
     ['wxhead', '🌡️', 'Tiempo junto al día', 'Icono y temperatura al lado del número de cada día', '.wxc'],
     ['budget', '💶', 'Presupuesto', 'Cuánto lleváis gastado en reservas', '[data-act=budget]'],
     ['cancel', '🔓', 'Cancelables', 'Reservas que aún se pueden cancelar gratis', '[data-act=cancel]'],
@@ -7077,7 +7134,7 @@ async function addPlaceToDay(d, name, kind){
   await saveOrQueue('trip_places', 'insert', p);
   return p;
 }
-async function dayPlanSheet(d){
+async function dayPlanSheet(d, opts = {}){
   const i = state.days.indexOf(d);
   const AI = () => (d.ai_tips || {})[LANG];
   const mode = () => localStorage.getItem('routeMode') || 'walking';
@@ -7181,6 +7238,8 @@ async function dayPlanSheet(d){
   sh.querySelectorAll('#dp_mode button').forEach(b => b.onclick = () => { localStorage.setItem('routeMode', b.dataset.v); sh.querySelectorAll('#dp_mode button').forEach(x => x.classList.toggle('on', x === b)); sh.querySelectorAll('#dp_mode button').forEach(x => x.classList.toggle('reservado', x === b)); drawMap(); });
   sh.querySelector('#dp_hotel') && (sh.querySelector('#dp_hotel').onchange = e => { localStorage.setItem('routeFromHotel', e.target.checked ? '1' : '0'); drawMap(); });
   drawAI(); drawList(); drawMap();
+  if(opts.cat != null && CATS[opts.cat]) ask(CATS[opts.cat][0], false);
+  if(opts.add) setTimeout(() => { const n = sh.querySelector('#dp_name'); n.scrollIntoView({ block: 'center' }); n.focus(); }, 300);
 }
 
 function planBtnHoy(d){ return `<button type="button" class="dplan card" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>`; }
