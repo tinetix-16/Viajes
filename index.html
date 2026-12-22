@@ -324,6 +324,26 @@
   .wxd-hours .i{font-size:18px}.wxd-hours .p{font-size:10px;color:#2a7fb8}
   .tool-hi{background:var(--accent);color:#fff;border-color:var(--accent)}
   .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .imhead{display:grid!important;grid-template-columns:1fr auto 1fr}.imhead>b{text-align:center}.imhead>button:last-child{justify-self:end}
+  .imdrop{border:2px dashed #C4B5FD;background:#FAF7FF;border-radius:20px;padding:16px;cursor:pointer;color:#5B21B6}
+  html[data-theme=dark] .imdrop{background:rgba(124,58,237,.10);border-color:rgba(167,139,250,.45);color:#C4B5FD}
+  .imdrop-h{display:flex;gap:12px;align-items:center}.imdrop-ic{font-size:28px}.imdrop-h b{display:block;font-size:16px}.imdrop-h span span{display:block;font-size:13px;color:var(--muted)}
+  .imthumbs{display:flex;gap:10px;flex-wrap:wrap}.imthumbs:not(:empty){margin-top:14px}
+  .imth{position:relative;width:64px;height:80px;border-radius:12px;overflow:visible;background:var(--bg);flex:none}
+  .imth img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+  .imth .pdf{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:12px;background:#FDE2E2;color:#B91C1C;font-weight:800;font-size:12px}
+  .imth button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:11px;border:none;background:#1d1d1f;color:#fff;font-size:11px;padding:0}
+  .imth.add{display:flex;align-items:center;justify-content:center;border:2px dashed #C4B5FD;background:none;color:#7C3AED;font-size:26px}
+  .imbtns{display:flex;gap:8px;margin-top:10px}.imbtns button{flex:1;height:44px;border:none;border-radius:12px;background:#EDE9FE;color:#5B21B6;font-weight:700;font-size:15px}
+  html[data-theme=dark] .imbtns button{background:rgba(167,139,250,.16);color:#C4B5FD}
+  .imknow{margin:4px 4px 0}.imknow small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+  .imknow div{display:flex;flex-wrap:wrap;gap:6px}.imknow i{font-style:normal;font-size:13px;font-weight:600;background:#EDE9FE;color:#5B21B6;border-radius:999px;padding:5px 10px}
+  html[data-theme=dark] .imknow i{background:rgba(167,139,250,.16);color:#C4B5FD}
+  .imgo{position:sticky;bottom:0;padding:14px 0 calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(transparent,var(--bg) 30%);margin-top:6px}
+  .imgo .btn{height:52px;border-radius:16px;background:linear-gradient(135deg,#7C3AED,#4F46E5)!important;border:none!important;color:#fff!important;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(124,58,237,.3)}
+  #im_text{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink)}
+  .imgo .btn.off{opacity:.45}
+  #openImport{background:linear-gradient(135deg,#7C3AED,#4F46E5)!important;border:none!important;color:#fff!important}
   .thumb{position:relative;width:76px;height:96px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:30px}
   .thumb img{width:100%;height:100%;object-fit:cover}
   .thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0}
@@ -1135,9 +1155,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.18.6';
+const APP_VERSION = '5.19.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.19.0', date: '2026-12-22', items: [ '✨ Nueva pantalla «Leer con IA»: zona para añadir con miniaturas, botones Pegar y Cámara, lo que sabe leer y el botón de leer siempre abajo' ] },
   { v: '5.18.6', date: '2026-12-22', items: [ '👇 La hoja de la ruta sigue al dedo al arrastrarla y ya no da saltos' ] },
   { v: '5.18.5', date: '2026-12-22', items: [ '📍 Al tocar un sitio de la lista, el mapa se centra en su punto; la ⓘ ya no mueve el mapa' ] },
   { v: '5.18.4', date: '2026-12-22', items: [ '↔️ Ruta del día: día, ideas y ✕ alineados a la misma altura' ] },
@@ -5605,29 +5626,48 @@ function parseSeats(txt){
 function importSheet(opts = {}){
   const day = opts.day || null;
   let files = [];
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>${opts.all && day ? '✨ ' + esc(tr('Leer para el día')) + ' ' + (state.days.indexOf(day) + 1) : opts.all ? '✨ ' + esc(tr('Leer con IA')) : opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
-    <div id="im_step1">
-      <div class="box">
-        <p class="small" style="margin:0 0 10px">${opts.all ? esc(tr('Captura, PDF o email de una reserva (hotel, vuelo, tren, bus), una lista de sitios o un enlace o archivo de Google Maps. La IA reconoce qué es cada cosa y lo pone en su sitio.')) : opts.kind === 'hotel' ? esc(tr('Sube la captura o el PDF de la reserva del hotel, pega el email de confirmación o el enlace del hotel (Booking, Agoda…). La IA rellena el hotel y las noches; tú lo revisas antes de guardar.')) : 'Sube las capturas o el PDF de la reserva (hotel, vuelo, tren, bus…) o pega el texto del email de confirmación. La IA lo lee y rellena los datos; tú lo revisas antes de guardar.'}</p>
-        <button class="btn block" id="im_pick" type="button">📷 ${opts.all ? esc(tr('Elegir capturas, PDF o archivo')) : 'Elegir capturas o PDF'}</button>
-        <input type="file" id="im_files" accept="${opts.all ? 'image/*,application/pdf,.csv,.kml,.geojson,text/csv,application/vnd.google-earth.kml+xml' : 'image/*,application/pdf'}" multiple hidden>
-        <button class="btn ghost block hidden" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
-        <div id="im_gm"></div>
-        <div class="thumbs" id="im_thumbs"></div>
-        <label class="field" style="margin-top:12px"><span>…o pega aquí el email o el texto de la reserva</span><textarea id="im_text" style="min-height:110px" placeholder="${opts.all ? esc(tr('Pega un email, un texto o un enlace de Google Maps')) : 'Copia el email de confirmación y pégalo aquí'}">${esc(opts.text||'')}</textarea></label>
-        <button class="btn block" id="im_go" type="button">✨ ${opts.all ? esc(tr('Leer')) : 'Leer reserva'}</button>
-        <div id="im_msg" class="small" style="margin-top:8px"></div>
+  const sh = openSheet(`<div class="sheethead imhead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${opts.all && day ? '✨ ' + esc(tr('Leer para el día')) + ' ' + (state.days.indexOf(day) + 1) : opts.all ? '✨ ' + esc(tr('Leer con IA')) : opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
+    <div id="im_step1" class="imv">
+      <div class="imdrop" id="im_pick" role="button" tabindex="0">
+        <div class="imdrop-h"><span class="imdrop-ic">✨</span><span><b>${esc(tr(opts.all ? 'Añade capturas, PDF o archivos' : 'Añade capturas o PDF'))}</b><span>${esc(tr('Toca aquí. Hasta 3.'))}</span></span></div>
+        <div class="imthumbs" id="im_thumbs"></div>
       </div>
-      <p class="muted small"><span>Se puede subir hasta 3 archivos. Quedarán adjuntos a la reserva para enseñarlos en el hotel, el tren o el bus.</span>${day?` <span>Añadiendo desde el día ${esc(fmtDay(day.day_date))}.</span>`:''}</p>
+      <input type="file" id="im_files" accept="${opts.all ? 'image/*,application/pdf,.csv,.kml,.geojson,text/csv,application/vnd.google-earth.kml+xml' : 'image/*,application/pdf'}" multiple hidden>
+      <input type="file" id="im_cam" accept="image/*" capture="environment" hidden>
+      <div class="imbtns"><button type="button" id="im_paste">📋 ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">📷 ${esc(tr('Cámara'))}</button></div>
+      <button class="btn ghost block hidden" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
+      <div id="im_gm"></div>
+      <div class="box" style="margin-top:12px"><textarea id="im_text" style="min-height:84px;width:100%" placeholder="${esc(tr(opts.all ? '…o escribe un email, texto o enlace de Google Maps' : '…o pega aquí el email de confirmación'))}">${esc(opts.text||'')}</textarea></div>
+      <div class="imknow"><small>${esc(tr('Sé leer'))}</small><div>${(opts.kind === 'hotel' ? [['🏨', 'Hoteles']] : [['🏨', 'Hoteles'], ['✈️', 'Vuelos'], ['🚄', 'Trenes y buses'], ...(opts.all ? [['📍', 'Sitios'], ['🗺️', 'Google Maps']] : [])]).map(([e, l]) => `<i>${e} ${esc(tr(l))}</i>`).join('')}</div></div>
+      <div id="im_msg" class="small" style="margin:10px 4px 0"></div>
+      <p class="muted small" style="margin:10px 4px 0">${esc(tr('Los archivos quedan adjuntos a la reserva para enseñarlos en el hotel, el tren o el bus.'))}</p>
+      <div class="imgo"><button class="btn block" id="im_go" type="button">✨ ${esc(tr('Leer'))}</button></div>
     </div>
     <div id="im_step2" class="hidden"></div>
     ${peopleDatalist()}`);
+  const goLabel = () => { const t = sh.querySelector('#im_text').value.trim(); return '✨ ' + (files.length ? (files.length === 1 ? tr('Leer 1 archivo') : `${tr('Leer')} ${files.length} ${tr('archivos')}`) + (t ? ' + ' + tr('texto') : '') : t ? tr('Leer texto') : tr('Leer')); };
+  const setGo = () => { const b = sh.querySelector('#im_go'); if(!b.disabled) b.textContent = goLabel(); b.classList.toggle('off', !files.length && !sh.querySelector('#im_text').value.trim()); };
   const thumbs = () => {
-    sh.querySelector('#im_thumbs').innerHTML = files.map((f,i) => `<div class="thumb">${/image/.test(f.mime) ? `<img src="${URL.createObjectURL(f.blob)}">` : '<span>📄</span>'}<button type="button" data-rmf="${i}">✕</button></div>`).join('');
-    sh.querySelectorAll('[data-rmf]').forEach(b => b.onclick = () => { files.splice(+b.dataset.rmf, 1); thumbs(); });
+    sh.querySelector('#im_thumbs').innerHTML = files.map((f,i) => `<div class="imth">${/image/.test(f.mime) ? `<img src="${URL.createObjectURL(f.blob)}" alt="">` : `<span class="pdf">${esc((f.name || 'PDF').split('.').pop().toUpperCase().slice(0, 4))}</span>`}<button type="button" data-rmf="${i}" aria-label="${esc(tr('Quitar'))}">✕</button></div>`).join('')
+      + (files.length && files.length < 3 ? `<div class="imth add" aria-hidden="true">+</div>` : '');
+    sh.querySelectorAll('[data-rmf]').forEach(b => b.onclick = e => { e.stopPropagation(); files.splice(+b.dataset.rmf, 1); thumbs(); });
+    setGo();
   };
-  const input = sh.querySelector('#im_files');
-  sh.querySelector('#im_pick').onclick = () => input.click();
+  const input = sh.querySelector('#im_files'), cam = sh.querySelector('#im_cam');
+  const full = () => { if(files.length >= 3){ toast(tr('Máximo 3 archivos')); return true; } return false; };
+  sh.querySelector('#im_pick').onclick = () => { if(!full()) input.click(); };
+  sh.querySelector('#im_camb').onclick = () => { if(!full()) cam.click(); };
+  cam.onchange = async () => { const f = cam.files[0]; cam.value = ''; if(f && files.length < 3){ files.push(await fileToPayload(f)); thumbs(); } };
+  sh.querySelector('#im_paste').onclick = async () => {
+    const ta = sh.querySelector('#im_text');
+    try{
+      if(navigator.clipboard?.read){ const items = await navigator.clipboard.read();
+        for(const it of items){ const ty = it.types.find(t => t.startsWith('image/')); if(ty && files.length < 3){ const bl = await it.getType(ty); files.push(await fileToPayload(new File([bl], 'captura.' + ty.split('/')[1], { type: ty }))); thumbs(); toast(tr('Imagen pegada')); return; } } }
+      const t = await navigator.clipboard.readText(); if(t && t.trim()){ ta.value = (ta.value ? ta.value + '\n' : '') + t.trim(); setGo(); toast(tr('Pegado')); return; }
+      toast(tr('No hay nada copiado'));
+    }catch(_){ ta.focus(); toast(tr('Mantén pulsado en el cuadro de texto y elige «Pegar»'), 3500); }
+  };
+  sh.querySelector('#im_text').addEventListener('input', setGo); setGo();
   input.onchange = async () => {
     const geo = [...input.files].find(f => /\.(csv|kml|kmz|geojson)$/i.test(f.name));
     if(geo){ input.value = ''; closeSheet(sh); gmImportSheet({ file: geo }); return; }
@@ -5715,7 +5755,7 @@ function importSheet(opts = {}){
     if(!files.length && !text) return toast('Elige una captura o pega el texto');
     if(!navigator.onLine) return toast('Necesitas conexión');
     const btn = sh.querySelector('#im_go'), msg = sh.querySelector('#im_msg');
-    btn.disabled = true; btn.textContent = '✨ Leyendo…'; msg.innerHTML = '<span class="muted">La IA está leyendo la reserva. Puede tardar hasta un minuto…</span>';
+    btn.disabled = true; btn.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = '<span class="muted">' + esc(tr('La IA está leyendo. Puede tardar hasta un minuto…')) + '</span>';
     try{
       if(!files.length && /^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)\S*$/i.test(text)){ closeSheet(sh); gmImportSheet({ url: text }); return; }
       // solo un enlace (sin capturas ni email): lo lee el lector de enlaces de hoteles
@@ -5736,7 +5776,7 @@ function importSheet(opts = {}){
       if(!items.length){ msg.innerHTML = '<span style="color:var(--warn)">No he encontrado ninguna reserva ni sitio. Prueba con una captura más clara o pega el texto del email.</span>'; return; }
       review(items);
     }catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
-    finally{ btn.disabled = false; btn.textContent = opts.all ? '✨ ' + tr('Leer') : '✨ Leer reserva'; }
+    finally{ btn.disabled = false; btn.textContent = goLabel(); }
   };
 
   // ----- revisión de lo extraído -----
