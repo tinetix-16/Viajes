@@ -1133,6 +1133,55 @@
   .dayb .dgrp>summary .gs{flex:1;min-width:0;max-width:none;text-align:left}
   .dayb .dgrp>summary .gs .gk:first-child{margin-left:0}
   .gempty{font-size:14px;color:var(--muted);padding:2px 0 8px}
+
+  /* ===== Guía de estilo unificada (5.21) ===== */
+  /* 1 · botones: principal verde azulado, IA morado, secundario gris, peligro rojo */
+  html:not([data-theme=dark]) .btn:not(.ghost):not(.danger),html:not([data-theme=dark]) .plgo{background:#0B6E6E;color:#fff}
+  html[data-theme=dark] .btn:not(.ghost):not(.danger),html[data-theme=dark] .plgo{background:#45B8B3;color:#06292A}
+  .btn{min-height:44px;border-radius:12px;font-weight:700}.btn.sm{min-height:36px}
+  .btn .si,.plgo .si{width:18px;height:18px}
+  .btn.ghost{background:var(--bg);color:var(--ink);border:none}
+  html[data-theme=dark] .btn.ghost{background:rgba(255,255,255,.08)}
+  .btn.danger{background:transparent!important;color:var(--danger)!important;border:1.5px solid color-mix(in srgb,var(--danger) 55%,transparent)!important}
+  .gmbtn{gap:8px}
+  /* IA siempre morado */
+  .dpf-ideas,.ntai,.imgo .btn,#openImport,#dp_ai .btn,#dp_qgo{background:linear-gradient(135deg,#7C3AED,#4F46E5)!important;color:#fff!important;border:none!important}
+  .ai-t{display:inline-flex;align-items:center;gap:6px;color:#7C3AED}html[data-theme=dark] .ai-t{color:#C4B5FD}
+  /* botones redondos de icono: todos iguales */
+  .gib,.mic,.pinfo,.dpf-x,.hx{width:36px;height:36px;min-width:36px;border-radius:18px;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--bg);color:var(--ink)}
+  html[data-theme=dark] .gib,html[data-theme=dark] .mic,html[data-theme=dark] .hx{background:rgba(255,255,255,.08)}
+  .gib svg,.mic svg,.hx svg,.dpf-x svg{width:18px;height:18px}
+  .mic.on{background:var(--danger);color:#fff;width:auto;padding:0 12px;font-variant-numeric:tabular-nums}
+  .pinfo{width:32px;height:32px;min-width:32px;background:transparent;color:var(--accent)}.pinfo svg{width:22px;height:22px}
+  .pinfo.on{background:var(--accent-soft);color:var(--accent)}
+  .hx{color:var(--muted)}
+  #plBox .mic{height:36px}
+  /* iconos pequeños dentro de texto */
+  .si{width:16px;height:16px;vertical-align:-3px;flex:none}
+  .imbtns button,.ntacc>summary span,.tk-chip,.pill,.seg button,#dp_near{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .ntacc>summary span{justify-content:flex-start}
+  .imdrop-ic svg{width:28px;height:28px}
+  /* 3 · estados con icono (mismo dibujo en tarjetas y selectores) */
+  .pill{gap:5px}.pill .si{width:14px;height:14px}
+  .seg button .si{width:14px;height:14px}
+  .seg button{white-space:nowrap;font-size:12.5px;gap:4px;padding:8px 2px}
+  /* chips de dato con icono y color de significado */
+  .tk-chip .si{width:13px;height:13px}
+  .tk-chip.c-ok{color:var(--ok)}.tk-chip.c-warn{color:var(--warn)}.tk-chip.c-bad{color:var(--danger)}
+  /* 5 · cabecera de hojas: título siempre centrado */
+  .sheethead{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px}
+  .sheethead>*:first-child{justify-self:start}.sheethead>b{grid-column:2;justify-self:center;text-align:center;font-size:17px}
+  .sheethead>*:last-child:not(b){grid-column:3;justify-self:end}
+  /* 7 · campos: etiqueta pequeña dentro de la caja */
+  .ntf textarea{border:none;padding:4px 0 0;background:none;width:100%;color:var(--ink);font-size:16px;outline:none;resize:vertical;min-height:0}
+  .ntfx small{display:flex!important;align-items:center;justify-content:space-between}
+  .ntfx .mic{width:30px;height:30px;min-width:30px}.ntfx .mic svg{width:16px;height:16px}
+  .hsf .ntg .ntf input[type=date]{font:600 16px var(--hfont);text-align:left;padding:2px 0 0;border:none;background:none;color:var(--ink);width:100%;min-width:0}
+  /* 8 · medidas comunes */
+  .box{border-radius:18px}
+  .ntf,.aitx,#im_text,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:12px}
+  .ntf input,.ntf textarea,.ntf select{border-radius:0}
+  .tk,.tcard{border-radius:16px}
 </style>
 </head>
 <body>
@@ -1162,9 +1211,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.20.0';
+const APP_VERSION = '5.21.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.21.0', date: '2026-12-22', items: [ '🎨 Diseño unificado: un color por significado en los botones (principal, IA, secundario, borrar), iconos dibujados en lugar de emojis, colores fijos por tipo, estados con icono, títulos centrados con ✕ para cerrar y los mismos campos y medidas en todas las pantallas' ] },
   { v: '5.20.0', date: '2026-12-22', items: [ '🗺️ «Editar día»: Sitios y ruta igual que en el día (mapa con el hotel, deslizar para editar o quitar, ⓘ, atajos de la IA y ruta en grande)', '🧹 Fuera el campo «Lugares en el mapa separados por comas»' ] },
   { v: '5.19.3', date: '2026-12-22', items: [ '🔗 Los enlaces de Google Maps compartidos desde el móvil ya se leen: ubicación exacta, nombre local y dirección del hotel' ] },
   { v: '5.19.2', date: '2026-12-22', items: [ '🔗 En hotel, «Leer con IA» entiende enlaces de Google Maps (nombre y ubicación exacta) y de Booking, Agoda…', '💜 El lector de hotel y trayecto con el mismo estilo morado' ] },
@@ -2384,9 +2434,9 @@ function setTheme(t){ THEME = t; localStorage.setItem('theme', t); applyTheme();
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const STATUS = {
-  reservado:   { label:'Reservado',    short:'✓ Reservado' },
-  pendiente:   { label:'Pendiente',    short:'⏳ Pendiente' },
-  no_necesario:{ label:'No hace falta',short:'— No hace falta' },
+  reservado:   { label:'Reservado',    get short(){ return ico('check', 'si') + ' Reservado'; } },
+  pendiente:   { label:'Pendiente',    get short(){ return ico('clock', 'si') + ' Pendiente'; } },
+  no_necesario:{ label:'No hace falta',get short(){ return ico('minus', 'si') + ' No hace falta'; } },
 };
 const NEXT = { pendiente:'reservado', reservado:'no_necesario', no_necesario:'pendiente' };
 const KINDS = { vuelo:'✈️', tren:'🚄', bus:'🚌', metro:'🚇', ferry:'⛴️', taxi:'🚕', coche:'🚗', otro:'📍' };
@@ -2739,12 +2789,17 @@ function subLine(arr){ const a = arr.filter(Boolean); return a.length ? `<div cl
 function drawTripKeep(){ const y=window.scrollY; drawTrip(); window.scrollTo(0,y); }
 
 /* ---------- hojas (formularios) ---------- */
+// cabecera unificada: título centrado y «Cerrar» en texto → ✕
+function unifyHead(root){
+  const h = root.querySelector('.sheethead'); if(!h) return;
+  h.querySelectorAll('[data-close]').forEach(b => { if(/^(Cerrar|Close|Tanca|Tancar|Hecho|Fet|Done|Listo)$/i.test(b.textContent.trim())){ b.classList.add('hx'); b.setAttribute('aria-label', b.textContent.trim()); b.innerHTML = ico('x'); } });
+}
 function openSheet(html, o = {}){
   // hoja encima de otra (p. ej. editar un sitio sin perder «Editar día»)
   if(o.sub){
     let sr = $('#sheetSub'); if(!sr){ sr = document.createElement('div'); sr.id = 'sheetSub'; document.body.appendChild(sr); }
     if(o.onClose) sr._onClose = o.onClose;
-    sr.innerHTML = `<div class="backdrop sub"><div class="sheet">${html}</div></div>`;
+    sr.innerHTML = `<div class="backdrop sub"><div class="sheet">${html}</div></div>`; unifyHead(sr);
     sr.querySelector('.backdrop').addEventListener('click', e => { if(e.target.classList.contains('backdrop')) closeSheet(); });
     sr.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet);
     return sr.querySelector('.sheet');
@@ -2752,6 +2807,7 @@ function openSheet(html, o = {}){
   { const sr = $('#sheetSub'); if(sr){ sr.innerHTML = ''; sr._onClose = null; } }
   const root = $('#sheetRoot');
   root.innerHTML = `<div class="backdrop"><div class="sheet">${html}</div></div>`;
+  unifyHead(root);
   document.body.style.overflow='hidden';
   root.querySelector('.backdrop').addEventListener('click', e => { if(e.target.classList.contains('backdrop')) closeSheet(); });
   root.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
@@ -2759,7 +2815,7 @@ function openSheet(html, o = {}){
 }
 function closeSheetRec(){ if(activeRec) activeRec.stop(true); }
 function closeSheet(){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; const f = sr._onClose; sr._onClose = null; if(f) f(); return; } $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; }
-const seg = (name, val) => `<div class="seg" data-seg="${name}">${Object.keys(STATUS).map(k=>`<button type="button" class="${k} ${val===k?'on':''}" data-v="${k}">${STATUS[k].label}</button>`).join('')}</div>`;
+const seg = (name, val) => `<div class="seg" data-seg="${name}">${Object.keys(STATUS).map(k=>`<button type="button" class="${k} ${val===k?'on':''}" data-v="${k}">${STATUS[k].short}</button>`).join('')}</div>`;
 function wireSegs(root){
   root.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => {
     s.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); s.dataset.val = b.dataset.v;
@@ -2792,14 +2848,20 @@ function readPayCancel(b){
   const paid = b.querySelector('[data-pc="paid"]').checked, cancel = b.querySelector('[data-pc="cancel"]').value || null;
   return { paid, cancel, until: cancel === 'gratis' ? (b.querySelector('[data-pc="until"]').value || null) : null };
 }
+// etiqueta de dato con su icono dibujado (pago, cancelación, referencia…)
+function chipHTML(c){
+  const t = String(c), k = /^Pagado|^Paid|^Pagat/i.test(t) ? ['card', 'ok'] : /Sin pagar|Unpaid|Sense pagar|pagar antes|pay before|pagar abans/i.test(t) ? ['clock', 'warn'] : /Ya no se cancela|no longer|ja no es/i.test(t) ? ['lock', 'warn']
+    : /gratis|free|gratuïta/i.test(t) ? ['check', 'ok'] : /No reembolsable|Non-refundable|No reemborsable/i.test(t) ? ['xc', 'bad'] : /con gastos|with fees|amb despeses/i.test(t) ? ['card', 'warn'] : null;
+  return `<span class="tk-chip${k ? ' c-' + k[1] : ''}">${k ? ico(k[0], 'si') : ''}${esc(t.replace(/^[💳⏳✅🔒🚫💸]\uFE0F?\s*/u, ''))}</span>`;
+}
 function payCancelTags(paid, cancel, until, status){
   if(status === 'no_necesario') return [];
   const out = [];
-  if(status === 'reservado') out.push(paid ? '💳 ' + tr('Pagado') : '⏳ ' + tr('Sin pagar'));
+  if(status === 'reservado') out.push(paid ? tr('Pagado') : tr('Sin pagar'));
   if(cancel === 'gratis'){
-    if(until){ const left = Math.round((new Date(until) - new Date(todayISO())) / 864e5); out.push(left < 0 ? '🔒 ' + tr('Ya no se cancela gratis') : `✅ ${tr('Cancelación gratis hasta el')} ${fmtDay(until)}`); }
-    else out.push('✅ ' + tr('Cancelación gratis'));
-  } else if(cancel) out.push(CANCEL[cancel]);
+    if(until){ const left = Math.round((new Date(until) - new Date(todayISO())) / 864e5); out.push(left < 0 ? tr('Ya no se cancela gratis') : `${tr('Cancelación gratis hasta el')} ${fmtDay(until)}`); }
+    else out.push(tr('Cancelación gratis'));
+  } else if(cancel) out.push(CANCEL[cancel].replace(/^\S+\s/, ''));
   return out;
 }
 
@@ -2927,10 +2989,10 @@ function wireEditPlaces(sh, d){
     sh.querySelector('#plSum').textContent = ps.length ? `${ps.length} ${tr(ps.length === 1 ? 'sitio' : 'sitios')}${km ? ' · ≈ ' + km.toLocaleString(LOCALE, { maximumFractionDigits: 0 }) + ' km' : ''}` : tr('Sin sitios');
     box.innerHTML = `${geo.length ? `<div class="plmap" id="ed_map" role="button" aria-label="${esc(tr('Ver mapa'))}"></div>` : ''}
       <div class="pllist" id="ed_list">${ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
-        return `<div class="plsw swk dprow" data-id="${p.id}">${SWBG()}<div class="plm tkc${p.done ? ' done' : ''}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><span class="grow" style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b></span><button type="button" class="pinfo" data-info aria-label="${esc(tr('Qué es'))}">i</button><span class="dph" aria-hidden="true">⠿</span></div></div>`; }).join('')}</div>
+        return `<div class="plsw swk dprow" data-id="${p.id}">${SWBG()}<div class="plm tkc${p.done ? ' done' : ''}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><span class="grow" style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b></span><button type="button" class="pinfo" data-info aria-label="${esc(tr('Qué es'))}">${ico('info')}</button><span class="dph" aria-hidden="true">⠿</span></div></div>`; }).join('')}</div>
       <div class="inrow" style="margin-top:8px;gap:8px"><input id="pl_name" placeholder="${esc(tr('Añadir sitio o enlace de Maps…'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px">${micBtn('pl_name')}<button class="btn" id="pl_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div>
       <div class="plchips">${[[0, '⭐', 'Imprescindibles'], [2, '🍜', 'Comer'], [4, '🏮', 'Mercados']].map(([c, e, l]) => `<button type="button" class="plchip" data-edcat="${c}">${e} ${esc(tr(l))}</button>`).join('')}</div>
-      <button type="button" class="plgo" id="ed_big">🗺️ ${esc(tr('Abrir la ruta en grande'))}</button>
+      <button type="button" class="plgo" id="ed_big">${ico('map','si')} ${esc(tr('Abrir la ruta en grande'))}</button>
       ${ps.length ? `<p class="small muted" style="margin:8px 2px 0">${esc(tr('Desliza un sitio a la derecha para editarlo y a la izquierda para quitarlo. Mantén pulsado para ordenarlo.'))}</p>` : ''}`;
     wireMics(box);
     const list = box.querySelector('#ed_list');
@@ -3086,15 +3148,15 @@ function deleteTransport(t){
 /* ===== formularios compartidos de trayecto y hotel (pantalla propia y «Editar día») ===== */
 const TR_KINDS = ['vuelo', 'tren', 'bus', 'metro', 'ferry', 'taxi', 'coche', 'otro'];
 const trSeatsTxt = x => { const a = Array.isArray(x.seats) ? x.seats : []; if(!a.length) return tr('Ninguno'); const cars = [...new Set(a.map(z => z.car).filter(Boolean))]; return (cars.length === 1 ? tr('Coche') + ' ' + cars[0] + ' · ' : '') + a.map(z => z.seat).filter(Boolean).join(', '); };
-const aiBannerHTML = (id, sub) => `<button type="button" class="ntai" id="${id}"><span class="ic">✨</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr(sub))}</span></span></button><div id="${id}box" class="box hidden"></div>`;
+const aiBannerHTML = (id, sub) => `<button type="button" class="ntai" id="${id}"><span class="ic">${ico('aidoc')}</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr(sub))}</span></span></button><div id="${id}box" class="box hidden"></div>`;
 // panel para leer con IA: capturas/PDF o texto; onResult(res) recibe lo que devuelve la IA
 function wireAiPanel(sh, id, files, waitTxt, onResult, onLink){
   const btnA = sh.querySelector('#' + id), box = sh.querySelector('#' + id + 'box'); if(!btnA) return;
   btnA.onclick = () => {
     box.classList.toggle('hidden'); if(box.dataset.ok) return; box.dataset.ok = '1';
-    box.innerHTML = `<div class="imbtns" style="margin-top:0"><button type="button" data-aip>📷 ${esc(tr('Captura o PDF'))}</button><button type="button" data-apaste>📋 ${esc(tr('Pegar'))}</button></div><div class="thumbs" data-ath></div>
+    box.innerHTML = `<div class="imbtns" style="margin-top:0"><button type="button" data-aip>${ico('camera','si')} ${esc(tr('Captura o PDF'))}</button><button type="button" data-apaste>${ico('paste','si')} ${esc(tr('Pegar'))}</button></div><div class="thumbs" data-ath></div>
       <textarea data-atx class="aitx" placeholder="${esc(tr(onLink ? '…o pega el email, el texto o un enlace (Google Maps, Booking…)' : '…o pega aquí el email o el texto'))}"></textarea>
-      <div class="imgo" style="position:static;padding:10px 0 0;background:none"><button class="btn block" type="button" data-ago>✨ ${esc(tr('Leer'))}</button></div><div data-amsg class="small" style="margin-top:8px"></div>`;
+      <div class="imgo" style="position:static;padding:10px 0 0;background:none"><button class="btn block" type="button" data-ago>${ico('spark','si')} ${esc(tr('Leer'))}</button></div><div data-amsg class="small" style="margin-top:8px"></div>`;
     box.querySelector('[data-apaste]').onclick = async () => { const ta = box.querySelector('[data-atx]'); try{ const t = await navigator.clipboard.readText(); if(t && t.trim()){ ta.value = t.trim(); toast(tr('Pegado')); } else toast(tr('No hay nada copiado')); }catch(_){ ta.focus(); toast(tr('Mantén pulsado en el cuadro de texto y elige «Pegar»'), 3500); } };
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.multiple = true; inp.style.cssText = 'position:fixed;left:-9999px;opacity:0;width:1px;height:1px'; sh.appendChild(inp);
     const thumbs = () => box.querySelector('[data-ath]').innerHTML = files.map(f => /image/.test(f.mime) ? `<div class="thumb"><img src="${URL.createObjectURL(f.blob)}"></div>` : '<div class="thumb"><span>📄</span></div>').join('');
@@ -3104,13 +3166,13 @@ function wireAiPanel(sh, id, files, waitTxt, onResult, onLink){
       const text = box.querySelector('[data-atx]').value.trim(), msg = box.querySelector('[data-amsg]'), b = box.querySelector('[data-ago]');
       if(!files.length && !text) return toast(tr('Elige una captura o pega el texto'));
       if(!navigator.onLine) return toast(tr('Necesitas conexión'));
-      b.disabled = true; b.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = `<span class="muted">${esc(tr(waitTxt))}</span>`;
+      b.disabled = true; b.innerHTML = ico('spark', 'si') + ' ' + esc(tr('Leyendo…')); msg.innerHTML = `<span class="muted">${esc(tr(waitTxt))}</span>`;
       try{
         const link = !files.length && /^https?:\/\/\S+$/i.test(text) ? text : (!files.length && /https?:\/\/\S+/i.test(text) && text.replace(/https?:\/\/\S+/g, '').trim().length < 80 ? text.match(/https?:\/\/\S+/i)[0] : null);
         if(link && onLink){ msg.innerHTML = `<span class="muted">${esc(tr('Leyendo el enlace…'))}</span>`; const m = await onLink(link); if(m){ msg.innerHTML = `<span style="color:var(--warn)">${esc(m)}</span>`; return; } box.classList.add('hidden'); msg.innerHTML = ''; return; }
         const res = await aiExtract(files, text, null); const m = await onResult(res); if(m){ msg.innerHTML = `<span style="color:var(--warn)">${esc(m)}</span>`; return; } box.classList.add('hidden'); msg.innerHTML = ''; }
       catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
-      finally{ b.disabled = false; b.textContent = '✨ ' + tr('Leer'); }
+      finally{ b.disabled = false; b.innerHTML = ico('spark', 'si') + ' ' + esc(tr('Leer')); }
     };
   };
 }
@@ -3143,13 +3205,13 @@ function trFormHTML(x, t, attNote){
     <div class="box">${seg('tr', x.status || 'pendiente')}
       <div class="ntg"><label class="ntf"><small>${esc(tr('Localizador'))}</small><input data-k="ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio'))}</small>${priceHTML('data-k="price"', x.price, x.price_cur)}</div></div>
     </div>
-    <details class="ntacc"><summary><span>💺 ${esc(tr('Asientos'))}</span><em>${esc(trSeatsTxt(x))}</em>${ico('chev')}</summary><div class="ntin">${seatsBoxHTML(x.seats)}</div></details>
-    <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc(x.paid ? tr('Pagado') : tr('Sin pagar'))}${x.booked_by ? ' · ' + esc(x.booked_by) : ''}</em>${ico('chev')}</summary><div class="ntin">
+    <details class="ntacc"><summary><span>${ico('seat','si')} ${esc(tr('Asientos'))}</span><em>${esc(trSeatsTxt(x))}</em>${ico('chev')}</summary><div class="ntin">${seatsBoxHTML(x.seats)}</div></details>
+    <details class="ntacc"><summary><span>${ico('card','si')} ${esc(tr('Pago y cancelación'))}</span><em>${esc(x.paid ? tr('Pagado') : tr('Sin pagar'))}${x.booked_by ? ' · ' + esc(x.booked_by) : ''}</em>${ico('chev')}</summary><div class="ntin">
       <label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('data-k="booked_by"', x.booked_by)}</label>
       ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.cancel_until, pay_by: x.pay_by }, 'data-k="pay_by"')}</div></details>
-    <details class="ntacc"><summary><span>🚶 ${esc(tr('Aviso para salir'))}</span><em>${esc(lv)}</em>${ico('chev')}</summary><div class="ntin">${leaveSelectHTML(x)}
+    <details class="ntacc"><summary><span>${ico('walk','si')} ${esc(tr('Aviso para salir'))}</span><em>${esc(lv)}</em>${ico('chev')}</summary><div class="ntin">${leaveSelectHTML(x)}
       <div class="cibox"${x.kind === 'vuelo' ? '' : ' hidden'}><label class="pcpaid" style="margin-bottom:4px"><input type="checkbox" class="sw" data-ci ${x.checkin_done ? 'checked' : ''}><span>✈️ ${esc(tr('Check-in online hecho'))}</span></label></div></div></details>
-    <details class="ntacc"><summary><span>📎 ${esc(tr('Billete'))}</span><em>${t ? (nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : esc(tr('Ninguno'))) : esc(attNote || tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${t ? attBoxHTML() : `<div class="muted small">${esc(tr(x._ai ? 'Se adjuntará al guardar lo que ha leído la IA.' : 'Para adjuntar el billete, guarda primero el trayecto o léelo con la IA.'))}</div>`}</div></details>
+    <details class="ntacc"><summary><span>${ico('clip','si')} ${esc(tr('Billete'))}</span><em>${t ? (nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : esc(tr('Ninguno'))) : esc(attNote || tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${t ? attBoxHTML() : `<div class="muted small">${esc(tr(x._ai ? 'Se adjuntará al guardar lo que ha leído la IA.' : 'Para adjuntar el billete, guarda primero el trayecto o léelo con la IA.'))}</div>`}</div></details>
     <button type="button" class="link" data-rm style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Eliminar este trayecto'))}</button>
   </div>`;
 }
@@ -3199,15 +3261,15 @@ function hotelFormHTML(x, d, stay, nFiles){
     <div class="box">${seg('h', x.status)}
       <div class="ntg"><label class="ntf"><small>${esc(tr('Nº de reserva'))}</small><input id="hs_ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio total'))}</small>${priceHTML('id="hs_price"', x.price, x.price_cur)}</div></div>
     </div>
-    <details class="ntacc"><summary><span>📍 ${esc(tr('Dirección y teléfono'))}</span><em>${x.lat != null ? '📍 ' + esc(tr('Ubicado en el mapa')) : esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
+    <details class="ntacc"><summary><span>${ico('pin','si')} ${esc(tr('Dirección y teléfono'))}</span><em>${x.lat != null ? '📍 ' + esc(tr('Ubicado en el mapa')) : esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
       <label class="field"><span>${esc(tr('Dirección (en el idioma del país, para el taxi)'))}</span><textarea id="hs_addr" style="min-height:56px">${esc(x.addr)}</textarea></label>
       ${LOCAL_LANG(state.trip.destination) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
       <label class="field"><span>${esc(tr('Teléfono'))}</span><input id="hs_phone" type="tel" value="${esc(x.phone)}"></label>
       <label class="field"><span>${esc(tr('Enlace del hotel'))}</span><input id="hs_link" type="url" value="${esc(x.link)}" placeholder="https://…"></label></div></details>
-    <details class="ntacc"><summary><span>💳 ${esc(tr('Pago y cancelación'))}</span><em>${esc([x.platform, x.paid ? tr('Pagado') : tr('Sin pagar')].filter(Boolean).join(' · '))}</em>${ico('chev')}</summary><div class="ntin" id="hs_pay">
+    <details class="ntacc"><summary><span>${ico('card','si')} ${esc(tr('Pago y cancelación'))}</span><em>${esc([x.platform, x.paid ? tr('Pagado') : tr('Sin pagar')].filter(Boolean).join(' · '))}</em>${ico('chev')}</summary><div class="ntin" id="hs_pay">
       <div class="grid2"><label class="field"><span>${esc(tr('Plataforma'))}</span><input id="hs_plat" value="${esc(x.platform)}" placeholder="Booking, Agoda…"></label><label class="field"><span>${esc(tr('Reservado por'))}</span>${peopleSelect('id="hs_by"', x.by)}</label></div>
       ${payCancelHTML({ paid: x.paid, cancel: x.cancel, until: x.until, pay_by: x.pay_by }, 'id="hs_payby"')}</div></details>
-    ${d.id ? `<details class="ntacc"><summary><span>📎 ${esc(tr('Reserva'))}</span><em>${nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : nFiles ? nFiles + ' ' + esc(tr('del lector')) : esc(tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${attBoxHTML('📎 ' + tr('Adjuntar reserva del hotel'))}</div></details>` : ''}
+    ${d.id ? `<details class="ntacc"><summary><span>${ico('clip','si')} ${esc(tr('Reserva'))}</span><em>${nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : nFiles ? nFiles + ' ' + esc(tr('del lector')) : esc(tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${attBoxHTML('📎 ' + tr('Adjuntar reserva del hotel'))}</div></details>` : ''}
     ${d.hotel_name ? `<button type="button" class="link" id="hs_del" style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Quitar este hotel'))}</button>` : ''}
   </div>`;
 }
@@ -3341,21 +3403,18 @@ function daySheet(d, opts={}){
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo día':'Editar día'}</b><button class="link" id="save">Guardar</button></div>
     <details class="egrp" open><summary><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><b>${esc(tr('El día'))}</b><br><span class="small muted">${esc(tr('Fecha, destino, actividades y notas'))}</span></span>${ico('chev')}</summary>
-    <div class="box">
-      <div class="grid2">
-        <label class="field"><span>Fecha</span><input type="date" id="f_date" value="${esc(d.day_date)}"></label>
-        <label class="field"><span>Destino / título</span><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label>
-      </div>
-      <div class="field"><span class="flabel"><span>Actividades y ruta</span>${micBtn('f_acts')}</span><textarea id="f_acts">${esc(d.activities)}</textarea></div>
-      <div class="field"><span class="flabel"><span>Notas</span>${micBtn('f_notes')}</span><textarea id="f_notes" style="min-height:50px">${esc(d.notes)}</textarea></div>
+    <div class="box hsf">
+      <div class="ntg" style="grid-template-columns:1fr 1fr;margin-top:0"><label class="ntf"><small>${esc(tr('Fecha'))}</small><input type="date" id="f_date" value="${esc(d.day_date)}"></label><label class="ntf"><small>${esc(tr('Destino / título'))}</small><input id="f_title" value="${esc(d.title)}" placeholder="Taipéi"></label></div>
+      <div class="ntf ntfx"><small>${esc(tr('Actividades y ruta'))}${micBtn('f_acts')}</small><textarea id="f_acts" rows="3">${esc(d.activities)}</textarea></div>
+      <div class="ntf ntfx"><small>${esc(tr('Notas'))}${micBtn('f_notes')}</small><textarea id="f_notes" rows="2">${esc(d.notes)}</textarea></div>
     </div></details>
-    ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
-    <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
+    ${isNew ? '' : `<details class="egrp" id="plGrp"${opts.places ? ' open' : ''}><summary><span class="ic s" style="background:#7C3AED;color:#fff">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta'))}</b><br><span class="small muted" id="plSum"></span></span>${ico('chev')}</summary><div class="egin" id="edPl"></div></details>`}
+    <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s" style="background:#0369A1;color:#fff">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
       <div class="egin">${isNew ? '' : aiBannerHTML('hd_ai', 'Captura, PDF, email o enlace (Google Maps, Booking…)')}<div id="hdForm"></div></div></details>
-    <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
+    <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s" style="background:#4F46E5;color:#fff">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
       <div class="egin">${isNew ? '' : aiBannerHTML('td_ai', 'Captura, PDF o email de billetes: los añado yo')}
       <div id="trList"></div>
-      <button type="button" class="btn ghost block" id="addTr" style="margin-top:4px">＋ ${esc(tr('Añadir trayecto'))}</button></div></details>
+      <button type="button" class="btn ghost block" id="addTr" style="margin-top:4px">${ico('plus','si')} ${esc(tr('Añadir trayecto'))}</button></div></details>
     ${peopleDatalist()}
   `);
   wireMics(sh);
@@ -4523,7 +4582,7 @@ async function expensesSheet(){
 }
 
 /* ---------- dictado por voz (graba con el micro y Gemini lo pasa a texto) ---------- */
-const micBtn = target => `<button class="mic" type="button" data-mic="${target}" aria-label="Dictar">🎤</button>`;
+const micBtn = target => `<button class="mic" type="button" data-mic="${target}" aria-label="Dictar">${ico('mic', 'si')}</button>`;
 let activeRec = null;
 function wavBase64(chunks, inRate, outRate = 16000){
   let len = 0; for(const c of chunks) len += c.length;
@@ -4568,9 +4627,9 @@ async function startRecording(b, ta){
     try{ node.disconnect(); src.disconnect(); }catch(_){}
     stream.getTracks().forEach(t => t.stop());
     const rate = ctx.sampleRate; try{ ctx.close(); }catch(_){}
-    if(cancel){ b.classList.remove('on'); b.textContent = '🎤'; return; }
+    if(cancel){ b.classList.remove('on'); b.innerHTML = ico('mic', 'si'); return; }
     const { b64, seconds, peak } = wavBase64(chunks, rate);
-    if(seconds < 0.6 || peak < 0.01){ b.classList.remove('on'); b.textContent = '🎤'; toast('No se ha oído nada'); return; }
+    if(seconds < 0.6 || peak < 0.01){ b.classList.remove('on'); b.innerHTML = ico('mic', 'si'); toast('No se ha oído nada'); return; }
     b.classList.remove('on'); b.classList.add('busy'); b.textContent = '✨…'; b.disabled = true;
     try{
       let { data, error } = await sb.functions.invoke('transcribe', { body: { audio: b64, mime: 'audio/wav', lang: LANG } });
@@ -4587,7 +4646,7 @@ async function startRecording(b, ta){
       ta.dispatchEvent(new Event('input', { bubbles: true }));
       toast('Texto añadido ✓');
     }catch(e){ toast(isNetErr(e) ? 'Necesitas conexión' : 'No se ha podido pasar a texto'); }
-    finally{ b.classList.remove('busy'); b.disabled = false; b.textContent = '🎤'; }
+    finally{ b.classList.remove('busy'); b.disabled = false; b.innerHTML = ico('mic', 'si'); }
   };
   activeRec = { btn: b, stop };
 }
@@ -5747,24 +5806,24 @@ function importSheet(opts = {}){
   const sh = openSheet(`<div class="sheethead imhead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${opts.all && day ? '✨ ' + esc(tr('Leer para el día')) + ' ' + (state.days.indexOf(day) + 1) : opts.all ? '✨ ' + esc(tr('Leer con IA')) : opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
     <div id="im_step1" class="imv">
       <div class="imdrop" id="im_pick" role="button" tabindex="0">
-        <div class="imdrop-h"><span class="imdrop-ic">✨</span><span><b>${esc(tr(opts.all ? 'Añade capturas, PDF o archivos' : 'Añade capturas o PDF'))}</b><span>${esc(tr('Toca aquí. Hasta 3.'))}</span></span></div>
+        <div class="imdrop-h"><span class="imdrop-ic">${ico('file')}</span><span><b>${esc(tr(opts.all ? 'Añade capturas, PDF o archivos' : 'Añade capturas o PDF'))}</b><span>${esc(tr('Toca aquí. Hasta 3.'))}</span></span></div>
         <div class="imthumbs" id="im_thumbs"></div>
       </div>
       <input type="file" id="im_files" accept="${opts.all ? 'image/*,application/pdf,.csv,.kml,.geojson,text/csv,application/vnd.google-earth.kml+xml' : 'image/*,application/pdf'}" multiple hidden>
       <input type="file" id="im_cam" accept="image/*" capture="environment" hidden>
-      <div class="imbtns"><button type="button" id="im_paste">📋 ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">📷 ${esc(tr('Cámara'))}</button></div>
+      <div class="imbtns"><button type="button" id="im_paste">${ico('paste','si')} ${esc(tr('Pegar'))}</button><button type="button" id="im_camb">${ico('camera','si')} ${esc(tr('Cámara'))}</button></div>
       <button class="btn ghost block hidden" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
       <div id="im_gm"></div>
       <div class="box" style="margin-top:12px"><textarea id="im_text" style="min-height:84px;width:100%" placeholder="${esc(tr(opts.all ? '…o escribe un email, texto o enlace de Google Maps' : '…o pega aquí el email de confirmación'))}">${esc(opts.text||'')}</textarea></div>
       <div class="imknow"><small>${esc(tr('Sé leer'))}</small><div>${(opts.kind === 'hotel' ? [['🏨', 'Hoteles']] : [['🏨', 'Hoteles'], ['✈️', 'Vuelos'], ['🚄', 'Trenes y buses'], ...(opts.all ? [['📍', 'Sitios'], ['🗺️', 'Google Maps']] : [])]).map(([e, l]) => `<i>${e} ${esc(tr(l))}</i>`).join('')}</div></div>
       <div id="im_msg" class="small" style="margin:10px 4px 0"></div>
       <p class="muted small" style="margin:10px 4px 0">${esc(tr('Los archivos quedan adjuntos a la reserva para enseñarlos en el hotel, el tren o el bus.'))}</p>
-      <div class="imgo"><button class="btn block" id="im_go" type="button">✨ ${esc(tr('Leer'))}</button></div>
+      <div class="imgo"><button class="btn block" id="im_go" type="button">${ico('spark','si')} ${esc(tr('Leer'))}</button></div>
     </div>
     <div id="im_step2" class="hidden"></div>
     ${peopleDatalist()}`);
-  const goLabel = () => { const t = sh.querySelector('#im_text').value.trim(); return '✨ ' + (files.length ? (files.length === 1 ? tr('Leer 1 archivo') : `${tr('Leer')} ${files.length} ${tr('archivos')}`) + (t ? ' + ' + tr('texto') : '') : t ? tr('Leer texto') : tr('Leer')); };
-  const setGo = () => { const b = sh.querySelector('#im_go'); if(!b.disabled) b.textContent = goLabel(); b.classList.toggle('off', !files.length && !sh.querySelector('#im_text').value.trim()); };
+  const goLabel = () => { const t = sh.querySelector('#im_text').value.trim(); return ico('spark', 'si') + ' ' + esc(files.length ? (files.length === 1 ? tr('Leer 1 archivo') : `${tr('Leer')} ${files.length} ${tr('archivos')}`) + (t ? ' + ' + tr('texto') : '') : t ? tr('Leer texto') : tr('Leer')); };
+  const setGo = () => { const b = sh.querySelector('#im_go'); if(!b.disabled) b.innerHTML = goLabel(); b.classList.toggle('off', !files.length && !sh.querySelector('#im_text').value.trim()); };
   const thumbs = () => {
     sh.querySelector('#im_thumbs').innerHTML = files.map((f,i) => `<div class="imth">${/image/.test(f.mime) ? `<img src="${URL.createObjectURL(f.blob)}" alt="">` : `<span class="pdf">${esc((f.name || 'PDF').split('.').pop().toUpperCase().slice(0, 4))}</span>`}<button type="button" data-rmf="${i}" aria-label="${esc(tr('Quitar'))}">✕</button></div>`).join('')
       + (files.length && files.length < 3 ? `<div class="imth add" aria-hidden="true">+</div>` : '');
@@ -5873,7 +5932,7 @@ function importSheet(opts = {}){
     if(!files.length && !text) return toast('Elige una captura o pega el texto');
     if(!navigator.onLine) return toast('Necesitas conexión');
     const btn = sh.querySelector('#im_go'), msg = sh.querySelector('#im_msg');
-    btn.disabled = true; btn.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = '<span class="muted">' + esc(tr('La IA está leyendo. Puede tardar hasta un minuto…')) + '</span>';
+    btn.disabled = true; btn.innerHTML = ico('spark', 'si') + ' ' + esc(tr('Leyendo…')); msg.innerHTML = '<span class="muted">' + esc(tr('La IA está leyendo. Puede tardar hasta un minuto…')) + '</span>';
     try{
       if(!files.length && /^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)\S*$/i.test(text)){ closeSheet(sh); gmImportSheet({ url: text }); return; }
       // solo un enlace (sin capturas ni email): lo lee el lector de enlaces de hoteles
@@ -5894,7 +5953,7 @@ function importSheet(opts = {}){
       if(!items.length){ msg.innerHTML = '<span style="color:var(--warn)">No he encontrado ninguna reserva ni sitio. Prueba con una captura más clara o pega el texto del email.</span>'; return; }
       review(items);
     }catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
-    finally{ btn.disabled = false; btn.textContent = goLabel(); }
+    finally{ btn.disabled = false; btn.innerHTML = goLabel(); }
   };
 
   // ----- revisión de lo extraído -----
@@ -6613,6 +6672,22 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  seat: '<path d="M7 4v9a2 2 0 0 0 2 2h7M7 13h9l2 7M10 15l-2 5"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+  walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="m9 20 3-7 3 3v4M7 12l3-4 4 1 2 3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  xc: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  paste: '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  minus: '<path d="M5 12h14"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
   aidoc:'<path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6.5"/><path d="M8 13h5M8 17h6M8 9h2"/><path fill="#F59E0B" stroke="#F59E0B" stroke-width="1.2" d="M18.5 1.3l1.34 2.86 2.86 1.34-2.86 1.34-1.34 2.86-1.34-2.86-2.86-1.34 2.86-1.34z"/>',
   pencil:'<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
@@ -6906,7 +6981,7 @@ function drawTrip(){
         <div class="tt${pend ? ' hk-pend' : ''}">${name}</div>
         ${ok && d.hotel_address ? `<div class="hk-ad">${esc(d.hotel_address)}</div>` : pend ? `<div class="hk-ad">${esc(tr('Noche del'))} ${esc(sd(d.day_date))}${dayCity(d) ? ' · ' + esc(dayCity(d)) : ''}</div>` : ''}
         ${ok && ci && co ? `<div class="hk-dt"><span><small>${esc(tr('Entrada'))}</small><b>${esc(sd(ci))}</b></span><span class="tk-mid hkm"><span class="tk-ln"></span><span class="tk-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="tk-ln"></span><span class="tk-d">${nN} ${esc(tr(nN === 1 ? 'noche' : 'noches'))}</span></span><span class="r"><small>${esc(tr('Salida'))}</small><b>${esc(sd(co))}</b></span></div>` : ''}
-        ${chips.length || nAtt ? `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>` : ''}
+        ${chips.length || nAtt ? `<div class="tk-f">${chips.map(chipHTML).join('')}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>` : ''}
         ${pend ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}
       </div></div>`; })();
     const dotColor = { vuelo: '#4338CA', tren: '#0B6E6E', bus: '#BE185D', metro: '#6D28D9', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207' };
@@ -7048,7 +7123,7 @@ function drawHoyView(){
     const lv = t.status === 'reservado' ? leaveAt(t) : null;
     const nAtt = (state.atts || []).filter(a => a.transport_id === t.id).length;
     big = `<div class="nextbig k-${ICP[t.kind] ? t.kind : 'otro'}">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span class="ey">${esc(tr('Lo próximo'))}</span><span class="pill" style="background:rgba(255,255,255,.18);color:#fff;font-size:12px;padding:3px 9px">${esc(STATUS[t.status].short)}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="ey">${esc(tr('Lo próximo'))}</span><span class="pill" style="background:rgba(255,255,255,.18);color:#fff;font-size:12px;padding:3px 9px">${STATUS[t.status].short}</span></div>
       ${parts.length > 1 && from && to ? `<div class="rt${Math.max(from.length, to.length) > 6 ? ' long' : ''}"><div style="min-width:0"><b>${esc(from.length > 14 ? from.slice(0, 14) + '…' : from)}</b><span>${esc(t.dep_time || '')}</span></div><div class="ln"></div>${ico(t.kind)}<div class="ln"></div><div style="text-align:right;min-width:0"><b>${esc(to.length > 14 ? to.slice(0, 14) + '…' : to)}</b><span>${esc(t.arr_time || '')}</span></div></div>` : ''}
       <div class="ds">${t.dep_time && !(parts.length > 1) ? esc(t.dep_time) + ' · ' : ''}${esc(desc)}</div>
       ${cd ? `<span class="cdn">${esc(cd)}</span> ` : ''}${lv && main.dep && now < main.dep ? `<span class="cdn">${esc(tr('Sal a las'))} ${lv}</span>` : ''}
@@ -7333,7 +7408,7 @@ function trCard(t, d){
   else { const a = parseHM(t.dep_time), b = parseHM(arr); if(a && b){ dur = b.h * 60 + b.m - (a.h * 60 + a.m) + (plus ? 1440 * +plus : 0); if(dur < 0) dur += 1440; } }
   const no = r?.label || '';
   const chips = [seatsText(t.seats) && '🎫 ' + seatsText(t.seats), t.ref && 'Ref. ' + t.ref, t.price != null && priceText(t.price, t.price_cur), t.status === 'reservado' && t.booked_by && tr('Reservó') + ' ' + t.booked_by,
-    ...payCancelTags(t.paid, t.cancel, t.cancel_until, t.status), !t.paid && t.pay_by && t.status !== 'no_necesario' && '💳 ' + tr('pagar antes del') + ' ' + fmtDay(t.pay_by)].filter(Boolean);
+    ...payCancelTags(t.paid, t.cancel, t.cancel_until, t.status), !t.paid && t.pay_by && t.status !== 'no_necesario' && tr('pagar antes del') + ' ' + fmtDay(t.pay_by)].filter(Boolean);
   const nAtt = (state.atts || []).filter(a => a.transport_id === t.id).length;
   const lv = t.status === 'reservado' && leaveAt(t);
   const head = `<div class="tk-h"><span class="tk-k" style="background:${col}">${ico(t.kind)}<span>${esc(no || tr(KIND_LABEL[t.kind] || 'Trayecto').split(' / ')[0])}</span></span><span class="grow"></span><button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button></div>`;
@@ -7343,7 +7418,7 @@ function trCard(t, d){
       <div class="tk-p r">${arr ? `<b>${esc(arr)}${plus ? `<sup>+${plus}</sup>` : ''}</b>` : '<b class="tk-nb"></b>'}${r.to.code ? `<span class="tk-c">${esc(r.to.code)}</span>` : ''}<span class="tk-n">${esc(r.to.name)}</span></div>
     </div>${r.note ? `<div class="tk-note">${txs(r.note)}</div>` : ''}`
     : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
-  const foot = `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
+  const foot = `<div class="tk-f">${chips.map(chipHTML).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
   return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}">${SWBG()}<div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
@@ -7710,11 +7785,11 @@ async function dayPlanSheet(d, opts = {}){
   const sh = openSheet(`<div class="dpf">
       <div class="dpf-map" id="dp_map"></div>
       <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Día'))} ${i + 1}${d.title ? ' · ' + txs(d.title) : ''}</b></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <button type="button" class="dpf-ideas" id="dp_ideas">✨ ${esc(tr('Ideas'))}</button>
+      <button type="button" class="dpf-ideas" id="dp_ideas">${ico('spark','si')} ${esc(tr('Ideas'))}</button>
       <div class="dpf-dr" id="dp_dr">
         <div class="dpf-hd" id="dp_grab" role="button" aria-label="${esc(tr('Subir o bajar'))}"><span class="grab"></span></div>
         <div id="dp_vr">
-          <div class="dpf-h"><b id="dp_tt"></b><button class="link small" id="dp_near" type="button" style="white-space:nowrap">🧭 ${esc(tr('Por cercanía'))}</button></div>
+          <div class="dpf-h"><b id="dp_tt"></b><button class="link small" id="dp_near" type="button" style="white-space:nowrap;display:inline-flex;align-items:center;gap:4px">${ico('compass','si')} ${esc(tr('Por cercanía'))}</button></div>
           <div id="dp_ban"></div>
           <div id="dp_list"></div>
           <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio…'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div>
@@ -7723,7 +7798,7 @@ async function dayPlanSheet(d, opts = {}){
           <div id="dp_go" style="margin-top:10px"></div>
         </div>
         <div id="dp_vi" hidden>
-          <div class="dpf-h"><button class="link" id="dp_back" type="button">‹ ${esc(tr('Tu ruta'))}</button><b>✨ ${esc(tr('Ideas de la IA'))}</b></div>
+          <div class="dpf-h"><button class="link" id="dp_back" type="button">‹ ${esc(tr('Tu ruta'))}</button><b class="ai-t">${ico('spark','si')} ${esc(tr('Ideas de la IA'))}</b></div>
           <div id="dp_ai"></div>
         </div>
       </div></div>`, { sub: opts.sub, onClose: opts.onClose });
@@ -7834,7 +7909,7 @@ async function dayPlanSheet(d, opts = {}){
     box.innerHTML = ps.length ? ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
       return `<div class="dprow plsw swk" data-id="${p.id}" data-plsw="${p.id}">${SWBG()}<div class="plm tkc${p.done ? ' done' : ''}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span>
         <span class="grow"><b>${esc(p.name)}</b>${p.lat == null ? `<small style="color:var(--warn)">${esc(tr('Sin ubicación'))}</small>` : p.name_local ? `<small>${esc(p.name_local)}</small>` : ''}</span>
-        <button type="button" class="pinfo${infoFor === p.id ? ' on' : ''}" data-info aria-label="${esc(tr('Qué es'))}">i</button><span class="dph" aria-hidden="true">⠿</span></div></div>`; }).join('')
+        <button type="button" class="pinfo${infoFor === p.id ? ' on' : ''}" data-info aria-label="${esc(tr('Qué es'))}">${ico('info')}</button><span class="dph" aria-hidden="true">⠿</span></div></div>`; }).join('')
       : `<div class="muted small" style="padding:6px 0">${esc(tr('Aún no hay sitios en la ruta. Pulsa «✨ Ideas» o escribe uno.'))}</div>`;
     box.querySelectorAll('.dprow').forEach(r => {
       const p = state.places.find(x => x.id === r.dataset.id);
@@ -7848,7 +7923,7 @@ async function dayPlanSheet(d, opts = {}){
     const a = AI(), ps = dayPlaces(d), norm = s => String(s).toLowerCase().trim();
     const same = a?.order?.length > 1 && a.order.filter(n => ps.some(p => norm(p.name) === norm(n))).map(norm).join('|') === ps.filter(p => a.order.some(n => norm(n) === norm(p.name))).map(p => norm(p.name)).join('|');
     const box = sh.querySelector('#dp_ban');
-    box.innerHTML = a?.order?.length > 1 && ps.length > 1 && !same ? `<div class="dpban"><span class="grow">✨ ${esc(tr('La IA propone otro orden'))}${a.order_why ? `<small>${esc(a.order_why)}</small>` : ''}</span><button type="button" id="dp_apply">${esc(tr('Aplicar'))}</button></div>` : '';
+    box.innerHTML = a?.order?.length > 1 && ps.length > 1 && !same ? `<div class="dpban"><span class="grow">${ico('spark','si')} ${esc(tr('La IA propone otro orden'))}${a.order_why ? `<small>${esc(a.order_why)}</small>` : ''}</span><button type="button" id="dp_apply">${esc(tr('Aplicar'))}</button></div>` : '';
     const ap = box.querySelector('#dp_apply'); if(ap) ap.onclick = async () => {
       let k = 0; const ordered = [...a.order.map(n => ps.find(p => norm(p.name) === norm(n))).filter(Boolean), ...ps.filter(p => !a.order.some(n => norm(n) === norm(p.name)))];
       [...new Set(ordered)].forEach(p => p.position = ++k);
@@ -7864,7 +7939,7 @@ async function dayPlanSheet(d, opts = {}){
     const box = sh.querySelector('#dp_ai'); const a = AI(); const have = new Set(dayPlaces(d).map(p => p.name.toLowerCase()));
     const sug = a?.suggestions || []; const cur = a?.focus || '';
     box.innerHTML = `<div class="dpcats">${CATS.map(([f, l]) => `<button type="button" data-cat="${esc(f)}" class="${a && f === cur && !a.free ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
-      <div class="inrow" style="margin:8px 0 4px"><input id="dp_q" placeholder="${esc(tr('O busca algo concreto: café con vistas, ramen…'))}" value="${esc(a?.free ? cur : '')}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_qgo" type="button" aria-label="${esc(tr('Buscar'))}">🔎</button></div>
+      <div class="inrow" style="margin:8px 0 4px"><input id="dp_q" placeholder="${esc(tr('O busca algo concreto: café con vistas, ramen…'))}" value="${esc(a?.free ? cur : '')}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_qgo" type="button" aria-label="${esc(tr('Buscar'))}">${ico('search')}</button></div>
       ${busyFocus != null ? `<div class="muted small" style="padding:10px 0">⏳ ${esc(tr('Buscando sitios cerca de donde estaréis…'))}</div>`
       : !a ? `<p class="small muted" style="margin:6px 0 0">${esc(tr('Elige qué buscar y la IA te propone sitios cerca de donde estaréis ese día, con el mejor momento para ir.'))}</p>`
       : `${sug.map((s, k) => { const on = have.has(String(s.name).toLowerCase()), kk = PK_COLOR[s.kind] ? s.kind : 'otro'; return `<div class="dpsug2"><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.why || '')}${s.time ? ' · 🕐 ' + esc(s.time) : ''}</small></span>
