@@ -332,6 +332,7 @@
   .plmap .leaflet-control-attribution{font-size:9px;padding:0 4px}
   .plpin span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;color:#fff;font:800 13px/1 var(--hfont);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .pllist{display:flex;flex-direction:column}
+  .plsw{position:relative}.plsw .plm{background:var(--card);position:relative;z-index:1}.plsw .swbg{border-radius:10px;font-size:14px;padding:0 12px}
   .plm{display:flex;align-items:center;gap:10px;padding:8px 0;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;width:100%;font:inherit}
   .plm:last-child{border-bottom:none}.plm .n{width:16px;font:800 13px var(--hfont);color:var(--muted);flex:none}
   .plm .ci{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
@@ -1100,9 +1101,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.17.1';
+const APP_VERSION = '5.17.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.17.2', date: '2026-12-22', items: [ '👉 Los sitios de la ruta también se deslizan: a la derecha editar, a la izquierda eliminar' ] },
   { v: '5.17.1', date: '2026-12-22', items: [ '📰 Novedades más simples: agrupadas por día y lo antiguo plegado' ] },
   { v: '5.17.0', date: '2026-12-22', items: [ '✏️ «Editar día» usa las mismas pantallas de hotel y trayecto, cada una con «Leer con IA»', '〰️ Trayecto y hotel con la misma línea central: icono en medio y la duración o las noches debajo' ] },
   { v: '5.16.1', date: '2026-12-22', items: [ '🏨 Nueva pantalla del hotel: nombre, entrada y salida con las noches, lo demás plegado y «Leer con IA» que rellena la misma pantalla' ] },
@@ -2876,6 +2878,39 @@ function deleteHotel(d){
     if(hatt.length) await sb.from('attachments').delete().in('id', hatt);
     closeSheet(); toast(ids.length > 1 ? `${tr('Hotel quitado de')} ${ids.length} ${tr('noches')}` : tr('Hotel quitado')); showTrip(state.trip.id, true);
   });
+}
+function placeSheet(p){
+  let kind = PK_COLOR[p.kind] ? p.kind : 'otro';
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr('Editar sitio'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
+    <div class="box">
+      <div class="ntk">${Object.keys(PK_COLOR).map(k => `<button type="button" data-pk="${k}" class="${k === kind ? 'on' : ''}" style="--kc:${PK_COLOR[k]}">${pkSvg(k, 20)}<span>${esc(tr(PK_NAME[k]))}</span></button>`).join('')}</div>
+      <label class="ntf"><small>${esc(tr('Nombre'))}</small><input id="pe_name" value="${esc(p.name)}"></label>
+      <label class="ntf"><small>${esc(tr('Día'))}</small><select id="pe_day" style="border:none;background:none;font-size:16px;width:100%;padding:2px 0;color:var(--ink)">${state.days.map((d, i) => `<option value="${d.id}" ${d.id === p.day_id ? 'selected' : ''}>${i + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></label>
+      <label class="pcpaid" style="margin:12px 0 0;height:auto"><input type="checkbox" class="sw" id="pe_done" ${p.done ? 'checked' : ''}><span>${esc(tr('Ya visitado'))}</span></label>
+    </div>
+    <a class="btn ghost block" href="${esc(placeMapUrl(p))}" target="_blank" rel="noopener">🗺️ ${esc(tr('Ver en Google Maps'))}</a>
+    <button type="button" class="link" id="pe_del" style="color:var(--danger);display:block;margin:14px auto 0">${esc(tr('Eliminar este sitio'))}</button>`);
+  sh.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { kind = b.dataset.pk; sh.querySelectorAll('[data-pk]').forEach(z => z.classList.toggle('on', z === b)); });
+  sh.querySelector('#pe_del').onclick = () => deletePlace(p);
+  sh.querySelector('#save').onclick = async () => {
+    const name = sh.querySelector('#pe_name').value.trim(); if(!name) return toast(tr('Escribe el nombre'));
+    const dayId = sh.querySelector('#pe_day').value, upd = { name, kind, done: sh.querySelector('#pe_done').checked };
+    if(dayId !== p.day_id){ upd.day_id = dayId; upd.position = (state.places || []).filter(x => x.day_id === dayId).reduce((m, x) => Math.max(m, x.position || 0), 0) + 1; }
+    if(name !== p.name){ upd.lat = null; upd.lng = null; upd.name_local = null; upd.maps_url = null; }
+    Object.assign(p, upd);
+    if('lat' in upd && navigator.onLine){ try{ const d = state.days.find(x => x.id === p.day_id); const g = await geocodePlace(p, d); Object.assign(p, g); Object.assign(upd, g); }catch(_){} }
+    await saveOrQueue('trip_places', 'update', upd, p.id);
+    closeSheet(); toast(tr('Guardado')); drawTripKeep();
+  };
+}
+function deletePlace(p){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Eliminar sitio'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
+    <div class="box"><p style="margin:0 0 12px">${esc(tr('¿Eliminar'))} <b>${esc(p.name)}</b> ${esc(tr('de la ruta del día?'))}</p>
+    <button class="btn danger block" id="dp_yes" type="button">${esc(tr('Eliminar'))}</button></div>`);
+  sh.querySelector('#dp_yes').onclick = async () => {
+    state.places = state.places.filter(x => x.id !== p.id); closeSheet(); toast(tr('Sitio eliminado')); drawTripKeep();
+    await saveOrQueue('trip_places', 'delete', null, p.id);
+  };
 }
 function deleteTransport(t){
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Eliminar trayecto'))}</b><button class="link" data-close>${esc(tr('Cancelar'))}</button></div>
@@ -4719,7 +4754,7 @@ function grpSumPl(d){
 function placesBlock(d){
   const ps = dayPlaces(d), geo = ps.filter(p => p.lat != null);
   const list = ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
-    return `<button type="button" class="plm${p.done ? ' done' : ''}" data-plan="${d.id}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><b>${esc(p.name)}</b></button>`; }).join('');
+    return `<div class="plsw swk" data-plsw="${p.id}">${SWBG()}<button type="button" class="plm tkc${p.done ? ' done' : ''}" data-plan="${d.id}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span><b>${esc(p.name)}</b></button></div>`; }).join('');
   const chips = [[0, '⭐', 'Imprescindibles'], [2, '🍜', 'Comer'], [4, '🏮', 'Mercados']].map(([c, e, l]) => `<button type="button" class="plchip" data-plcat="${c}" data-day="${d.id}">${e} ${esc(tr(l))}</button>`).join('');
   return `${plMapOn() && geo.length ? `<div class="plmap" data-plmap="${d.id}" role="button" aria-label="${esc(tr('Ver mapa'))}"></div>` : ''}
     ${ps.length ? `<div class="pllist">${list}</div>` : `<p class="small muted" style="margin:2px 0 8px">${esc(tr('Aún no hay sitios. Pide ideas a la IA o añade los tuyos con +.'))}</p>`}
@@ -6719,6 +6754,7 @@ function drawTrip(){
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
   app.querySelectorAll('[data-swipe]').forEach(el => { const t = state.transports.find(x => x.id === el.dataset.swipe); if(t) wireSwipe(el, () => newTransportSheet(state.days.find(x => x.id === t.day_id), t), () => deleteTransport(t)); });
+  app.querySelectorAll('[data-plsw]').forEach(el => { const pl = (state.places || []).find(x => x.id === el.dataset.plsw); if(pl) wireSwipe(el, () => placeSheet(pl), () => deletePlace(pl)); });
   app.querySelectorAll('[data-hswipe]').forEach(el => { const d = state.days.find(x => x.id === el.dataset.hswipe); if(d) wireSwipe(el, () => hotelSheet(d), d.hotel_name ? () => deleteHotel(d) : null); });
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => newTransportSheet(state.days.find(d => d.id === b.dataset.addtr)));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
