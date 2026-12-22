@@ -337,9 +337,9 @@
   .dpf-map{position:absolute;inset:0;background:#e8efe6;z-index:0}
   .dpf-top{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:500;display:flex;gap:8px;align-items:center;pointer-events:none}
   .dpf-top>*{pointer-events:auto}
-  .dpf-t{min-width:0;max-width:70%;background:var(--card);border-radius:12px;padding:5px 11px;box-shadow:0 2px 8px rgba(0,0,0,.14)}.dpf-t b{display:block;font:800 13.5px var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpf-t>span{display:block;font-size:11px;color:var(--muted);text-transform:capitalize}
+  .dpf-t{min-width:0;max-width:calc(50% - 60px);background:var(--card);border-radius:12px;padding:5px 11px;box-shadow:0 2px 8px rgba(0,0,0,.14)}.dpf-t b{display:block;font:800 13.5px var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpf-t>span{display:block;font-size:11px;color:var(--muted);text-transform:capitalize}
   .dpf-x{margin-left:auto;width:34px;height:34px;border:none;border-radius:17px;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-  .dpf-ideas{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 54px);z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:12.5px;border-radius:999px;padding:6px 11px;box-shadow:0 3px 10px rgba(124,58,237,.35)}
+  .dpf-ideas{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 13px);z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:12.5px;border-radius:999px;padding:6px 11px;box-shadow:0 3px 10px rgba(124,58,237,.35)}
   .dpf-dr{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:58dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .25s ease}
   .dpf-dr.low{max-height:104px;overflow:hidden}
   .dpf-hd{display:flex;justify-content:center;align-items:center;height:28px;margin:-6px -16px 4px;touch-action:none;cursor:grab}
@@ -355,6 +355,10 @@
   .pinfo{flex:none;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--accent);background:none;color:var(--accent);font:700 italic 14px Georgia,serif;padding:0;display:inline-flex;align-items:center;justify-content:center}
   .pinfo.on{background:var(--accent);color:#fff}
   .dprow .dph{color:var(--muted);font-size:18px;padding:0 2px;flex:none}
+  .pinpop{position:absolute;z-index:900;background:var(--card);color:var(--ink);border-radius:14px;padding:10px 13px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.25);border:1px solid var(--line)}
+  .pinpop b{display:block;font-size:14px;margin-bottom:3px}
+  .pinpop::after{content:"";position:absolute;right:18px;bottom:-7px;width:12px;height:12px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+  .pinpop.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
   .pinf{font-size:13.5px;line-height:1.45;background:var(--bg);border-radius:12px;padding:9px 12px;margin:0 0 8px 54px}.pinf-tip{margin-top:5px;color:var(--muted)}
   .plpin.big span{width:32px;height:32px;border-radius:16px;font-size:14px}
   .dpsug2{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.dpsug2 .ci{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
@@ -1129,9 +1133,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.18.2';
+const APP_VERSION = '5.18.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.18.3', date: '2026-12-22', items: [ 'ℹ️ La información de cada sitio sale en una burbuja flotante, sin mover la lista', '✨ Botón de ideas centrado arriba, a la altura de la ✕' ] },
   { v: '5.18.2', date: '2026-12-22', items: [ '🗺️ Ruta del día: título, botón de cerrar (una ✕) y botón de ideas más pequeños' ] },
   { v: '5.18.1', date: '2026-12-22', items: [ '👇 En la ruta del día, la hoja de abajo se baja y se sube arrastrando con el dedo' ] },
   { v: '5.18.0', date: '2026-12-22', items: [ '🗺️ Ruta del día estilo Google Maps: mapa a pantalla completa y la ruta en una hoja abajo; ideas de la IA en un botón aparte', 'ℹ️ Botón (i) en cada sitio con un breve resumen de qué es', '✨ El botón de arriba del viaje ahora es «Leer con IA», igual que el resto' ] },
@@ -7584,29 +7589,41 @@ async function dayPlanSheet(d, opts = {}){
   };
   // ----- lista: deslizar para editar o borrar, mantener pulsado para ordenar, (i) para saber qué es -----
   const savePositions = async () => { const ps = [...sh.querySelectorAll('#dp_list .dprow')].map(r => state.places.find(p => p.id === r.dataset.id)); for(let k = 0; k < ps.length; k++){ if(ps[k].position !== k + 1){ ps[k].position = k + 1; await saveOrQueue('trip_places', 'update', { position: k + 1 }, ps[k].id); } } };
-  const infoOpen = new Set(); let infoBusy = false;
+  let infoFor = null, infoBusy = false;
+  const pop = document.createElement('div'); pop.className = 'pinpop'; pop.hidden = true; sh.appendChild(pop);
+  const closePop = () => { infoFor = null; pop.hidden = true; sh.querySelectorAll('.pinfo.on').forEach(b => b.classList.remove('on')); };
+  const placePop = () => {
+    const p = infoFor && state.places.find(x => x.id === infoFor); const btn = p && sh.querySelector(`.dprow[data-id="${p.id}"] [data-info]`);
+    if(!p || !btn){ closePop(); return; }
+    pop.innerHTML = `<b>${esc(p.name)}</b><div>${infoHTML(p)}</div>`; pop.hidden = false;
+    const r = btn.getBoundingClientRect(), W = sh.getBoundingClientRect(), w = Math.min(300, W.width - 24);
+    pop.style.width = w + 'px'; pop.style.left = Math.max(12, Math.min(r.right - W.left - w + 14, W.width - w - 12)) + 'px';
+    const h = pop.offsetHeight, above = r.top - W.top - h - 10;
+    pop.style.top = (above > 60 ? above : r.bottom - W.top + 10) + 'px'; pop.classList.toggle('below', !(above > 60));
+  };
+  sh.addEventListener('pointerdown', e => { if(infoFor && !e.target.closest('.pinpop,[data-info]')) closePop(); }, true);
+  sh.querySelector('#dp_dr').addEventListener('scroll', () => { if(infoFor) closePop(); });
   const infoHTML = p => { const inf = (p.info || {})[LANG];
     return inf ? `${esc(inf.summary || '')}${inf.tip ? `<div class="pinf-tip">💡 ${esc(inf.tip)}</div>` : ''}${p.note ? `<div class="pinf-tip">📝 ${esc(p.note)}</div>` : ''}` : infoBusy ? `<span class="muted">⏳ ${esc(tr('Buscando información…'))}</span>` : `<span class="muted">${esc(tr('Sin información todavía.'))}</span>`; };
   const loadInfo = async () => {
     const need = dayPlaces(d).filter(p => !(p.info || {})[LANG]); if(!need.length || infoBusy) return;
-    infoBusy = true; drawList();
+    infoBusy = true; placePop();
     try{
       const r = await aiAssist({ mode: 'info', places: need.map(p => ({ name: p.name, city: dayCity(d) })) });
       (r.items || []).forEach(x => { const p = need[x.i]; if(!p || !x.summary) return; p.info = { ...(p.info || {}), [LANG]: { summary: x.summary, tip: x.tip || '' } }; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); });
     }catch(e){ toast(e.message); }
-    infoBusy = false; drawList(); drawMap();
+    infoBusy = false; placePop(); drawMap();
   };
   const drawList = () => {
     const ps = dayPlaces(d); const box = sh.querySelector('#dp_list');
     box.innerHTML = ps.length ? ps.map((p, k) => { const kk = PK_COLOR[p.kind] ? p.kind : 'otro';
       return `<div class="dprow plsw swk" data-id="${p.id}" data-plsw="${p.id}">${SWBG()}<div class="plm tkc${p.done ? ' done' : ''}"><span class="n">${k + 1}</span><span class="ci" style="background:${PK_COLOR[kk]}">${pkSvg(kk, 16)}</span>
         <span class="grow"><b>${esc(p.name)}</b>${p.lat == null ? `<small style="color:var(--warn)">${esc(tr('Sin ubicación'))}</small>` : p.name_local ? `<small>${esc(p.name_local)}</small>` : ''}</span>
-        <button type="button" class="pinfo${infoOpen.has(p.id) ? ' on' : ''}" data-info aria-label="${esc(tr('Qué es'))}">i</button><span class="dph" aria-hidden="true">⠿</span></div>
-        ${infoOpen.has(p.id) ? `<div class="pinf">${infoHTML(p)}</div>` : ''}</div>`; }).join('')
+        <button type="button" class="pinfo${infoFor === p.id ? ' on' : ''}" data-info aria-label="${esc(tr('Qué es'))}">i</button><span class="dph" aria-hidden="true">⠿</span></div></div>`; }).join('')
       : `<div class="muted small" style="padding:6px 0">${esc(tr('Aún no hay sitios en la ruta. Pulsa «✨ Ideas» o escribe uno.'))}</div>`;
     box.querySelectorAll('.dprow').forEach(r => {
       const p = state.places.find(x => x.id === r.dataset.id);
-      r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); if(infoOpen.has(p.id)) infoOpen.delete(p.id); else infoOpen.add(p.id); drawList(); if(infoOpen.has(p.id)) loadInfo(); };
+      r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); if(infoFor === p.id){ closePop(); return; } closePop(); infoFor = p.id; e.currentTarget.classList.add('on'); placePop(); if(map && p.lat != null) map.panTo([p.lat, p.lng]); loadInfo(); };
       wireSwipe(r, () => placeSheet(p, reopen), () => deletePlace(p, reopen));
     });
     drawBan();
