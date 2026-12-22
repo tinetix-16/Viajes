@@ -340,11 +340,12 @@
   .dpf-t{min-width:0;max-width:calc(50% - 54px);height:34px;display:flex;align-items:center;background:var(--card);border-radius:17px;padding:0 11px;box-shadow:0 2px 8px rgba(0,0,0,.14)}.dpf-t b{display:block;font:800 12.5px var(--hfont);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpf-t>span{display:block;font-size:11px;color:var(--muted);text-transform:capitalize}
   .dpf-x{margin-left:auto;width:34px;height:34px;border:none;border-radius:17px;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}
   .dpf-ideas{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);height:34px;display:flex;align-items:center;z-index:500;border:none;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;font-size:13px;border-radius:17px;padding:0 11px;box-shadow:0 3px 10px rgba(124,58,237,.35)}
-  .dpf-dr{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:58dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .25s ease}
+  .dpf-dr{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:58dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:max-height .26s cubic-bezier(.2,.8,.2,1)}
   .dpf-dr.low{max-height:104px;overflow:hidden}
   .dpf-hd{display:flex;justify-content:center;align-items:center;height:28px;margin:-6px -16px 4px;touch-action:none;cursor:grab}
   .dpf-hd .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--muted);opacity:.45}
   .dpf-dr.dragging{transition:none}
+  .dpf-dr{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .dpf-h{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}.dpf-h b{font-size:15px}
   .dpban{display:flex;align-items:center;gap:10px;background:#EDE9FE;color:#5B21B6;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:6px}.dpban small{display:block;font-weight:400;opacity:.85;margin-top:2px}
   .dpban button{border:none;background:#7C3AED;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;flex:none}
@@ -1134,9 +1135,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.18.5';
+const APP_VERSION = '5.18.6';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.18.6', date: '2026-12-22', items: [ '👇 La hoja de la ruta sigue al dedo al arrastrarla y ya no da saltos' ] },
   { v: '5.18.5', date: '2026-12-22', items: [ '📍 Al tocar un sitio de la lista, el mapa se centra en su punto; la ⓘ ya no mueve el mapa' ] },
   { v: '5.18.4', date: '2026-12-22', items: [ '↔️ Ruta del día: día, ideas y ✕ alineados a la misma altura' ] },
   { v: '5.18.3', date: '2026-12-22', items: [ 'ℹ️ La información de cada sitio sale en una burbuja flotante, sin mover la lista', '✨ Arriba, día, ideas y ✕ con la misma altura: día a la izquierda, ideas en medio y ✕ a la derecha' ] },
@@ -7549,22 +7551,42 @@ async function dayPlanSheet(d, opts = {}){
       </div></div>`);
   sh.classList.add('full');
   const dr = sh.querySelector('#dp_dr');
-  // la hoja se baja o se sube arrastrando (o tocando la barrita)
-  const setLow = on => { dr.classList.toggle('low', on); dr.style.transform = ''; if(on) dr.scrollTop = 0; setTimeout(() => map && map.invalidateSize(), 260); };
+  // la hoja se baja o se sube arrastrando (o tocando la barrita): se cambia su altura siguiendo el dedo
+  const LOW = 104, fullH = () => Math.min(dr.scrollHeight, Math.round(window.innerHeight * 0.58));
+  const animTo = (h, low) => {
+    dr.classList.remove('dragging'); dr.style.maxHeight = dr.getBoundingClientRect().height + 'px';
+    requestAnimationFrame(() => { dr.style.maxHeight = h + 'px'; });
+    clearTimeout(dr._t); dr._t = setTimeout(() => { dr.classList.toggle('low', low); dr.style.maxHeight = ''; if(low) dr.scrollTop = 0; map && map.invalidateSize(); }, 280);
+  };
+  const setLow = on => { if(on) dr.scrollTop = 0; dr.classList.remove('low'); animTo(on ? LOW : fullH(), on); };
   let dg = null;
-  const dStart = (y, fromHandle) => { if(!fromHandle && dr.scrollTop > 0) return; dg = { y, dy: 0, handle: fromHandle }; dr.classList.add('dragging'); };
-  const dMove = (y, ev) => { if(!dg) return false; const dy = y - dg.y;
-    if(!dg.handle && !dr.classList.contains('low') && dy < 0){ dg = null; dr.classList.remove('dragging'); return false; } // subir = desplazar la lista
-    dg.dy = dy; const lim = dr.classList.contains('low') ? Math.min(0, dy) : Math.max(0, dy); dr.style.transform = `translateY(${lim}px)`; if(ev && ev.cancelable) ev.preventDefault(); return true; };
-  const dEnd = () => { if(!dg) return; const dy = dg.dy, h = dg.handle; dg = null; dr.classList.remove('dragging'); dr.style.transform = '';
-    if(dy > 50) setLow(true); else if(dy < -30) setLow(false); else if(h && Math.abs(dy) < 6) setLow(!dr.classList.contains('low')); };
+  const dStart = (y, fromHandle) => { dg = { y, dy: 0, handle: fromHandle, h0: dr.getBoundingClientRect().height, moved: false }; };
+  const dMove = (y, ev) => {
+    if(!dg) return; const dy = y - dg.y;
+    if(!dg.moved){
+      if(Math.abs(dy) < 6) return;
+      // desde la lista: solo si está arriba del todo y se arrastra hacia abajo (o si la hoja está bajada)
+      if(!dg.handle && !dr.classList.contains('low') && (dy < 0 || dr.scrollTop > 0)){ dg = null; return; }
+      dg.moved = true; dr.classList.add('dragging'); dr.classList.remove('low'); dr.style.overflow = 'hidden';
+    }
+    dg.dy = dy; dr.style.maxHeight = Math.max(LOW, Math.min(fullH(), dg.h0 - dy)) + 'px';
+    if(ev && ev.cancelable) ev.preventDefault();
+  };
+  const dEnd = () => {
+    if(!dg) return; const { dy, moved, handle, h0 } = dg; dg = null; dr.style.overflow = '';
+    if(!moved){ if(handle) setLow(!dr.classList.contains('low')); return; }
+    const h = dr.getBoundingClientRect().height, wasLow = h0 <= LOW + 4;
+    const low = wasLow ? dy > -40 : (dy > 60 || h < (fullH() + LOW) / 2);
+    animTo(low ? LOW : fullH(), low);
+  };
   const hd = sh.querySelector('#dp_grab');
-  hd.addEventListener('pointerdown', e => { hd.setPointerCapture?.(e.pointerId); dStart(e.clientY, true); });
+  hd.addEventListener('pointerdown', e => { try{ hd.setPointerCapture(e.pointerId); }catch(_){} dStart(e.clientY, true); });
   hd.addEventListener('pointermove', e => dMove(e.clientY, e));
   hd.addEventListener('pointerup', dEnd); hd.addEventListener('pointercancel', dEnd);
-  dr.addEventListener('touchstart', e => { if(e.target.closest('#dp_grab') || e.touches.length > 1) return; if(dr.classList.contains('low') || dr.scrollTop <= 0) dStart(e.touches[0].clientY, false); }, { passive: true });
+  dr.addEventListener('touchstart', e => { if(e.target.closest('#dp_grab') || e.touches.length > 1) return; dStart(e.touches[0].clientY, false); }, { passive: true });
   dr.addEventListener('touchmove', e => { if(dg && !dg.handle) dMove(e.touches[0].clientY, e); }, { passive: false });
   dr.addEventListener('touchend', () => { if(dg && !dg.handle) dEnd(); });
+  dr.addEventListener('touchcancel', () => { if(dg && !dg.handle) dEnd(); });
   const showIdeas = on => { sh.querySelector('#dp_vr').hidden = on; sh.querySelector('#dp_vi').hidden = !on; sh.querySelector('#dp_ideas').hidden = on; dr.classList.remove('low'); dr.scrollTop = 0; };
   sh.querySelector('#dp_ideas').onclick = () => showIdeas(true);
   sh.querySelector('#dp_back').onclick = () => showIdeas(false);
