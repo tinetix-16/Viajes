@@ -328,6 +328,10 @@
   .thumb img{width:100%;height:100%;object-fit:cover}
   .thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0}
   .imitem h4{margin-bottom:8px}
+  .imgh{margin:16px 4px 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .implace{padding:10px 12px}
+  .dbh .dread{width:30px;height:30px;margin-left:6px;background:rgba(255,255,255,.7)}
+  .dbh .dread .i{width:18px;height:18px}
   .flabel{display:flex!important;justify-content:space-between;align-items:center;margin-bottom:4px}
   .mic{border:1px solid var(--line);background:var(--card);border-radius:20px;height:30px;min-width:42px;font-size:15px;padding:0 10px}
   .mic.busy{opacity:.7}
@@ -932,6 +936,9 @@
   .dayb .dgrp>summary b{font-size:15px;flex:1}
   .dayb .dgrp>summary .gs{font-size:13px;color:var(--muted);text-align:right;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dayb .dgrp>summary .gs.warn{color:var(--warn)}
+  .gk{display:inline-flex;align-items:center;gap:2px;height:26px;min-width:26px;padding:0 6px;margin-left:4px;border-radius:13px;background:var(--gk);color:#fff;font-size:12px;font-weight:800;vertical-align:middle}
+  .gk svg{width:15px;height:15px}.gk i{font-style:normal}
+  .gk.pend{background:var(--warn-bg,#FEF3C7);color:#B45309;box-shadow:inset 0 0 0 1.5px #F59E0B}
   .dayb .dgrp .gin{padding:0 0 8px}
   .dayb .dgrp .tl{margin:0}
   .dayb .dgrp .pchips{padding:0}
@@ -1020,9 +1027,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.12.2';
+const APP_VERSION = '5.13.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.13.0', date: '2026-12-22', items: [ '✨ Un solo botón de IA por día: lee reservas (hotel, vuelo, tren, bus), listas de sitios y enlaces o archivos de Google Maps, y pone cada cosa en su sitio', '🚆 Trayectos muestra iconos de avión, tren o bus en lugar del número (naranja si falta reservar)', '📧 Fuera la opción de Gmail al leer' ] },
   { v: '5.12.2', date: '2026-12-22', items: [ '🧹 Tarjeta del hotel más limpia: fuera el botón de enlace (ya está leer con IA y editar)' ] },
   { v: '5.12.1', date: '2026-12-22', items: [ '✨ Trayectos y Hotel: leer reserva con IA y añadir, como iconos junto al título' ] },
   { v: '5.12.0', date: '2026-12-22', items: [ '🎫 Trayectos rediseñados como billetes: horas grandes, origen y destino, duración, código y detalles', '🏷️ Cada trayecto y hotel con su etiqueta de color e icono (avión, tren, bus, cama)' ] },
@@ -1567,7 +1575,7 @@ const I18N_ROWS = [
 ['Leer reserva del hotel con IA','Llegir la reserva de l\'hotel amb IA','Read hotel booking with AI'],
 ['Editar hotel','Edita l\'hotel','Edit hotel'],
 ['Añadir hotel','Afegeix un hotel','Add hotel'],
-['Sin trayectos. Añade uno con + o léelo de una reserva.','Sense trajectes. Afegeix-ne un amb + o llegeix-lo d\'una reserva.','No journeys. Add one with + or read it from a booking.'],
+['Sin trayectos. Añade uno con + o léelo con la IA del día.','Sense trajectes. Afegeix-ne un amb + o llegeix-lo d\'una reserva.','No journeys. Add one with + or read it from a booking.'],
 ['Reservó','Ho va reservar','Booked by'],
 ['pagar antes del','pagar abans del','pay before'],
 ['Sugerencias de la IA','Suggeriments de la IA','AI suggestions'],
@@ -5165,17 +5173,17 @@ function parseSeats(txt){
 function importSheet(opts = {}){
   const day = opts.day || null;
   let files = [];
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>${opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>Cancelar</button><b>${opts.all && day ? '✨ ' + esc(tr('Leer para el día')) + ' ' + (state.days.indexOf(day) + 1) : opts.kind === 'hotel' ? '🏨 ' + esc(tr('Hotel desde reserva')) : '📥 Añadir desde reserva'}</b><button class="link hidden" id="im_save">Guardar</button></div>
     <div id="im_step1">
       <div class="box">
-        <p class="small" style="margin:0 0 10px">${opts.kind === 'hotel' ? esc(tr('Sube la captura o el PDF de la reserva del hotel, pega el email de confirmación o el enlace del hotel (Booking, Agoda…). La IA rellena el hotel y las noches; tú lo revisas antes de guardar.')) : 'Sube las capturas o el PDF de la reserva (hotel, vuelo, tren, bus…) o pega el texto del email de confirmación. La IA lo lee y rellena los datos; tú lo revisas antes de guardar.'}</p>
-        <button class="btn block" id="im_pick" type="button">📷 Elegir capturas o PDF</button>
-        <input type="file" id="im_files" accept="image/*,application/pdf" multiple hidden>
-        <button class="btn ghost block" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
+        <p class="small" style="margin:0 0 10px">${opts.all ? esc(tr('Captura, PDF o email de una reserva (hotel, vuelo, tren, bus), una lista de sitios o un enlace o archivo de Google Maps. La IA reconoce qué es cada cosa y lo pone en su sitio.')) : opts.kind === 'hotel' ? esc(tr('Sube la captura o el PDF de la reserva del hotel, pega el email de confirmación o el enlace del hotel (Booking, Agoda…). La IA rellena el hotel y las noches; tú lo revisas antes de guardar.')) : 'Sube las capturas o el PDF de la reserva (hotel, vuelo, tren, bus…) o pega el texto del email de confirmación. La IA lo lee y rellena los datos; tú lo revisas antes de guardar.'}</p>
+        <button class="btn block" id="im_pick" type="button">📷 ${opts.all ? esc(tr('Elegir capturas, PDF o archivo')) : 'Elegir capturas o PDF'}</button>
+        <input type="file" id="im_files" accept="${opts.all ? 'image/*,application/pdf,.csv,.kml,.geojson,text/csv,application/vnd.google-earth.kml+xml' : 'image/*,application/pdf'}" multiple hidden>
+        <button class="btn ghost block hidden" id="im_gmail" type="button" style="margin-top:8px">📧 Buscar en Gmail</button>
         <div id="im_gm"></div>
         <div class="thumbs" id="im_thumbs"></div>
-        <label class="field" style="margin-top:12px"><span>…o pega aquí el email o el texto de la reserva</span><textarea id="im_text" style="min-height:110px" placeholder="Copia el email de confirmación y pégalo aquí">${esc(opts.text||'')}</textarea></label>
-        <button class="btn block" id="im_go" type="button">✨ Leer reserva</button>
+        <label class="field" style="margin-top:12px"><span>…o pega aquí el email o el texto de la reserva</span><textarea id="im_text" style="min-height:110px" placeholder="${opts.all ? esc(tr('Pega un email, un texto o un enlace de Google Maps')) : 'Copia el email de confirmación y pégalo aquí'}">${esc(opts.text||'')}</textarea></label>
+        <button class="btn block" id="im_go" type="button">✨ ${opts.all ? esc(tr('Leer')) : 'Leer reserva'}</button>
         <div id="im_msg" class="small" style="margin-top:8px"></div>
       </div>
       <p class="muted small"><span>Se puede subir hasta 3 archivos. Quedarán adjuntos a la reserva para enseñarlos en el hotel, el tren o el bus.</span>${day?` <span>Añadiendo desde el día ${esc(fmtDay(day.day_date))}.</span>`:''}</p>
@@ -5189,6 +5197,8 @@ function importSheet(opts = {}){
   const input = sh.querySelector('#im_files');
   sh.querySelector('#im_pick').onclick = () => input.click();
   input.onchange = async () => {
+    const geo = [...input.files].find(f => /\.(csv|kml|kmz|geojson)$/i.test(f.name));
+    if(geo){ input.value = ''; closeSheet(sh); gmImportSheet({ file: geo }); return; }
     for(const f of [...input.files].slice(0, 3 - files.length)){
       if(f.size > 12*1024*1024){ toast(`${f.name}: máximo 15 MB`); continue; }
       files.push(await fileToPayload(f));
@@ -5275,6 +5285,7 @@ function importSheet(opts = {}){
     const btn = sh.querySelector('#im_go'), msg = sh.querySelector('#im_msg');
     btn.disabled = true; btn.textContent = '✨ Leyendo…'; msg.innerHTML = '<span class="muted">La IA está leyendo la reserva. Puede tardar hasta un minuto…</span>';
     try{
+      if(!files.length && /^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)\S*$/i.test(text)){ closeSheet(sh); gmImportSheet({ url: text }); return; }
       // solo un enlace (sin capturas ni email): lo lee el lector de enlaces de hoteles
       const onlyLink = !files.length && /https?:\/\//i.test(text) && text.replace(/https?:\/\/\S+/g, '').trim().length < 80;
       if(onlyLink){
@@ -5290,10 +5301,10 @@ function importSheet(opts = {}){
       }
       const res = await aiExtract(files, text, day);
       const items = (res.items || []).filter(x => x && x.type);
-      if(!items.length){ msg.innerHTML = '<span style="color:var(--warn)">No he encontrado ninguna reserva. Prueba con una captura más clara o pega el texto del email.</span>'; return; }
+      if(!items.length){ msg.innerHTML = '<span style="color:var(--warn)">No he encontrado ninguna reserva ni sitio. Prueba con una captura más clara o pega el texto del email.</span>'; return; }
       review(items);
     }catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
-    finally{ btn.disabled = false; btn.textContent = '✨ Leer reserva'; }
+    finally{ btn.disabled = false; btn.textContent = opts.all ? '✨ ' + tr('Leer') : '✨ Leer reserva'; }
   };
 
   // ----- revisión de lo extraído -----
@@ -5303,7 +5314,14 @@ function importSheet(opts = {}){
     const toEur = (v, cur) => v == null ? null : (!cur || cur.toUpperCase()==='EUR') ? v : rates[cur.toUpperCase()] ? Math.round(v / rates[cur.toUpperCase()] * 100) / 100 : null;
     const dayOf = date => state.days.find(d => d.day_date === date);
     const keepCur = (v, c) => { c = (c||'EUR').toUpperCase(); if(v == null) return { price: null, cur: null }; return (c === 'EUR' || c === state.trip.currency) ? { price: v, cur: c === 'EUR' ? null : c } : { price: toEur(v, c), cur: null }; };
+    const ord = { transport: 0, hotel: 1, place: 2 };
+    items = items.slice().sort((a, b) => (ord[a.type] ?? 3) - (ord[b.type] ?? 3));
     rows = items.map((it, i) => {
+      if(it.type === 'place'){
+        const di = (it.date && state.days.findIndex(x => x.day_date === it.date) + 1) || (day ? state.days.indexOf(day) + 1 : 0);
+        const kind = PLACE_KINDS[it.category] ? it.category : guessKind(it.name || '');
+        return { i, type: 'place', name: it.name || '', kind, di, note: it.notes || '' };
+      }
       if(it.type === 'hotel'){
         let ci = it.checkin, co = it.checkout;
         if(!ci && day) ci = day.day_date;
@@ -5318,7 +5336,16 @@ function importSheet(opts = {}){
       const match = d && state.transports.find(t => t.day_id === d.id && ((it.number && (t.description||'').replace(/\s/g,'').toLowerCase().includes(String(it.number).replace(/\s/g,'').toLowerCase())) || (it.dep_time && t.dep_time === it.dep_time && t.kind === (it.kind||t.kind))));
       return { i, type:'transport', on:true, kind: it.kind || 'otro', desc: desc.trim(), date, dep: it.dep_time||'', arr: it.arr_time||'', ref: it.ref||'', ...keepCur(it.price, it.currency), match, pay_by: it.paid ? null : it.pay_by, platform: it.platform||'', seats, paid: !!it.paid, cancel: it.free_cancel_until ? 'gratis' : it.refundable === false ? 'no_reembolsable' : (it.refundable === true && it.cancel_note) ? 'con_gastos' : null, until: it.free_cancel_until || null, cnote: it.cancel_note || '' };
     });
-    const html = rows.map(r => r.type === 'hotel' ? `
+    const GH = { transport: tr('Trayectos'), hotel: tr('Hotel'), place: tr('Sitios') };
+    const placeHTML = r => `<div class="box imitem implace" data-i="${r.i}"><div class="inrow" style="gap:8px;align-items:center">
+        <input type="checkbox" data-k="on" checked style="width:20px;height:20px;flex:none">
+        <select data-k="kind" style="width:58px;flex:none">${Object.entries(PLACE_KINDS).map(([k, e]) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${e}</option>`).join('')}</select>
+        <input data-k="name" value="${esc(r.name)}" style="flex:1;min-width:0"></div>
+        <div class="inrow" style="margin-top:6px;gap:8px;align-items:center"><span class="small muted">${esc(tr('Día'))}</span><select data-k="di" style="flex:1">${state.days.map((d, k) => `<option value="${k + 1}" ${r.di === k + 1 ? 'selected' : ''}>${k + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></div>
+        ${r.note ? `<div class="small muted" style="margin-top:6px">${esc(r.note)}</div>` : ''}</div>`;
+    let lastT = null;
+    const html = rows.map(r => { const h = r.type !== lastT && new Set(rows.map(x => x.type)).size > 1 ? `<h4 class="imgh">${esc(GH[r.type] || '')}</h4>` : ''; lastT = r.type; return h + (r.type === 'place' ? placeHTML(r) : rowHTML(r)); }).join('');
+    function rowHTML(r){ return r.type === 'hotel' ? `
       <div class="box imitem" data-i="${r.i}">
         <h4><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="on" checked style="width:20px;height:20px"> 🏨 Hotel</label></h4>
         <label class="field"><span>Nombre del alojamiento</span><input data-k="name" value="${esc(r.name)}"></label>
@@ -5343,9 +5370,9 @@ function importSheet(opts = {}){
         <div class="grid2"><label class="field"><span>Precio</span>${priceHTML('data-k="price"', r.price, r.cur)}</label><label class="field"><span>Reservado por</span>${peopleSelect('data-k="by"', state.myName||'')}</label></div>
         ${payCancelHTML({ paid: r.paid, cancel: r.cancel, until: r.until, pay_by: r.pay_by }, 'data-k="pay_by"')}${r.cnote ? `<div class="small muted" style="margin:-6px 0 10px">ℹ️ ${esc(r.cnote)}</div>` : ''}
         <div class="imdays small"></div>
-      </div>`).join('');
+      </div>`; }
     const st2 = sh.querySelector('#im_step2');
-    st2.innerHTML = `<div class="box" style="background:var(--ok-bg);border-color:transparent"><b>✨ ${rows.length === 1 ? 'He encontrado 1 reserva' : `He encontrado ${rows.length} reservas`}</b><div class="small">Revisa los datos y pulsa Guardar.</div></div>${html}
+    st2.innerHTML = `<div class="box" style="background:var(--ok-bg);border-color:transparent"><b>✨ ${(() => { const n = t => rows.filter(r => r.type === t).length, np = n('place'), nr = rows.length - np; return [nr ? (nr === 1 ? tr('1 reserva') : nr + ' ' + tr('reservas')) : '', np ? (np === 1 ? tr('1 sitio') : np + ' ' + tr('sitios')) : ''].filter(Boolean).join(' · '); })()}</b><div class="small">Revisa los datos y pulsa Guardar.</div></div>${html}
       <button class="btn block" id="im_save2" type="button">Guardar</button>
       <button class="link" id="im_back" type="button">‹ Volver</button>`;
     sh.querySelector('#im_step1').classList.add('hidden'); st2.classList.remove('hidden'); sh.querySelector('#im_save').classList.remove('hidden');
@@ -5353,6 +5380,7 @@ function importSheet(opts = {}){
       st2.querySelectorAll('.imitem').forEach(box => {
         const r = rows[+box.dataset.i]; const g = k => box.querySelector(`[data-k="${k}"]`);
         const info = box.querySelector('.imdays');
+        if(r.type === 'place') return;
         if(r.type === 'hotel'){
           const a = g('ci').value, b = g('co').value; const ds = a && b && b > a ? daysInStay(a, b) : [];
           info.innerHTML = ds.length ? `<span>Se guardará en</span>: ${ds.map(d=>esc(fmtDay(d.day_date))).join(', ')}` + (ds.some(d=>d.hotel_status==='reservado' && d.hotel_name && d.hotel_name!==g('name').value.trim()) ? ' <span style="color:var(--warn)">(sustituye otro hotel reservado)</span>' : '')
@@ -5385,6 +5413,10 @@ function importSheet(opts = {}){
       for(const box of sh.querySelectorAll('.imitem')){
         const r = rows[+box.dataset.i]; const g = k => box.querySelector(`[data-k="${k}"]`)?.value?.trim?.() ?? '';
         if(!box.querySelector('[data-k="on"]').checked) continue;
+        if(r.type === 'place'){
+          const d = state.days[+g('di') - 1]; if(!d || !g('name')) continue;
+          await addPlaceToDay(d, g('name'), g('kind')); saved++; continue;
+        }
         if(r.type === 'hotel'){
           const ds = daysInStay(g('ci'), g('co')); if(!ds.length) continue;
           const pc = readPayCancel(box.querySelector('.paycan'));
@@ -5412,7 +5444,7 @@ function importSheet(opts = {}){
         }
       }
       // subir los archivos una vez y enlazarlos a cada reserva
-      for(const f of files){
+      for(const f of (targets.length ? files : [])){
         const safe = f.name.normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-80) || 'reserva';
         const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
         const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
@@ -6286,15 +6318,15 @@ function drawTrip(){
     return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
       <details class="dcard" data-g="${d.id}:d" ${grpOpen(d.id + ':d', isToday || filter !== 'todo') ? 'open' : ''}>
       <summary class="dbh">
-        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}</div>
+        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}<button type="button" class="gib dread" data-dread="${d.id}" aria-label="${esc(tr('Leer con IA'))}" title="${esc(tr('Leer con IA'))}">${ico('aidoc')}</button></div>
         <div class="r2"><h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>${dayChecks(d, list, nPend)}</div>
       </summary>
       <div class="dbody">
       ${state.wx?.[d.id] ? `<div class="wxp">${wxRow(state.wx[d.id], d)}${state.wxOpen?.has(d.id) ? wxDetail(state.wx[d.id]) : ''}</div>` : ''}
       ${d.activities ? `<p class="dacts">${txs(d.activities)}</p>` : ''}
       ${d.notes ? `<div class="note">📝 ${esc(d.notes)}</div>` : ''}
-      ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, list.length ? `<div class="tl">${trItems}</div>` : `<div class="gempty">${esc(tr('Sin trayectos. Añade uno con + o léelo de una reserva.'))}</div>`, isToday || filter === 'transporte' || filter === 'pendiente', gib('data-import', 'aidoc', 'Leer reserva con IA') + gib('data-addtr', 'plus', 'Añadir trayecto'))}
-      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente', gib('data-himp', 'aidoc', 'Leer reserva del hotel con IA') + gib('data-hedit', d.hotel_name ? 'pencil' : 'plus', d.hotel_name ? 'Editar hotel' : 'Añadir hotel')) : ''}
+      ${gRow('t', 'Trayectos', grpSumTr(list, nPend), nPend, list.length ? `<div class="tl">${trItems}</div>` : `<div class="gempty">${esc(tr('Sin trayectos. Añade uno con + o léelo con la IA del día.'))}</div>`, isToday || filter === 'transporte' || filter === 'pendiente', gib('data-addtr', 'plus', 'Añadir trayecto'))}
+      ${hotelItem ? gRow('h', 'Hotel', grpSumH(d), d.hotel_status === 'pendiente', `<div class="tl">${hotelItem}</div>`, isToday || filter === 'hotel' || filter === 'pendiente', gib('data-hedit', d.hotel_name ? 'pencil' : 'plus', d.hotel_name ? 'Editar hotel' : 'Añadir hotel')) : ''}
       ${gRow('p', 'Sitios y ruta', nPl ? nPl + ' ' + esc(tr(nPl === 1 ? 'sitio' : 'sitios')) : esc(tr('Sugerencias de la IA')), false, `${placesChips(d)}
       <button type="button" class="dplan in" data-plan="${d.id}"><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios y ruta del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) + ' · ' + esc(tr('mapa y Google Maps')) : esc(tr('Sugerencias de la IA, orden y mapa')); })()}</span></span>${ico('chev')}</button>
 `, isToday)}
@@ -6339,6 +6371,7 @@ function drawTrip(){
   app.querySelectorAll('[data-att-hotel]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a => a.day_id === b.dataset.attHotel && a.kind === 'hotel')));
   app.querySelectorAll('[data-att-tr]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a => a.transport_id === b.dataset.attTr)));
   app.querySelectorAll('[data-wx]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.wx; state.wxOpen ||= new Set(); state.wxOpen.has(id) ? state.wxOpen.delete(id) : state.wxOpen.add(id); drawTripKeep(); });
+  app.querySelectorAll('[data-dread]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); importSheet({ day: state.days.find(d => d.id === b.dataset.dread), all: true }); });
   app.querySelectorAll('[data-himp]').forEach(b => b.onclick = () => importSheet({ day: state.days.find(d => d.id === b.dataset.himp), kind: 'hotel' }));
   app.querySelectorAll('[data-hlink]').forEach(b => b.onclick = () => hotelLinkSheet(state.days.find(d => d.id === b.dataset.hlink)));
   app.querySelectorAll('[data-hedit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.hedit), { hotel: true }));
@@ -6733,7 +6766,13 @@ function dayChecks(d, list, nPend){
 }
 function grpSumTr(list, nPend){
   const t = list.filter(x => x.status !== 'no_necesario');
-  return esc(t.length ? t.length + ' ' + tr(t.length === 1 ? 'trayecto' : 'trayectos') + (nPend ? ' · ' + nPend + ' ' + tr(nPend === 1 ? 'pendiente' : 'pendientes') : '') : tr('Sin trayectos'));
+  if(!t.length) return esc(tr('Sin trayectos'));
+  // un icono por tipo (avión, tren, bus); en naranja si alguno está sin reservar
+  const grp = x => x.kind === 'vuelo' ? 'plane' : (x.kind === 'tren' || x.kind === 'metro') ? 'train' : 'bus';
+  const COL = { plane: '#4F46E5', train: '#0B6E6E', bus: '#BE185D' }, NM = { plane: 'Vuelo', train: 'Tren', bus: 'Bus' };
+  return ['plane', 'train', 'bus'].map(g => { const x = t.filter(y => grp(y) === g); if(!x.length) return '';
+    const pend = x.some(y => y.status === 'pendiente');
+    return `<span class="gk${pend ? ' pend' : ''}" style="--gk:${COL[g]}" role="img" aria-label="${esc(tr(NM[g]) + (x.length > 1 ? ' ×' + x.length : '') + (pend ? ' · ' + tr('pendiente') : ''))}">${dckSvg(g)}${x.length > 1 ? `<i>${x.length}</i>` : ''}</span>`; }).join('');
 }
 function grpSumH(d){
   if(d.hotel_status === 'reservado') return esc('✓ ' + (d.hotel_name || tr('reservado')));
@@ -6794,7 +6833,7 @@ function importHubSheet(){
     <div class="box">${list.map(([k, e, n, d]) => `<button type="button" class="featrow improw" data-imp="${k}" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span>${ico('chev')}</button>`).join('')}</div>`);
   sh.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { const it = IMPORTERS.find(x => x[0] === b.dataset.imp); closeSheet(); setTimeout(it[4], 150); });
 }
-async function gmImportSheet(){
+async function gmImportSheet(opts = {}){
   const sh = openSheet(`<div class="sheethead"><span></span><b>📥 ${esc(tr('Importar de Google Maps'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div id="gi_body">
       <div class="box"><h4>🔗 ${esc(tr('Enlace de Google Maps'))}</h4>
@@ -6830,16 +6869,20 @@ async function gmImportSheet(){
     inp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px';
     document.body.appendChild(inp);
     let done = false;
-    const go = async () => { if(done) return; const f = inp.files?.[0]; if(!f) return; done = true; inp.remove();
-      status(tr('Leyendo el archivo…') + ' ' + f.name);
-      try{ if(/\.kmz$/i.test(f.name)) throw new Error(tr('Es un KMZ: expórtalo otra vez marcando «Exportar como KML».'));
-        const txt = (await f.text()).replace(/^\uFEFF/, ''); const pts = /<kml|<Placemark/i.test(txt) ? parseKmlText(txt) : /\.csv$/i.test(f.name) || !/^\s*[{\[]/.test(txt) ? parseCsv(txt) : parseGeoJson(txt);
-        if(!pts.length) throw new Error(tr('No he encontrado puntos en el archivo')); process(pts, f.name);
-      }catch(e){ body.innerHTML = ''; fail(e); } };
+    const go = async () => { if(done) return; const f = inp.files?.[0]; if(!f) return; done = true; inp.remove(); readFile(f); };
     inp.addEventListener('change', go); inp.addEventListener('input', go);
     inp.click();
     setTimeout(() => { if(!done) inp.remove(); }, 10 * 60e3);
   };
+  const readFile = async f => {
+      status(tr('Leyendo el archivo…') + ' ' + f.name);
+      try{ if(/\.kmz$/i.test(f.name)) throw new Error(tr('Es un KMZ: expórtalo otra vez marcando «Exportar como KML».'));
+        const txt = (await f.text()).replace(/^\uFEFF/, ''); const pts = /<kml|<Placemark/i.test(txt) ? parseKmlText(txt) : /\.csv$/i.test(f.name) || !/^\s*[{\[]/.test(txt) ? parseCsv(txt) : parseGeoJson(txt);
+        if(!pts.length) throw new Error(tr('No he encontrado puntos en el archivo')); process(pts, f.name);
+      }catch(e){ body.innerHTML = ''; fail(e); }
+  };
+  if(opts.url){ sh.querySelector('#gi_url').value = opts.url; setTimeout(() => sh.querySelector('#gi_read').click(), 50); }
+  if(opts.file) setTimeout(() => readFile(opts.file), 50);
   const process = async (pts, title) => {
     pts = pts.slice(0, 300);
     // sin coordenadas: se buscan por nombre (OpenStreetMap, 1 por segundo)
@@ -6902,7 +6945,7 @@ async function gmImportSheet(){
 const FEATURES = [
   ['Planificar el viaje', [
     ['route', '🗺️', 'Sitios y ruta del día', 'Sugerencias de la IA, imprescindibles, orden, mapa y Google Maps', 'details.dgrp[data-g$=":p"], .sec:has(> .dplan), .egrp:has(#plBox)'],
-    ['import', '📥', 'Leer reservas con IA', 'Leer billetes y reservas de capturas, PDF, emails o Gmail', '[data-act=import], #openImport, [data-import], [data-himp], #f_ai, #f_aitr'],
+    ['import', '📥', 'Leer reservas con IA', 'Leer billetes y reservas de capturas, PDF, emails o Gmail', '[data-act=import], #openImport, [data-import], [data-himp], [data-dread], #f_ai, #f_aitr'],
     ['hotelsearch', '🏨', 'Buscar hotel', 'Botón para buscar en Booking, Agoda o Google las noches sin reservar', '.hsearch'],
     ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
     ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
