@@ -1267,9 +1267,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.23.5';
+const APP_VERSION = '5.23.6';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.23.6', date: '2026-12-22', items: [ '📌 Al volver a la app ya no se cierra lo que tenías abierto ni vuelve arriba del todo (la renovación de la sesión repintaba la pantalla)' ] },
   { v: '5.23.5', date: '2026-12-22', items: [ '📌 Al cambiar de app y volver, se mantiene lo que tenías abierto: el viaje y la pestaña, y la ruta del día si estaba abierta', '🔄 Las versiones nuevas ya no se instalan mientras tienes algo abierto o a medio escribir: esperan a que lo cierres' ] },
   { v: '5.23.4', date: '2026-12-22', items: [ '✨ Ruta del día: botón «Leer con IA» para añadir sitios desde capturas, PDF, listas de Google Maps o texto; al guardar vuelves a la ruta' ] },
   { v: '5.23.3', date: '2026-12-22', items: [ '📝 Notas del día alineadas a la izquierda, aprovechando todo el ancho', '🛠️ iPhone: la barra de abajo vuelve a su sitio al cerrar el teclado' ] },
@@ -6681,7 +6682,13 @@ window.addEventListener('unhandledrejection', e => logClientError(e.reason?.mess
 
 document.title = tr('Mis viajes');
 /* ---------- arranque ---------- */
-sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
+// Al volver a la app, Supabase renueva la sesión y avisa (TOKEN_REFRESHED / SIGNED_IN con el mismo usuario).
+// Eso no debe repintar la pantalla: cerraba lo que tenías abierto (ruta, hojas) y te subía arriba del todo.
+sb.auth.onAuthStateChange((e, s) => {
+  const prev = session?.user?.id; session = s;
+  if(e === 'TOKEN_REFRESHED' || e === 'INITIAL_SESSION' || e === 'USER_UPDATED' || (e === 'SIGNED_IN' && prev && prev === s?.user?.id)) return;
+  render();
+});
 const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
