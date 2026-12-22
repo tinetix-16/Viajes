@@ -1020,9 +1020,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.12.1';
+const APP_VERSION = '5.12.2';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.12.2', date: '2026-12-22', items: [ '🧹 Tarjeta del hotel más limpia: fuera el botón de enlace (ya está leer con IA y editar)' ] },
   { v: '5.12.1', date: '2026-12-22', items: [ '✨ Trayectos y Hotel: leer reserva con IA y añadir, como iconos junto al título' ] },
   { v: '5.12.0', date: '2026-12-22', items: [ '🎫 Trayectos rediseñados como billetes: horas grandes, origen y destino, duración, código y detalles', '🏷️ Cada trayecto y hotel con su etiqueta de color e icono (avión, tren, bus, cama)' ] },
   { v: '5.11.0', date: '2026-12-22', items: [ '🎨 Nuevo diseño de cada día: tarjeta compacta con banda de color, fecha, tiempo e iconos de hotel, avión, tren y bus', '🌤️ Iconos del tiempo dibujados', '✏️ «Editar día» dentro de cada día al abrirlo' ] },
@@ -6274,7 +6275,7 @@ function drawTrip(){
         <div class="tx"><div class="tt">${d.hotel_link ? `<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || tr('Alojamiento'))} ↗</a>` : esc(d.hotel_name || tr('Alojamiento'))}</div>${subLine([d.hotel_platform, d.hotel_ref && 'Ref. ' + d.hotel_ref, d.hotel_price != null && priceText(d.hotel_price, d.hotel_price_cur), d.hotel_status === 'reservado' && d.hotel_booked_by && 'Reservó ' + d.hotel_booked_by, ...((i === 0 || days[i - 1]?.hotel_name !== d.hotel_name || d.hotel_price != null) ? payCancelTags(d.hotel_paid, d.hotel_cancel, d.hotel_cancel_until, d.hotel_status) : [])])}
         <div class="tfoot"><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
           <div class="hb2">${(() => { const n = (state.atts || []).filter(a => a.day_id === d.id && a.kind === 'hotel').length; return n ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${n > 1 ? n : ''}</button>` : ''; })()}
-          ${d.hotel_status !== 'no_necesario' ? `<button class="hbtn" data-hlink="${d.id}" title="${esc(tr('Hotel desde enlace'))}">🔗</button>` : ''}</div></div>
+          </div></div>
           ${d.hotel_status === 'pendiente' ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}</div>
       </div></div>`;
     const dotColor = { vuelo: '#4338CA', tren: '#0B6E6E', bus: '#BE185D', metro: '#6D28D9', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207' };
