@@ -889,6 +889,10 @@
   .giopts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
   .giopts select{height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;padding:0 6px;max-width:100%}
   .gibar{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(transparent,var(--bg) 30%)}
+  .wxc{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.72);color:#1F2937;font-size:13px;font-weight:700;white-space:nowrap}
+  .wxc small{font-weight:600;opacity:.7;font-size:12px}
+  .wxc.typ{background:rgba(255,255,255,.5)}
+  html[data-theme=dark] .wxc{background:rgba(0,0,0,.35);color:#F3F4F6}
 </style>
 </head>
 <body>
@@ -918,9 +922,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.9.2';
+const APP_VERSION = '5.10.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.10.0', date: '2026-12-22', items: [ '🌡️ Icono del tiempo y temperatura junto al número de cada día (se configura en Ajustes y en Funciones del viaje)' ] },
   { v: '5.9.2', date: '2026-12-21', items: [ '📥 Importar: elegir archivo ya funciona en iPhone' ] },
   { v: '5.9.1', date: '2026-12-21', items: [ '📥 Importar: el CSV también lee coordenadas en enlaces con query=' ] },
   { v: '5.9.0', date: '2026-12-21', items: [ '📥 Importar de Google Maps (administrador): pega el enlace de una lista o mapa, la IA reparte los sitios por días y tipos, lo revisas e importas' ] },
@@ -1451,6 +1456,14 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Tiempo junto al día','Temps al costat del dia','Weather next to the day'],
+['Icono y temperatura al lado del número de cada día','Icona i temperatura al costat del número de cada dia','Icon and temperature next to each day number'],
+['Máx. y mín.','Màx. i mín.','High & low'],
+['Solo máxima','Només màxima','High only'],
+['Ocultar','Amaga','Hide'],
+['Tiempo habitual esas fechas','Temps habitual en aquestes dates','Typical weather for those dates'],
+['Previsión','Previsió','Forecast'],
+['Con «≈» es el tiempo habitual de esas fechas (cuando aún faltan más de 16 días).','Amb «≈» és el temps habitual d\'aquestes dates (quan encara falten més de 16 dies).','“≈” means typical weather for those dates (when it\'s more than 16 days away).'],
 ['Leyendo el archivo…','Llegint el fitxer…','Reading the file…'],
 ['Importar de Google Maps','Importar de Google Maps','Import from Google Maps'],
 ['Puntos de una lista o mapa, repartidos por días','Punts d\'una llista o mapa, repartits per dies','Places from a list or map, split by day'],
@@ -3132,6 +3145,10 @@ function settingsSheet(){
     <div class="box"><h4>🌓 Apariencia</h4>
       <div class="seg" id="s_theme">${[['auto', IS_ANDROID ? 'Automático (como el móvil)' : 'Automático (como el iPhone)'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-v="${k}" class="${k===THEME?'on reservado':''}">${v}</button>`).join('')}</div>
     </div>
+    <div class="box"><h4>🌡️ ${esc(tr('Tiempo junto al día'))}</h4>
+      <div class="seg" id="s_wxs">${[['maxmin', tr('Máx. y mín.')], ['max', tr('Solo máxima')], ['off', tr('Ocultar')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${wxPref().show === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
+      <div class="seg" id="s_wxu" style="margin-top:8px">${[['C', '°C'], ['F', '°F']].map(([k, v]) => `<button type="button" data-v="${k}" class="${wxPref().unit === k ? 'on reservado' : ''}">${v}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:6px">${esc(tr('Con «≈» es el tiempo habitual de esas fechas (cuando aún faltan más de 16 días).'))}</div></div>
     <div class="box"><h4>🔔 Avisos</h4><div id="s_push" class="small muted">Comprobando…</div></div>
     <div class="box"><h4>🔐 Documentos protegidos</h4><p class="small muted" style="margin:0 0 6px">Móviles donde abres los documentos con Face ID o huella. Si pierdes uno, bórralo aquí.</p><div id="s_dev" class="small muted">Cargando…</div></div>
     <div class="box">
@@ -3143,6 +3160,10 @@ function settingsSheet(){
   pushBoxHTML(sh.querySelector('#s_push'));
   sh.querySelector('#s_tx').onchange = e => { if(e.target.checked) localStorage.removeItem('txOff'); else localStorage.setItem('txOff', '1'); toast(tr('Guardado')); if(state.trip) setTimeout(() => render(), 300); };
   sh.querySelectorAll('#s_lang button').forEach(b => b.onclick = () => { if(b.dataset.v !== LANG){ updatePushLang(b.dataset.v); setTimeout(() => setLang(b.dataset.v), 300); } });
+  [['#s_wxs', 'show'], ['#s_wxu', 'unit']].forEach(([sel, key]) => sh.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
+    sh.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado');
+    LS.set('wxPref', { ...wxPref(), [key]: b.dataset.v }); toast(tr('Guardado'));
+  }));
   sh.querySelectorAll('#s_theme button').forEach(b => b.onclick = () => { sh.querySelectorAll('#s_theme button').forEach(x=>x.classList.remove('on','reservado')); b.classList.add('on','reservado'); setTheme(b.dataset.v); });
   sh.querySelector('#s_saveName').onclick = async () => {
     const name = sh.querySelector('#s_name').value.trim(); if(!name) return toast('Escribe tu nombre');
@@ -3450,7 +3471,15 @@ async function loadWeather(){
   }));
   return out;
 }
-const wxChip = () => '';
+// 🌡️ Icono y temperatura junto al día (activable por viaje y con formato personal)
+function wxPref(){ return { show: 'maxmin', unit: 'C', ...(LS.get('wxPref') || {}) }; }
+const tU = t => wxPref().unit === 'F' ? Math.round(t * 9 / 5 + 32) : t;
+const wxChip = (w, d) => {
+  if(!w || w.max == null || (typeof featOn === 'function' && !featOn('wxhead'))) return '';
+  const p = wxPref(); if(p.show === 'off') return '';
+  const typ = w.kind === 'typical';
+  return `<span class="wxc${typ ? ' typ' : ''}" data-notr title="${esc(typ ? tr('Tiempo habitual esas fechas') : tr('Previsión'))}">${WX(w.code)} ${typ ? '≈' : ''}${tU(w.max)}°${p.show === 'maxmin' ? `<small>/${tU(w.min)}°</small>` : ''}</span>`;
+};
 function wxRow(w, d){
   if(!w?.slots?.length) return '';
   const open = state.wxOpen?.has(d.id);
@@ -6121,7 +6150,7 @@ function drawTrip(){
       </div></div>`).join('');
     return `<article class="day ${isToday ? 'today' : ''}" id="d-${d.id}">
       <div class="dh ${dayColor(d)}">
-        <div class="top"><span class="dbadge" data-notr>${esc(tr('DÍA'))} ${i + 1}</span>${isToday ? `<span class="dbadge hoyb">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}<button class="edit" data-edit="${d.id}">${esc(tr('Editar'))}</button></div>
+        <div class="top"><span class="dbadge" data-notr>${esc(tr('DÍA'))} ${i + 1}</span>${isToday ? `<span class="dbadge hoyb">${esc(tr('HOY'))}</span>` : ''}${wxChip(state.wx?.[d.id], d)}<span class="grow"></span><button class="edit" data-edit="${d.id}">${esc(tr('Editar'))}</button></div>
         ${d.day_date ? `<div class="dd">${esc(longDay(d.day_date))}</div>` : ''}
         <h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>
         ${nOk || nPend || d.hotel_status === 'pendiente' ? `<div class="statrow" style="margin:10px 0 0">${nOk ? `<span>${nOk} ${esc(tr(nOk === 1 ? 'reservado' : 'reservados'))}</span>` : ''}${d.hotel_status === 'pendiente' ? `<span style="color:var(--warn)">${esc(tr('Falta el hotel'))}</span>` : ''}${nPend ? `<span style="color:var(--warn)">${nPend} ${esc(tr(nPend === 1 ? 'trayecto sin reservar' : 'trayectos sin reservar'))}</span>` : ''}</div>` : ''}
@@ -6648,6 +6677,7 @@ const FEATURES = [
     ['hotelsearch', '🏨', 'Buscar hotel', 'Botón para buscar en Booking, Agoda o Google las noches sin reservar', '.hsearch'],
     ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
     ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
+    ['wxhead', '🌡️', 'Tiempo junto al día', 'Icono y temperatura al lado del número de cada día', '.wxc'],
     ['budget', '💶', 'Presupuesto', 'Cuánto lleváis gastado en reservas', '[data-act=budget]'],
     ['cancel', '🔓', 'Cancelables', 'Reservas que aún se pueden cancelar gratis', '[data-act=cancel]'],
     ['tasks', '✅', 'Tareas', 'Lista de cosas por hacer antes del viaje', '[data-act=tasks]'],
