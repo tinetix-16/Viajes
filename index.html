@@ -1006,7 +1006,21 @@
   .dayb .tl{padding:2px 0 0}.dayb .tl::before{display:none}
   .tkh .tkc .tx{min-width:0}
   .tkh .tkc .tt{font-family:var(--hfont);font-size:17px;font-weight:800}
-  .tkh .tkc .tt a{text-decoration:none}
+  .tkh .tkc .tt a{text-decoration:none;color:inherit}
+  .hk .tk-h{margin-bottom:6px}
+  .hk .tt{font-family:var(--hfont);font-size:17px;font-weight:800;line-height:1.25}
+  .hk .tt.hk-pend{color:var(--warn)}
+  .hk-ext{font-size:13px;color:var(--muted);margin-left:4px;font-weight:600}
+  .hk-ad{font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hk-dt{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+  .hk-dt small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .hk-dt b{font-family:var(--hfont);font-size:17px;font-weight:800}
+  .hk-dt .r{text-align:right}
+  .hk-mid{flex:1;text-align:center;font-size:12px;font-weight:700;color:#0369A1;padding-bottom:3px}
+  html[data-theme=dark] .hk-mid{color:#7DD3FC}
+  .hk-mid i{display:block;border-top:2px dotted #93C5FD;margin:3px 4px 0}
+  .hk .tk-f{margin-top:8px;padding-top:8px}
+  .hk .hsearch{margin-top:10px}
   .tk-k{display:inline-flex!important;align-items:center;gap:5px;color:#fff!important;border-radius:999px;padding:4px 11px 4px 8px;font-size:13px!important;font-weight:800;letter-spacing:.02em;max-width:62%}
   .tk-k svg{width:14px;height:14px;flex:none;stroke-width:2.4}
   .tk-k span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1050,9 +1064,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.14.4';
+const APP_VERSION = '5.15.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.15.0', date: '2026-12-22', items: [ '🏨 Nueva caja del hotel: noches, entrada y salida en una línea, datos en etiquetas y nombre sin subrayar' ] },
   { v: '5.14.4', date: '2026-12-22', items: [ '👉 El hotel también se desliza: a la derecha editar, a la izquierda quitar' ] },
   { v: '5.14.3', date: '2026-12-22', items: [ '➕ El + de Trayectos abre solo el formulario de un trayecto nuevo', '👉 Desliza un trayecto a la derecha para editarlo a mano y a la izquierda para eliminarlo' ] },
   { v: '5.14.1', date: '2026-12-22', items: [ '↔️ Iconos de trayectos, sitios y nombre del hotel alineados a la izquierda, junto al título' ] },
@@ -6460,14 +6475,23 @@ function drawTrip(){
     const list = trByDay[d.id] || [];
     const nOk = list.filter(t => t.status === 'reservado').length + (d.hotel_status === 'reservado' ? 1 : 0);
     const nPend = list.filter(t => t.status === 'pendiente').length;
-    const hotelItem = `<div class="ti2 tk tkh swk st-${d.hotel_status}" data-hswipe="${d.id}">${SWBG()}<span class="dot k-hotel" style="background:#0369A1"></span>
-      <div class="tcard tkc${d.hotel_status === 'pendiente' ? ' pend' : ''}"><div class="tk-h" style="margin-bottom:8px"><span class="tk-k" style="background:#0369A1">${ico('hotel')}<span>${esc(tr('Hotel'))}</span></span></div>
-        <div class="tx"><div class="tt">${d.hotel_link ? `<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || tr('Alojamiento'))} ↗</a>` : esc(d.hotel_name || tr('Alojamiento'))}</div>${subLine([d.hotel_platform, d.hotel_ref && 'Ref. ' + d.hotel_ref, d.hotel_price != null && priceText(d.hotel_price, d.hotel_price_cur), d.hotel_status === 'reservado' && d.hotel_booked_by && 'Reservó ' + d.hotel_booked_by, ...((i === 0 || days[i - 1]?.hotel_name !== d.hotel_name || d.hotel_price != null) ? payCancelTags(d.hotel_paid, d.hotel_cancel, d.hotel_cancel_until, d.hotel_status) : [])])}
-        <div class="tfoot"><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
-          <div class="hb2">${(() => { const n = (state.atts || []).filter(a => a.day_id === d.id && a.kind === 'hotel').length; return n ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${n > 1 ? n : ''}</button>` : ''; })()}
-          </div></div>
-          ${d.hotel_status === 'pendiente' ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}</div>
-      </div></div>`;
+    const hotelItem = (() => {
+      const pend = d.hotel_status === 'pendiente', ok = d.hotel_status === 'reservado' && d.hotel_name;
+      const stay = ok ? hotelStay(d) : [d], nN = stay.length;
+      const sd = iso => iso ? parseDate(iso).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric' }).replace('.', '') : '';
+      const ci = stay[0].day_date, co = stay.at(-1).day_date ? addDays(stay.at(-1).day_date, 1) : null;
+      const nAtt = (state.atts || []).filter(a => a.day_id === d.id && a.kind === 'hotel').length;
+      const first = i === 0 || days[i - 1]?.hotel_name !== d.hotel_name || d.hotel_price != null;
+      const chips = ok ? [d.hotel_platform, d.hotel_ref && 'Ref. ' + d.hotel_ref, d.hotel_price != null && priceText(d.hotel_price, d.hotel_price_cur), d.hotel_booked_by && tr('Reservó') + ' ' + d.hotel_booked_by, ...(first ? payCancelTags(d.hotel_paid, d.hotel_cancel, d.hotel_cancel_until, d.hotel_status) : [])].filter(Boolean) : [];
+      const name = d.hotel_link && ok ? `<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener">${esc(d.hotel_name)}<span class="hk-ext">↗</span></a>` : esc(pend ? (d.hotel_name ? d.hotel_name : tr('Falta reservar')) : (d.hotel_name || tr('Alojamiento')));
+      return `<div class="ti2 tk tkh swk st-${d.hotel_status}" data-hswipe="${d.id}">${SWBG()}<span class="dot k-hotel" style="background:#0369A1"></span>
+      <div class="tcard tkc hk${pend ? ' pend' : ''}"><div class="tk-h"><span class="tk-k" style="background:${pend ? '#F97316' : '#0369A1'}">${ico('hotel')}<span>${esc(tr('Hotel'))}${ok && nN > 1 ? ' · ' + nN + ' ' + esc(tr('noches')) : ''}</span></span><span class="grow"></span><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button></div>
+        <div class="tt${pend ? ' hk-pend' : ''}">${name}</div>
+        ${ok && d.hotel_address ? `<div class="hk-ad">${esc(d.hotel_address)}</div>` : pend ? `<div class="hk-ad">${esc(tr('Noche del'))} ${esc(sd(d.day_date))}${dayCity(d) ? ' · ' + esc(dayCity(d)) : ''}</div>` : ''}
+        ${ok && ci && co ? `<div class="hk-dt"><span><small>${esc(tr('Entrada'))}</small><b>${esc(sd(ci))}</b></span><span class="hk-mid"><span>🌙 ${nN} ${esc(tr(nN === 1 ? 'noche' : 'noches'))}</span><i></i></span><span class="r"><small>${esc(tr('Salida'))}</small><b>${esc(sd(co))}</b></span></div>` : ''}
+        ${chips.length || nAtt ? `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>` : ''}
+        ${pend ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}
+      </div></div>`; })();
     const dotColor = { vuelo: '#4338CA', tren: '#0B6E6E', bus: '#BE185D', metro: '#6D28D9', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207' };
     const trItems = list.map(t => trCard(t, d)).join('');
     const nPl = (state.places || []).filter(p => p.day_id === d.id).length;
