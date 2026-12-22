@@ -360,6 +360,7 @@
   .pinpop::after{content:"";position:absolute;right:18px;bottom:-7px;width:12px;height:12px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
   .pinpop.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
   .pinf{font-size:13.5px;line-height:1.45;background:var(--bg);border-radius:12px;padding:9px 12px;margin:0 0 8px 54px}.pinf-tip{margin-top:5px;color:var(--muted)}
+  .plpin.sel span{transform:scale(1.3);box-shadow:0 0 0 4px rgba(15,110,110,.35),0 2px 6px rgba(0,0,0,.35)}.plpin span{transition:transform .2s}
   .plpin.big span{width:32px;height:32px;border-radius:16px;font-size:14px}
   .dpsug2{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.dpsug2 .ci{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
   .dpsug2 .grow{flex:1;min-width:0}.dpsug2 b{display:block;font-size:14.5px}.dpsug2 small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
@@ -1133,9 +1134,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.18.4';
+const APP_VERSION = '5.18.5';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.18.5', date: '2026-12-22', items: [ '📍 Al tocar un sitio de la lista, el mapa se centra en su punto; la ⓘ ya no mueve el mapa' ] },
   { v: '5.18.4', date: '2026-12-22', items: [ '↔️ Ruta del día: día, ideas y ✕ alineados a la misma altura' ] },
   { v: '5.18.3', date: '2026-12-22', items: [ 'ℹ️ La información de cada sitio sale en una burbuja flotante, sin mover la lista', '✨ Arriba, día, ideas y ✕ con la misma altura: día a la izquierda, ideas en medio y ✕ a la derecha' ] },
   { v: '5.18.2', date: '2026-12-22', items: [ '🗺️ Ruta del día: título, botón de cerrar (una ✕) y botón de ideas más pequeños' ] },
@@ -7567,7 +7569,11 @@ async function dayPlanSheet(d, opts = {}){
   sh.querySelector('#dp_ideas').onclick = () => showIdeas(true);
   sh.querySelector('#dp_back').onclick = () => showIdeas(false);
   // ----- mapa a pantalla completa -----
-  let map = null, layer = null, L = null;
+  let map = null, layer = null, L = null; const pins = {};
+  // centra el punto en la parte del mapa que queda visible sobre la hoja
+  const focusPin = p => { const z = Math.max(map.getZoom(), 15), hDr = dr.getBoundingClientRect().height;
+    const pt = map.project([p.lat, p.lng], z).add([0, hDr / 2 - 20]); map.setView(map.unproject(pt, z), z, { animate: true });
+    sh.querySelectorAll('.plpin.sel').forEach(x => x.classList.remove('sel')); pins[p.id]?.getElement()?.classList.add('sel'); };
   const drawMap = async () => {
     const all = dayPlaces(d), ps = all.filter(p => p.lat != null);
     let km = 0; for(let k = 1; k < ps.length; k++) km += distKmF(ps[k - 1], ps[k]);
@@ -7580,7 +7586,7 @@ async function dayPlanSheet(d, opts = {}){
     layer.clearLayers();
     if(ps.length > 1) L.polyline(ps.map(p => [p.lat, p.lng]), { color: '#0f6e6e', weight: 4, opacity: .9, dashArray: mode() === 'walking' ? '2 9' : null, lineCap: 'round' }).addTo(layer);
     ps.forEach(p => { const c = PK_COLOR[p.kind] || PK_COLOR.otro; const inf = (p.info || {})[LANG];
-      L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'plpin big', html: `<span style="background:${c}">${all.indexOf(p) + 1}</span>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(layer)
+      pins[p.id] = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'plpin big', html: `<span style="background:${c}">${all.indexOf(p) + 1}</span>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(layer)
         .bindPopup(`<b>${esc(p.name)}</b>${p.name_local ? '<br>' + esc(p.name_local) : ''}${inf?.summary ? `<br><span style="font-size:12px">${esc(inf.summary)}</span>` : ''}`); });
     // deja sitio abajo para la hoja
     const pad = { paddingTopLeft: [30, 90], paddingBottomRight: [30, Math.round(dr.getBoundingClientRect().height) + 20] };
@@ -7624,7 +7630,8 @@ async function dayPlanSheet(d, opts = {}){
       : `<div class="muted small" style="padding:6px 0">${esc(tr('Aún no hay sitios en la ruta. Pulsa «✨ Ideas» o escribe uno.'))}</div>`;
     box.querySelectorAll('.dprow').forEach(r => {
       const p = state.places.find(x => x.id === r.dataset.id);
-      r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); if(infoFor === p.id){ closePop(); return; } closePop(); infoFor = p.id; e.currentTarget.classList.add('on'); placePop(); if(map && p.lat != null) map.panTo([p.lat, p.lng]); loadInfo(); };
+      r.querySelector('[data-info]').onclick = e => { e.stopPropagation(); if(infoFor === p.id){ closePop(); return; } closePop(); infoFor = p.id; e.currentTarget.classList.add('on'); placePop(); loadInfo(); };
+      r.querySelector('.plm').addEventListener('click', e => { if(e.target.closest('[data-info],.dph') || p.lat == null || !map) return; focusPin(p); });
       wireSwipe(r, () => placeSheet(p, reopen), () => deletePlace(p, reopen));
     });
     drawBan();
