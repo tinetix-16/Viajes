@@ -382,6 +382,9 @@
   .pinpop.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
   .pinf{font-size:13.5px;line-height:1.45;background:var(--bg);border-radius:12px;padding:9px 12px;margin:0 0 8px 54px}.pinf-tip{margin-top:5px;color:var(--muted)}
   .plpin.sel span{transform:scale(1.3);box-shadow:0 0 0 4px rgba(15,110,110,.35),0 2px 6px rgba(0,0,0,.35)}.plpin span{transition:transform .2s}
+  .plpin.hotel span{background:#0369A1!important;border-radius:10px!important;width:34px!important;height:34px!important}.plpin.hotel svg{width:18px;height:18px;color:#fff}
+  .dphwarn{font-size:13px;line-height:1.4;background:var(--warn-bg,#FEF3C7);color:#92400E;border-radius:12px;padding:9px 12px;margin-top:8px}
+  html[data-theme=dark] .dphwarn{background:rgba(245,158,11,.14);color:#FCD34D}.dphwarn .link{font-size:13px;padding:0;margin-left:2px}
   .plpin.big span{width:32px;height:32px;border-radius:16px;font-size:14px}
   .dpsug2{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.dpsug2 .ci{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
   .dpsug2 .grow{flex:1;min-width:0}.dpsug2 b{display:block;font-size:14.5px}.dpsug2 small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
@@ -1155,9 +1158,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.19.0';
+const APP_VERSION = '5.19.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.19.1', date: '2026-12-22', items: [ '🏨 Si sales desde el hotel, el hotel aparece en el mapa y la ruta empieza ahí; si no se encuentra, te lo dice' ] },
   { v: '5.19.0', date: '2026-12-22', items: [ '✨ Nueva pantalla «Leer con IA»: zona para añadir con miniaturas, botones Pegar y Cámara, lo que sabe leer y el botón de leer siempre abajo' ] },
   { v: '5.18.6', date: '2026-12-22', items: [ '👇 La hoja de la ruta sigue al dedo al arrastrarla y ya no da saltos' ] },
   { v: '5.18.5', date: '2026-12-22', items: [ '📍 Al tocar un sitio de la lista, el mapa se centra en su punto; la ⓘ ya no mueve el mapa' ] },
@@ -3136,8 +3140,8 @@ async function aiToHotel(res, cur, d){
   return { ...cur, ...(await aiPrice(it, cur)), name: it.name || cur.name, platform: it.platform || cur.platform, ref: it.ref || cur.ref, addr: it.address_local || it.address || cur.addr, phone: it.phone || cur.phone, ci, co, status: 'reservado',
     paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, until: cc.until };
 }
-const HOTEL_CLEAR = { hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null };
-const hotelUpd = cur => ({ hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
+const HOTEL_CLEAR = { hotel_lat: null, hotel_lng: null, hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null };
+const hotelUpd = cur => ({ hotel_lat: null, hotel_lng: null, hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
   hotel_booked_by: cur.by || (cur.status === 'reservado' ? state.myName : null), hotel_address: cur.addr || null, hotel_phone: cur.phone || null, hotel_paid: cur.paid, hotel_cancel: cur.cancel, hotel_cancel_until: cur.until });
 // guarda el hotel en todas sus noches; devuelve cuántas
 async function saveHotel(d, stay, cur, files){
@@ -7532,13 +7536,33 @@ function makeSortable(box, rowSel, onDone){
 const dayCity = d => String(d.map_stops?.stops?.at(-1)?.name || derivePlaces(d).split(',').slice(-1)[0] || d.title || '').replace(/\(.*?\)/g, '').trim();
 const dayPlaces = d => (state.places || []).filter(p => p.day_id === d.id).sort((a, b) => a.position - b.position);
 // Desde qué hotel se sale: el de la noche anterior si seguís en la misma ciudad; si ese día cambiáis de ciudad, el de esa noche
-function startHotel(d){ const i = state.days.indexOf(d); const prev = state.days[i - 1]; const ok = x => x && x.hotel_status !== 'no_necesario' && x.hotel_name;
-  if(ok(prev) && dayCity(prev) === dayCity(d)) return prev.hotel_name; return ok(d) ? d.hotel_name : null; }
+function startHotelDay(d){ const i = state.days.indexOf(d); const prev = state.days[i - 1]; const ok = x => x && x.hotel_status !== 'no_necesario' && x.hotel_name;
+  if(ok(prev) && dayCity(prev) === dayCity(d)) return prev; return ok(d) ? d : null; }
+function startHotel(d){ return startHotelDay(d)?.hotel_name || null; }
+// ubica el hotel en el mapa (dirección o nombre) y lo guarda en todas sus noches; null si no se encuentra
+async function hotelCoords(hd){
+  if(!hd) return null;
+  if(hd.hotel_lat != null) return { lat: +hd.hotel_lat, lng: +hd.hotel_lng };
+  if(hd._geoFail === hd.hotel_name + '|' + (hd.hotel_address || '')) return null;
+  const near = hd.map_stops?.stops?.at(-1) || hd.map_stops?.stops?.[0], city = dayCity(hd);
+  const vb = near ? `&viewbox=${near.lng - 0.4},${near.lat + 0.4},${near.lng + 0.4},${near.lat - 0.4}&bounded=1` : '';
+  const qs = [hd.hotel_address, [hd.hotel_name, city].filter(Boolean).join(', '), hd.hotel_name].filter(Boolean);
+  for(const q of qs){
+    for(const b of (vb ? [vb, ''] : [''])){
+      try{ const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}${b}`); const j = (await r.json())[0];
+        if(j){ const c = { lat: +j.lat, lng: +j.lon }; const ids = hotelStay(hd).map(x => x.id);
+          state.days.filter(x => ids.includes(x.id)).forEach(x => { x.hotel_lat = c.lat; x.hotel_lng = c.lng; });
+          sb.from('trip_days').update({ hotel_lat: c.lat, hotel_lng: c.lng }).in('id', ids).then(() => {}, () => {}); return c; } }catch(_){ return null; }
+    }
+  }
+  hd._geoFail = hd.hotel_name + '|' + (hd.hotel_address || ''); return null;
+}
 function gmapsRouteUrls(d, ps, mode, fromHotel){
   const city = dayCity(d), dest = state.trip?.destination || '';
   const pt = p => p.lat != null ? `${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}` : [p.name, city, dest].filter(Boolean).join(', ');
   let pts = ps.map(pt);
-  const hotel = fromHotel && startHotel(d); if(hotel) pts = [[hotel, city, dest].filter(Boolean).join(', '), ...pts];
+  const hd = fromHotel && startHotelDay(d);
+  if(hd) pts = [hd.hotel_lat != null ? `${(+hd.hotel_lat).toFixed(6)},${(+hd.hotel_lng).toFixed(6)}` : [hd.hotel_name, hd.hotel_address ? '' : city, dest].filter(Boolean).join(', '), ...pts];
   if(pts.length < 2) return pts.length ? [`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pts[0])}`] : [];
   const urls = []; // Google Maps admite como mucho 9 paradas intermedias: si hay más, se parte en tramos
   for(let i = 0; i < pts.length - 1; i += 10){
@@ -7581,7 +7605,7 @@ async function dayPlanSheet(d, opts = {}){
           <div id="dp_list"></div>
           <div class="inrow" style="margin-top:8px"><input id="dp_name" placeholder="${esc(tr('Añadir un sitio…'))}" style="flex:1;min-width:0;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"><button class="btn" id="dp_add" type="button" aria-label="${esc(tr('Añadir'))}">${ico('plus')}</button></div>
           <div class="seg" id="dp_mode" style="margin-top:12px">${[['walking', '🚶 ' + tr('Andando')], ['transit', '🚇 ' + tr('Transporte')], ['driving', '🚗 ' + tr('Coche')]].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === mode() ? 'on reservado' : ''}">${esc(l)}</button>`).join('')}</div>
-          ${startHotel(d) ? `<label class="pcpaid" style="margin:10px 0 0;height:auto"><input type="checkbox" class="sw" id="dp_hotel" ${localStorage.getItem('routeFromHotel') !== '0' ? 'checked' : ''}><span>${esc(tr('Salir desde el hotel'))} · ${esc(startHotel(d))}</span></label>` : ''}
+          ${startHotel(d) ? `<label class="pcpaid" style="margin:10px 0 0;height:auto"><input type="checkbox" class="sw" id="dp_hotel" ${localStorage.getItem('routeFromHotel') !== '0' ? 'checked' : ''}><span>${esc(tr('Salir desde el hotel'))} · ${esc(startHotel(d))}</span></label><div id="dp_hmsg"></div>` : ''}
           <div id="dp_go" style="margin-top:10px"></div>
         </div>
         <div id="dp_vi" hidden>
@@ -7638,7 +7662,14 @@ async function dayPlanSheet(d, opts = {}){
     sh.querySelectorAll('.plpin.sel').forEach(x => x.classList.remove('sel')); pins[p.id]?.getElement()?.classList.add('sel'); };
   const drawMap = async () => {
     const all = dayPlaces(d), ps = all.filter(p => p.lat != null);
-    let km = 0; for(let k = 1; k < ps.length; k++) km += distKmF(ps[k - 1], ps[k]);
+    const fromH = !!sh.querySelector('#dp_hotel')?.checked, hd = fromH ? startHotelDay(d) : null;
+    let hc = null;
+    if(hd){ const hm = sh.querySelector('#dp_hmsg'); if(hd.hotel_lat == null && hm) hm.innerHTML = `<div class="small muted" style="margin:6px 4px 0">⏳ ${esc(tr('Buscando el hotel en el mapa…'))}</div>`;
+      hc = await hotelCoords(hd);
+      if(hm) hm.innerHTML = hc ? '' : `<div class="dphwarn">⚠️ ${esc(tr('No encuentro el hotel en el mapa: aquí la ruta empieza en el primer sitio y Google Maps intentará buscarlo por su nombre. Añade la dirección del hotel (mejor en el idioma local) para ubicarlo.'))} <button type="button" class="link" id="dp_hedit">${esc(tr('Editar hotel'))}</button></div>`;
+      const he = sh.querySelector('#dp_hedit'); if(he) he.onclick = () => hotelSheet(hd); }
+    const line = hc ? [hc, ...ps] : ps;
+    let km = 0; for(let k = 1; k < line.length; k++) km += distKmF(line[k - 1], line[k]);
     const walkMin = Math.round(km * 1.3 / 4.5 * 60);
     sh.querySelector('#dp_tt').textContent = all.length ? `${all.length} ${tr(all.length === 1 ? 'parada' : 'paradas')}${ps.length > 1 ? ` · ≈ ${km.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} km${mode() === 'walking' ? ` · ${walkMin >= 60 ? Math.floor(walkMin / 60) + ' h ' + (walkMin % 60) + ' min' : walkMin + ' min'}` : ''}` : ''}` : tr('Tu ruta');
     const urls = gmapsRouteUrls(d, all, mode(), sh.querySelector('#dp_hotel')?.checked);
@@ -7646,14 +7677,15 @@ async function dayPlanSheet(d, opts = {}){
     if(!L){ try{ L = await loadLeaflet(); }catch(_){ sh.querySelector('#dp_map').innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`; return; } }
     if(!map){ map = L.map(sh.querySelector('#dp_map'), { zoomControl: false }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
     layer.clearLayers();
-    if(ps.length > 1) L.polyline(ps.map(p => [p.lat, p.lng]), { color: '#0f6e6e', weight: 4, opacity: .9, dashArray: mode() === 'walking' ? '2 9' : null, lineCap: 'round' }).addTo(layer);
+    if(hc) L.marker([hc.lat, hc.lng], { icon: L.divIcon({ className: 'plpin big hotel', html: `<span>${dckSvg('hotel')}</span>`, iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(layer).bindPopup(`<b>🏨 ${esc(hd.hotel_name)}</b><br><span style="font-size:12px">${esc(tr('Salida de la ruta'))}</span>`);
+    if(line.length > 1) L.polyline(line.map(p => [p.lat, p.lng]), { color: '#0f6e6e', weight: 4, opacity: .9, dashArray: mode() === 'walking' ? '2 9' : null, lineCap: 'round' }).addTo(layer);
     ps.forEach(p => { const c = PK_COLOR[p.kind] || PK_COLOR.otro; const inf = (p.info || {})[LANG];
       pins[p.id] = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'plpin big', html: `<span style="background:${c}">${all.indexOf(p) + 1}</span>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(layer)
         .bindPopup(`<b>${esc(p.name)}</b>${p.name_local ? '<br>' + esc(p.name_local) : ''}${inf?.summary ? `<br><span style="font-size:12px">${esc(inf.summary)}</span>` : ''}`); });
     // deja sitio abajo para la hoja
     const pad = { paddingTopLeft: [30, 90], paddingBottomRight: [30, Math.round(dr.getBoundingClientRect().height) + 20] };
     const st = d.map_stops?.stops?.at(-1);
-    if(ps.length > 1) map.fitBounds(ps.map(p => [p.lat, p.lng]), pad); else if(ps.length) map.setView([ps[0].lat, ps[0].lng], 15); else if(st) map.setView([st.lat, st.lng], 12); else map.setView([23.7, 121], 7);
+    if(line.length > 1) map.fitBounds(line.map(p => [p.lat, p.lng]), pad); else if(line.length) map.setView([line[0].lat, line[0].lng], 15); else if(st) map.setView([st.lat, st.lng], 12); else map.setView([23.7, 121], 7);
     setTimeout(() => map.invalidateSize(), 150);
   };
   // ----- lista: deslizar para editar o borrar, mantener pulsado para ordenar, (i) para saber qué es -----
