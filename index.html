@@ -417,6 +417,7 @@
   .ntacc>summary span{flex:none}.ntacc>summary em{flex:1;text-align:right;font-style:normal;color:var(--muted);font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntacc>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.ntacc[open]>summary svg{transform:rotate(90deg)}
   .ntin{padding:0 14px 12px}
+  .aitx{width:100%;min-height:76px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink)}
   .nwg{border-top:1px solid var(--line)}.nwg:first-of-type{border-top:none}
   .nwg>summary{display:flex;align-items:center;gap:8px;padding:10px 0;list-style:none;cursor:pointer}.nwg>summary::-webkit-details-marker{display:none}
   .nwg>summary b{flex:1}.nwg>summary span{font-size:12px;color:var(--muted)}.nwg>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.nwg[open]>summary svg{transform:rotate(90deg)}
@@ -428,7 +429,7 @@
   .ntblk>summary::-webkit-details-marker{display:none}.ntblk>summary .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntblk>summary svg{width:18px;height:18px;flex:none;color:var(--muted)}.ntblk>summary svg:last-child{transition:transform .2s}.ntblk[open]>summary svg:last-child{transform:rotate(90deg)}
   .ntblk[open]>summary{margin-bottom:8px}
-  .hsf .ntt input[type=date]{font:700 15px var(--hfont);text-align:center;-webkit-appearance:none;appearance:none;min-height:26px}
+  .ntt .ntf{min-width:0}.hsf .ntt input[type=date]{width:100%;min-width:0;font:700 15px var(--hfont);text-align:center;-webkit-appearance:none;appearance:none;min-height:26px}
   .hsn{display:flex;flex-direction:column;align-items:center;font-size:13px;color:#0369A1;margin-top:8px}.hsn b{font:800 16px var(--hfont)}
   html[data-theme=dark] .hsn{color:#7DD3FC}
   .imgh{margin:16px 4px 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -1158,9 +1159,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.19.1';
+const APP_VERSION = '5.19.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.19.2', date: '2026-12-22', items: [ '🔗 En hotel, «Leer con IA» entiende enlaces de Google Maps (nombre y ubicación exacta) y de Booking, Agoda…', '💜 El lector de hotel y trayecto con el mismo estilo morado' ] },
   { v: '5.19.1', date: '2026-12-22', items: [ '🏨 Si sales desde el hotel, el hotel aparece en el mapa y la ruta empieza ahí; si no se encuentra, te lo dice' ] },
   { v: '5.19.0', date: '2026-12-22', items: [ '✨ Nueva pantalla «Leer con IA»: zona para añadir con miniaturas, botones Pegar y Cámara, lo que sabe leer y el botón de leer siempre abajo' ] },
   { v: '5.18.6', date: '2026-12-22', items: [ '👇 La hoja de la ruta sigue al dedo al arrastrarla y ya no da saltos' ] },
@@ -2996,13 +2998,14 @@ const TR_KINDS = ['vuelo', 'tren', 'bus', 'metro', 'ferry', 'taxi', 'coche', 'ot
 const trSeatsTxt = x => { const a = Array.isArray(x.seats) ? x.seats : []; if(!a.length) return tr('Ninguno'); const cars = [...new Set(a.map(z => z.car).filter(Boolean))]; return (cars.length === 1 ? tr('Coche') + ' ' + cars[0] + ' · ' : '') + a.map(z => z.seat).filter(Boolean).join(', '); };
 const aiBannerHTML = (id, sub) => `<button type="button" class="ntai" id="${id}"><span class="ic">✨</span><span class="grow"><b>${esc(tr('Leer con IA'))}</b><span>${esc(tr(sub))}</span></span></button><div id="${id}box" class="box hidden"></div>`;
 // panel para leer con IA: capturas/PDF o texto; onResult(res) recibe lo que devuelve la IA
-function wireAiPanel(sh, id, files, waitTxt, onResult){
+function wireAiPanel(sh, id, files, waitTxt, onResult, onLink){
   const btnA = sh.querySelector('#' + id), box = sh.querySelector('#' + id + 'box'); if(!btnA) return;
   btnA.onclick = () => {
     box.classList.toggle('hidden'); if(box.dataset.ok) return; box.dataset.ok = '1';
-    box.innerHTML = `<button class="btn block" type="button" data-aip>📷 ${esc(tr('Elegir captura o PDF'))}</button><div class="thumbs" data-ath></div>
-      <label class="field" style="margin-top:10px"><span>${esc(tr('…o pega aquí el email o el texto'))}</span><textarea data-atx style="min-height:80px"></textarea></label>
-      <button class="btn block" type="button" data-ago>✨ ${esc(tr('Leer'))}</button><div data-amsg class="small" style="margin-top:8px"></div>`;
+    box.innerHTML = `<div class="imbtns" style="margin-top:0"><button type="button" data-aip>📷 ${esc(tr('Captura o PDF'))}</button><button type="button" data-apaste>📋 ${esc(tr('Pegar'))}</button></div><div class="thumbs" data-ath></div>
+      <textarea data-atx class="aitx" placeholder="${esc(tr(onLink ? '…o pega el email, el texto o un enlace (Google Maps, Booking…)' : '…o pega aquí el email o el texto'))}"></textarea>
+      <div class="imgo" style="position:static;padding:10px 0 0;background:none"><button class="btn block" type="button" data-ago>✨ ${esc(tr('Leer'))}</button></div><div data-amsg class="small" style="margin-top:8px"></div>`;
+    box.querySelector('[data-apaste]').onclick = async () => { const ta = box.querySelector('[data-atx]'); try{ const t = await navigator.clipboard.readText(); if(t && t.trim()){ ta.value = t.trim(); toast(tr('Pegado')); } else toast(tr('No hay nada copiado')); }catch(_){ ta.focus(); toast(tr('Mantén pulsado en el cuadro de texto y elige «Pegar»'), 3500); } };
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.multiple = true; inp.style.cssText = 'position:fixed;left:-9999px;opacity:0;width:1px;height:1px'; sh.appendChild(inp);
     const thumbs = () => box.querySelector('[data-ath]').innerHTML = files.map(f => /image/.test(f.mime) ? `<div class="thumb"><img src="${URL.createObjectURL(f.blob)}"></div>` : '<div class="thumb"><span>📄</span></div>').join('');
     inp.addEventListener('change', async () => { for(const f of [...inp.files].slice(0, 3 - files.length)){ if(f.size > 12 * 1024 * 1024){ toast(f.name + ': ' + tr('demasiado grande')); continue; } files.push(await fileToPayload(f)); } inp.value = ''; thumbs(); });
@@ -3012,7 +3015,10 @@ function wireAiPanel(sh, id, files, waitTxt, onResult){
       if(!files.length && !text) return toast(tr('Elige una captura o pega el texto'));
       if(!navigator.onLine) return toast(tr('Necesitas conexión'));
       b.disabled = true; b.textContent = '✨ ' + tr('Leyendo…'); msg.innerHTML = `<span class="muted">${esc(tr(waitTxt))}</span>`;
-      try{ const res = await aiExtract(files, text, null); const m = await onResult(res); if(m){ msg.innerHTML = `<span style="color:var(--warn)">${esc(m)}</span>`; return; } box.classList.add('hidden'); msg.innerHTML = ''; }
+      try{
+        const link = !files.length && /^https?:\/\/\S+$/i.test(text) ? text : (!files.length && /https?:\/\/\S+/i.test(text) && text.replace(/https?:\/\/\S+/g, '').trim().length < 80 ? text.match(/https?:\/\/\S+/i)[0] : null);
+        if(link && onLink){ msg.innerHTML = `<span class="muted">${esc(tr('Leyendo el enlace…'))}</span>`; const m = await onLink(link); if(m){ msg.innerHTML = `<span style="color:var(--warn)">${esc(m)}</span>`; return; } box.classList.add('hidden'); msg.innerHTML = ''; return; }
+        const res = await aiExtract(files, text, null); const m = await onResult(res); if(m){ msg.innerHTML = `<span style="color:var(--warn)">${esc(m)}</span>`; return; } box.classList.add('hidden'); msg.innerHTML = ''; }
       catch(e){ msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
       finally{ b.disabled = false; b.textContent = '✨ ' + tr('Leer'); }
     };
@@ -3089,7 +3095,7 @@ function hotelState(d){
   const stay = d.hotel_name ? hotelStay(d) : [d], h = stay[0];
   return { stay, cur: { name: d.hotel_name || '', platform: d.hotel_platform || '', link: d.hotel_link || '', ref: d.hotel_ref || '', status: d.hotel_status === 'no_necesario' ? 'no_necesario' : d.hotel_name ? d.hotel_status : 'reservado',
     ci: stay[0].day_date, co: stay.at(-1).day_date ? addDays(stay.at(-1).day_date, 1) : null, price: h.hotel_price, price_cur: h.hotel_price_cur, addr: d.hotel_address || '', phone: d.hotel_phone || '', by: d.hotel_booked_by || '',
-    paid: h.hotel_paid, cancel: d.hotel_cancel, until: d.hotel_cancel_until, pay_by: h.hotel_pay_by } };
+    paid: h.hotel_paid, cancel: d.hotel_cancel, until: d.hotel_cancel_until, pay_by: h.hotel_pay_by, lat: d.hotel_lat ?? null, lng: d.hotel_lng ?? null } };
 }
 const hsNights = c => c.ci && c.co && c.co > c.ci ? daysBetween(c.ci, c.co) : 0;
 function hotelFormHTML(x, d, stay, nFiles){
@@ -3103,7 +3109,7 @@ function hotelFormHTML(x, d, stay, nFiles){
     <div class="box">${seg('h', x.status)}
       <div class="ntg"><label class="ntf"><small>${esc(tr('Nº de reserva'))}</small><input id="hs_ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio total'))}</small>${priceHTML('id="hs_price"', x.price, x.price_cur)}</div></div>
     </div>
-    <details class="ntacc"><summary><span>📍 ${esc(tr('Dirección y teléfono'))}</span><em>${esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
+    <details class="ntacc"><summary><span>📍 ${esc(tr('Dirección y teléfono'))}</span><em>${x.lat != null ? '📍 ' + esc(tr('Ubicado en el mapa')) : esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
       <label class="field"><span>${esc(tr('Dirección (en el idioma del país, para el taxi)'))}</span><textarea id="hs_addr" style="min-height:56px">${esc(x.addr)}</textarea></label>
       ${LOCAL_LANG(state.trip.destination) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
       <label class="field"><span>${esc(tr('Teléfono'))}</span><input id="hs_phone" type="tel" value="${esc(x.phone)}"></label>
@@ -3141,7 +3147,7 @@ async function aiToHotel(res, cur, d){
     paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, until: cc.until };
 }
 const HOTEL_CLEAR = { hotel_lat: null, hotel_lng: null, hotel_name: null, hotel_status: 'pendiente', hotel_ref: null, hotel_price: null, hotel_price_cur: null, hotel_link: null, hotel_platform: null, hotel_booked_by: null, hotel_address: null, hotel_phone: null, hotel_pay_by: null, hotel_paid: null, hotel_cancel: null, hotel_cancel_until: null };
-const hotelUpd = cur => ({ hotel_lat: null, hotel_lng: null, hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
+const hotelUpd = cur => ({ hotel_lat: cur.lat ?? null, hotel_lng: cur.lng ?? null, hotel_name: cur.name, hotel_platform: cur.platform || null, hotel_link: cur.link || null, hotel_ref: cur.ref || null, hotel_status: cur.status,
   hotel_booked_by: cur.by || (cur.status === 'reservado' ? state.myName : null), hotel_address: cur.addr || null, hotel_phone: cur.phone || null, hotel_paid: cur.paid, hotel_cancel: cur.cancel, hotel_cancel_until: cur.until });
 // guarda el hotel en todas sus noches; devuelve cuántas
 async function saveHotel(d, stay, cur, files){
@@ -3159,6 +3165,18 @@ async function saveHotel(d, stay, cur, files){
   if(gone.length){ r = await sb.from('trip_days').update(HOTEL_CLEAR).in('id', gone); if(r.error) throw r.error; }
   await attachFiles(files, { day_id: first, kind: 'hotel' });
   return ids.length;
+}
+
+// enlace de un hotel: Google Maps (nombre y ubicación exacta) o Booking/Agoda/… (nombre, fechas, referencia)
+async function hotelFromLink(url, cur){
+  if(/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.)/i.test(url)){
+    const { data, error } = await sb.functions.invoke('maps-import', { body: { url } });
+    const pt = !error && data && !data.error ? (data.points || [])[0] : null;
+    if(!pt) return { msg: data?.error || tr('No he podido leer ese enlace de Google Maps.') };
+    return { cur: { ...cur, name: cur.name || pt.name || '', link: cur.link || url, lat: pt.lat ?? cur.lat, lng: pt.lng ?? cur.lng }, found: pt.lat != null };
+  }
+  const p = await readHotelLink(url);
+  return { cur: { ...cur, name: p.name || cur.name, platform: p.platform || cur.platform, link: url, ref: p.ref || cur.ref, ci: p.checkin || cur.ci, co: p.checkout || (p.checkin ? addDays(p.checkin, 1) : cur.co), status: 'reservado' } };
 }
 
 /* --- pantalla propia: nuevo trayecto o editar uno --- */
@@ -3198,7 +3216,7 @@ function hotelSheet(d){
   const { stay } = hotelState(d); let { cur } = hotelState(d); const files = [];
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(d.hotel_name ? 'Editar hotel' : 'Hotel'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
     <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
-    ${aiBannerHTML('hs_ai', 'Captura, PDF o email de la reserva: lo relleno yo')}
+    ${aiBannerHTML('hs_ai', 'Captura, PDF, email o enlace (Google Maps, Booking…)')}
     <div id="hsForm"></div>${peopleDatalist()}`);
   const form = sh.querySelector('#hsForm');
   const draw = () => { form.innerHTML = hotelFormHTML(cur, d, stay, files.length); wireHotelForm(form, sh, d, stay, cur); };
@@ -3207,6 +3225,9 @@ function hotelSheet(d){
     cur = readHotelForm(form, cur); const n = await aiToHotel(res, cur, d);
     if(!n) return tr('No he encontrado ninguna reserva de hotel. Prueba con una captura más clara.');
     cur = n; draw(); toast(tr('Listo: revisa los datos y pulsa Guardar'), 4000);
+  }, async url => {
+    cur = readHotelForm(form, cur); const r = await hotelFromLink(url, cur); if(r.msg) return r.msg;
+    cur = r.cur; draw(); toast(r.found ? tr('Hotel ubicado en el mapa: pulsa Guardar') : tr('Listo: revisa los datos y pulsa Guardar'), 4000);
   });
   sh.querySelector('#save').onclick = async () => {
     cur = readHotelForm(form, cur);
@@ -3239,7 +3260,7 @@ function daySheet(d, opts={}){
     </div></details>
     ${isNew ? '' : `<details class="egrp"><summary><span class="ic s c-violet">${ico('map')}</span><span class="grow"><b>${esc(tr('Sitios del día'))}</b><br><span class="small muted">${(() => { const n = (state.places || []).filter(p => p.day_id === d.id).length; return n ? n + ' ' + esc(tr(n === 1 ? 'sitio' : 'sitios')) : esc(tr('Restaurantes, templos, mercados…')); })()}</span></span>${ico('chev')}</summary>${placesBoxHTML(d)}</details>`}
     <details class="egrp" id="hotelGrp" ${isNew || opts.hotel ? 'open' : ''}><summary><span class="ic s c-sky">${ico('hotel')}</span><span class="grow"><b>${esc(tr('Hotel'))}</b><br><span class="small ${d.hotel_status === 'pendiente' ? '' : 'muted'}">${esc(d.hotel_name || (d.hotel_status === 'no_necesario' ? tr('No hace falta') : tr('Sin reservar')))}</span></span>${ico('chev')}</summary>
-      <div class="egin">${isNew ? '' : aiBannerHTML('hd_ai', 'Captura, PDF o email de la reserva: lo relleno yo')}<div id="hdForm"></div></div></details>
+      <div class="egin">${isNew ? '' : aiBannerHTML('hd_ai', 'Captura, PDF, email o enlace (Google Maps, Booking…)')}<div id="hdForm"></div></div></details>
     <details class="egrp" id="trGrp" ${isNew || opts.addTransport ? 'open' : ''}><summary><span class="ic s c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(tr('Transportes'))}</b><br><span class="small muted">${trs.length ? trs.length + ' ' + esc(tr(trs.length === 1 ? 'trayecto' : 'trayectos')) : esc(tr('Sin trayectos'))}</span></span>${ico('chev')}</summary>
       <div class="egin">${isNew ? '' : aiBannerHTML('td_ai', 'Captura, PDF o email de billetes: los añado yo')}
       <div id="trList"></div>
@@ -3256,6 +3277,9 @@ function daySheet(d, opts={}){
     hcur = readHotelForm(hform, hcur); const n = await aiToHotel(res, hcur, d);
     if(!n) return tr('No he encontrado ninguna reserva de hotel. Prueba con una captura más clara.');
     hcur = n; drawH(); toast(tr('Listo: revisa los datos y pulsa Guardar'), 4000);
+  }, async url => {
+    hcur = readHotelForm(hform, hcur); const r = await hotelFromLink(url, hcur); if(r.msg) return r.msg;
+    hcur = r.cur; drawH(); toast(r.found ? tr('Hotel ubicado en el mapa: pulsa Guardar') : tr('Listo: revisa los datos y pulsa Guardar'), 4000);
   });
   // trayectos: cada uno con el mismo formulario que su pantalla
   const removed = [], list = sh.querySelector('#trList');
