@@ -940,6 +940,50 @@
   .dayb .dbfoot .edit{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:none;background:none;color:var(--accent);font-weight:700;font-size:14px}
   .dayb .dbfoot .edit svg{width:16px;height:16px}
   .day.dayb.today{box-shadow:0 0 0 2px var(--dcs)!important}
+  /* 5.12 · tarjeta de trayecto tipo billete */
+  .tk .tkc{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .dayb .tk{margin:0 0 10px}.dayb .tk .dot{display:none}
+  .tk .tkc.pend{border:1.5px dashed #F97316;background:var(--card)}
+  .tk-h{display:flex;align-items:center;gap:8px}
+  .tk-ic{width:28px;height:28px;border-radius:14px;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .tk-ic svg{width:15px;height:15px}
+  .tk-k{font-size:12px;font-weight:800;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tk-h .pill{flex:none}
+  .tk-rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;margin-top:10px}
+  .tk-p{display:flex;flex-direction:column;min-width:0}
+  .tk-p.r{text-align:right;align-items:flex-end}
+  .tk-p b{font-family:var(--hfont);font-size:22px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tk-p b sup{font-size:11px;font-weight:700;color:var(--warn);margin-left:2px}
+  .tk-c{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink);margin-top:2px}
+  .tk-n{font-size:13px;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
+  .tk-mid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:84px;margin-top:8px;column-gap:4px;row-gap:3px}
+  .tk-ln{height:0;border-top:2px dotted currentColor;opacity:.45}
+  .tk-mi svg{width:16px;height:16px;display:block}
+  .tk-d{grid-column:1/-1;text-align:center;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .tk-note{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.35}
+  .tk-solo{margin-top:8px;font-size:15px;line-height:1.35;color:var(--ink)}
+  .tk-f{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .tk-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:999px;padding:4px 9px}
+  .tk-chip svg{width:13px;height:13px}
+  .tk-chip.lv{background:#EEF2FF;color:#4338CA}
+  html[data-theme=dark] .tk-chip.lv{background:rgba(99,102,241,.2);color:#C7D2FE}
+  .tk-f .hbtn{margin-left:auto}
+  .ti2.tk.st-no_necesario .tkc{opacity:.7}
+  .tk .tkc{position:relative;overflow:hidden}
+  .tk .tkc>*:not(.tk-wm){position:relative;z-index:1}
+  .tk-wm{position:absolute;right:-14px;bottom:-18px;width:118px;height:118px;opacity:.09;pointer-events:none;z-index:0;transform:rotate(-8deg)}
+  .tk-wm svg{width:100%;height:100%;stroke-width:1.6}
+  html[data-theme=dark] .tk-wm{opacity:.14}
+  .tk-k{font-size:15px;font-weight:800;letter-spacing:.01em}
+  .tk-nb{display:block;height:24px}
+  .dayb .tl{padding:2px 0 0}.dayb .tl::before{display:none}
+  .tkh .tkc .tx{min-width:0}
+  .tkh .tkc .tt{font-family:var(--hfont);font-size:17px;font-weight:800}
+  .tk-k{display:inline-flex!important;align-items:center;gap:5px;color:#fff!important;border-radius:999px;padding:4px 11px 4px 8px;font-size:13px!important;font-weight:800;letter-spacing:.02em;max-width:62%}
+  .tk-k svg{width:14px;height:14px;flex:none;stroke-width:2.4}
+  .tk-k span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tk-wm{display:none}
+  .tkh .tkc{display:block}
 </style>
 </head>
 <body>
@@ -969,9 +1013,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.11.0';
+const APP_VERSION = '5.12.0';
 const APP_DATE = '2026-12-20';
 const CHANGELOG = [
+  { v: '5.12.0', date: '2026-12-22', items: [ '🎫 Trayectos rediseñados como billetes: horas grandes, origen y destino, duración, código y detalles', '🏷️ Cada trayecto y hotel con su etiqueta de color e icono (avión, tren, bus, cama)' ] },
   { v: '5.11.0', date: '2026-12-22', items: [ '🎨 Nuevo diseño de cada día: tarjeta compacta con banda de color, fecha, tiempo e iconos de hotel, avión, tren y bus', '🌤️ Iconos del tiempo dibujados', '✏️ «Editar día» dentro de cada día al abrirlo' ] },
   { v: '5.10.4', date: '2026-12-22', items: [ '🎨 Iconos propios junto al tiempo: hotel, avión, tren y autobús, con ✓ o ! según estén reservados' ] },
   { v: '5.10.3', date: '2026-12-22', items: [ '✅ Junto al tiempo de cada día, un check de hotel y otro de trayectos (en lugar de «reservados»)' ] },
@@ -1508,6 +1553,8 @@ const I18N_ROWS = [
 ['💱 Cambio','💱 Canvi','💱 Currency'],
 ['📥 Reserva','📥 Reserva','📥 Booking'],['Entrada','Entrada','Check-in'],
 ['Dictar','Dicta','Dictate'],
+['Reservó','Ho va reservar','Booked by'],
+['pagar antes del','pagar abans del','pay before'],
 ['Sugerencias de la IA','Suggeriments de la IA','AI suggestions'],
 ['Vuelo reservado','Vol reservat','Flight booked'],
 ['Vuelos reservados','Vols reservats','Flights booked'],
@@ -6206,8 +6253,8 @@ function drawTrip(){
     const list = trByDay[d.id] || [];
     const nOk = list.filter(t => t.status === 'reservado').length + (d.hotel_status === 'reservado' ? 1 : 0);
     const nPend = list.filter(t => t.status === 'pendiente').length;
-    const hotelItem = `<div class="ti2 st-${d.hotel_status}"><span class="dot k-hotel" style="background:#0369A1"></span>
-      <div class="tcard${d.hotel_status === 'pendiente' ? ' pend' : ''}">${kTile('hotel', true)}
+    const hotelItem = `<div class="ti2 tk tkh st-${d.hotel_status}"><span class="dot k-hotel" style="background:#0369A1"></span>
+      <div class="tcard tkc${d.hotel_status === 'pendiente' ? ' pend' : ''}"><div class="tk-h" style="margin-bottom:8px"><span class="tk-k" style="background:#0369A1">${ico('hotel')}<span>${esc(tr('Hotel'))}</span></span></div>
         <div class="tx"><div class="tt">${d.hotel_link ? `<a href="${esc(d.hotel_link)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.hotel_name || tr('Alojamiento'))} ↗</a>` : esc(d.hotel_name || tr('Alojamiento'))}</div>${subLine([d.hotel_platform, d.hotel_ref && 'Ref. ' + d.hotel_ref, d.hotel_price != null && priceText(d.hotel_price, d.hotel_price_cur), d.hotel_status === 'reservado' && d.hotel_booked_by && 'Reservó ' + d.hotel_booked_by, ...((i === 0 || days[i - 1]?.hotel_name !== d.hotel_name || d.hotel_price != null) ? payCancelTags(d.hotel_paid, d.hotel_cancel, d.hotel_cancel_until, d.hotel_status) : [])])}
         <div class="tfoot"><button class="pill ${d.hotel_status}" data-hotel="${d.id}">${STATUS[d.hotel_status].short}</button>
           <div class="hb2">${(() => { const n = (state.atts || []).filter(a => a.day_id === d.id && a.kind === 'hotel').length; return n ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${n > 1 ? n : ''}</button>` : ''; })()}
@@ -6215,11 +6262,7 @@ function drawTrip(){
           ${d.hotel_status === 'pendiente' ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}</div>
       </div></div>`;
     const dotColor = { vuelo: '#4338CA', tren: '#0B6E6E', bus: '#BE185D', metro: '#6D28D9', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207' };
-    const trItems = list.map(t => `<div class="ti2 st-${t.status}"><span class="dot" style="background:${dotColor[t.kind] || '#475467'}"></span>
-      <div class="tcard${t.status === 'pendiente' ? ' pend' : ''}">${kTile(t.kind, true)}
-        <div class="tx"><div class="tt">${t.dep_time ? `<b>${esc(t.dep_time)}${t.arr_time ? '–' + esc(t.arr_time) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>${seatsText(t.seats) ? `<div class="seatline">🎫 ${esc(seatsText(t.seats))}</div>` : ''}${subLine([t.ref && 'Ref. ' + t.ref, t.price != null && priceText(t.price, t.price_cur), t.status === 'reservado' && t.booked_by && 'Reservó ' + t.booked_by, ...payCancelTags(t.paid, t.cancel, t.cancel_until, t.status), !t.paid && t.pay_by && t.status !== 'no_necesario' && '💳 pagar antes del ' + fmtDay(t.pay_by)])}
-        <div class="tfoot"><button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button>${t.status === 'reservado' && leaveAt(t) ? `<span class="leave">${ico('clock')} ${esc(tr('Sal a las'))} ${leaveAt(t)}</span>` : ''}<span class="grow"></span>${(() => { const n = (state.atts || []).filter(a => a.transport_id === t.id).length; return n ? `<button class="hbtn" data-att-tr="${t.id}">📎${n > 1 ? n : ''}</button>` : ''; })()}</div></div>
-      </div></div>`).join('');
+    const trItems = list.map(t => trCard(t, d)).join('');
     const nPl = (state.places || []).filter(p => p.day_id === d.id).length;
     const gRow = (key, title, sum, warn, inner, def) => `<details class="dgrp" data-g="${d.id}:${key}" ${grpOpen(d.id + ':' + key, def) ? 'open' : ''}><summary><b>${esc(tr(title))}</b><span class="gs${warn ? ' warn' : ''}">${sum}</span>${ico('chev')}</summary><div class="gin">${inner}</div></details>`;
     return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
@@ -6606,6 +6649,44 @@ function wxSvg(code, size = 18){
   if(k === 'cs') return `<svg ${a}><path stroke="#F59E0B" d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path class="wxcl" stroke="#64748B" fill="#F1F5F9" d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`;
   if(k === 'cl') return `<svg ${a}><path class="wxcl" stroke="#64748B" fill="#F1F5F9" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
   return `<svg ${a}><path class="wxcl" stroke="#64748B" d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path stroke="#2563EB" d="M16 14v6M8 14v6M12 16v6"/></svg>`;
+}
+// 🎫 Tarjeta de trayecto tipo billete: origen → destino, horas, duración, código y detalles
+const TR_COLOR = { vuelo: '#4F46E5', tren: '#0B6E6E', metro: '#6D28D9', bus: '#BE185D', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207', otro: '#475467' };
+function parseRoute(desc){
+  const m = String(desc || '').match(/^(.*?)\s*(?:→|->|⇒)\s*(.*)$/s); if(!m) return null;
+  const LBL = /^(bus|tren|hsr|tra|thsr|mrt|airport|exprés|express|turístico|turistico|metro|ferry|vuelo|shuttle|[A-Z0-9]{2}\d{2,4}|\d{2,5})$/i;
+  const w = m[1].trim().split(/\s+/); let k = 0; while(k < w.length - 1 && LBL.test(w[k])) k++;
+  const label = w.slice(0, k).join(' '), from = w.slice(k).join(' ');
+  const mm = m[2].match(/^([^(.,;]+?)\s*([(.,;].*)?$/s); const to = (mm ? mm[1] : m[2]).trim();
+  let note = (mm && mm[2] || '').replace(/^\s*\((llega|arriba|arrives?)[^)]*\)\s*\.?\s*/i, '').replace(/^[.,;\s]+/, '').trim();
+  if(/^\(.*\)$/.test(note)) note = note.slice(1, -1);
+  const split = x => { const c = x.match(/^(.*?)\s+([A-Z]{3})$/); return c ? { name: c[1], code: c[2] } : { name: x, code: '' }; };
+  return { label, from: split(from), to: split(to), note };
+}
+function durText(min){ if(!(min > 0)) return ''; const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}` : `${m} min`; }
+function trCard(t, d){
+  const r = parseRoute(t.description);
+  const col = TR_COLOR[t.kind] || TR_COLOR.otro;
+  const llega = String(t.description || '').match(/llega\s+(\d{1,2}:\d{2})(\s*\+\d)?/i);
+  const arrRaw = String(t.arr_time || (llega ? llega[1] + (llega[2] || '') : '')); const plus = (arrRaw.match(/\+(\d)/) || [])[1]; const arr = arrRaw.replace(/\s*\+\d/, '');
+  let dur = 0;
+  const f = t.kind === 'vuelo' ? (() => { try{ return flightInfo(t, d); }catch(_){ return null; } })() : null;
+  if(f?.depAt && f?.arrAt) dur = (f.arrAt - f.depAt) / 60000;
+  else { const a = parseHM(t.dep_time), b = parseHM(arr); if(a && b){ dur = b.h * 60 + b.m - (a.h * 60 + a.m) + (plus ? 1440 * +plus : 0); if(dur < 0) dur += 1440; } }
+  const no = r?.label || '';
+  const chips = [seatsText(t.seats) && '🎫 ' + seatsText(t.seats), t.ref && 'Ref. ' + t.ref, t.price != null && priceText(t.price, t.price_cur), t.status === 'reservado' && t.booked_by && tr('Reservó') + ' ' + t.booked_by,
+    ...payCancelTags(t.paid, t.cancel, t.cancel_until, t.status), !t.paid && t.pay_by && t.status !== 'no_necesario' && '💳 ' + tr('pagar antes del') + ' ' + fmtDay(t.pay_by)].filter(Boolean);
+  const nAtt = (state.atts || []).filter(a => a.transport_id === t.id).length;
+  const lv = t.status === 'reservado' && leaveAt(t);
+  const head = `<div class="tk-h"><span class="tk-k" style="background:${col}">${ico(t.kind)}<span>${esc(no || tr(KIND_LABEL[t.kind] || 'Trayecto').split(' / ')[0])}</span></span><span class="grow"></span><button class="pill ${t.status}" data-tr="${t.id}">${STATUS[t.status].short}</button></div>`;
+  const body = r ? `<div class="tk-rt">
+      <div class="tk-p">${t.dep_time ? `<b>${esc(t.dep_time)}</b>` : '<b class="tk-nb"></b>'}${r.from.code ? `<span class="tk-c">${esc(r.from.code)}</span>` : ''}<span class="tk-n">${esc(r.from.name)}</span></div>
+      <div class="tk-mid" style="color:${col}"><span class="tk-ln"></span><span class="tk-mi">${ico(t.kind)}</span><span class="tk-ln"></span>${dur ? `<span class="tk-d">${esc(durText(dur))}</span>` : ''}</div>
+      <div class="tk-p r">${arr ? `<b>${esc(arr)}${plus ? `<sup>+${plus}</sup>` : ''}</b>` : '<b class="tk-nb"></b>'}${r.to.code ? `<span class="tk-c">${esc(r.to.code)}</span>` : ''}<span class="tk-n">${esc(r.to.name)}</span></div>
+    </div>${r.note ? `<div class="tk-note">${txs(r.note)}</div>` : ''}`
+    : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
+  const foot = chips.length || lv || nAtt ? `<div class="tk-f">${chips.map(c => `<span class="tk-chip">${esc(c)}</span>`).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</div>` : '';
+  return `<div class="ti2 tk st-${t.status}"><div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
 const DCK_ICON = {
