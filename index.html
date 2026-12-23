@@ -893,6 +893,7 @@
   .gnext{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-bottom:16px}
   .gmap{isolation:isolate;border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
   #g_mapbox{height:340px;background:#e5e7eb}
+  .glegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 4px 0;font-size:13px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:6px}.glegend i{width:18px;height:4px;border-radius:2px;display:inline-block}
   .gpin{width:100%;height:100%;border-radius:50%;background:#94A3B8;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .gpin.done{background:#0D9488}.gpin.now{background:#F25C3B;font-size:14px;box-shadow:0 0 0 6px rgba(242,92,59,.25)}
   .gpush{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px}
@@ -1499,9 +1500,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.38.0';
+const APP_VERSION = '5.39.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.39.0', d: '2026-12-24', items: ['Enlaces de seguimiento: eliges si la ruta se ve simple (de noche a noche) o detallada, con cada trayecto en línea recta o por donde pasa', 'Leyenda de colores por tipo de transporte en el mapa de los invitados', 'Los trenes que se quedaron con el trazado por carretera se vuelven a calcular solos por las vías'] },
   { v: '5.38.0', d: '2026-12-24', items: ['Las rutas de cada trayecto se calculan al guardarlo y quedan guardadas: el mapa se abre al instante', 'Trenes y metro siguen las vías del tren', 'Botón «Recalcular» por si un trazado no convence'] },
   { v: '5.37.1', date: '2026-12-24', items: ['Editar trayecto: «Ruta en el mapa» plegada al final, con la misma configuración que el mapa de la tarjeta'] },
   { v: '5.37.0', date: '2026-12-23', items: ['Mapa de cada trayecto: modo simple (línea recta) o preciso (recorrido real por carretera), a elegir en Funciones del viaje'] },
@@ -1716,6 +1718,10 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Cómo se ve la ruta','Com es veu la ruta','How the route looks'],
+['Simple: de noche a noche','Simple: de nit a nit','Simple: night to night'],
+['Detallada: cada trayecto en línea recta','Detallada: cada trajecte en línia recta','Detailed: each journey as a straight line'],
+['Detallada: por donde pasa (vías y carreteras)','Detallada: per on passa (vies i carreteres)','Detailed: the actual way (rails and roads)'],
 ['Recalcular','Recalcula','Recalculate'],['Calculando la ruta… vuelve en un momento','Calculant la ruta… torna d\'aquí a un moment','Working out the route… check back shortly'],
 ['Ruta en el mapa','Ruta al mapa','Route on the map'],
 ['Cómo se dibuja la ruta','Com es dibuixa la ruta','How the route is drawn'],['Simple (recta)','Simple (recta)','Simple (straight)'],['Preciso (carretera)','Precís (carretera)','Precise (roads)'],['Trazado aproximado por carretera','Traçat aproximat per carretera','Approximate road route'],
@@ -9249,11 +9255,16 @@ async function gDrawMap(){
   }
   G.layers.clearLayers();
   const seq = buildRoute(); const P = tripPhase(); const todayIdx = P.phase === 'during' ? P.idx : P.phase === 'after' ? 1e9 : -1;
-  const pts = [];
+  const pts = [], legs = gLegs(todayIdx);
+  legs.forEach(g => { pts.push(...[g.path[0], g.path[g.path.length - 1]]);
+    L.polyline(g.path, { color: '#fff', weight: g.done ? 7 : 5, opacity: .85 }).addTo(G.layers);
+    L.polyline(g.path, { color: TR_COLOR[g.kind] || TR_COLOR.otro, weight: g.done ? 4 : 3, opacity: g.done ? 1 : .55, dashArray: g.kind === 'vuelo' ? '6 7' : null }).addTo(G.layers)
+      .bindPopup(`${esc(tr(KIND_LABEL[g.kind]?.split(' / ')[0] || 'Trayecto'))}${g.day >= 0 ? ' · ' + esc(tr('Día')) + ' ' + (g.day + 1) : ''}`); });
+  if(legs.length) gLegend(legs);
   for(let i = 0; i < seq.length; i++){
     const s = seq[i]; pts.push([s.lat, s.lng]);
     const done = Math.max(...s.days) < todayIdx, now = s.days.includes(todayIdx);
-    if(i > 0){ const pd = Math.max(...seq[i-1].days) < todayIdx && Math.min(...s.days) <= todayIdx;
+    if(i > 0 && !legs.length){ const pd = Math.max(...seq[i-1].days) < todayIdx && Math.min(...s.days) <= todayIdx;
       L.polyline([[seq[i-1].lat, seq[i-1].lng], [s.lat, s.lng]], { color: pd ? '#0D9488' : '#94A3B8', weight: pd ? 4 : 3, dashArray: pd ? null : '6 7', opacity: .9 }).addTo(G.layers); }
     L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}">${i + 1}</div>`, iconSize: [now ? 34 : 26, now ? 34 : 26], iconAnchor: [now ? 17 : 13, now ? 17 : 13] }), zIndexOffset: now ? 1000 : 0 })
       .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${s.days.map(x => x + 1).join(', ')}`);
@@ -9273,6 +9284,24 @@ async function gDrawMap(){
     G.fitted = true;
   }
   setTimeout(() => G.map.invalidateSize(), 100);
+}
+// ruta detallada del enlace de invitado: un tramo por trayecto (recto o por donde pasa)
+function gLegs(todayIdx){
+  const mode = G.data?.link?.show?.route; if(mode !== 'detail' && mode !== 'precise') return [];
+  const ix = new Map(state.days.map((d, i) => [d.id, i]));
+  return (G.data.legs || []).filter(g => g.dep_lat != null && g.arr_lat != null).map(g => {
+    const A = [+g.dep_lat, +g.dep_lng], B = [+g.arr_lat, +g.arr_lng], day = ix.has(g.day_id) ? ix.get(g.day_id) : -1;
+    let path = [A, B];
+    if(g.kind === 'vuelo'){ const mid = [(A[0] + B[0]) / 2 + (B[1] - A[1]) * .18, (A[1] + B[1]) / 2 - (B[0] - A[0]) * .18]; path = [...Array(25)].map((_, i) => { const k = i / 24, u = 1 - k; return [u * u * A[0] + 2 * u * k * mid[0] + k * k * B[0], u * u * A[1] + 2 * u * k * mid[1] + k * k * B[1]]; }); }
+    else if(mode === 'precise' && g.geom){ const p = decodePoly(g.geom); if(p.length > 1) path = p; }
+    return { kind: g.kind, day, done: day >= 0 && day < todayIdx, path };
+  });
+}
+function gLegend(legs){
+  const el = document.getElementById('g_mapbox'); if(!el) return; let lg = el.parentNode.querySelector('.glegend');
+  if(!lg){ lg = document.createElement('div'); lg.className = 'glegend'; el.after(lg); }
+  const kinds = [...new Set(legs.map(g => g.kind))];
+  lg.innerHTML = kinds.map(k => `<span><i style="background:${TR_COLOR[k] || TR_COLOR.otro}${k === 'vuelo' ? ';background:repeating-linear-gradient(90deg,' + TR_COLOR.vuelo + ' 0 5px,transparent 5px 9px)' : ''}"></i>${esc(tr(KIND_LABEL[k]?.split(' / ')[0] || 'Otro'))}</span>`).join('');
 }
 function drawGuestPeople(L, layer){
   if(!state.guest || !state.guestLocs?.length || state.guestMode === 'off') return;
@@ -9436,7 +9465,9 @@ async function guestLinksBox(box, t){
     const live = (data || []).filter(l => new Date(l.expires_at) > new Date());
     const OPTS = [['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['journal', 'Diario con fotos'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
     const DEF = { flights: true, map: true, journal: true, today: true, days: true, transports: false, hotels: false };
-    const togglesHTML = (sv, pre) => OPTS.map(([k, lbl]) => `<label class="acc${sv[k] ? ' on' : ''}" style="padding:7px 0"><span class="grow">${esc(tr(lbl))}</span><input type="checkbox" class="sw" data-${pre}="${k}" ${sv[k] ? 'checked' : ''}></label>`).join('');
+    const RT = [['simple', 'Simple: de noche a noche'], ['detail', 'Detallada: cada trayecto en línea recta'], ['precise', 'Detallada: por donde pasa (vías y carreteras)']];
+    const routeSel = (sv, pre) => `<div class="glroute${sv.map ? '' : ' hidden'}" data-rtbox-${pre}><label class="field" style="margin:2px 0 8px"><span>${esc(tr('Cómo se ve la ruta'))}</span><select data-rt-${pre}>${RT.map(([v, n]) => `<option value="${v}" ${(sv.route || 'simple') === v ? 'selected' : ''}>${esc(tr(n))}</option>`).join('')}</select></label></div>`;
+    const togglesHTML = (sv, pre) => OPTS.map(([k, lbl]) => `<label class="acc${sv[k] ? ' on' : ''}" style="padding:7px 0"><span class="grow">${esc(tr(lbl))}</span><input type="checkbox" class="sw" data-${pre}="${k}" ${sv[k] ? 'checked' : ''}></label>` + (k === 'map' ? routeSel(sv, pre) : '')).join('');
     const langSel = (id, v) => `<select ${id}>${Object.entries(LANGN).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     box.classList.remove('muted');
     box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
@@ -9466,11 +9497,14 @@ async function guestLinksBox(box, t){
         el.innerHTML = v.length ? `${ico('eye')}<span>${esc(tr('Lo han abierto'))}: ${v.map(x => `<b>${esc(x.name)}</b> <i>${esc(agoShort(x.last_seen))}</i>`).join(', ')}</span>` : `${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span>`; }); }catch(_){} }
     box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(base + b.dataset.open, '_blank'));
     box.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => box.querySelector(`[data-cfgbox="${b.dataset.cfg}"]`).classList.toggle('hidden'));
-    box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => c.closest('.acc').classList.toggle('on', c.checked));
+    box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => { c.closest('.acc').classList.toggle('on', c.checked); if(c.dataset.new === 'map') box.querySelector('[data-rtbox-new]').classList.toggle('hidden', !c.checked); });
     live.forEach(l => {
       const cb = box.querySelector(`[data-cfgbox="${l.token}"]`); if(!cb) return;
       const save = async () => {
-        const show = {}; OPTS.forEach(([k]) => show[k] = cb.querySelector(`[data-v-${l.token.slice(0, 8)}="${k}"]`).checked);
+        const pre = 'v-' + l.token.slice(0, 8);
+        const show = {}; OPTS.forEach(([k]) => show[k] = cb.querySelector(`[data-${pre}="${k}"]`).checked);
+        show.route = cb.querySelector(`[data-rt-${pre}]`).value;
+        cb.querySelector(`[data-rtbox-${pre}]`).classList.toggle('hidden', !show.map);
         cb.querySelectorAll('.acc').forEach(a => a.classList.toggle('on', a.querySelector('input').checked));
         const { error } = await sb.from('trip_live_links').update({ show, loc_mode: cb.querySelector('[data-lmode]').value, lang: cb.querySelector('[data-llang]').value }).eq('token', l.token);
         if(error) return err(error); toast(tr('Guardado'));
@@ -9484,7 +9518,7 @@ async function guestLinksBox(box, t){
     });
     box.querySelector('#gl_new').onclick = async () => {
       const end = t.end_date || todayISO();
-      const show = {}; OPTS.forEach(([k]) => show[k] = box.querySelector(`[data-new="${k}"]`).checked);
+      const show = {}; OPTS.forEach(([k]) => show[k] = box.querySelector(`[data-new="${k}"]`).checked); show.route = box.querySelector('[data-rt-new]').value;
       const row = { trip_id: t.id, show, lang: box.querySelector('#gl_lang').value, label: box.querySelector('#gl_label').value.trim() || null, loc_mode: box.querySelector('#gl_mode').value, expires_at: new Date(parseDate(addDays(end, 3)).getTime() + 86399e3).toISOString() };
       const { data: l, error } = await sb.from('trip_live_links').insert(row).select().single(); if(error) return err(error);
       await draw(); share(l.token);
