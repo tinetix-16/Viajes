@@ -1300,6 +1300,25 @@
   .auload{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 20px}
   .ausp{width:34px;height:34px;border-radius:50%;border:3px solid color-mix(in srgb,#7C3AED 25%,transparent);border-top-color:#7C3AED;animation:ausp 1s linear infinite}
   @keyframes ausp{to{transform:rotate(360deg)}}
+
+  /* conversación sobre el análisis */
+  .auh svg{width:16px;height:16px;color:#7C3AED;vertical-align:-2px}
+  .auchat{display:flex;flex-direction:column;gap:8px}
+  .aumsg{max-width:88%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.45}
+  .aumsg.user{align-self:flex-end;background:#0B6E6E;color:#fff;border-bottom-right-radius:5px}
+  html[data-theme=dark] .aumsg.user{background:#14706C}
+  .aumsg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .aumsg .audays{margin-top:6px}
+  .audots{display:inline-flex;gap:4px}.audots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:audot 1s infinite}
+  .audots i:nth-child(2){animation-delay:.15s}.audots i:nth-child(3){animation-delay:.3s}
+  @keyframes audot{50%{opacity:.25;transform:translateY(-2px)}}
+  .auchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .auchip{border:1px solid color-mix(in srgb,#7C3AED 30%,transparent);background:color-mix(in srgb,#7C3AED 8%,transparent);color:#6D28D9;border-radius:999px;padding:6px 11px;font:inherit;font-size:13.5px;text-align:left}
+  html[data-theme=dark] .auchip{color:#C4B5FD}
+  .auin{position:sticky;bottom:0;display:flex;align-items:flex-end;gap:6px;margin-top:10px;padding:8px 0 calc(env(safe-area-inset-bottom) + 4px);background:var(--bg)}
+  .auin textarea{flex:1;min-height:42px;max-height:140px;resize:none;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)}
+  .ausend{flex:none;width:42px;height:42px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C3AED,#4F46E5)}
+  .ausend svg{width:20px;height:20px}.ausend:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -1329,9 +1348,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.28.0';
+const APP_VERSION = '5.29.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.29.0', date: '2026-12-23', items: ['Análisis de la ruta: chat con la IA para resolver dudas y afinar la revisión', 'Preguntas rápidas, dictado por voz y botones para ir al día que menciona'] },
   { v: '5.28.0', date: '2026-12-23', items: [ '✨ «Analizar ruta»: la IA revisa todo el viaje (vuelos, noches de hotel, trayectos y planning) y te da un informe con lo que descuadra, lo pendiente y lo que cuadra' ] },
   { v: '5.27.3', date: '2026-12-23', items: [ '📍 El botón de Google Maps del hotel busca el hotel por su nombre (o usa tu enlace de Maps), no la posición aproximada' ] },
   { v: '5.27.2', date: '2026-12-23', items: [ '📍 Fichas de hotel y trayecto: mini botón de Google Maps junto al clip cuando hay ubicación, dirección o enlace de Maps' ] },
@@ -1512,6 +1532,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Pregúntale a la IA','Pregunta-li a la IA','Ask the AI'],['¿Qué debería reservar primero?','Què hauria de reservar primer?','What should I book first?'],['¿Cómo arreglo el descuadre más grave?','Com arreglo el problema més greu?','How do I fix the most serious issue?'],['¿Hay algún día demasiado cargado?','Hi ha algun dia massa carregat?','Is any day too packed?'],['¿Encajan bien los trenes con los hoteles?','Encaixen bé els trens amb els hotels?','Do the trains fit the hotels?'],['Pregunta o corrige algo…','Pregunta o corregeix alguna cosa…','Ask or correct something…'],['Enviar','Envia','Send'],['La IA no ha respondido','La IA no ha respost','The AI did not answer'],
 ['Analizar ruta','Analitza la ruta','Check route'],['Análisis de la ruta','Anàlisi de la ruta','Route check'],['Analizado','Analitzat','Checked'],['Volver a analizar','Torna a analitzar','Check again'],['críticos','crítics','critical'],['importantes','importants','important'],['cuadran','quadren','fine'],['Lo que descuadra','El que no quadra','What does not fit'],['Pendiente y a tener en cuenta','Pendent i a tenir en compte','To do and to keep in mind'],['Lo que cuadra','El que quadra','What fits'],
 ['Crítico','Crític','Critical'],['Importante','Important','Important'],['A tener en cuenta','A tenir en compte','Keep in mind'],['Alta','Alta','High'],['Media','Mitjana','Medium'],['Baja','Baixa','Low'],
 ['Lo revisa la IA con los datos que hay en la app: compruébalo antes de reservar o cambiar nada.','Ho revisa la IA amb les dades de l\'app: comprova-ho abans de reservar o canviar res.','Checked by AI with the data in the app: verify before booking or changing anything.'],
@@ -4964,11 +4985,43 @@ function auditSheet(){
       ${iss.length ? `<h4 class="auh">${esc(tr('Lo que descuadra'))}</h4>${iss.map(x => { const [l, c] = AUD_LV[x.level] || AUD_LV.aviso; return `<div class="auitem" style="--c:${c}"><div class="aut"><span class="aulv">${esc(tr(l))}</span><b>${esc(x.title)}</b></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}<div class="audays">${dayBtns(x.days)}</div></div>`; }).join('')}` : ''}
       ${todo.length ? `<h4 class="auh">${esc(tr('Pendiente y a tener en cuenta'))}</h4>${todo.map(x => { const [l, c] = AUD_PR[x.priority] || AUD_PR.media; return `<div class="auitem" style="--c:${c}"><div class="aut"><span class="aulv">${esc(tr(l))}</span><b>${esc(x.title)}</b></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}<div class="audays">${dayBtns(x.days)}</div></div>`; }).join('')}` : ''}
       ${ok.length ? `<details class="auok"><summary>${ico('check', 'si')} ${esc(tr('Lo que cuadra'))} (${ok.length})</summary>${ok.map(x => `<div class="auokit"><b>${esc(x.title)}</b>${x.text ? ` · ${esc(x.text)}` : ''}</div>`).join('')}</details>` : ''}
-      <p class="small muted" style="margin:14px 2px 4px">${esc(tr('Lo revisa la IA con los datos que hay en la app: compruébalo antes de reservar o cambiar nada.'))}</p>`;
+      <p class="small muted" style="margin:14px 2px 4px">${esc(tr('Lo revisa la IA con los datos que hay en la app: compruébalo antes de reservar o cambiar nada.'))}</p>
+      <h4 class="auh">${ico('spark', 'si')} ${esc(tr('Pregúntale a la IA'))}</h4>
+      <div id="au_chat" class="auchat"></div>
+      <div class="auchips" id="au_sug">${[tr('¿Qué debería reservar primero?'), tr('¿Cómo arreglo el descuadre más grave?'), tr('¿Hay algún día demasiado cargado?'), tr('¿Encajan bien los trenes con los hoteles?')].map(q => `<button type="button" class="auchip">${esc(q)}</button>`).join('')}</div>
+      <div class="auin"><textarea id="au_q" rows="1" placeholder="${esc(tr('Pregunta o corrige algo…'))}"></textarea>${micBtn('au_q')}<button type="button" class="ausend" id="au_send" aria-label="${esc(tr('Enviar'))}">${ico('send')}</button></div>`;
     sh.querySelector('#au_again').onclick = run;
+    wireAuditChat(r);
     sh.querySelectorAll('.audd').forEach(b => b.onclick = () => { const d = state.days[+b.dataset.n - 1]; closeSheet(); if(location.hash.includes('/hoy')) location.hash = '#/viaje/' + state.trip.id;
       setTimeout(() => { const g = document.querySelector(`details.dcard[data-g="${d.id}:d"]`); if(g){ g.open = true; g.closest('article')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 350); });
   };
+  // conversación sobre el informe (se guarda con el informe; se borra al volver a analizar)
+  const wireAuditChat = r => {
+    const box = sh.querySelector('#au_chat'), q = sh.querySelector('#au_q'), sug = sh.querySelector('#au_sug');
+    const msgs = () => (LS.get(key) || {}).chat || [];
+    const draw = (busy) => {
+      const m = msgs(); sug.hidden = m.length > 0;
+      box.innerHTML = m.map(x => `<div class="aumsg ${x.role}"><div>${esc(x.text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[•*]\s+/gm, '- ').replace(/\n/g, '<br>')}</div>${x.days?.length ? `<div class="audays">${dayBtns(x.days)}</div>` : ''}</div>`).join('') + (busy ? `<div class="aumsg ai busy"><div><span class="audots"><i></i><i></i><i></i></span></div></div>` : '');
+      box.querySelectorAll('.audd').forEach(b => b.onclick = () => jump(+b.dataset.n));
+    };
+    const send = async text => {
+      text = String(text || '').trim(); if(!text) return; if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+      const st = LS.get(key) || {}; st.chat = [...(st.chat || []), { role: 'user', text }]; LS.set(key, st); q.value = ''; q.style.height = '';
+      draw(true); box.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'end' }); sh.querySelector('#au_send').disabled = true;
+      try{
+        const a = await aiAssist({ mode: 'auditchat', today: todayISO(), report: r, messages: st.chat, days: auditPayload(),
+          trip: { destination: state.trip.destination || state.trip.name, start: state.trip.start_date, end: state.trip.end_date, travellers: (state.members || []).filter(m => !m.pending).length || 2 } });
+        const st2 = LS.get(key) || {}; st2.chat = [...(st2.chat || []), { role: 'ai', text: a.answer || tr('La IA no ha respondido'), days: a.days || [] }]; LS.set(key, st2);
+      }catch(e){ const st2 = LS.get(key) || {}; st2.chat = [...(st2.chat || []), { role: 'ai', text: '⚠️ ' + (e.message || String(e)) }]; LS.set(key, st2); }
+      sh.querySelector('#au_send').disabled = false; draw(false); box.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    sh.querySelector('#au_send').onclick = () => send(q.value);
+    q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 140) + 'px'; });
+    sug.querySelectorAll('.auchip').forEach(b => b.onclick = () => send(b.textContent));
+    wireMics(sh); draw(false);
+  };
+  const jump = n => { const d = state.days[n - 1]; if(!d) return; closeSheet(); if(location.hash.includes('/hoy')) location.hash = '#/viaje/' + state.trip.id;
+    setTimeout(() => { const g = document.querySelector(`details.dcard[data-g="${d.id}:d"]`); if(g){ g.open = true; g.closest('article')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 350); };
   const run = async () => {
     if(!navigator.onLine) return toast(tr('Necesitas conexión'));
     sh.querySelector('#au_body').innerHTML = `<div class="auload"><div class="ausp"></div><b>${esc(tr('La IA está revisando el viaje…'))}</b><span class="small muted">${esc(tr('Vuelos, noches de hotel, trayectos y el planning de cada día. Puede tardar hasta un minuto.'))}</span></div>`;
@@ -6961,6 +7014,7 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  send:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
   seat: '<path d="M7 4v9a2 2 0 0 0 2 2h7M7 13h9l2 7M10 15l-2 5"/>',
   card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
