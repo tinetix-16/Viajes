@@ -1455,6 +1455,15 @@
   .tk-mmk{position:absolute;z-index:500;right:8px;bottom:8px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.94);color:#111;pointer-events:none}
   html[data-theme=dark] .tk-mmk{background:rgba(20,22,26,.88);color:#eee}
   .tk-mmpin{background:none;border:0}
+
+  .trmode{margin:2px 0 10px 38px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+  .trmode.off{opacity:.45;pointer-events:none}
+  .trmode>span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .trmode .seg{display:grid;grid-template-columns:1fr 1fr}.trmode .seg button{font-size:13px;padding:8px 4px}
+  .trmode .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:700}
+  .trmode small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.35}
+  .tk-mmn{position:absolute;z-index:500;left:8px;top:8px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.92);color:#444;pointer-events:none}
+  html[data-theme=dark] .tk-mmn{background:rgba(20,22,26,.85);color:#ccc}
 </style>
 </head>
 <body>
@@ -1484,9 +1493,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.36.0';
+const APP_VERSION = '5.37.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.37.0', date: '2026-12-23', items: ['Mapa de cada trayecto: modo simple (línea recta) o preciso (recorrido real por carretera), a elegir en Funciones del viaje'] },
   { v: '5.36.0', date: '2026-12-23', items: ['Mapa de cada trayecto: «Ver la ruta» despliega el mapa de la estación de salida a la de llegada', 'Se puede ocultar para todo el viaje en Funciones del viaje'] },
   { v: '5.35.0', date: '2026-12-23', items: ['Menú Más reorganizado: buscador y herramientas agrupadas (preparar, durante el viaje, dinero, compartir)', 'Ajustes de este viaje, Mi cuenta y Administración de la app, cada cosa en un solo sitio', '«Añadir reservas» reúne Leer con IA e Importar'] },
   { v: '5.34.1', date: '2026-12-23', items: ['Panel de administrador: cambia el perfil de cada cuenta entre viajero y gestor de viajes'] },
@@ -1698,6 +1708,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Cómo se dibuja la ruta','Com es dibuixa la ruta','How the route is drawn'],['Simple (recta)','Simple (recta)','Simple (straight)'],['Preciso (carretera)','Precís (carretera)','Precise (roads)'],['Trazado aproximado por carretera','Traçat aproximat per carretera','Approximate road route'],
 ['Ver la ruta','Veure la ruta','Show route'],['Ocultar la ruta','Amaga la ruta','Hide route'],['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],['Mapa de cada trayecto','Mapa de cada trajecte','Map for each journey'],
 ['Añadir reservas','Afegir reserves','Add bookings'],['Preparar el viaje','Preparar el viatge','Before the trip'],['Durante el viaje','Durant el viatge','During the trip'],['Dinero','Diners','Money'],['Compartir y exportar','Compartir i exportar','Share and export'],['Configuración','Configuració','Settings'],['Ajustes de este viaje','Ajustos d\'aquest viatge','This trip\'s settings'],['Mi cuenta','El meu compte','My account'],['Administración de la app','Administració de l\'app','App administration'],['Novedades y versión','Novetats i versió','What\'s new and version'],['Buscar una función… (gastos, PIN, idioma)','Busca una funció… (despeses, PIN, idioma)','Search a feature… (expenses, PIN, language)'],['No hay nada con ese nombre','No hi ha res amb aquest nom','Nothing with that name'],['Invitar','Convida','Invite'],['Límites','Límits','Limits'],
 ['te ha compartido el viaje','t\'ha compartit el viatge','has shared the trip'],['para que lo sigas en directo como invitado','perquè el segueixis en directe com a convidat','so you can follow it live as a guest'],['Viajero','Viatger','Traveller'],['Gestor de viajes','Gestor de viatges','Trip manager'],
@@ -8466,10 +8477,13 @@ async function drawMiniMap(el){
   const col = TR_COLOR[t.kind] || TR_COLOR.otro, A = [+t.dep_lat, +t.dep_lng], B = [+t.arr_lat, +t.arr_lng];
   const box = document.createElement('div'); box.className = 'tk-mmc'; el.prepend(box);
   const lab = document.createElement('span'); lab.className = 'tk-mmk'; lab.textContent = tr('Abrir en Google Maps'); el.appendChild(lab);
+  if((state.trip?.features || {}).trmap_mode === 'precise' && t.kind === 'tren'){ const n = document.createElement('span'); n.className = 'tk-mmn'; n.textContent = tr('Trazado aproximado por carretera'); el.appendChild(n); }
   const m = L.map(box, { zoomSnap: 0.1, zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17 }).addTo(m);
-  // vuelos: arco; el resto: línea recta
+  // vuelos: arco; el resto: línea recta o, en modo preciso, el recorrido real por carretera
   let path = [A, B];
+  const precise = (state.trip?.features || {}).trmap_mode === 'precise' && !['vuelo', 'ferry'].includes(t.kind);
+  if(precise){ const g = await routeGeom(t); if(g?.length > 1) path = g; }
   if(t.kind === 'vuelo'){ const mid = [(A[0] + B[0]) / 2 + (B[1] - A[1]) * .18, (A[1] + B[1]) / 2 - (B[0] - A[0]) * .18]; path = [...Array(25)].map((_, i) => { const k = i / 24, u = 1 - k; return [u * u * A[0] + 2 * u * k * mid[0] + k * k * B[0], u * u * A[1] + 2 * u * k * mid[1] + k * k * B[1]]; }); }
   L.polyline(path, { color: '#fff', weight: 6, opacity: .9 }).addTo(m);
   L.polyline(path, { color: col, weight: 3.5, dashArray: t.kind === 'vuelo' ? '6 6' : null }).addTo(m);
@@ -8478,6 +8492,20 @@ async function drawMiniMap(el){
   const fit = () => { m.invalidateSize(); m.fitBounds(L.latLngBounds(path), { paddingTopLeft: [24, 24], paddingBottomRight: [24, 46], maxZoom: 15 }); };
   fit(); requestAnimationFrame(fit); setTimeout(fit, 300);
   el.onclick = e => { e.stopPropagation(); window.open(`https://www.google.com/maps/dir/?api=1&origin=${A.join(',')}&destination=${B.join(',')}&travelmode=${t.kind === 'vuelo' ? 'driving' : 'transit'}`, '_blank', 'noopener'); };
+}
+// polilínea codificada (precisión 5) → [[lat, lng], …]
+function decodePoly(str){ const out = []; let i = 0, lat = 0, lng = 0;
+  while(i < str.length){ for(const k of [0, 1]){ let b, sh = 0, r = 0; do{ b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; }while(b >= 32 && i <= str.length); const d = r & 1 ? ~(r >> 1) : r >> 1; if(k) lng += d; else lat += d; } out.push([lat / 1e5, lng / 1e5]); }
+  return out; }
+async function routeGeom(t){
+  const key = [t.dep_lat, t.dep_lng, t.arr_lat, t.arr_lng].map(v => (+v).toFixed(5)).join(',');
+  if(t.route_geom && t.route_key === key) return decodePoly(t.route_geom);
+  if(!navigator.onLine || VIEW_AS) return null;
+  try{
+    const { data, error } = await sb.functions.invoke('route-geom', { body: { id: t.id } });
+    if(error || !data?.geom) return null;
+    Object.assign(t, { route_geom: data.geom, route_key: key }); return decodePoly(data.geom);
+  }catch(_){ return null; }
 }
 function trCard(t, d){
   const r = parseRoute(t.description);
@@ -8763,9 +8791,17 @@ function featuresSheet(){
   const t = featTrip(); if(!t || !tAdmin(t)) return;
   const sh = openSheet(`<div class="sheethead"><span></span><b>🎛️ ${esc(tr('Funciones del viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <p class="small muted" style="margin:0 4px 12px"><b>${esc(t.name || '')}</b> · ${esc(tr('Lo que apagues aquí desaparece de los menús y pantallas para todos los que entran en este viaje. No se borra nada: al volver a encenderlo, todo reaparece.'))}</p>
-    ${FEATURES.map(([g, list]) => `<div class="box"><h4>${esc(tr(g))}</h4>${list.map(([k, e, n, d]) => `<label class="featrow"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span><input type="checkbox" class="sw" data-feat="${k}" ${featOn(k) ? 'checked' : ''}></label>`).join('')}</div>`).join('')}
+    ${FEATURES.map(([g, list]) => `<div class="box"><h4>${esc(tr(g))}</h4>${list.map(([k, e, n, d]) => `<label class="featrow"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span><input type="checkbox" class="sw" data-feat="${k}" ${featOn(k) ? 'checked' : ''}></label>${k === 'trmap' ? `<div class="trmode${featOn('trmap') ? '' : ' off'}" data-trmode><span>${esc(tr('Cómo se dibuja la ruta'))}</span>
+      <div class="seg"><button type="button" data-v="simple"${(t.features || {}).trmap_mode === 'precise' ? '' : ' class="on"'}>${esc(tr('Simple (recta)'))}</button><button type="button" data-v="precise"${(t.features || {}).trmap_mode === 'precise' ? ' class="on"' : ''}>${esc(tr('Preciso (carretera)'))}</button></div>
+      <small>${esc(tr('Preciso dibuja el recorrido real por carretera (en trenes es aproximado). Vuelos y ferris siempre en arco.'))}</small></div>` : ''}`).join('')}</div>`).join('')}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px"><button class="btn ghost" id="ft_all" type="button">${esc(tr('Activar todo'))}</button><button class="btn ghost" id="ft_min" type="button">${esc(tr('Solo lo básico'))}</button></div>`);
-  sh.querySelectorAll('[data-feat]').forEach(c => c.onchange = () => setFeat(c.dataset.feat, c.checked));
+  sh.querySelectorAll('[data-feat]').forEach(c => c.onchange = () => { setFeat(c.dataset.feat, c.checked); if(c.dataset.feat === 'trmap') sh.querySelector('[data-trmode]')?.classList.toggle('off', !c.checked); });
+  sh.querySelectorAll('[data-trmode] button').forEach(b => b.onclick = () => {
+    sh.querySelectorAll('[data-trmode] button').forEach(x => x.classList.toggle('on', x === b));
+    const m = { ...(t.features || {}) }; if(b.dataset.v === 'precise') m.trmap_mode = 'precise'; else delete m.trmap_mode;
+    [state.trip, ...(state.trips || [])].filter(x => x && x.id === t.id).forEach(x => x.features = m); t.features = m;
+    sb.from('trips').update({ features: m }).eq('id', t.id).then(({ error }) => error ? err(error) : toast(tr('Guardado')));
+  });
   const setAll = keep => { FEAT_ALL.forEach(([k]) => { const on = keep(k); setFeat(k, on); const c = sh.querySelector(`[data-feat="${k}"]`); if(c) c.checked = on; }); toast(tr('Guardado')); };
   sh.querySelector('#ft_all').onclick = () => setAll(() => true);
   sh.querySelector('#ft_min').onclick = () => setAll(k => ['route', 'import', 'weather', 'pack', 'docs', 'checkin', 'journal', 'live', 'phrases', 'taxi', 'leave', 'translate'].includes(k));
