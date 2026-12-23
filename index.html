@@ -876,6 +876,8 @@
   .gv .hero.gh{cursor:default;margin-bottom:16px}
   .gflight{background:#4F46E5;color:#fff;border-radius:24px;padding:18px 20px;margin-bottom:16px}
   .gflight.landed{background:#0D9488}
+  .gmovec .gbar em svg{transform:none}
+  .gmove{width:34px;height:34px;border-radius:50%;background:var(--kc);color:#fff;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--kc) 30%,transparent),0 2px 6px rgba(0,0,0,.3)}.gmove svg{width:17px;height:17px}
   .gflight .ey{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .gflight .gdot{background:#FACC15}
   .gflight .rt{display:flex;align-items:center;gap:10px;margin-top:12px}
@@ -1500,9 +1502,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.39.0';
+const APP_VERSION = '5.40.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.40.0', d: '2026-12-24', items: ['Seguimiento de invitados con la hora del lugar del viaje: el día y «allí son las…» van con la hora de allí', 'Tarjeta «Ahora van en tren/bus…» con lo que falta y la hora de llegada (también en la hora de quien mira)', 'Icono que avanza por la ruta en el mapa según el horario', 'Trenes largos: el trazado por las vías ya sigue la costa cuando toca'] },
   { v: '5.39.0', d: '2026-12-24', items: ['Enlaces de seguimiento: eliges si la ruta se ve simple (de noche a noche) o detallada, con cada trayecto en línea recta o por donde pasa', 'Leyenda de colores por tipo de transporte en el mapa de los invitados', 'Los trenes que se quedaron con el trazado por carretera se vuelven a calcular solos por las vías'] },
   { v: '5.38.0', d: '2026-12-24', items: ['Las rutas de cada trayecto se calculan al guardarlo y quedan guardadas: el mapa se abre al instante', 'Trenes y metro siguen las vías del tren', 'Botón «Recalcular» por si un trazado no convence'] },
   { v: '5.37.1', date: '2026-12-24', items: ['Editar trayecto: «Ruta en el mapa» plegada al final, con la misma configuración que el mapa de la tarjeta'] },
@@ -1718,6 +1721,11 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['allí son las','allà són les','it is'],
+['Ahora van en','Ara van en','Now travelling by'],
+['Llegan en','Arriben en','Arriving in'],
+['tu hora','la teva hora','your time'],
+['Posición aproximada según el horario','Posició aproximada segons l\'horari','Approximate position based on the timetable'],
 ['Cómo se ve la ruta','Com es veu la ruta','How the route looks'],
 ['Simple: de noche a noche','Simple: de nit a nit','Simple: night to night'],
 ['Detallada: cada trayecto en línea recta','Detallada: cada trajecte en línia recta','Detailed: each journey as a straight line'],
@@ -2882,7 +2890,7 @@ function dayQuickMenu(d){
 }
 function fmtDay(d){ if(!d) return ''; return memo('d' + d, () => { const x=parseDate(d); return x ? x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}) : ''; }); }
 function fmtRange(a,b){ if(!a) return ''; return memo('r' + a + b, () => { const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }); }
-function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; if(window.__tripTz){ try{ return new Intl.DateTimeFormat('en-CA', { timeZone: window.__tripTz }).format(new Date()); }catch(_){} } const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
 function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
@@ -9270,6 +9278,9 @@ async function gDrawMap(){
       .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${s.days.map(x => x + 1).join(', ')}`);
   }
   drawGuestPeople(L, G.layers);
+  { const mv = gMoving(); if(mv && mv.pos){ const c = TR_COLOR[mv.kind] || TR_COLOR.otro;
+    L.marker(mv.pos, { icon: L.divIcon({ className: '', html: `<div class="gmove" style="--kc:${c}">${ico(mv.kind)}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 4000 }).addTo(G.layers);
+    if(!G.fitted){ G.map.setView(mv.pos, 9); G.fitted = true; } } }
   const F = gFlightNow();
   if(F.air){
     const a = AIRPORTS[F.air.from], b = AIRPORTS[F.air.to];
@@ -9296,6 +9307,49 @@ function gLegs(todayIdx){
     else if(mode === 'precise' && g.geom){ const p = decodePoly(g.geom); if(p.length > 1) path = p; }
     return { kind: g.kind, day, done: day >= 0 && day < todayIdx, path };
   });
+}
+// zona horaria del viaje: la del aeropuerto de llegada del último vuelo ya empezado
+function gTripTz(data){
+  const days = data.days || [], ix = new Map(days.map(d => [d.id, d.day_date]));
+  const utc = nowDate().toISOString().slice(0, 10), nearAp = (lat, lng) => { let best = null, bd = 80; for(const [c, a] of Object.entries(AIRPORTS)){ const d = distKm({ lat: a[0], lng: a[1] }, { lat, lng }); if(d < bd){ bd = d; best = a[2]; } } return best; };
+  const fl = (data.legs || []).filter(g => g.kind === 'vuelo' && g.arr_lat != null && ix.get(g.day_id) && ix.get(g.day_id) <= utc).sort((a, b) => ix.get(a.day_id) < ix.get(b.day_id) ? -1 : 1);
+  for(let i = fl.length - 1; i >= 0; i--){ const tz = nearAp(+fl[i].arr_lat, +fl[i].arr_lng); if(tz) return tz; }
+  return null;
+}
+const gTzDiff = () => { try{ return window.__tripTz && tzOffsetMin(window.__tripTz, nowDate()) !== -nowDate().getTimezoneOffset(); }catch(_){ return false; } };
+// trayecto de tierra en curso ahora mismo (según la hora del lugar)
+function gMoving(){
+  const tz = window.__tripTz || Intl.DateTimeFormat().resolvedOptions().timeZone, now = nowDate().getTime();
+  const ix = new Map(state.days.map((d, i) => [d.id, i]));
+  for(const g of G.data?.legs || []){
+    if(g.kind === 'vuelo') continue; const d = state.days[ix.get(g.day_id)]; const a = parseHM(g.dep_time), b = parseHM(g.arr_time);
+    if(!d?.day_date || !a || !b) continue;
+    const t0 = zonedAt(d.day_date, a, tz).getTime(); let t1 = zonedAt(d.day_date, b, tz).getTime(); if(t1 <= t0) t1 += 86400e3;
+    if(now < t0 || now > t1) continue;
+    const frac = (now - t0) / (t1 - t0); let pos = null, from = '', to = '';
+    if(g.dep_lat != null && g.arr_lat != null){
+      const A = [+g.dep_lat, +g.dep_lng], B = [+g.arr_lat, +g.arr_lng];
+      let path = [A, B]; if(G.data.link?.show?.route === 'precise' && g.geom){ const q = decodePoly(g.geom); if(q.length > 1) path = q; }
+      const seg = path.slice(1).map((p, i) => distKmF({ lat: path[i][0], lng: path[i][1] }, { lat: p[0], lng: p[1] })), tot = seg.reduce((x, y) => x + y, 0);
+      let k = frac * tot, i = 0; while(i < seg.length - 1 && k > seg[i]){ k -= seg[i]; i++; }
+      const f = seg[i] ? k / seg[i] : 0; pos = [path[i][0] + (path[i + 1][0] - path[i][0]) * f, path[i][1] + (path[i + 1][1] - path[i][1]) * f];
+      from = nearestStopName(A[0], A[1]) || ''; to = nearestStopName(B[0], B[1]) || '';
+    }
+    return { kind: g.kind, t0, t1, frac, pos, from, to, tz };
+  }
+  return null;
+}
+function gMovingHTML(){
+  const mv = gMoving(); if(!mv) return '';
+  const c = TR_COLOR[mv.kind] || TR_COLOR.otro, p = Math.max(3, Math.min(97, Math.round(mv.frac * 100))), left = mv.t1 - nowDate().getTime();
+  const hm = (t, tz) => new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
+  const name = tr(KIND_LABEL[mv.kind]?.split(' / ')[0] || 'Trayecto');
+  return `<div class="gflight gmovec" style="background:${c}"><div class="ey"><span class="gdot"></span>${esc(tr('Ahora van en'))} ${esc(name.toLowerCase())}</div>
+    ${mv.from && mv.to && mv.from !== mv.to ? `<div class="rt"><div><b style="font-size:22px">${esc(mv.from)}</b></div><div class="ln"></div>${ico(mv.kind)}<div class="ln"></div><div style="text-align:right"><b style="font-size:22px">${esc(mv.to)}</b></div></div>` : ''}
+    <div class="gbar"><i style="width:${p}%"></i><em style="left:${p}%;color:${c};transform:translate(-50%,-50%)">${ico(mv.kind)}</em></div>
+    <div class="gstats"><div><span>${esc(tr('Llegan en'))}</span><b>${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div>
+      <div><span>${esc(tr('Hora de llegada'))}</span><b>${hm(mv.t1, mv.tz)}</b><small>${esc(tr('hora local'))}${gTzDiff() ? ` · ${hm(mv.t1)} ${esc(tr('tu hora'))}` : ''}</small></div></div>
+    <div class="small" style="opacity:.85;margin-top:8px">🕒 ${esc(tr('Posición aproximada según el horario'))}</div></div>`;
 }
 function gLegend(legs){
   const el = document.getElementById('g_mapbox'); if(!el) return; let lg = el.parentNode.querySelector('.glegend');
@@ -9350,7 +9404,7 @@ async function showLiveGuest(tok, quiet){
   }
   // idioma del enlace (solo si quien mira no es un usuario de la app)
   if(!session && data.link.lang && data.link.lang !== LANG && !sessionStorage.getItem('glang')){ sessionStorage.setItem('glang', 1); localStorage.setItem('lang', data.link.lang); location.reload(); return; }
-  G.tok = tok; G.data = data;
+  G.tok = tok; G.data = data; window.__tripTz = gTripTz(data);
   const tdays = (data.days || []).map(d => ({ ...d, title: d.title_t || d.title, activities: d.activities_t || d.activities }));
   Object.assign(state, { trip: { ...data.trip, id: null }, days: tdays, transports: (data.transports || []).map(t => ({ ...t, description: t.description_t || t.description })), readOnly: true, guest: true, atts: [], places: [], tasks: [], docs: [], guestLocs: (data.people || []).filter(p => nowDate().getTime() - new Date(p.updated_at) < 24 * 3600e3), guestMode: data.link.loc_mode });
   const SH = { flights: true, map: true, today: true, days: true, transports: false, hotels: false, ...(data.link.show || {}) };
@@ -9394,12 +9448,12 @@ async function showLiveGuest(tok, quiet){
   const canPush = 'serviceWorker' in navigator && 'PushManager' in window;
   const needInstall = !canPush && /iPhone|iPad/.test(navigator.userAgent) && !isStandalone();
   app.innerHTML = `${IS_DEMO() ? demoBar() : ''}<div id="guestRoot" class="gv">
-    <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}</div>
+    <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}${gTzDiff() ? ` · ${esc(tr('allí son las'))} ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: window.__tripTz })}` : ''}</div>
       <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div>
       ${localStorage.getItem('guestName') ? `<button type="button" class="gme" id="g_me">${ico('user')}<span>${esc(tr('Hola'))}, <b>${esc(localStorage.getItem('guestName'))}</b></span><u>${esc(tr('Cambiar'))}</u></button>` : ''}</div>
     ${P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
       ${P.phase !== 'before' ? `<div class="tk" style="margin-top:14px"><i style="width:${pct}%;background:#FACC15"></i></div><div class="sub" style="margin-top:6px;font-size:12px">${pct}% ${esc(tr('del viaje'))}</div>` : ''}${P.phase === 'before' ? '<div class="gcd" id="g_cd"></div>' : ''}</div>`}
-    ${flight}
+    ${flight}${F.air ? '' : gMovingHTML()}
     ${SH.map ? `<div class="gmap"><div id="g_mapbox"></div></div>` : ''}
     ${people}
     ${todayTr.length || tonight ? `<section class="sec"><div class="sech"><h2>${esc(tr('Hoy'))}</h2></div><div class="card">${todayTr.map(x => `<div class="lrow">${kTile(x.kind, true)}<span class="grow"><span class="t" style="display:block">${esc(x.description || KIND_LABEL[x.kind])}</span><span class="s">${esc(x.dep_time || '')}${x.arr_time ? '–' + esc(x.arr_time) : ''}</span></span></div>`).join('')}${tonight ? `<div class="lrow">${kTile('hotel', true)}<span class="grow"><span class="t" style="display:block">${esc(tonight)}</span><span class="s">${esc(tr('Esta noche'))}</span></span></div>` : ''}</div></section>` : ''}
