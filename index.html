@@ -1272,6 +1272,9 @@
   html[data-theme=dark] .mic.aiplan{color:#C4B5FD}
   .mic.aiplan.busy{animation:aipulse 1s ease-in-out infinite}
   @keyframes aipulse{50%{opacity:.4}}
+
+  .hbtn.hmaps{color:#1A73E8;margin-right:6px}.hbtn.hmaps svg{width:16px;height:16px}
+  html[data-theme=dark] .hbtn.hmaps{color:#8AB4F8}
 </style>
 </head>
 <body>
@@ -1301,9 +1304,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.27.1';
+const APP_VERSION = '5.27.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.27.2', date: '2026-12-23', items: [ '📍 Fichas de hotel y trayecto: mini botón de Google Maps junto al clip cuando hay ubicación, dirección o enlace de Maps' ] },
   { v: '5.27.1', date: '2026-12-23', items: [ '🏨 Agoda: en Android abre la app con la ciudad y las fechas si está instalada; en iPhone, mantén pulsado el botón y elige «Abrir en Agoda»' ] },
   { v: '5.27.0', date: '2026-12-23', items: [ '📴 Sin cobertura se pone al día solo: al abrir el viaje con conexión descarga lo nuevo (documentos y zonas del mapa)', '🔄 Más › Sincronizar ahora: sube tus cambios pendientes, baja lo último y pone al día la copia sin cobertura' ] },
   { v: '5.26.1', date: '2026-12-22', items: [ '💶 «En común» en «Reservado por» y en «Pagó» de los gastos: lo pagado del bote común no crea deudas entre vosotros' ] },
@@ -1481,6 +1485,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],
 ['¿Tienes la app de Agoda? Mantén pulsado el botón y elige «Abrir en Agoda».','Tens l\'app d\'Agoda? Mantén premut el botó i tria «Obrir a Agoda».','Have the Agoda app? Press and hold the button and choose “Open in Agoda”.'],
 ['Sincronizar ahora','Sincronitza ara','Sync now'],['Sube tus cambios pendientes y descarga lo último','Puja els canvis pendents i baixa el més recent','Upload pending changes and get the latest'],['Sincronizando…','Sincronitzant…','Syncing…'],['Sincronizado','Sincronitzat','Synced'],['cambios subidos','canvis pujats','changes uploaded'],['pendientes','pendents','pending'],['sin cobertura al día','sense cobertura al dia','offline copy up to date'],['No se ha podido sincronizar','No s\'ha pogut sincronitzar','Could not sync'],['Sin conexión: se sincronizará solo cuando vuelva','Sense connexió: se sincronitzarà sol quan torni','Offline: it will sync by itself when you are back online'],
 ['Sin cobertura actualizado con lo nuevo','Sense cobertura actualitzat amb el que és nou','Offline copy updated with the new items'],['documentos','documents','documents'],
@@ -5194,6 +5199,16 @@ async function drawMiniMaps(){
   }
 }
 const PLACE_LABEL = { comer: 'Comer', ver: 'Visitar', compras: 'Compras', mercado: 'Mercado', naturaleza: 'Naturaleza', otro: 'Otro' };
+// mini botón de Google Maps en las fichas de hotel y trayecto (solo si hay dirección, ubicación o enlace de Maps)
+const isGmaps = u => /google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\./.test(u || '');
+function hotelMapsUrl(d){
+  if(!d || !d.hotel_name) return '';
+  if(isGmaps(d.hotel_link)) return d.hotel_link;
+  if(d.hotel_lat != null) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.hotel_lat + ',' + d.hotel_lng)}`;
+  if(d.hotel_address) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.hotel_name + ', ' + d.hotel_address)}`;
+  return '';
+}
+const mapsBtn = u => u ? `<a class="hbtn hmaps" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(tr('Abrir en Google Maps'))}" onclick="event.stopPropagation()">${ico('pin')}</a>` : '';
 const placeMapUrl = p => p.maps_url || (p.lat != null ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, state.trip?.destination].filter(Boolean).join(' '))}`);
 function guessKind(name){
   const n = name.toLowerCase();
@@ -7183,7 +7198,7 @@ function drawTrip(){
         <div class="tt${pend ? ' hk-pend' : ''}">${name}</div>
         ${ok && d.hotel_address ? `<div class="hk-ad">${esc(d.hotel_address)}</div>` : pend ? `<div class="hk-ad">${esc(tr('Noche del'))} ${esc(sd(d.day_date))}${dayCity(d) ? ' · ' + esc(dayCity(d)) : ''}</div>` : ''}
         ${ok && ci && co ? `<div class="hk-dt"><span><small>${esc(tr('Entrada'))}</small><b>${esc(sd(ci))}</b></span><span class="tk-mid hkm"><span class="tk-ln"></span><span class="tk-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="tk-ln"></span><span class="tk-d">${nN} ${esc(tr(nN === 1 ? 'noche' : 'noches'))}</span></span><span class="r"><small>${esc(tr('Salida'))}</small><b>${esc(sd(co))}</b></span></div>` : ''}
-        ${chips.length || nAtt ? `<div class="tk-f">${chips.map(chipHTML).join('')}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>` : ''}
+        ${chips.length || nAtt || (ok && hotelMapsUrl(d)) ? `<div class="tk-f">${chips.map(chipHTML).join('')}<span class="tk-fr">${ok ? mapsBtn(hotelMapsUrl(d)) : ''}${nAtt ? `<button class="hbtn" data-att-hotel="${d.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>` : ''}
         ${pend ? `<div class="hsearch"><button type="button" data-hsearch="${d.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ${esc(tr('Buscar hotel'))}</button></div>` : ''}
       </div></div>`; })();
     const dotColor = { vuelo: '#4338CA', tren: '#0B6E6E', bus: '#BE185D', metro: '#6D28D9', ferry: '#0369A1', taxi: '#A16207', coche: '#A16207' };
@@ -7710,7 +7725,7 @@ function trCard(t, d){
       <div class="tk-p r">${arr ? `<b>${esc(arr)}${plus ? `<sup>+${plus}</sup>` : ''}</b>` : '<b class="tk-nb"></b>'}${r.to.code ? `<span class="tk-c">${esc(r.to.code)}</span>` : ''}<span class="tk-n">${esc(r.to.name)}</span></div>
     </div>${r.note ? `<div class="tk-note">${txs(r.note)}</div>` : ''}`
     : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
-  const foot = `<div class="tk-f">${chips.map(chipHTML).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
+  const foot = `<div class="tk-f">${chips.map(chipHTML).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${mapsBtn(t.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.address) : (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(t.link || '') ? t.link : ''))}${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
   return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}">${SWBG()}<div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
