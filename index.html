@@ -1341,6 +1341,19 @@
   #updov.done .g{animation-play-state:paused}
   #updov.done b::before{content:'✓ ';color:var(--ok)}
   @media (prefers-reduced-motion:reduce){#updov .g{animation-duration:12s}}
+
+  /* estaciones de salida y llegada en la tarjeta del transporte */
+  .tk-sts{order:9;flex:1 0 100%;display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:2px}
+  .tk-sp{display:inline-flex;align-items:center;gap:6px;max-width:100%;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.3;padding:2px 0}
+  .tk-sp .tk-st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 25%,transparent);text-underline-offset:3px}
+  .tk-sp.o .tk-st{color:var(--muted)}
+  .tk-si{display:inline-flex}.tk-si svg{width:15px;height:15px}
+  .tk-sp.d .tk-si svg{fill:currentColor;stroke:none}.tk-sp.d .tk-si svg circle{fill:var(--card)}
+  .tk-f .tk-fr{order:10}
+
+  .ntst{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .ntst small{display:inline-flex;align-items:center;gap:5px}
+  .nsi{display:inline-flex;color:var(--accent)}.nsi svg{width:13px;height:13px}.nsi.d svg{fill:currentColor;stroke:none}.nsi.d svg circle{fill:var(--card)}
 </style>
 </head>
 <body>
@@ -1370,9 +1383,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.30.0';
+const APP_VERSION = '5.31.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.31.0', date: '2026-12-23', items: ['Estación o parada de salida y de llegada en cada transporte; al tocarlas se abre Google Maps', 'La IA las deduce sola al añadir un trayecto o leer un billete, y puedes cambiarlas al editarlo'] },
   { v: '5.30.0', date: '2026-12-23', items: ['Nueva pantalla al actualizar la app, con engranajes y barra de progreso', 'Al terminar te enseña lo nuevo de la versión'] },
   { v: '5.29.1', date: '2026-12-23', items: ['La caja para escribir a la IA queda fija abajo del todo', 'La barra de menú se oculta mientras escribes y vuelve siempre abajo al cerrar el teclado'] },
   { v: '5.29.0', date: '2026-12-23', items: ['Análisis de la ruta: chat con la IA para resolver dudas y afinar la revisión', 'Preguntas rápidas, dictado por voz y botones para ir al día que menciona'] },
@@ -1556,6 +1570,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Sale de','Surt de','Departs from'],['Llega a','Arriba a','Arrives at'],['Estación, parada o aeropuerto','Estació, parada o aeroport','Station, stop or airport'],
 ['Actualizando la app…','Actualitzant l\'app…','Updating the app…'],['Instalando la versión','Instal·lant la versió','Installing version'],['App actualizada','App actualitzada','App updated'],['Versión','Versió','Version'],
 ['Pregúntale a la IA','Pregunta-li a la IA','Ask the AI'],['¿Qué debería reservar primero?','Què hauria de reservar primer?','What should I book first?'],['¿Cómo arreglo el descuadre más grave?','Com arreglo el problema més greu?','How do I fix the most serious issue?'],['¿Hay algún día demasiado cargado?','Hi ha algun dia massa carregat?','Is any day too packed?'],['¿Encajan bien los trenes con los hoteles?','Encaixen bé els trens amb els hotels?','Do the trains fit the hotels?'],['Pregunta o corrige algo…','Pregunta o corregeix alguna cosa…','Ask or correct something…'],['Enviar','Envia','Send'],['La IA no ha respondido','La IA no ha respost','The AI did not answer'],
 ['Analizar ruta','Analitza la ruta','Check route'],['Análisis de la ruta','Anàlisi de la ruta','Route check'],['Analizado','Analitzat','Checked'],['Volver a analizar','Torna a analitzar','Check again'],['críticos','crítics','critical'],['importantes','importants','important'],['cuadran','quadren','fine'],['Lo que descuadra','El que no quadra','What does not fit'],['Pendiente y a tener en cuenta','Pendent i a tenir en compte','To do and to keep in mind'],['Lo que cuadra','El que quadra','What fits'],
@@ -3025,7 +3040,7 @@ async function showTrip(id, keepScroll=false){
   }catch(_){ early = false; } }
   const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
   try{ await loadTrip(id); }catch(e){ if(early) return; app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
-  state.loadedAt = Date.now(); offlineAuto();
+  state.loadedAt = Date.now(); offlineAuto(); stationsAuto();
   if(!keepScroll && !window.__resumed){ window.__resumed = true; setTimeout(resumeOpen, 350); }
   if(early){ if(location.hash.includes(id) && (state.offline || snap !== JSON.stringify([state.trip, state.days, state.transports, state.places, state.atts, state.tasks, state.docs]))) drawTripKeep(); }
   else { drawTrip(); if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0); }
@@ -3455,7 +3470,7 @@ async function aiToTransport(it, cur){
   const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from || it.to || '')].filter(Boolean).join(' ') + (it.notes ? ` · ${it.notes}` : '');
   const cc = aiCancel(it, cur);
   return { ...cur, ...(await aiPrice(it, cur)), kind: it.kind || cur.kind, description: desc.trim() || cur.description, dep_time: it.dep_time || cur.dep_time, arr_time: it.arr_time || cur.arr_time, ref: it.ref || cur.ref,
-    seats: seats.length ? seats : cur.seats, status: 'reservado', paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, cancel_until: cc.until, _ai: true };
+    seats: seats.length ? seats : cur.seats, dep_place: it.dep_place || cur.dep_place, arr_place: it.arr_place || cur.arr_place, status: 'reservado', paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, cancel_until: cc.until, _ai: true };
 }
 function trFormHTML(x, t, attNote){
   const lv = x.leave_min == null ? tr('Automático') : +x.leave_min === 0 ? tr('Sin aviso') : x.leave_min >= 60 ? (x.leave_min / 60) + ' h' : x.leave_min + ' min';
@@ -3466,6 +3481,8 @@ function trFormHTML(x, t, attNote){
       <div class="ntk">${TR_KINDS.map(k => `<button type="button" data-kd="${k}" class="${x.kind === k ? 'on' : ''}" style="--kc:${TR_COLOR[k] || '#475467'}">${ico(k)}<span>${esc(tr(KIND_LABEL[k].split(' / ')[0]))}</span></button>`).join('')}</div>
       <label class="ntf"><small>${esc(tr('Trayecto'))}</small><input data-k="description" value="${esc(x.description)}" placeholder="${esc(tr('Tren Taipéi → Taichung'))}"></label>
       <div class="ntt"><label class="ntf"><small>${esc(tr('Sale'))}</small><input data-k="dep_time" value="${esc(x.dep_time)}" placeholder="08:30" inputmode="numeric"></label><span>→</span><label class="ntf"><small>${esc(tr('Llega'))}</small><input data-k="arr_time" value="${esc(x.arr_time)}" placeholder="09:18" inputmode="numeric"></label></div>
+      <div class="ntst"${x.places_auto && x.places_auto === stKey(x) && (x.dep_place || x.arr_place) ? ' data-pauto="1"' : ''}><label class="ntf"><small><span class="nsi o">${ico('ring')}</span>${esc(tr('Sale de'))}</small><input data-k="dep_place" value="${esc(x.dep_place)}" placeholder="${esc(tr('Estación, parada o aeropuerto'))}"></label>
+      <label class="ntf"><small><span class="nsi d">${ico('pin')}</span>${esc(tr('Llega a'))}</small><input data-k="arr_place" value="${esc(x.arr_place)}" placeholder="${esc(tr('Estación, parada o aeropuerto'))}"></label></div>
     </div>
     <div class="box">${seg('tr', x.status || 'pendiente')}
       <div class="ntg"><label class="ntf"><small>${esc(tr('Localizador'))}</small><input data-k="ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio'))}</small>${priceHTML('data-k="price"', x.price, x.price_cur)}</div></div>
@@ -3485,6 +3502,10 @@ function wireTrForm(el, sh, d, t, onRm){
   const ks = el.querySelector('[data-k="kind"]');
   el.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { ks.value = b.dataset.kd; el.querySelectorAll('[data-kd]').forEach(z => z.classList.toggle('on', z === b)); const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   const rm = el.querySelector('[data-rm]'); if(rm) rm.onclick = () => onRm();
+  // si las estaciones las puso la IA y cambias el trayecto, se vacían para que las vuelva a deducir
+  { const st = el.querySelector('.ntst'), ds = el.querySelector('[data-k="description"]'), dp = el.querySelector('[data-k="dep_place"]'), ap = el.querySelector('[data-k="arr_place"]');
+    if(st && ds){ const d0 = ds.value, p0 = [dp.value, ap.value].join('|');
+      ds.addEventListener('change', () => { if(st.dataset.pauto === '1' && ds.value !== d0 && [dp.value, ap.value].join('|') === p0){ dp.value = ''; ap.value = ''; } }); } }
   const ab = el.querySelector('.attbox'); if(ab && t) wireAttBox(sh, ab, () => state.atts.filter(a => a.transport_id === t.id), () => ({ transport_id: t.id, day_id: d.id, kind: 'transporte' }));
 }
 function readTrForm(el, d, pos){
@@ -3492,7 +3513,8 @@ function readTrForm(el, d, pos){
   const pr = readPrice(el.querySelector('[data-k="price"]'));
   const row = { trip_id: state.trip.id, day_id: d.id, position: pos, kind: g('kind'), dep_time: g('dep_time') || null, arr_time: g('arr_time') || null,
     description: g('description') || null, ref: g('ref') || null, price: pr.v, price_cur: pr.cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'),
-    status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by') || null, seats: readSeats(el) };
+    status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by') || null, seats: readSeats(el),
+    dep_place: el.querySelector('[data-k="dep_place"]')?.value.trim() || null, arr_place: el.querySelector('[data-k="arr_place"]')?.value.trim() || null };
   if(row.kind === 'vuelo') row.checkin_done = !!el.querySelector('[data-ci]')?.checked;
   { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
   if(row.status === 'reservado' && !row.booked_by) row.booked_by = state.myName;
@@ -5528,6 +5550,34 @@ async function offlineRun(ui, auto){
 // Al abrir el viaje con conexión, si ya preparaste el modo sin cobertura, se descarga solo lo nuevo
 // (el iPhone no dice si es wifi o datos: por eso solo lo nuevo, que pesa poco; con «Ahorro de datos» o datos móviles en Android no se hace)
 let offAutoT = null, offAutoBusy = false;
+// Estaciones de salida y llegada: la IA las deduce sola para los trayectos que no las tienen
+// (una vez por trayecto; si cambias el trayecto, lo vuelve a intentar).
+const ST_KINDS = ['vuelo', 'tren', 'bus', 'ferry'];
+const stKey = t => ((t.kind || '') + '|' + (t.description || '')).slice(0, 200);
+let stBusy = false, stT = 0;
+function stationsAuto(){
+  if(!state.trip || state.offline || !navigator.onLine || stBusy) return;
+  clearTimeout(stT);
+  stT = setTimeout(async () => {
+    const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && t.description && !t.dep_place && !t.arr_place && t.places_auto !== stKey(t)).slice(0, 30);
+    if(!todo.length || stBusy || !navigator.onLine) return; stBusy = true;
+    try{
+      const day = id => state.days.find(d => d.id === id) || {};
+      const { data, error } = await sb.functions.invoke('ai-assist', { body: { mode: 'stations', ai: AI_ORDER(), lang: LANG, destination: state.trip.destination || state.trip.name,
+        items: todo.map(t => ({ kind: t.kind, description: t.description, dep_time: t.dep_time, date: day(t.day_id).day_date, day: day(t.day_id).title })) } });
+      if(error || !data || data.error) throw 0;
+      const cl = v => String(v || '').trim().slice(0, 160) || null; let n = 0;
+      for(const [i, t] of todo.entries()){
+        const r = (data.items || []).find(x => x.i === i) || {};
+        const upd = { places_auto: stKey(t), dep_place: cl(r.dep_place), arr_place: cl(r.arr_place) };
+        const { error: e2 } = await sb.from('trip_transports').update(upd).eq('id', t.id).is('dep_place', null).is('arr_place', null);
+        if(!e2){ Object.assign(t, upd); if(upd.dep_place || upd.arr_place) n++; }
+      }
+      if(n && location.hash.startsWith('#/viaje/')) drawTripKeep();
+    }catch(_){}
+    stBusy = false;
+  }, 4000);
+}
 function offlineAuto(){
   if(!state.trip || state.offline || !navigator.onLine || offAutoBusy || !LS.get('offline:' + state.trip.id)) return;
   const cn = navigator.connection; if(cn && (cn.saveData || cn.type === 'cellular')) return;
@@ -6480,7 +6530,7 @@ function importSheet(opts = {}){
           targets.push({ day_id: ids[0], kind: 'hotel' }); saved++;
         } else {
           const d = state.days.find(x=>x.day_date===g('date')); if(!d) continue;
-          const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: readPrice(box.querySelector('[data-k="price"]')).v, price_cur: readPrice(box.querySelector('[data-k="price"]')).cur, status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null };
+          const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: readPrice(box.querySelector('[data-k="price"]')).v, price_cur: readPrice(box.querySelector('[data-k="price"]')).cur, status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null, ...(r.dep_place ? { dep_place: r.dep_place } : {}), ...(r.arr_place ? { arr_place: r.arr_place } : {}) };
           const seats = readSeats(box); if(seats.length || !r.match) row.seats = seats;
           { const pc = readPayCancel(box.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
           if(r.match){
@@ -7083,6 +7133,7 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  ring:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
   send:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
   seat: '<path d="M7 4v9a2 2 0 0 0 2 2h7M7 13h9l2 7M10 15l-2 5"/>',
@@ -7925,7 +7976,10 @@ function trCard(t, d){
       <div class="tk-p r">${arr ? `<b>${esc(arr)}${plus ? `<sup>+${plus}</sup>` : ''}</b>` : '<b class="tk-nb"></b>'}${r.to.code ? `<span class="tk-c">${esc(r.to.code)}</span>` : ''}<span class="tk-n">${esc(r.to.name)}</span></div>
     </div>${r.note ? `<div class="tk-note">${txs(r.note)}</div>` : ''}`
     : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
-  const foot = `<div class="tk-f">${chips.map(chipHTML).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${mapsBtn(t.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.address) : (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(t.link || '') ? t.link : ''))}${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
+  // estación / parada de salida y de llegada (abajo a la derecha; al tocarlas abren Google Maps)
+  const stLink = (q, cls, icn, lab) => q ? `<a class="tk-sp ${cls}" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="${esc(lab + ': ' + q)}"><span class="tk-si" style="color:${col}">${ico(icn)}</span><span class="tk-st">${esc(q)}</span></a>` : '';
+  const stations = (t.dep_place || t.arr_place) ? `<div class="tk-sts">${stLink(t.dep_place, 'o', 'ring', tr('Sale de'))}${stLink(t.arr_place, 'd', 'pin', tr('Llega a'))}</div>` : '';
+  const foot = `<div class="tk-f">${stations}${chips.map(chipHTML).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${mapsBtn(t.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.address) : (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(t.link || '') ? t.link : ''))}${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
   return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}">${SWBG()}<div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
 // ✓ / ! junto al tiempo: iconos propios (cama = hotel, billete = trayectos) con insignia de estado
