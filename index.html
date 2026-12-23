@@ -1301,9 +1301,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.27.0';
+const APP_VERSION = '5.27.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.27.1', date: '2026-12-23', items: [ '🏨 Agoda: en Android abre la app con la ciudad y las fechas si está instalada; en iPhone, mantén pulsado el botón y elige «Abrir en Agoda»' ] },
   { v: '5.27.0', date: '2026-12-23', items: [ '📴 Sin cobertura se pone al día solo: al abrir el viaje con conexión descarga lo nuevo (documentos y zonas del mapa)', '🔄 Más › Sincronizar ahora: sube tus cambios pendientes, baja lo último y pone al día la copia sin cobertura' ] },
   { v: '5.26.1', date: '2026-12-22', items: [ '💶 «En común» en «Reservado por» y en «Pagó» de los gastos: lo pagado del bote común no crea deudas entre vosotros' ] },
   { v: '5.26.0', date: '2026-12-22', items: [ '🤖 Segunda IA (Groq): si Gemini está saturada o sin cupo, responde Groq automáticamente', '⚙️ Ajustes › Inteligencia artificial: elige cuál va primero (Gemini o Groq); la app te avisa si ha respondido la otra' ] },
@@ -1480,6 +1481,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['¿Tienes la app de Agoda? Mantén pulsado el botón y elige «Abrir en Agoda».','Tens l\'app d\'Agoda? Mantén premut el botó i tria «Obrir a Agoda».','Have the Agoda app? Press and hold the button and choose “Open in Agoda”.'],
 ['Sincronizar ahora','Sincronitza ara','Sync now'],['Sube tus cambios pendientes y descarga lo último','Puja els canvis pendents i baixa el més recent','Upload pending changes and get the latest'],['Sincronizando…','Sincronitzant…','Syncing…'],['Sincronizado','Sincronitzat','Synced'],['cambios subidos','canvis pujats','changes uploaded'],['pendientes','pendents','pending'],['sin cobertura al día','sense cobertura al dia','offline copy up to date'],['No se ha podido sincronizar','No s\'ha pogut sincronitzar','Could not sync'],['Sin conexión: se sincronizará solo cuando vuelva','Sense connexió: se sincronitzarà sol quan torni','Offline: it will sync by itself when you are back online'],
 ['Sin cobertura actualizado con lo nuevo','Sense cobertura actualitzat amb el que és nou','Offline copy updated with the new items'],['documentos','documents','documents'],
 ['Pagado en común','Pagat en comú','Paid from the shared pot'],
@@ -7281,6 +7283,8 @@ function searchStay(d){
 // Para las ciudades conocidas se usa ese número; si no, la página de la ciudad (city/<ciudad>-<país>.html).
 const AGODA_CITY = { taipei: 4951, 'new-taipei': 4951, taichung: 12080, kaohsiung: 756, hualien: 23127, chiayi: 11977 };
 const AGODA_CC = [[/taiw[aá]n/i, 'tw'], [/jap[oó]n|japan/i, 'jp'], [/corea|korea/i, 'kr'], [/tailandia|thailand/i, 'th'], [/vietnam/i, 'vn'], [/china/i, 'cn'], [/hong kong/i, 'hk'], [/singapur|singapore/i, 'sg'], [/malasia|malaysia/i, 'my'], [/indonesia|bali/i, 'id'], [/filipinas|philippines/i, 'ph'], [/espa[ñn]a|spain/i, 'es'], [/francia|france/i, 'fr'], [/italia|italy/i, 'it'], [/portugal/i, 'pt']];
+// Android: abre la app de Agoda con la búsqueda si está instalada; si no, la web (browser_fallback_url)
+function agodaIntent(url){ const u = new URL(url); return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.agoda.mobile.consumer;S.browser_fallback_url=${encodeURIComponent(url)};end`; }
 function agodaUrl(st, dest, adults){
   let slug = String(st.city || '').split(/→|->/).pop().replace(/\(.*?\)/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const dates = st.checkin ? `checkIn=${st.checkin}&checkOut=${st.checkout}&los=${st.nights}&` : '';
@@ -7306,7 +7310,8 @@ function hotelSearchSheet(d){
       <div class="muted">${st.checkin ? `${esc(fmtDay(st.checkin))} → ${esc(fmtDay(st.checkout))} · ${st.nights} ${esc(tr(st.nights === 1 ? 'noche' : 'noches'))}` : esc(tr('Este día no tiene fecha'))} · ${adults} ${esc(tr(adults === 1 ? 'persona' : 'personas'))}</div></div>
     <div style="display:grid;gap:10px">
       <a class="btn block" style="background:#003B95!important;color:#fff;text-decoration:none;text-align:center" href="${bk}" target="_blank" rel="noopener">${esc(tr('Buscar en'))} Booking.com</a>
-      <a class="btn block" style="background:#5542F6!important;color:#fff;text-decoration:none;text-align:center" href="${ag}" target="_blank" rel="noopener">${esc(tr('Buscar en'))} Agoda</a>
+      <a class="btn block" style="background:#5542F6!important;color:#fff;text-decoration:none;text-align:center" href="${IS_ANDROID ? agodaIntent(ag) : ag}" ${IS_ANDROID ? '' : 'target="_blank" rel="noopener"'}>${esc(tr('Buscar en'))} Agoda</a>
+      ${IS_ANDROID ? '' : `<div class="small muted" style="margin:-2px 2px 4px;text-align:center">${esc(tr('¿Tienes la app de Agoda? Mantén pulsado el botón y elige «Abrir en Agoda».'))}</div>`}
       <a class="btn ghost block" style="text-decoration:none;text-align:center" href="${gm}" target="_blank" rel="noopener">${esc(tr('Comparar precios en Google'))}</a>
     </div>
     <div class="box small" style="margin-top:14px">💡 ${esc(tr('Cuando reserves, comparte el correo o la captura de la confirmación con la app (o pulsa 📥 en el hotel) y la IA rellenará el hotel, el precio y la cancelación.'))}</div>`);
