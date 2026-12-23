@@ -1275,6 +1275,31 @@
 
   .hbtn.hmaps{color:#1A73E8;margin-right:6px}.hbtn.hmaps svg{width:16px;height:16px}
   html[data-theme=dark] .hbtn.hmaps{color:#8AB4F8}
+
+  /* Analizar ruta */
+  .anbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,#7C3AED,#4F46E5)}
+  .anbtn svg{width:16px;height:16px}
+  .aumeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px;font-size:13px;color:var(--muted)}
+  .aumeta .link{display:inline-flex;align-items:center;gap:4px;font-size:13.5px}.aumeta svg{width:15px;height:15px}
+  .ausum{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,#7C3AED 9%,var(--card));border:1px solid color-mix(in srgb,#7C3AED 25%,transparent)}
+  .ausum svg{width:20px;height:20px;color:#7C3AED;flex:none;margin-top:2px}.ausum p{margin:0;line-height:1.45}
+  html[data-theme=dark] .ausum svg{color:#A78BFA}
+  .aucount{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  .aucount span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .auh{margin:18px 2px 8px;font-size:15px}
+  .auitem{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .aut{display:flex;flex-direction:column;gap:3px}.aut b{font-size:15.5px;line-height:1.3}
+  .aulv{align-self:flex-start;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--c)}
+  .auitem p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+  .audays{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.audays:empty{display:none}
+  .audd{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700}
+  .auok{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .auok summary{font-weight:700;color:#15803D;display:flex;align-items:center;gap:6px;cursor:pointer}.auok summary svg{width:16px;height:16px}
+  html[data-theme=dark] .auok summary{color:#4ADE80}
+  .auokit{font-size:14px;padding:7px 0;border-top:1px solid var(--line)}.auokit:first-of-type{margin-top:8px}
+  .auload{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 20px}
+  .ausp{width:34px;height:34px;border-radius:50%;border:3px solid color-mix(in srgb,#7C3AED 25%,transparent);border-top-color:#7C3AED;animation:ausp 1s linear infinite}
+  @keyframes ausp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1304,9 +1329,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.27.3';
+const APP_VERSION = '5.28.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.28.0', date: '2026-12-23', items: [ '✨ «Analizar ruta»: la IA revisa todo el viaje (vuelos, noches de hotel, trayectos y planning) y te da un informe con lo que descuadra, lo pendiente y lo que cuadra' ] },
   { v: '5.27.3', date: '2026-12-23', items: [ '📍 El botón de Google Maps del hotel busca el hotel por su nombre (o usa tu enlace de Maps), no la posición aproximada' ] },
   { v: '5.27.2', date: '2026-12-23', items: [ '📍 Fichas de hotel y trayecto: mini botón de Google Maps junto al clip cuando hay ubicación, dirección o enlace de Maps' ] },
   { v: '5.27.1', date: '2026-12-23', items: [ '🏨 Agoda: en Android abre la app con la ciudad y las fechas si está instalada; en iPhone, mantén pulsado el botón y elige «Abrir en Agoda»' ] },
@@ -1486,6 +1512,11 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Analizar ruta','Analitza la ruta','Check route'],['Análisis de la ruta','Anàlisi de la ruta','Route check'],['Analizado','Analitzat','Checked'],['Volver a analizar','Torna a analitzar','Check again'],['críticos','crítics','critical'],['importantes','importants','important'],['cuadran','quadren','fine'],['Lo que descuadra','El que no quadra','What does not fit'],['Pendiente y a tener en cuenta','Pendent i a tenir en compte','To do and to keep in mind'],['Lo que cuadra','El que quadra','What fits'],
+['Crítico','Crític','Critical'],['Importante','Important','Important'],['A tener en cuenta','A tenir en compte','Keep in mind'],['Alta','Alta','High'],['Media','Mitjana','Medium'],['Baja','Baixa','Low'],
+['Lo revisa la IA con los datos que hay en la app: compruébalo antes de reservar o cambiar nada.','Ho revisa la IA amb les dades de l\'app: comprova-ho abans de reservar o canviar res.','Checked by AI with the data in the app: verify before booking or changing anything.'],
+['La IA está revisando el viaje…','La IA està revisant el viatge…','The AI is checking the trip…'],['Vuelos, noches de hotel, trayectos y el planning de cada día. Puede tardar hasta un minuto.','Vols, nits d\'hotel, trajectes i el planning de cada dia. Pot trigar fins a un minut.','Flights, hotel nights, transport and each day\'s plan. It can take up to a minute.'],
+['La IA no ha devuelto el informe','La IA no ha retornat l\'informe','The AI returned no report'],['No se ha podido analizar','No s\'ha pogut analitzar','Could not check'],['Reintentar','Torna-ho a provar','Retry'],
 ['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],
 ['¿Tienes la app de Agoda? Mantén pulsado el botón y elige «Abrir en Agoda».','Tens l\'app d\'Agoda? Mantén premut el botó i tria «Obrir a Agoda».','Have the Agoda app? Press and hold the button and choose “Open in Agoda”.'],
 ['Sincronizar ahora','Sincronitza ara','Sync now'],['Sube tus cambios pendientes y descarga lo último','Puja els canvis pendents i baixa el més recent','Upload pending changes and get the latest'],['Sincronizando…','Sincronitzant…','Syncing…'],['Sincronizado','Sincronitzat','Synced'],['cambios subidos','canvis pujats','changes uploaded'],['pendientes','pendents','pending'],['sin cobertura al día','sense cobertura al dia','offline copy up to date'],['No se ha podido sincronizar','No s\'ha pogut sincronitzar','Could not sync'],['Sin conexión: se sincronizará solo cuando vuelva','Sense connexió: se sincronitzarà sol quan torni','Offline: it will sync by itself when you are back online'],
@@ -4906,6 +4937,50 @@ function reviewTrip(){
   const order = { err: 0, warn: 1, info: 2 };
   return out.sort((a,b) => order[a.lvl] - order[b.lvl]);
 }
+// ✨ Analizar ruta: la IA revisa todo el viaje (vuelos, noches, trayectos, planning) y da un informe
+function auditPayload(){
+  const days = [...state.days].sort((a, b) => a.day_date.localeCompare(b.day_date));
+  return days.map((d, i) => {
+    const trs = state.transports.filter(t => t.day_id === d.id).sort((a, b) => String(a.dep_time || '').localeCompare(String(b.dep_time || '')));
+    return { n: i + 1, date: d.day_date, weekday: parseDate(d.day_date).toLocaleDateString('es-ES', { weekday: 'long' }), title: d.title || '', city: dayCity(d) || '',
+      activities: d.activities || '', planning: cleanNoteText(d.notes || '').slice(0, 800),
+      hotel: d.hotel_status === 'no_necesario' ? 'no hace falta (a bordo o sin noche)' : { name: d.hotel_name || null, status: d.hotel_status, address: d.hotel_address || null, paid: !!d.hotel_paid, free_cancel_until: d.hotel_cancel_until || null },
+      transports: trs.map(t => ({ kind: t.kind, what: t.description || '', number: t.number || '', from: t.from || '', to: t.to || '', dep: t.dep_time || '', arr: t.arr_time || '', status: t.status, paid: !!t.paid, free_cancel_until: t.cancel_until || null })),
+      places: dayPlaces(d).map(p => p.name) };
+  });
+}
+const AUD_LV = { critico: ['Crítico', '#DC2626'], importante: ['Importante', '#EA580C'], aviso: ['A tener en cuenta', '#CA8A04'] };
+const AUD_PR = { alta: ['Alta', '#DC2626'], media: ['Media', '#EA580C'], baja: ['Baja', '#64748B'] };
+function auditSheet(){
+  const key = 'audit:' + state.trip.id, saved = LS.get(key);
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Análisis de la ruta'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div><div id="au_body"></div>`);
+  const dayBtns = ds => (ds || []).filter(n => state.days[n - 1]).map(n => `<button type="button" class="audd" data-n="${n}">${esc(tr('Día'))} ${n}</button>`).join('');
+  const show = (r, at, prov) => {
+    const iss = r.issues || [], todo = r.todo || [], ok = r.ok || [];
+    sh.querySelector('#au_body').innerHTML = `
+      <div class="aumeta"><span>${esc(tr('Analizado'))} ${esc(agoShort(new Date(at).toISOString()))}${prov ? ' · ' + esc(AI_NAME[prov] || prov) : ''}</span><button type="button" class="link" id="au_again">${ico('sync', 'si')} ${esc(tr('Volver a analizar'))}</button></div>
+      <div class="box ausum">${ico('spark', 'si')}<p>${esc(r.summary || '')}</p></div>
+      <div class="aucount"><span style="--c:#DC2626">${iss.filter(x => x.level === 'critico').length} ${esc(tr('críticos'))}</span><span style="--c:#EA580C">${iss.filter(x => x.level === 'importante').length} ${esc(tr('importantes'))}</span><span style="--c:#0B6E6E">${todo.length} ${esc(tr('pendientes'))}</span><span style="--c:#15803D">${ok.length} ${esc(tr('cuadran'))}</span></div>
+      ${iss.length ? `<h4 class="auh">${esc(tr('Lo que descuadra'))}</h4>${iss.map(x => { const [l, c] = AUD_LV[x.level] || AUD_LV.aviso; return `<div class="auitem" style="--c:${c}"><div class="aut"><span class="aulv">${esc(tr(l))}</span><b>${esc(x.title)}</b></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}<div class="audays">${dayBtns(x.days)}</div></div>`; }).join('')}` : ''}
+      ${todo.length ? `<h4 class="auh">${esc(tr('Pendiente y a tener en cuenta'))}</h4>${todo.map(x => { const [l, c] = AUD_PR[x.priority] || AUD_PR.media; return `<div class="auitem" style="--c:${c}"><div class="aut"><span class="aulv">${esc(tr(l))}</span><b>${esc(x.title)}</b></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}<div class="audays">${dayBtns(x.days)}</div></div>`; }).join('')}` : ''}
+      ${ok.length ? `<details class="auok"><summary>${ico('check', 'si')} ${esc(tr('Lo que cuadra'))} (${ok.length})</summary>${ok.map(x => `<div class="auokit"><b>${esc(x.title)}</b>${x.text ? ` · ${esc(x.text)}` : ''}</div>`).join('')}</details>` : ''}
+      <p class="small muted" style="margin:14px 2px 4px">${esc(tr('Lo revisa la IA con los datos que hay en la app: compruébalo antes de reservar o cambiar nada.'))}</p>`;
+    sh.querySelector('#au_again').onclick = run;
+    sh.querySelectorAll('.audd').forEach(b => b.onclick = () => { const d = state.days[+b.dataset.n - 1]; closeSheet(); if(location.hash.includes('/hoy')) location.hash = '#/viaje/' + state.trip.id;
+      setTimeout(() => { const g = document.querySelector(`details.dcard[data-g="${d.id}:d"]`); if(g){ g.open = true; g.closest('article')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 350); });
+  };
+  const run = async () => {
+    if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+    sh.querySelector('#au_body').innerHTML = `<div class="auload"><div class="ausp"></div><b>${esc(tr('La IA está revisando el viaje…'))}</b><span class="small muted">${esc(tr('Vuelos, noches de hotel, trayectos y el planning de cada día. Puede tardar hasta un minuto.'))}</span></div>`;
+    try{
+      const r = await aiAssist({ mode: 'audit', today: todayISO(), trip: { destination: state.trip.destination || state.trip.name, start: state.trip.start_date, end: state.trip.end_date, travellers: (state.members || []).filter(m => !m.pending).length || 2 },
+        days: auditPayload(), checks: reviewTrip().map(x => `${x.title}: ${String(x.text || '').replace(/<[^>]+>/g, '')}`).slice(0, 25) });
+      if(!r || !r.summary) throw new Error(tr('La IA no ha devuelto el informe'));
+      const at = Date.now(); LS.set(key, { at, r, prov: r.provider || '' }); show(r, at, r.provider);
+    }catch(e){ sh.querySelector('#au_body').innerHTML = `<div class="box"><b>${esc(tr('No se ha podido analizar'))}</b><p class="small">${esc(e.message || String(e))}</p><button class="btn block" id="au_retry">${esc(tr('Reintentar'))}</button></div>`; sh.querySelector('#au_retry').onclick = run; }
+  };
+  if(saved?.r) show(saved.r, saved.at, saved.prov); else run();
+}
 function reviewBadge(){ const r = reviewTrip(); return { n: r.filter(x => x.lvl !== 'info').length, err: r.some(x => x.lvl === 'err') }; }
 function reviewSheet(){
   const issues = reviewTrip();
@@ -7235,7 +7310,7 @@ function drawTrip(){
       <button class="btn sm" id="openImport" style="flex:none">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button></div>
     ${curDay ? `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc(tr('Día'))} ${P.idx + 1} · ${esc(curDay.title || '')}</span>${ico('chev')}</button>` : ''}
     ${(() => { const r = reviewTrip().filter(x => x.lvl === 'err'); return r.length ? `<button class="revbanner" id="revBanner">⛔ <b>${r.length === 1 ? '1 problema' : r.length + ' problemas'}</b> <span>en el itinerario</span>: ${esc(tr(r[0].title).toLowerCase())}… <u>Revisar</u></button>` : ''; })()}
-    <div class="statrow"><span style="color:var(--ok)">${esc(tr('Hoteles'))} ${hOk}/${hotels.length}</span><span style="color:var(--ok)">${esc(tr('Transportes'))} ${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}">${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}</span></div>
+    <div class="statrow"><span style="color:var(--ok)">${esc(tr('Hoteles'))} ${hOk}/${hotels.length}</span><span style="color:var(--ok)">${esc(tr('Transportes'))} ${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}">${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}</span><button type="button" class="anbtn" id="tripAudit">${ico('spark', 'si')} ${esc(tr('Analizar ruta'))}</button></div>
     ${trip.notes ? `<div class="tripnotes">${esc(trip.notes)}</div>` : ''}
     <div class="dgall"><button class="link small" id="grpOpenAll" type="button">${esc(tr('Desplegar todo'))}</button><button class="link small" id="grpCloseAll" type="button">${esc(tr('Plegar todo'))}</button></div>
     <div class="tabs">
@@ -7272,6 +7347,7 @@ function drawTrip(){
   // accesos rápidos del día: iconos en la cabecera (día abierto) y menú al mantener pulsada la cabecera
   const dOf = id => state.days.find(x => x.id === id);
   app.querySelectorAll('[data-nmore]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const n = b.closest('.dnotes'); const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); if(!o) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#tripAudit') && ($('#tripAudit').onclick = () => auditSheet());
   app.querySelectorAll('[data-qai]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); importSheet({ day: dOf(b.dataset.qai), all: true }); });
   app.querySelectorAll('[data-qed]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); daySheet(dOf(b.dataset.qed)); });
   app.querySelectorAll('summary.dbh').forEach(sm => wireLongPress(sm, () => { const d = dOf(sm.closest('details')?.dataset.g?.split(':')[0]); d && dayQuickMenu(d); }));
