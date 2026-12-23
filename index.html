@@ -1320,6 +1320,27 @@
   .auin textarea{flex:1;min-height:42px;max-height:140px;resize:none;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)}
   .ausend{flex:none;width:42px;height:42px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C3AED,#4F46E5)}
   .ausend svg{width:20px;height:20px}.ausend:disabled{opacity:.5}
+
+  /* pantalla de actualización */
+  #updov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);opacity:0;transition:opacity .4s ease}
+  #updov.on{opacity:1}
+  #updov .uc{width:min(320px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  #updov .ug{position:relative;width:150px;height:120px;margin-bottom:14px}
+  #updov .g{position:absolute;fill:var(--accent)}#updov .g circle{fill:color-mix(in srgb,var(--bg) 86%,transparent)}
+  #updov .g1{width:84px;height:84px;left:14px;top:22px;animation:ugr 4s linear infinite}
+  #updov .g2{width:56px;height:56px;left:88px;top:4px;fill:#7C3AED;animation:ugr 2.7s linear infinite reverse}
+  #updov .g3{width:44px;height:44px;left:92px;top:66px;fill:#E8A33D;animation:ugr 2.1s linear infinite reverse}
+  @keyframes ugr{to{transform:rotate(360deg)}}
+  #updov b{font-size:20px;color:var(--ink)}#updov span{font-size:14.5px;color:var(--muted)}
+  #updov .ubar{width:100%;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:16px}
+  #updov .ubar i{display:block;height:100%;width:8%;border-radius:9px;background:linear-gradient(90deg,var(--accent),#7C3AED);transition:width .3s linear}
+  #updov ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left;width:100%}
+  #updov li{font-size:14px;color:var(--ink);padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);animation:uli .4s ease both}
+  #updov li:nth-child(2){animation-delay:.12s}#updov li:nth-child(3){animation-delay:.24s}
+  @keyframes uli{from{opacity:0;transform:translateY(6px)}}
+  #updov.done .g{animation-play-state:paused}
+  #updov.done b::before{content:'✓ ';color:var(--ok)}
+  @media (prefers-reduced-motion:reduce){#updov .g{animation-duration:12s}}
 </style>
 </head>
 <body>
@@ -1349,9 +1370,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.29.1';
+const APP_VERSION = '5.30.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.30.0', date: '2026-12-23', items: ['Nueva pantalla al actualizar la app, con engranajes y barra de progreso', 'Al terminar te enseña lo nuevo de la versión'] },
   { v: '5.29.1', date: '2026-12-23', items: ['La caja para escribir a la IA queda fija abajo del todo', 'La barra de menú se oculta mientras escribes y vuelve siempre abajo al cerrar el teclado'] },
   { v: '5.29.0', date: '2026-12-23', items: ['Análisis de la ruta: chat con la IA para resolver dudas y afinar la revisión', 'Preguntas rápidas, dictado por voz y botones para ir al día que menciona'] },
   { v: '5.28.0', date: '2026-12-23', items: [ '✨ «Analizar ruta»: la IA revisa todo el viaje (vuelos, noches de hotel, trayectos y planning) y te da un informe con lo que descuadra, lo pendiente y lo que cuadra' ] },
@@ -1534,6 +1556,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Actualizando la app…','Actualitzant l\'app…','Updating the app…'],['Instalando la versión','Instal·lant la versió','Installing version'],['App actualizada','App actualitzada','App updated'],['Versión','Versió','Version'],
 ['Pregúntale a la IA','Pregunta-li a la IA','Ask the AI'],['¿Qué debería reservar primero?','Què hauria de reservar primer?','What should I book first?'],['¿Cómo arreglo el descuadre más grave?','Com arreglo el problema més greu?','How do I fix the most serious issue?'],['¿Hay algún día demasiado cargado?','Hi ha algun dia massa carregat?','Is any day too packed?'],['¿Encajan bien los trenes con los hoteles?','Encaixen bé els trens amb els hotels?','Do the trains fit the hotels?'],['Pregunta o corrige algo…','Pregunta o corregeix alguna cosa…','Ask or correct something…'],['Enviar','Envia','Send'],['La IA no ha respondido','La IA no ha respost','The AI did not answer'],
 ['Analizar ruta','Analitza la ruta','Check route'],['Análisis de la ruta','Anàlisi de la ruta','Route check'],['Analizado','Analitzat','Checked'],['Volver a analizar','Torna a analitzar','Check again'],['críticos','crítics','critical'],['importantes','importants','important'],['cuadran','quadren','fine'],['Lo que descuadra','El que no quadra','What does not fit'],['Pendiente y a tener en cuenta','Pendent i a tenir en compte','To do and to keep in mind'],['Lo que cuadra','El que quadra','What fits'],
 ['Crítico','Crític','Critical'],['Importante','Important','Important'],['A tener en cuenta','A tenir en compte','Keep in mind'],['Alta','Alta','High'],['Media','Mitjana','Medium'],['Baja','Baixa','Low'],
@@ -4075,7 +4098,7 @@ async function autoUpdateCheck(){
     const busy = !canReloadNow();
     const tried = new URLSearchParams(location.search).get('v') === v;
     if(busy && !tried) pendingUpd = v;
-    if(!busy && !tried){ toast(tr('Actualizando a la versión') + ' ' + v + '…', 1500); setTimeout(() => doUpdate(v), 600); }
+    if(!busy && !tried) doUpdate(v);
     else if($('#updBanner') && !$('#doUpd')){ $('#updBanner').innerHTML = `<button class="btn block" id="doUpd" style="margin-bottom:12px">${esc(tr('Hay una versión nueva'))} (${esc(v)}) · ${esc(tr('Actualizar'))}</button>`; $('#doUpd').onclick = () => doUpdate(v); }
   } finally { updBusy = false; }
 }
@@ -4083,11 +4106,46 @@ document.addEventListener('visibilitychange', autoUpdateCheck);
 window.addEventListener('pageshow', e => { if(e.persisted) autoUpdateCheck(); });
 setInterval(autoUpdateCheck, 5 * 60e3);
 setTimeout(autoUpdateCheck, 4000);
+// Pantalla «Actualizando la app»: dura al menos 10 s en total (antes y después de recargar),
+// para que se vea que se está instalando una versión nueva y no parezca un parpadeo raro.
+const UPD_MIN = 10000;
+function updOverlay(v, startAt){
+  let o = document.getElementById('updov');
+  if(!o){ o = document.createElement('div'); o.id = 'updov'; document.body.appendChild(o); }
+  const gear = (cls, r) => `<svg class="g ${cls}" viewBox="-50 -50 100 100" aria-hidden="true"><path d="${(() => { let d = ''; const n = 10, ro = r, ri = r * .78; for(let i = 0; i < n * 2; i++){ const a1 = (i / (n * 2)) * Math.PI * 2, a2 = ((i + 1) / (n * 2)) * Math.PI * 2, rr = i % 2 ? ri : ro; d += (i ? 'L' : 'M') + (Math.cos(a1 + .04) * rr).toFixed(1) + ' ' + (Math.sin(a1 + .04) * rr).toFixed(1) + 'L' + (Math.cos(a2 - .04) * rr).toFixed(1) + ' ' + (Math.sin(a2 - .04) * rr).toFixed(1); } return d + 'Z'; })()}"/><circle r="${(r * .32).toFixed(1)}"/></svg>`;
+  o.innerHTML = `<div class="uc"><div class="ug">${gear('g1', 46)}${gear('g2', 46)}${gear('g3', 46)}</div>
+    <b id="updT">${esc(tr('Actualizando la app…'))}</b><span id="updS">${esc(tr('Instalando la versión'))} ${esc(v || '')}</span>
+    <div class="ubar"><i id="updBar"></i></div><ul id="updNews"></ul></div>`;
+  requestAnimationFrame(() => o.classList.add('on'));
+  const bar = o.querySelector('#updBar'), t0 = startAt || Date.now();
+  const tick = () => { if(!o.isConnected) return; const k = Math.min(1, (Date.now() - t0) / UPD_MIN); bar.style.width = (8 + k * 90).toFixed(1) + '%'; if(k < 1) requestAnimationFrame(tick); };
+  tick(); return o;
+}
+// tras recargar: sigue la pantalla hasta completar los 10 s y despídete con lo nuevo
+function updFinish(){
+  let u; try{ u = JSON.parse(sessionStorage.getItem('updov') || 'null'); sessionStorage.removeItem('updov'); }catch(_){}
+  if(!u || Date.now() - u.at > 60000) return;
+  const o = updOverlay(APP_VERSION, u.at);
+  const left = Math.max(1500, UPD_MIN - (Date.now() - u.at));
+  setTimeout(() => {
+    o.classList.add('done'); o.querySelector('#updBar').style.width = '100%';
+    o.querySelector('#updT').textContent = tr('App actualizada');
+    o.querySelector('#updS').textContent = tr('Versión') + ' ' + APP_VERSION;
+    const it = (CHANGELOG.find(c => c.v === APP_VERSION)?.items || []).slice(0, 3);
+    o.querySelector('#updNews').innerHTML = it.map(x => `<li>${esc(tr(x))}</li>`).join('');
+    const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 450); };
+    o.onclick = close; setTimeout(close, it.length ? 3800 : 2200);
+  }, left);
+}
 async function doUpdate(v){
+  const t0 = Date.now();
+  try{ sessionStorage.setItem('updov', JSON.stringify({ v, at: t0 })); }catch(_){}
+  updOverlay(v, t0);
   try{
     if('caches' in window){ for(const k of await caches.keys()) await caches.delete(k); }
     if(navigator.serviceWorker){ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }
   }catch(_){}
+  await new Promise(r => setTimeout(r, Math.max(0, 4500 - (Date.now() - t0))));   // la mitad antes de recargar, el resto al volver
   location.replace(location.pathname + '?v=' + encodeURIComponent(v || Date.now()) + location.hash);
 }
 
@@ -6816,10 +6874,10 @@ async function autoUpdate(){
   if(!canReloadNow()){ pendingUpd = v; return; }                   // se instalará al cerrar lo que tienes abierto
   sessionStorage.setItem(k, '1');
   if(outbox().length) await flushOutbox();
-  toast(tr('Actualizando a la versión') + ' ' + v + '…');
-  setTimeout(() => doUpdate(v), 600);
+  doUpdate(v);
 }
 setTimeout(autoUpdate, 1500);
+updFinish();
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') autoUpdate(); });
 try{ navigator.serviceWorker?.getRegistration().then(r => r?.update()); }catch(_){}
 
