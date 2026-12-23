@@ -1301,9 +1301,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.26.0';
+const APP_VERSION = '5.26.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.26.1', date: '2026-12-22', items: [ '💶 «En común» en «Reservado por» y en «Pagó» de los gastos: lo pagado del bote común no crea deudas entre vosotros' ] },
   { v: '5.26.0', date: '2026-12-22', items: [ '🤖 Segunda IA (Groq): si Gemini está saturada o sin cupo, responde Groq automáticamente', '⚙️ Ajustes › Inteligencia artificial: elige cuál va primero (Gemini o Groq); la app te avisa si ha respondido la otra' ] },
   { v: '5.25.1', date: '2026-12-22', items: [ '🗺️ Leer el Planning para la ruta: ahora saca todos los sitios del día (antes se quedaba en uno); los que ya están en la ruta salen desmarcados' ] },
   { v: '5.25.0', date: '2026-12-22', items: [ '🗓️ «Descripción» del día pasa a llamarse «Planning»', '✨ Botón de IA junto al micro del Planning: sugiere un planning por horas según la ciudad, los trayectos (horas de llegada y salida), el hotel y los sitios del día' ] },
@@ -1478,6 +1479,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Pagado en común','Pagat en comú','Paid from the shared pot'],
+['En común','En comú','Shared'],
 ['Inteligencia artificial','Intel·ligència artificial','Artificial intelligence'],['Gemini primero','Gemini primer','Gemini first'],['Groq primero','Groq primer','Groq first'],['IA principal','IA principal','Main AI'],
 ['La app usa primero la IA elegida y, si no responde (saturada o sin cupo), prueba con la otra. Groq no lee PDF escaneados ni audio: para eso siempre usa Gemini.','L\'app fa servir primer la IA triada i, si no respon (saturada o sense quota), prova amb l\'altra. Groq no llegeix PDF escanejats ni àudio: per a això sempre fa servir Gemini.','The app uses the chosen AI first and, if it does not answer (busy or out of quota), tries the other one. Groq cannot read scanned PDFs or audio: Gemini is always used for those.'],
 ['Ha respondido','Ha respost','Answered by'],['no estaba disponible','no estava disponible','was not available'],
@@ -2775,9 +2778,12 @@ function autoExtract(input, run){
 
 function daysInStay(checkin, checkout){ return state.days.filter(d => d.day_date && d.day_date >= checkin && d.day_date < checkout); }
 
+// «En común»: lo paga o reserva el bote del grupo, no una persona (no genera deudas entre vosotros)
+const COMMON = 'En común';
 function peopleSelect(attrs, value, empty = '— Sin indicar —'){
-  const names = [...new Set([...(state.names || []), value].filter(Boolean))];
-  return `<select class="people" ${attrs}><option value="">${esc(tr(empty))}</option>${names.map(n => `<option value="${esc(n)}" ${n===value?'selected':''}>${esc(n)}</option>`).join('')}<option value="__other">${esc(tr('Otra persona…'))}</option></select>`;
+  const withCommon = empty === '— Sin indicar —';
+  const names = [...new Set([...(state.names || []), value].filter(n => n && n !== COMMON))];
+  return `<select class="people" ${attrs}><option value="">${esc(tr(empty))}</option>${names.map(n => `<option value="${esc(n)}" ${n===value?'selected':''}>${esc(n)}</option>`).join('')}${withCommon ? `<option value="${COMMON}" ${value===COMMON?'selected':''}>${esc(tr(COMMON))}</option>` : ''}<option value="__other">${esc(tr('Otra persona…'))}</option></select>`;
 }
 document.addEventListener('change', e => {
   const el = e.target; if(!el.matches?.('select.people') || el.value !== '__other') return;
@@ -2914,7 +2920,7 @@ async function loadTrip(id){
   const nm = m => m.name || (m.email||'').split('@')[0];
   const me = (members||[]).find(m => m.user_id === session.user.id);
   state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
-  state.names = [...new Set([...(members||[]).filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)].filter(Boolean))];
+  state.names = [...new Set([...(members||[]).filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)].filter(n => n && n !== 'En común'))];
   if(!state.offline){ cacheTrip(); setTimeout(prefetchDocs, 2500); }
 }
 async function showTrip(id, keepScroll=false){
@@ -2926,7 +2932,7 @@ async function showTrip(id, keepScroll=false){
     Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports || [], atts: c.atts || [], tasks: c.tasks || [], admin: c.admin, places: c.places || [], docs: c.docs || [], members: c.members || [], offline: false });
     const nm = m => m.name || (m.email || '').split('@')[0], me = state.members.find(m => m.user_id === session.user.id);
     state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
-    state.names = [...new Set([...state.members.filter(m => !m.pending).map(nm), ...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)].filter(Boolean))];
+    state.names = [...new Set([...state.members.filter(m => !m.pending).map(nm), ...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)].filter(n => n && n !== 'En común'))];
     state.loadedAt = c.at || Date.now(); drawTrip(); window.scrollTo(0, 0); early = true;
   }catch(_){ early = false; } }
   const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
@@ -4600,6 +4606,7 @@ const money = (v, cur='EUR') => { try{ return new Intl.NumberFormat(LOCALE,{ sty
 function settle(exps, people){
   const bal = Object.fromEntries(people.map(p=>[p,0]));
   for(const e of exps){
+    if(e.paid_by === COMMON) continue;   // pagado con el bote común: nadie le debe nada a nadie
     const eur = e.amount / (e.rate || 1); const who = e.split_between?.length ? e.split_between : people;
     bal[e.paid_by] = (bal[e.paid_by]||0) + eur;
     for(const p of who) bal[p] = (bal[p]||0) - eur / who.length;
@@ -4648,7 +4655,7 @@ async function expensesSheet(){
     const groups = {}; [...exps].sort((a,b)=>(b.spent_on||'').localeCompare(a.spent_on||'') || (b.created_at||'').localeCompare(a.created_at||'')).forEach(e => (groups[e.spent_on||''] ||= []).push(e));
     sh.querySelector('#ex_list').innerHTML = Object.keys(groups).length ? Object.entries(groups).map(([d,list]) => `<div class="exday">${d?esc(fmtDay(d)):'Sin fecha'}</div>` + list.map(e => `
       <button class="stop" data-ex="${e.id}"><span style="font-size:18px">${(CATS[e.category]||'📦').split(' ')[0]}</span>
-        <span class="grow" style="flex:1"><b>${esc(e.description)}</b><br><span class="muted small">Pagó ${esc(e.paid_by)} · ${e.split_between?.length && e.split_between.length < people.length ? 'para '+esc(e.split_between.join(', ')) : 'a medias'}</span></span>
+        <span class="grow" style="flex:1"><b>${esc(e.description)}</b><br><span class="muted small">${e.paid_by === COMMON ? esc(tr('Pagado en común')) : 'Pagó ' + esc(e.paid_by)} · ${e.split_between?.length && e.split_between.length < people.length ? 'para '+esc(e.split_between.join(', ')) : 'a medias'}</span></span>
         <span style="text-align:right"><b>${money(e.amount, e.currency)}</b>${e.currency!=='EUR'?`<br><span class="muted small">${money(e.amount/(e.rate||1))}</span>`:''}</span></button>`).join('')).join('') : '<div class="muted small" style="padding:8px 0">Apunta aquí lo que pagáis durante el viaje y te diré quién debe a quién.</div>';
     sh.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => form(exps.find(x=>x.id===b.dataset.ex)));
   };
@@ -4668,7 +4675,7 @@ async function expensesSheet(){
         <label class="field" id="ef_ratebox"><span id="ef_ratelbl">Cambio: 1 € = ? </span><input id="ef_rate" inputmode="decimal" value="${e.rate ?? ''}"></label>
         <div class="muted small" id="ef_eur" style="margin:-4px 0 10px"></div>
         <div class="grid2">
-          <label class="field"><span>Pagó</span><select id="ef_by">${[...new Set([...people, e.paid_by])].map(p=>`<option ${p===e.paid_by?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+          <label class="field"><span>Pagó</span><select id="ef_by">${[...new Set([...people, e.paid_by].filter(p => p && p !== COMMON))].map(p=>`<option value="${esc(p)}" ${p===e.paid_by?'selected':''}>${esc(p)}</option>`).join('')}<option value="${COMMON}" ${e.paid_by===COMMON?'selected':''}>${esc(tr(COMMON))}</option></select></label>
           <label class="field"><span>Fecha</span><input id="ef_date" type="date" value="${esc(e.spent_on)}"></label>
         </div>
         <label class="field"><span>Categoría</span><select id="ef_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===e.category?'selected':''}>${v}</option>`).join('')}</select></label>
