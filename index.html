@@ -1304,9 +1304,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.27.2';
+const APP_VERSION = '5.27.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.27.3', date: '2026-12-23', items: [ '📍 El botón de Google Maps del hotel busca el hotel por su nombre (o usa tu enlace de Maps), no la posición aproximada' ] },
   { v: '5.27.2', date: '2026-12-23', items: [ '📍 Fichas de hotel y trayecto: mini botón de Google Maps junto al clip cuando hay ubicación, dirección o enlace de Maps' ] },
   { v: '5.27.1', date: '2026-12-23', items: [ '🏨 Agoda: en Android abre la app con la ciudad y las fechas si está instalada; en iPhone, mantén pulsado el botón y elige «Abrir en Agoda»' ] },
   { v: '5.27.0', date: '2026-12-23', items: [ '📴 Sin cobertura se pone al día solo: al abrir el viaje con conexión descarga lo nuevo (documentos y zonas del mapa)', '🔄 Más › Sincronizar ahora: sube tus cambios pendientes, baja lo último y pone al día la copia sin cobertura' ] },
@@ -5204,9 +5205,9 @@ const isGmaps = u => /google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|map
 function hotelMapsUrl(d){
   if(!d || !d.hotel_name) return '';
   if(isGmaps(d.hotel_link)) return d.hotel_link;
-  if(d.hotel_lat != null) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.hotel_lat + ',' + d.hotel_lng)}`;
-  if(d.hotel_address) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.hotel_name + ', ' + d.hotel_address)}`;
-  return '';
+  // sin enlace de Maps: se busca el hotel por su nombre en Google Maps (más fiable que la posición calculada por la app)
+  const where = d.hotel_address || dayCity(d) || '';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([d.hotel_name, where].filter(Boolean).join(', '))}`;
 }
 const mapsBtn = u => u ? `<a class="hbtn hmaps" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(tr('Abrir en Google Maps'))}" onclick="event.stopPropagation()">${ico('pin')}</a>` : '';
 const placeMapUrl = p => p.maps_url || (p.lat != null ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, state.trip?.destination].filter(Boolean).join(' '))}`);
