@@ -1432,6 +1432,16 @@
   .pill.apges{background:color-mix(in srgb,#0B6E6E 14%,transparent);color:#0B6E6E}.pill.apvia{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
   html[data-theme=dark] .pill.apges{color:#5EEAD4}
   #ap_body .featrow.dim{opacity:.45}
+
+  /* menú Más reorganizado */
+  .mosearch{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--muted);margin-bottom:4px}
+  .mosearch svg{width:18px;height:18px;flex:none}.mosearch input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:11px 0;outline:none;min-width:0}
+  #mo_res{margin-top:10px}
+  .hdate.mogh{margin:16px 2px 8px}
+  .moregrid.mg4{grid-template-columns:repeat(4,1fr);gap:7px}
+  .moregrid.mg4 button{min-height:76px;padding:9px 3px;font-size:12px;line-height:1.15}
+  .moregrid.mg4 button svg{width:22px;height:22px}
+  .apseg.ap4{grid-template-columns:repeat(4,1fr)}.apseg.ap4 button{font-size:13.5px;padding-left:2px;padding-right:2px}
 </style>
 </head>
 <body>
@@ -1461,9 +1471,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.34.1';
+const APP_VERSION = '5.35.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.35.0', date: '2026-12-23', items: ['Menú Más reorganizado: buscador y herramientas agrupadas (preparar, durante el viaje, dinero, compartir)', 'Ajustes de este viaje, Mi cuenta y Administración de la app, cada cosa en un solo sitio', '«Añadir reservas» reúne Leer con IA e Importar'] },
   { v: '5.34.1', date: '2026-12-23', items: ['Panel de administrador: cambia el perfil de cada cuenta entre viajero y gestor de viajes'] },
   { v: '5.34.0', date: '2026-12-23', items: ['Permisos detallados por cuenta: IA por función, archivos, compartir, gastos, espacio, viajes y caducidad', 'Papelera de viajes: borrado en dos pasos y restaurar durante 30 días', 'Invitaciones como viajero o gestor de viajes, con tu nombre en el mensaje'] },
   { v: '5.33.0', date: '2026-12-23', items: ['Panel de administrador: «Ver como» para probar la app con los permisos de cada persona, sin guardar nada'] },
@@ -1673,6 +1684,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Añadir reservas','Afegir reserves','Add bookings'],['Preparar el viaje','Preparar el viatge','Before the trip'],['Durante el viaje','Durant el viatge','During the trip'],['Dinero','Diners','Money'],['Compartir y exportar','Compartir i exportar','Share and export'],['Configuración','Configuració','Settings'],['Ajustes de este viaje','Ajustos d\'aquest viatge','This trip\'s settings'],['Mi cuenta','El meu compte','My account'],['Administración de la app','Administració de l\'app','App administration'],['Novedades y versión','Novetats i versió','What\'s new and version'],['Buscar una función… (gastos, PIN, idioma)','Busca una funció… (despeses, PIN, idioma)','Search a feature… (expenses, PIN, language)'],['No hay nada con ese nombre','No hi ha res amb aquest nom','Nothing with that name'],['Invitar','Convida','Invite'],['Límites','Límits','Limits'],
 ['te ha compartido el viaje','t\'ha compartit el viatge','has shared the trip'],['para que lo sigas en directo como invitado','perquè el segueixis en directe com a convidat','so you can follow it live as a guest'],['Viajero','Viatger','Traveller'],['Gestor de viajes','Gestor de viatges','Trip manager'],
 ['Ver como','Veure com','View as'],['Viendo como','Veient com','Viewing as'],['Modo prueba · no se guarda nada','Mode prova · no es desa res','Test mode · nothing is saved'],['Salir','Surt','Exit'],
 ['Sale de','Surt de','Departs from'],['Llega a','Arriba a','Arrives at'],['Estación, parada o aeropuerto','Estació, parada o aeroport','Station, stop or airport'],
@@ -4282,10 +4294,13 @@ async function doUpdate(v){
   location.replace(location.pathname + '?v=' + encodeURIComponent(v || Date.now()) + location.hash);
 }
 
-function settingsSheet(){
+function settingsSheet(focus = ''){
+  _settingsSheet(); regroupSettings(focus);
+}
+function _settingsSheet(){
   const me = session.user;
   const sh = openSheet(`
-    <div class="sheethead"><span></span><b>Ajustes</b><button class="link" data-close>Cerrar</button></div>
+    <div class="sheethead"><span></span><b>${esc(tr('Mi cuenta'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div class="box">
       <h4>👤 Tu cuenta</h4>
       <div class="muted small" style="margin-bottom:10px">${esc(me.email)}</div>
@@ -7156,8 +7171,8 @@ function deleteTripSheet(t){
 }
 async function adminPanel(tab = 'res'){
   if(!state.admin) return;
-  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Panel de administrador'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    <div class="seg apseg" id="ap_tabs"><button type="button" data-t="res">${esc(tr('Resumen'))}</button><button type="button" data-t="acc">${esc(tr('Cuentas'))}</button><button type="button" data-t="cfg">${esc(tr('Ajustes'))}</button></div>
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr('Administración de la app'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="seg apseg ap4" id="ap_tabs"><button type="button" data-t="res">${esc(tr('Resumen'))}</button><button type="button" data-t="acc">${esc(tr('Cuentas'))}</button><button type="button" data-t="inv">${esc(tr('Invitar'))}</button><button type="button" data-t="cfg">${esc(tr('Límites'))}</button></div>
     <div id="ap_body"><div class="box muted small">${esc(tr('Cargando…'))}</div></div>`);
   const body = sh.querySelector('#ap_body');
   let st = null;
@@ -7238,6 +7253,17 @@ async function adminPanel(tab = 'res'){
       body.querySelector('#ap_inv').onclick = () => adminSheet();
       body.querySelectorAll('[data-va]').forEach(b => b.onclick = () => openViewAs(st.users.find(x => x.id === b.dataset.va)));
     }
+    if(tab === 'inv'){
+      body.innerHTML = `<div class="box"><h4>${ico('plus', 'si')} ${esc(tr('Invitar a alguien nuevo'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Crea un código como viajero o como gestor de viajes y envíaselo. El mensaje lleva tu nombre.'))}</p>
+          <button class="btn block" type="button" id="ap_inv2">${esc(tr('Crear invitación'))}</button></div>
+        <div class="box"><h4>${ico('shield', 'si')} ${esc(tr('Recuperar una contraseña'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Genera un código para alguien que la haya olvidado. Vale 24 horas.'))}</p>
+          <button class="btn ghost block" type="button" id="ap_rec">${esc(tr('Crear código de recuperación'))}</button></div>
+        <div class="box"><h4>${ico('download', 'si')} ${esc(tr('Conexiones'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Gmail para importar reservas desde tu correo.'))}</p>
+          <button class="btn ghost block" type="button" id="ap_gm">${esc(tr('Gmail'))}</button></div>`;
+      body.querySelector('#ap_inv2').onclick = () => { closeSheet(); invitesSheet(); };
+      body.querySelector('#ap_rec').onclick = () => { closeSheet(); invitesSheet(); setTimeout(() => [...document.querySelectorAll('.sheet')].pop()?.querySelector('#r_email')?.scrollIntoView({ block: 'center' }), 400); };
+      body.querySelector('#ap_gm').onclick = () => { closeSheet(); adminSheet(); };
+    }
     if(tab === 'cfg'){
       const n = (k, min, max, unit) => `<input class="apnum" type="number" min="${min}" max="${max}" inputmode="numeric" data-c="${k}" value="${L[k]}">${unit ? `<em>${unit}</em>` : ''}`;
       const sw = (k, cls = '') => `<input type="checkbox" class="sw ${cls}" data-c="${k}"${L[k] ? ' checked' : ''}>`;
@@ -7271,6 +7297,7 @@ async function adminPanel(tab = 'res'){
     }
   };
   sh.querySelectorAll('#ap_tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+  sh.querySelector('[data-back]').onclick = () => { closeSheet(); moreSheet(); };
   if(await load()) draw();
 }
 const AP_MODE = { 'extract-booking': 'Leer reservas', transcribe: 'Dictado por voz', audit: 'Analizar ruta', auditchat: 'Chat del análisis', plan: 'Planning con IA', places: 'Lugares del planning', stations: 'Estaciones', info: 'Info de lugares', photo: 'Traducir foto', translate: 'Traducir' };
@@ -7592,7 +7619,7 @@ const TRIP_ACTIONS = {
   map: () => mapSheet(), import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
   pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
-  settings: () => tripSheet(state.trip), journal: () => journalSheet(),
+  settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(),
 };
 function runOnTrip(key){
   const id = ctxTripId(); if(!id) return;
@@ -7607,60 +7634,112 @@ function moreSheet(){
   let r = { n: 0 }, nt = 0, nc = 0, pk = 0, dI = 0, off = false;
   if(loaded){ try{ r = reviewBadge(); nt = (state.tasks || []).filter(t => !t.done).length; nc = cancelBadge(); pk = packLeft(); dI = docIssues(state.docs || []).filter(x => x.lvl !== 'info').length; off = !!LS.get('offline:' + id); }catch(_){} }
   const exp = loaded ? state.trip.expenses_enabled : (LS.get('cache:trips')?.trips || []).find(t => t.id === id)?.expenses_enabled;
-  const T = (k, icon, label, cls, badge = '') => `<button type="button" class="${cls}" data-act="${k}">${ico(icon)}<span>${esc(tr(label))}</span>${badge}</button>`;
-  const M = (mid, icon, cls, label, sub) => `<button type="button" class="lrow" id="${mid}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(tr(sub))}</span></span><span class="chev">${ico('chev')}</span></button>`;
   const tobj = loaded ? state.trip : (LS.get('cache:trips')?.trips || []).find(t => t.id === id);
   const tname = tobj?.name;
+  // [acción, icono, texto, color, insignia, palabras para el buscador]
+  const groups = id ? [
+    ['Preparar el viaje', [['addres', 'aidoc', 'Añadir reservas', 'c-teal', '', 'leer ia importar google maps reserva billete correo captura pdf'], ['review', 'review', 'Revisar', 'c-coral', B(r.n), 'revisar problemas fallos'], ['tasks', 'tasks', 'Tareas', 'c-sky', B(nt), 'pendientes lista'],
+      ['pack', 'pack', 'Equipaje', 'c-violet', B(pk), 'maleta ropa'], ['docs', 'shield', 'Documentos', 'c-coral', B(dI), 'pasaporte pin cifrado visado seguro'], ['cancel', 'unlock', 'Cancelables', 'c-amber', B(nc), 'cancelar cancelacion gratis']]],
+    ['Durante el viaje', [['live', 'live', 'En vivo', 'c-indigo', '', 'vuelo tiempo real donde esta'], ['journal', 'book', 'Diario', 'c-pink', '', 'fotos postal'], ['phrases', 'translate', 'Traducir', 'c-violet', '', 'frases chino idioma foto voz taxi'],
+      ['fx', 'fx', 'Cambio', 'c-yellow', '', 'moneda divisa euros'], ['offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '', 'sin conexion offline mapas descargar']]],
+    ['Dinero', [['budget', 'budget', 'Presupuesto', 'c-green', '', 'coste total'], ...(exp ? [['exp', 'wallet', 'Gastos', 'c-green', '', 'pagar cuentas quien debe']] : [])]],
+    ['Compartir y exportar', [['share', 'share', 'Exportar', 'c-sky', '', 'pdf enlace solo lectura compartir'], ['cal', 'cal', 'Calendario', 'c-pink', '', 'iphone google calendario']]]] : [];
+  const T = ([k, icon, label, cls, badge, kw]) => `<button type="button" class="${cls}" data-act="${k}" data-kw="${esc((tr(label) + ' ' + kw).toLowerCase())}">${ico(icon)}<span>${esc(tr(label))}</span>${badge}</button>`;
+  const M = (mid, icon, cls, label, sub, kw = '') => `<button type="button" class="lrow" id="${mid}" data-kw="${esc((tr(label) + ' ' + tr(sub) + ' ' + kw).toLowerCase())}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(tr(sub))}</span></span>${ico('chev', 'i ch')}</button>`;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${id && tname ? esc(tname) : esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    ${id ? `<div class="hdate" style="margin:0 2px 8px">${esc(tr('Herramientas del viaje'))}</div><div class="moregrid" data-notr>
-      ${T('import', 'aidoc', 'Leer con IA', 'c-teal')}
-      ${T('journal', 'book', 'Diario', 'c-pink')}
-      ${T('phrases', 'translate', 'Traducir', 'c-violet')}
-      ${T('live', 'live', 'En vivo', 'c-indigo')}
-      ${T('review', 'review', 'Revisar', 'c-coral', B(r.n))}
-      ${T('cancel', 'unlock', 'Cancelables', 'c-amber', B(nc))}
-      ${T('pack', 'pack', 'Equipaje', 'c-violet', B(pk))}
-      ${T('docs', 'shield', 'Documentos', 'c-coral', B(dI))}
-      ${T('budget', 'budget', 'Presupuesto', 'c-green')}
-      ${T('tasks', 'tasks', 'Tareas', 'c-sky', B(nt))}
-      ${exp ? T('exp', 'wallet', 'Gastos', 'c-green') : ''}
-      ${T('fx', 'fx', 'Cambio', 'c-yellow')}
-      ${T('share', 'share', 'Exportar', 'c-sky')}
-      ${T('cal', 'cal', 'Calendario', 'c-pink')}
-      ${T('offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '')}
-      ${T('settings', 'sliders', 'Ajustes del viaje', 'c-gray')}
-    </div>` : ''}
-    ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
-      ${M('mo_sync', 'sync', 'c-teal', 'Sincronizar ahora', 'Sube tus cambios pendientes y descarga lo último')}
-      ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
-      ${id && inTrip ? M('mo_import', 'download', 'c-teal', 'Importar', tr('Sitios de Google Maps, reservas y más')) : ''}
-      ${tAdmin(tobj) && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
-      ${tAdmin(tobj) && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
-      ${state.admin ? M('mo_panel', 'chart', 'c-indigo', 'Panel de administrador', 'Cuentas, permisos, uso de la IA, espacio y alarmas') : ''}
-      ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
-      ${isStandalone() ? '' : M('mo_install', 'download', 'c-gray', IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone', 'Icono en la pantalla de inicio, sin conexión y avisos')}
-      ${M('mo_about', 'review', 'c-gray', 'Acerca de', tr('Versión') + ' ' + APP_VERSION)}
-      <button type="button" class="lrow" id="mo_out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session.user.email)}</span></span></button>
-    </div>`);
+    <label class="mosearch">${ico('review')}<input id="mo_q" type="search" placeholder="${esc(tr('Buscar una función… (gastos, PIN, idioma)'))}" autocomplete="off"></label>
+    <div id="mo_res" class="card" hidden></div>
+    <div id="mo_all" data-notr>
+    ${groups.map(([g, list]) => list.length ? `<div class="hdate mogh">${esc(tr(g))}</div><div class="moregrid mg4">${list.map(T).join('')}</div>` : '').join('')}
+    <div class="hdate mogh">${esc(tr('Configuración'))}</div><div class="card">
+      ${id ? M('mo_trip', 'sliders', 'c-violet', 'Ajustes de este viaje', tAdmin(tobj) ? 'Datos, personas, familia, funciones, gastos y PIN' : 'Datos del viaje y personas', 'nombre fechas destino moneda personas invitar compartir familia enlace funciones gastos pin pasaporte eliminar borrar papelera sin conexion') : ''}
+      ${M('mo_settings', 'user', 'c-teal', 'Mi cuenta', 'Nombre, idioma, aspecto, IA, avisos y contraseña', 'nombre idioma oscuro claro tema texto letra avisos notificaciones tiempo contraseña ia gemini groq face id')}
+      ${state.admin ? M('mo_panel', 'chart', 'c-indigo', 'Administración de la app', 'Cuentas, invitaciones, límites y alarmas', 'cuentas usuarios permisos invitacion codigo contraseña recuperar limites espacio ia alarmas gmail ver como') : ''}
+    </div>
+    <div class="card" style="margin-top:12px">
+      ${M('mo_sync', 'sync', 'c-teal', 'Sincronizar ahora', 'Sube tus cambios pendientes y descarga lo último', 'actualizar')}
+      ${M('mo_about', 'download', 'c-gray', 'Novedades y versión', tr('Versión') + ' ' + APP_VERSION + (isStandalone() ? '' : ' · ' + tr(IS_ANDROID ? 'instalar en el móvil' : 'instalar en el iPhone')), 'instalar novedades version acerca')}
+      <button type="button" class="lrow" id="mo_out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session?.user?.email || '')}</span></span></button>
+    </div></div>`);
   sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { closeSheet(); runOnTrip(b.dataset.act); });
-  const go = (sel, fn) => { const b = sh.querySelector(sel); if(b) b.onclick = () => { closeSheet(); fn(); }; };
-  go('#mo_settings', () => settingsSheet());
-  go('#mo_sync', () => syncNow());
-  go('#mo_feat', () => featuresSheet());
-  go('#mo_import', () => importHubSheet());
-  go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
-  go('#mo_admin', () => adminSheet());
-  go('#mo_panel', () => adminPanel());
-  go('#mo_install', () => installSheet());
-  go('#mo_about', () => aboutSheet());
-  go('#mo_out', () => logout());
+  const go = (sel, fn) => sh.querySelectorAll(sel).forEach(b => b.onclick = () => { closeSheet(); fn(); });
+  const bindAll = () => {
+    go('#mo_trip', () => tobj && (loaded ? tripHub(state.trip) : runOnTrip('settings')));
+    go('#mo_settings', () => settingsSheet());
+    go('#mo_panel', () => adminPanel());
+    go('#mo_sync', () => syncNow());
+    go('#mo_about', () => isStandalone() ? aboutSheet() : installOrAbout());
+    go('#mo_out', () => logout());
+  };
+  bindAll();
+  // buscador: filtra herramientas y ajustes (también los de dentro de cada pantalla)
+  const extra = [
+    ...(id && tAdmin(tobj) ? [['Personas del viaje', 'invitar compartir acceso miembros', () => tripHub(tobj, 'people')], ['Enlaces para la familia', 'familia seguimiento en vivo invitados enlace', () => tripHub(tobj, 'live')],
+      ['Funciones del viaje', 'funciones herramientas apagar ocultar', () => featuresSheet()], ['Gastos compartidos', 'activar gastos', () => tripHub(tobj, 'exp')], ['PIN de los pasaportes', 'pin pasaporte cifrado face id', () => tripHub(tobj, 'pin')],
+      ['Eliminar viaje', 'borrar papelera eliminar', () => deleteTripSheet(tobj)]] : []),
+    ['Idioma', 'idioma català english', () => settingsSheet('Pantalla')], ['Aspecto (claro u oscuro)', 'oscuro claro tema', () => settingsSheet('Pantalla')], ['Tamaño del texto', 'letra grande', () => settingsSheet('Pantalla')],
+    ['Avisos', 'notificaciones sal ya check-in', () => settingsSheet('Avisos y tiempo')], ['Contraseña', 'cambiar contraseña', () => settingsSheet('Cuenta')], ['Orden de las IA', 'gemini groq ia', () => settingsSheet('Inteligencia artificial')],
+    ...(state.admin ? [['Cuentas y permisos', 'usuarios perfil viajero gestor permisos ver como', () => adminPanel('acc')], ['Invitar a alguien', 'invitacion codigo recuperar contraseña', () => adminPanel('inv')], ['Límites y alarmas', 'limite espacio ia alarmas gmail', () => adminPanel('cfg')]] : [])];
+  const q = sh.querySelector('#mo_q'), res = sh.querySelector('#mo_res'), all = sh.querySelector('#mo_all');
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  q.addEventListener('input', () => {
+    const v = norm(q.value.trim());
+    if(!v){ res.hidden = true; all.hidden = false; return; }
+    const hits = [...all.querySelectorAll('[data-kw]')].filter(b => norm(b.dataset.kw).includes(v));
+    const ex = extra.filter(([n, kw]) => norm(tr(n) + ' ' + kw).includes(v));
+    all.hidden = true; res.hidden = false;
+    res.innerHTML = hits.map(b => `<button type="button" class="lrow" data-hit="${b.dataset.act || b.id}"><span class="ic s ${[...b.classList].find(c => c.startsWith('c-')) || b.querySelector('.ic')?.className.split(' ').find(c => c.startsWith('c-')) || 'c-gray'}">${b.querySelector('svg')?.outerHTML || ''}</span><span class="grow"><span class="t">${esc(b.querySelector('.t')?.textContent || b.querySelector('span:not(.n):not(.ic)')?.textContent || '')}</span></span>${ico('chev', 'i ch')}</button>`).join('')
+      + ex.map(([n], k) => `<button type="button" class="lrow" data-ex="${extra.indexOf(ex[k])}"><span class="ic s c-gray">${ico('sliders')}</span><span class="grow"><span class="t">${esc(tr(n))}</span></span>${ico('chev', 'i ch')}</button>`).join('')
+      || `<div class="muted small" style="padding:14px">${esc(tr('No hay nada con ese nombre'))}</div>`;
+    res.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => all.querySelector(`[data-act="${b.dataset.hit}"], #${CSS.escape(b.dataset.hit)}`)?.click());
+    res.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { closeSheet(); extra[+b.dataset.ex][2](); });
+  });
+}
+function installOrAbout(){ aboutSheet(); }
+function regroupSettings(focus){
+  const sh = [...document.querySelectorAll('.sheet')].pop(); if(!sh) return;
+  const boxes = [...sh.querySelectorAll('.box')].filter(b => b.querySelector('h4'));
+  const G = [['Cuenta', /Tu cuenta|Cambiar contraseña/], ['Pantalla', /Idioma|Apariencia|Tamaño del texto/], ['Avisos y tiempo', /Avisos|Tiempo junto/], ['Inteligencia artificial', /Inteligencia artificial/], ['Seguridad de este móvil', /Documentos protegidos/]];
+  const by = b => { const h = b.querySelector('h4')?.textContent || ''; const g = G.find(([, re]) => re.test(h)); return g ? g[0] : null; };
+  const first = boxes[0]; if(!first) return; const parent = first.parentNode; let anchor = null;
+  G.forEach(([g]) => { const list = boxes.filter(b => by(b) === g); if(!list.length) return;
+    const hd = document.createElement('div'); hd.className = 'hdate mogh'; hd.textContent = tr(g); hd.dataset.grp = g;
+    parent.insertBefore(hd, anchor ? anchor.nextSibling : first); anchor = hd; list.forEach(b => { parent.insertBefore(b, anchor.nextSibling); anchor = b; }); });
+  if(focus){ const hd = sh.querySelector(`[data-grp="${focus}"]`); if(hd) setTimeout(() => hd.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250); }
+}
+// Ajustes de un viaje en una sola lista
+function tripHub(t, open = ''){
+  if(!t) return;
+  if(open === 'people' || open === 'live' || open === 'exp' || open === 'pin'){ return tAdmin(t) && (open === 'people' ? tripSheet(t) : tripAdminSheet(t, () => tripHub(t))); }
+  const adm = tAdmin(t), loaded = state.trip?.id === t.id;
+  const mem = loaded ? (state.members || []).filter(m => !m.pending) : [];
+  const fm = t.features || {}, offN = Object.values(fm).filter(v => v === false).length;
+  const off = LS.get('offline:' + t.id);
+  const R = (k, icon, cls, label, sub) => `<button type="button" class="lrow" data-h="${k}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(sub)}</span></span>${ico('chev', 'i ch')}</button>`;
+  const fmtR = [t.start_date && t.end_date ? fmtRange(t.start_date, t.end_date) : '', t.currency || ''].filter(Boolean).join(' · ');
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr('Ajustes de este viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="card">
+      ${R('data', 'cal', 'c-sky', 'Nombre, fechas y destino', [t.name, fmtR].filter(Boolean).join(' · '))}
+      ${R('people', 'user', 'c-teal', 'Personas del viaje', mem.length ? mem.map(m => m.name || m.email).slice(0, 4).join(' · ') : tr('Quién lo comparte contigo'))}
+      ${adm ? R('live', 'live', 'c-indigo', 'Enlaces para la familia', tr('Seguimiento en vivo para invitados')) : ''}
+      ${adm ? R('feat', 'sliders', 'c-violet', 'Funciones del viaje', offN ? offN + ' ' + tr(offN === 1 ? 'apagada' : 'apagadas') : tr('Todas activadas')) : ''}
+      ${adm ? R('exp', 'wallet', 'c-green', 'Gastos compartidos', t.expenses_enabled ? tr('Activados') : tr('Desactivados')) : ''}
+      ${adm ? R('pin', 'shield', 'c-coral', 'PIN de los pasaportes', tr('Lo único que va cifrado')) : ''}
+      ${R('offline', 'offline', 'c-gray', 'Mapas y datos sin conexión', off?.at ? tr('Descargados') + ' ' + apAgo(new Date(off.at).toISOString()) : tr('Para usar la app sin cobertura'))}
+    </div>
+    ${adm ? `<div class="card" style="margin-top:12px">${R('del', 'trash', 'c-coral', 'Eliminar viaje', tr('Va a la papelera 30 días; se puede restaurar'))}</div>
+      <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque administras este viaje. Los demás miembros solo ven los datos y las personas.'))}</p>` : ''}`);
+  sh.querySelector('[data-back]').onclick = () => { closeSheet(); moreSheet(); };
+  const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => tripAdminSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
+    pin: () => tripAdminSheet(t, () => tripHub(t)), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
+  sh.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { closeSheet(); setTimeout(() => A[b.dataset.h]?.(), 120); });
 }
 
 // Quien crea un viaje lo administra (funciones, invitados, gastos, PIN). El administrador de la app solo decide quién usa la app.
 // esconde lo que el administrador no te ha activado (el servidor lo frena igualmente)
 const PERM_CSS = {
-  ai: '.mic, .aiplan, #f_aiplan, #tripAudit, .auin, .auchips, #au_chat, [data-qai], #dp_read, #h_ai, #gm_read, #gi_read, #tr_photo, [data-act="import"]',
-  ai_read: '[data-qai], #dp_read, #h_ai, #gm_read, [data-act="import"]', ai_voice: '.mic:not(.aiplan)', ai_plan: '.aiplan, #f_aiplan, #tripAudit, .auin, .auchips, #au_chat, #gi_read',
+  ai: '.mic, .aiplan, #f_aiplan, #tripAudit, .auin, .auchips, #au_chat, [data-qai], #dp_read, #h_ai, #gm_read, #gi_read, #tr_photo',
+  ai_read: '[data-qai], #dp_read, #h_ai, #gm_read', ai_voice: '.mic:not(.aiplan)', ai_plan: '.aiplan, #f_aiplan, #tripAudit, .auin, .auchips, #au_chat, #gi_read',
   ai_translate: '#tr_photo', up_photos: '#hv_jadd', share_live: '#ta_live', expenses: '#ta_expl' };
 function applyPerms(){
   const P = state.caps?.perms || {}; let st = document.getElementById('permcss');
