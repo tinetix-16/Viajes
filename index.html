@@ -1301,9 +1301,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.26.1';
+const APP_VERSION = '5.27.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.27.0', date: '2026-12-23', items: [ '📴 Sin cobertura se pone al día solo: al abrir el viaje con conexión descarga lo nuevo (documentos y zonas del mapa)', '🔄 Más › Sincronizar ahora: sube tus cambios pendientes, baja lo último y pone al día la copia sin cobertura' ] },
   { v: '5.26.1', date: '2026-12-22', items: [ '💶 «En común» en «Reservado por» y en «Pagó» de los gastos: lo pagado del bote común no crea deudas entre vosotros' ] },
   { v: '5.26.0', date: '2026-12-22', items: [ '🤖 Segunda IA (Groq): si Gemini está saturada o sin cupo, responde Groq automáticamente', '⚙️ Ajustes › Inteligencia artificial: elige cuál va primero (Gemini o Groq); la app te avisa si ha respondido la otra' ] },
   { v: '5.25.1', date: '2026-12-22', items: [ '🗺️ Leer el Planning para la ruta: ahora saca todos los sitios del día (antes se quedaba en uno); los que ya están en la ruta salen desmarcados' ] },
@@ -1479,6 +1480,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Sincronizar ahora','Sincronitza ara','Sync now'],['Sube tus cambios pendientes y descarga lo último','Puja els canvis pendents i baixa el més recent','Upload pending changes and get the latest'],['Sincronizando…','Sincronitzant…','Syncing…'],['Sincronizado','Sincronitzat','Synced'],['cambios subidos','canvis pujats','changes uploaded'],['pendientes','pendents','pending'],['sin cobertura al día','sense cobertura al dia','offline copy up to date'],['No se ha podido sincronizar','No s\'ha pogut sincronitzar','Could not sync'],['Sin conexión: se sincronizará solo cuando vuelva','Sense connexió: se sincronitzarà sol quan torni','Offline: it will sync by itself when you are back online'],
+['Sin cobertura actualizado con lo nuevo','Sense cobertura actualitzat amb el que és nou','Offline copy updated with the new items'],['documentos','documents','documents'],
 ['Pagado en común','Pagat en comú','Paid from the shared pot'],
 ['En común','En comú','Shared'],
 ['Inteligencia artificial','Intel·ligència artificial','Artificial intelligence'],['Gemini primero','Gemini primer','Gemini first'],['Groq primero','Groq primer','Groq first'],['IA principal','IA principal','Main AI'],
@@ -2937,7 +2940,7 @@ async function showTrip(id, keepScroll=false){
   }catch(_){ early = false; } }
   const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
   try{ await loadTrip(id); }catch(e){ if(early) return; app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
-  state.loadedAt = Date.now();
+  state.loadedAt = Date.now(); offlineAuto();
   if(!keepScroll && !window.__resumed){ window.__resumed = true; setTimeout(resumeOpen, 350); }
   if(early){ if(location.hash.includes(id) && (state.offline || snap !== JSON.stringify([state.trip, state.days, state.transports, state.places, state.atts, state.tasks, state.docs]))) drawTripKeep(); }
   else { drawTrip(); if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0); }
@@ -4237,13 +4240,27 @@ async function saveOrQueue(table, op, values, match){
 }
 let flushing = false;
 async function flushOutbox(){
-  if(flushing || !navigator.onLine) return;
-  const q = outbox(); if(!q.length) return;
+  if(flushing || !navigator.onLine) return 0;
+  const q = outbox(); if(!q.length) return 0;
   flushing = true;
   const rest = [];
   for(const it of q){ const r = await runOp(it); if(r.error && isNetErr(r.error)) rest.push(it); }
   LS.set('outbox', rest); flushing = false; updateNetBanner();
   if(rest.length < q.length) toast('✓ Cambios hechos sin conexión subidos');
+  return q.length - rest.length;
+}
+// Sincronizar a mano: sube lo pendiente, baja lo último de la base de datos y pone al día la copia sin cobertura
+let syncing = false;
+async function syncNow(){
+  if(syncing) return; if(!navigator.onLine) return toast(tr('Sin conexión: se sincronizará solo cuando vuelva'));
+  syncing = true; toast(tr('Sincronizando…'), 1500);
+  try{
+    const up = await flushOutbox(), left = outbox().length;
+    if(state.trip?.id) await showTrip(state.trip.id, true); else await render();
+    let off = null; if(state.trip?.id && LS.get('offline:' + state.trip.id)) off = await offlineRun(null, true).catch(() => null);
+    toast('✓ ' + tr('Sincronizado') + (up ? ` · ${up} ${tr('cambios subidos')}` : '') + (left ? ` · ${left} ${tr('pendientes')}` : '') + (off && (off.docs || off.tiles) ? ` · ${tr('sin cobertura al día')}` : ''), 3500);
+  }catch(e){ toast(tr('No se ha podido sincronizar') + ': ' + (e.message || e)); }
+  syncing = false;
 }
 function updateNetBanner(){
   let b = $('#netBanner');
@@ -5232,14 +5249,26 @@ async function offlineSheet(){
     // 1) datos del viaje y lugares (ya se guardan al abrirlo; se refresca)
     msg.textContent = tr('Guardando los datos del viaje…');
     await showTrip(state.trip.id, true).catch(()=>{});
+    await offlineRun({ msg, bar }, false);
+    msg.innerHTML = `<span style="color:var(--ok)">✓ ${esc(tr('Listo para ir sin cobertura'))}</span>`;
+    btn.disabled = false; btn.textContent = '🔄 Volver a descargar';
+    const tb = $('#openOffline'); if(tb && !tb.querySelector('.n')) tb.insertAdjacentHTML('beforeend', '<span class="n ok">✓</span>');
+  };
+}
+// Descarga para sin cobertura. auto=true: solo lo nuevo desde la última vez (documentos y zonas de mapa), en segundo plano
+async function offlineRun(ui, auto){
+  const msg = ui?.msg || { set textContent(_){}, set innerHTML(_){} }, bar = ui?.bar || { style: {} };
+  const doneK = 'offdone:' + state.trip.id, hadDone = !!LS.get(doneK), done = LS.get(doneK) || { docs: [], tiles: [] };
+  const seedOnly = auto && !hadDone;   // descarga completa hecha con una versión anterior: se da por buena y solo se apunta
+  const dDocs = new Set(auto ? done.docs : []), dTiles = new Set(auto ? done.tiles : []);
     // 2) documentos adjuntos
-    const atts = state.atts || []; let docs = 0, bytes = 0;
+    const atts = seedOnly ? [] : (state.atts || []).filter(a => !dDocs.has(a.path)); let docs = 0, bytes = 0; const gotDocs = [];
     if(atts.length){
       const { data: urls } = await sb.storage.from('docs').createSignedUrls(atts.map(a => a.path), 3600);
       for(const [i, u] of (urls || []).entries()){
         msg.textContent = `${tr('Documentos')} ${i + 1}/${urls.length}…`; bar.style.width = (i / Math.max(1, urls.length) * 30) + '%';
         if(!u?.signedUrl) continue;
-        try{ const r = await fetch(u.signedUrl); if(r.ok){ docs++; bytes += +(r.headers.get('content-length') || 0); } }catch(_){}
+        try{ const r = await fetch(u.signedUrl); if(r.ok){ docs++; gotDocs.push(atts[i].path); bytes += +(r.headers.get('content-length') || 0); } }catch(_){}
       }
     }
     // 3) mapa alrededor de hoteles y paradas (z13–16, ~1,5 km) y vista general (z7–10)
@@ -5262,24 +5291,37 @@ async function offlineSheet(){
     corridor.forEach(c => { [15, 16].forEach(z => tilesAround(c.lat, c.lng, z, .3).forEach(t => list.add(t))); });
     pts.forEach(p => { [13, 14, 15].forEach(z => tilesAround(p.lat, p.lng, z, p.km).forEach(t => list.add(t))); tilesAround(p.lat, p.lng, 16, Math.min(p.km, .8)).forEach(t => list.add(t)); });
     if(pts.length){ const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng); const c = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 }; const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs)) * 111 / 2 + 20; [7, 8, 9, 10].forEach(z => tilesAround(c.lat, c.lng, z, span).forEach(t => list.add(t))); }
-    list = [...list].slice(0, 4000);
+    if(seedOnly){ LS.set(doneK, { docs: (state.atts || []).map(a => a.path), tiles: [...list].slice(0, 6000) }); return { docs: 0, tiles: 0 }; }
+    list = [...list].filter(t => !dTiles.has(t)).slice(0, auto ? 600 : 4000);
     let tiles = 0, k = 0;
     const sub = ['a', 'b', 'c'];
-    const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://${sub[k % 3]}.tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; bytes += 15000; } }catch(_){} if(k % 20 === 0){ msg.textContent = `${tr('Mapa')} ${k}/${list.length}…`; bar.style.width = (30 + k / list.length * 70) + '%'; } } };
+    const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://${sub[k % 3]}.tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; dTiles.add(t); bytes += 15000; } }catch(_){} if(k % 20 === 0){ msg.textContent = `${tr('Mapa')} ${k}/${list.length}…`; bar.style.width = (30 + k / list.length * 70) + '%'; } } };
     await Promise.all([worker(), worker()]);
     bar.style.width = '100%';
-    // 4) la información (ⓘ) de cada sitio, para leerla sin datos
+    // 4) la información (ⓘ) de cada sitio, para leerla sin datos (en automático no: gasta cupo de la IA)
     let infos = 0;
-    for(const d of state.days){ const need = dayPlaces(d).filter(p => !(p.info || {})[LANG]); if(!need.length) continue;
+    if(!auto) for(const d of state.days){ const need = dayPlaces(d).filter(p => !(p.info || {})[LANG]); if(!need.length) continue;
       msg.textContent = `${tr('Información de los sitios')} · ${tr('día')} ${state.days.indexOf(d) + 1}…`;
       try{ const r = await aiAssist({ mode: 'info', places: need.map(p => ({ name: p.name, city: dayCity(d) })) });
         (r.items || []).forEach(x => { const p = need[x.i]; if(!p || !x.summary) return; p.info = { ...(p.info || {}), [LANG]: { summary: x.summary, tip: x.tip || '' } }; infos++; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); }); }catch(_){ break; } }
-    const res = { at: Date.now(), docs, tiles, routes: nRoutes, infos, mb: Math.round(bytes / 1e6) };
+    LS.set(doneK, { docs: [...new Set([...dDocs, ...gotDocs, ...(auto ? [] : (state.atts || []).map(a => a.path))])], tiles: [...dTiles].slice(-6000) });
+    const prev = LS.get('offline:' + state.trip.id) || {};
+    const res = auto ? { ...prev, at: Date.now(), docs: (prev.docs || 0) + docs, tiles: (prev.tiles || 0) + tiles, routes: nRoutes, mb: (prev.mb || 0) + Math.round(bytes / 1e6) } : { at: Date.now(), docs, tiles, routes: nRoutes, infos, mb: Math.round(bytes / 1e6) };
     LS.set('offline:' + state.trip.id, res);
-    msg.innerHTML = `<span style="color:var(--ok)">✓ ${esc(tr('Listo para ir sin cobertura'))}</span>`;
-    btn.disabled = false; btn.textContent = '🔄 Volver a descargar';
-    const tb = $('#openOffline'); if(tb && !tb.querySelector('.n')) tb.insertAdjacentHTML('beforeend', '<span class="n ok">✓</span>');
-  };
+    return { docs, tiles };
+}
+// Al abrir el viaje con conexión, si ya preparaste el modo sin cobertura, se descarga solo lo nuevo
+// (el iPhone no dice si es wifi o datos: por eso solo lo nuevo, que pesa poco; con «Ahorro de datos» o datos móviles en Android no se hace)
+let offAutoT = null, offAutoBusy = false;
+function offlineAuto(){
+  if(!state.trip || state.offline || !navigator.onLine || offAutoBusy || !LS.get('offline:' + state.trip.id)) return;
+  const cn = navigator.connection; if(cn && (cn.saveData || cn.type === 'cellular')) return;
+  clearTimeout(offAutoT);
+  offAutoT = setTimeout(async () => {
+    if(!navigator.onLine || offAutoBusy || document.hidden) return; offAutoBusy = true;
+    try{ const r = await offlineRun(null, true); if(r.docs || r.tiles > 20) toast(tr('Sin cobertura actualizado con lo nuevo') + (r.docs ? ` · ${r.docs} ${tr('documentos')}` : ''), 3000); }catch(_){}
+    offAutoBusy = false;
+  }, 15000);
 }
 
 /* ---------- 🤖 ayudas con IA (foto y voz) ---------- */
@@ -6826,6 +6868,7 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
   seat: '<path d="M7 4v9a2 2 0 0 0 2 2h7M7 13h9l2 7M10 15l-2 5"/>',
   card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
   walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="m9 20 3-7 3 3v4M7 12l3-4 4 1 2 3"/>',
@@ -6971,6 +7014,7 @@ function moreSheet(){
       ${T('settings', 'sliders', 'Ajustes del viaje', 'c-gray')}
     </div>` : ''}
     ${id ? `<div class="hdate" style="margin:16px 2px 8px">${esc(tr('General'))}</div>` : ''}<div class="card" style="margin-top:${id ? 0 : 4}px" data-notr>
+      ${M('mo_sync', 'sync', 'c-teal', 'Sincronizar ahora', 'Sube tus cambios pendientes y descarga lo último')}
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
       ${id && inTrip ? M('mo_import', 'download', 'c-teal', 'Importar', tr('Sitios de Google Maps, reservas y más')) : ''}
       ${state.admin && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
@@ -6983,6 +7027,7 @@ function moreSheet(){
   sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { closeSheet(); runOnTrip(b.dataset.act); });
   const go = (sel, fn) => { const b = sh.querySelector(sel); if(b) b.onclick = () => { closeSheet(); fn(); }; };
   go('#mo_settings', () => settingsSheet());
+  go('#mo_sync', () => syncNow());
   go('#mo_feat', () => featuresSheet());
   go('#mo_import', () => importHubSheet());
   go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
