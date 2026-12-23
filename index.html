@@ -1354,6 +1354,48 @@
   .ntst{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .ntst small{display:inline-flex;align-items:center;gap:5px}
   .nsi{display:inline-flex;color:var(--accent)}.nsi svg{width:13px;height:13px}.nsi.d svg{fill:currentColor;stroke:none}.nsi.d svg circle{fill:var(--card)}
+
+  /* panel de administrador */
+  #ap_body .featrow b{display:block}#ap_body .featrow small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.3}
+  #ap_body .box h4{display:flex;align-items:center;justify-content:flex-start;gap:8px}
+  .apseg{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+  .apseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .apalerts{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .apal{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;font-size:14.5px;font-weight:600;background:color-mix(in srgb,var(--muted) 12%,transparent)}
+  .apal svg{width:19px;height:19px;flex:none}
+  .apal.crit{background:color-mix(in srgb,#DC2626 13%,transparent);color:#B91C1C}.apal.warn{background:color-mix(in srgb,#EA580C 13%,transparent);color:#C2410C}
+  .apal.ok{background:color-mix(in srgb,#16A34A 12%,transparent);color:#15803D;margin-bottom:12px}
+  html[data-theme=dark] .apal.crit{color:#FCA5A5}html[data-theme=dark] .apal.warn{color:#FDBA74}html[data-theme=dark] .apal.ok{color:#86EFAC}
+  .apkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+  .apkpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+  .apkpis b{display:block;font-size:21px;line-height:1.1}.apkpis span{font-size:11.5px;color:var(--muted)}
+  .apgauge{margin:10px 0 14px}.apgauge small{display:block;color:var(--muted);font-size:12.5px;margin-top:5px}
+  .apgl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}.apgl b{font-variant-numeric:tabular-nums}
+  .apbar{position:relative;height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:visible}
+  .apbar i{display:block;height:100%;border-radius:9px;background:var(--accent);min-width:3px}.apbar i.warn{background:#EA580C}.apbar i.crit{background:#DC2626}
+  .apbar b{position:absolute;top:-3px;width:2px;height:16px;background:color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px}
+  .apchart{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:6px}
+  .apcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+  .apcol span{font-size:10.5px;color:var(--muted)}
+  .apstk{width:100%;display:flex;flex-direction:column;border-radius:5px;overflow:hidden;min-height:2px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .apstk i,.aplegend i{display:block}.gm{background:#4F46E5}.gq{background:#F59E0B}.fa{background:#DC2626}.bl{background:#94A3B8}
+  .aplegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:8px}.aplegend span{display:inline-flex;align-items:center;gap:5px}.aplegend i{width:10px;height:10px;border-radius:3px}
+  .apmodes{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px;font-size:13.5px}.apmodes div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+  .apacc.blk{opacity:.75;border-color:color-mix(in srgb,#DC2626 40%,var(--line))}
+  .apuh{display:flex;align-items:center;gap:10px}.apuh .grow{min-width:0}.apuh b{display:block}.apuh span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .apav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),#4F46E5);flex:none}
+  .pill.apadm{background:color-mix(in srgb,#4F46E5 14%,transparent);color:#4338CA}.pill.apblk{background:color-mix(in srgb,#DC2626 14%,transparent);color:#B91C1C}
+  .apst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+  .apst div{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:12px;padding:8px 10px}.apst b{display:block;font-size:15px}.apst b small{font-weight:500;color:var(--muted)}.apst span{font-size:12px;color:var(--muted)}
+  .apctl{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+  .apnum{width:84px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--ink)}
+  .featrow em{font-style:normal;color:var(--muted);margin-left:4px;font-size:13px}
+  .sw.danger:checked{background:#DC2626!important}
+  .si{width:16px;height:16px;vertical-align:-2px}
+  .apbanner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:16px;padding:11px 14px;margin:6px 0 10px;font:inherit;font-size:14px;color:inherit}
+  .apbanner b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+  .apbanner svg{width:22px;height:22px;flex:none}
+  .apbanner.warn{background:color-mix(in srgb,#EA580C 13%,transparent);color:#C2410C}.apbanner.crit{background:color-mix(in srgb,#DC2626 13%,transparent);color:#B91C1C}
 </style>
 </head>
 <body>
@@ -1383,9 +1425,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.31.2';
+const APP_VERSION = '5.32.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.32.0', date: '2026-12-23', items: ['Panel de administrador: cuentas y permisos, uso de la IA, espacio, alarmas y bloqueos', 'Quien crea un viaje lo administra; crear viajes solo con permiso del administrador', 'Límite diario de IA por persona y para toda la app'] },
   { v: '5.31.2', date: '2026-12-23', items: ['Si la IA está saturada al leer las estaciones, lo vuelve a intentar más tarde en lugar de darlo por hecho'] },
   { v: '5.31.1', date: '2026-12-23', items: ['Los trayectos con billete adjunto toman las estaciones exactas del propio billete'] },
   { v: '5.31.0', date: '2026-12-23', items: ['Estación o parada de salida y de llegada en cada transporte; al tocarlas se abre Google Maps', 'La IA las deduce sola al añadir un trayecto o leer un billete, y puedes cambiarlas al editarlo'] },
@@ -3526,7 +3569,7 @@ async function attachFiles(files, meta){
   for(const f of files){
     const safe = (f.name || 'reserva').normalize('NFD').replace(/[^\w.\-]+/g, '_').slice(-80) || 'reserva';
     const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
-    const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
+    const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw upErr(error);
     await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name || safe, mime: f.mime, size: f.blob.size, ...meta });
   }
 }
@@ -4968,7 +5011,7 @@ async function startRecording(b, ta){
       if(error){ try{ data = await error.context?.json(); }catch(_){ data = null; } }
       if(!data || data.error){
         logClientError('Dictado IA: ' + (data?.error || error?.message) + ' · ' + String(data?.detail || '').slice(0, 300), '', 'mic');
-        toast(data?.error === 'limite' ? 'Límite gratuito de Gemini, prueba en unos minutos' : data?.error === 'ocupado' ? 'Google está saturado, prueba en un momento' : 'No se ha podido pasar a texto', 3500);
+        toast(aiBlockMsg(data) || (data?.error === 'limite' ? 'Límite gratuito de Gemini, prueba en unos minutos' : data?.error === 'ocupado' ? 'Google está saturado, prueba en un momento' : 'No se ha podido pasar a texto'), 3500);
         return;
       }
       const add = String(data.text || '').trim();
@@ -5631,11 +5674,16 @@ function offlineAuto(){
 const AI_ORDER = () => localStorage.getItem('aiOrder') === 'groq' ? 'groq' : 'gemini';
 const AI_NAME = { gemini: 'Gemini', groq: 'Groq' };
 function aiWho(res){ if(res?.provider && res.provider !== AI_ORDER()) toast(tr('Ha respondido') + ' ' + AI_NAME[res.provider] + ' · ' + AI_NAME[AI_ORDER()] + ' ' + tr('no estaba disponible'), 3500); }
+const AI_BLOCK = { usuario: 'Has llegado a tu límite diario de IA. Mañana vuelve a estar disponible.', global: 'La app ha llegado a su límite diario de IA. Mañana vuelve a estar disponible.', ia_off: 'El administrador ha desactivado la IA por ahora.', bloqueado: 'Tu cuenta tiene la IA bloqueada. Habla con el administrador.', sin_cuenta: 'Para usar la IA hay que entrar con tu cuenta.' };
+const aiBlockMsg = d => d?.error === 'bloqueado' ? tr(AI_BLOCK[d.reason] || AI_BLOCK.global) : null;
+// subida rechazada por el servidor: espacio lleno, subidas desactivadas o cuenta bloqueada
+const upErr = e => /row-level security|violates|403|Unauthorized/i.test(String(e?.message || e?.error || e)) ? new Error(tr('No se ha podido subir: no queda espacio o el administrador ha desactivado las subidas.')) : e;
 const AI_ERR = { ocupado: 'Las IA están saturadas ahora mismo (Gemini y Groq). Prueba en un momento.', falta_clave: 'Falta configurar la clave de Gemini en Supabase.', limite: 'Se ha llegado al límite gratuito de las IA por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida.', ia: 'La IA no ha podido hacerlo ahora mismo. Inténtalo otra vez.' };
 async function aiAssist(body){
   if(!navigator.onLine) throw new Error(tr('Necesitas conexión'));
   let { data, error } = await sb.functions.invoke('ai-assist', { body: { ...body, ai: AI_ORDER(), lang: LANG, target: LOCAL_LANG(state.trip?.destination) || 'zh-TW', destination: state.trip?.destination } });
   if(error){ try{ data = await error.context?.json(); }catch(_){ data = null; } }
+  if(aiBlockMsg(data)) throw new Error(aiBlockMsg(data));
   if(!data || data.error){ logClientError('ai-assist: ' + (data?.error || error?.message) + ' · ' + String(data?.detail||'').slice(0,300), '', 'ai'); throw new Error(tr(AI_ERR[data?.error] || AI_ERR.ia)); }
   aiWho(data); return data;
 }
@@ -6025,7 +6073,7 @@ async function docsSheet(){
   let vault = LS.get('cache:vault:' + tid);
   const hasDev = () => { const d = LS.get(devKey(tid)); return !!(d && vault && d.vault_version === vault.version); };
   const vaultBoxHTML = () => !vault
-    ? `<div class="box small">🔐 ${state.admin ? esc(tr('Las copias y los números se guardan cifrados con un PIN del viaje. Créalo para empezar.')) + `<div class="actions" style="margin-top:8px"><button class="btn" id="vb_new" type="button">${esc(tr('Crear PIN'))}</button></div>` : esc(tr('Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.'))}</div>`
+    ? `<div class="box small">🔐 ${tripAdm() ? esc(tr('Las copias y los números se guardan cifrados con un PIN del viaje. Créalo para empezar.')) + `<div class="actions" style="margin-top:8px"><button class="btn" id="vb_new" type="button">${esc(tr('Crear PIN'))}</button></div>` : esc(tr('Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.'))}</div>`
     : (() => { const btns = (vaultOpenFor(tid) ? `<button class="btn ghost" id="vb_lock" type="button">🔒 ${esc(tr('Bloquear'))}</button>` : '')
         + (!hasDev() && window.PublicKeyCredential ? `<button class="btn ghost" id="vb_bio" type="button">${IS_ANDROID ? '👆' : '🙂'} ${esc(tr('Activar'))} ${esc(tr(BIO))}</button>` : '');
       return `<div class="box small">🔐 <b>${esc(tr('Protegidos con el PIN del viaje'))}</b><br><span class="muted">${vaultOpenFor(tid) ? '🔓 ' + esc(tr('Abiertos durante 15 min')) : hasDev() ? (IS_ANDROID ? '👆 ' : '🙂 ') + esc(tr('Se abren con')) + ' ' + esc(tr(BIO)) : '🔒 ' + esc(tr('Bloqueados'))}</span>${btns ? `<div class="actions" style="margin-top:8px">${btns}</div>` : ''}</div>`; })();
@@ -6100,7 +6148,7 @@ async function docsSheet(){
           if(!navigator.onLine) throw new Error(tr('Necesitas conexión para guardar copias o números'));
           let v = await getVault(tid);
           if(!v){
-            if(!state.admin) throw new Error(tr('Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.'));
+            if(!tripAdm()) throw new Error(tr('Para guardar copias o números, el administrador tiene que crear el PIN de documentos del viaje.'));
             if(!(await setVaultPin(tid))) return;
             v = await getVault(tid); vault = v;
           }
@@ -6247,6 +6295,7 @@ async function aiExtract(files, text, day, retry = true){
   const { data, error } = await sb.functions.invoke('extract-booking', { body: { ai: AI_ORDER(), files: files.map(f=>({ mime: f.mime, data: f.data })), text, context: { destination: state.trip.destination, start: state.trip.start_date, end: state.trip.end_date, day: day?.day_date || null } } });
   let res = data;
   if(error){ try{ res = await error.context?.json(); }catch(_){ res = null; } if(!res) throw new Error(isNetErr(error) ? 'Necesitas conexión' : (error.message || 'Error')); }
+  if(aiBlockMsg(res)) throw new Error(aiBlockMsg(res));
   if(res?.error){
     logClientError('IA: ' + res.error + ' · ' + String(res.detail || '').slice(0, 400), '', 'aiExtract');
     if(retry && (res.error === 'ocupado' || res.error === 'ia')){ await new Promise(r => setTimeout(r, 3000)); return aiExtract(files, text, day, false); }
@@ -6586,7 +6635,7 @@ function importSheet(opts = {}){
       for(const f of (targets.length ? files : [])){
         const safe = f.name.normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-80) || 'reserva';
         const path = `${state.trip.id}/${crypto.randomUUID()}-${safe}`;
-        const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw error;
+        const { error } = await sb.storage.from('docs').upload(path, f.blob, { contentType: f.mime, upsert: false }); if(error) throw upErr(error);
         for(const t of targets){ const { data } = await sb.from('attachments').insert({ trip_id: state.trip.id, path, name: f.name, mime: f.mime, size: f.blob.size, ...t }).select().single(); if(data) (state.atts ||= []).push(data); }
       }
       if(gmailIds.length) await sb.from('gmail_imports').upsert(gmailIds.map(msg_id => ({ trip_id: state.trip.id, msg_id })), { ignoreDuplicates: true });
@@ -6969,6 +7018,125 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 try{ navigator.serviceWorker?.getRegistration().then(r => r?.update()); }catch(_){}
 
 /* --- 🛡️ Ajustes de administrador --- */
+/* ---------- Panel de administrador: resumen y alarmas, cuentas y ajustes generales ---------- */
+const fmtMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(2).replace('.', ',') + ' GB' : (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
+const apAgo = iso => { if(!iso) return tr('nunca'); const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 2 ? tr('ahora') : m < 60 ? tr('hace') + ' ' + m + ' min' : m < 1440 ? tr('hace') + ' ' + Math.round(m / 60) + ' h' : tr('hace') + ' ' + Math.round(m / 1440) + ' ' + tr('días'); };
+// alarmas a partir de las estadísticas
+function adminAlerts(st){
+  const L = st.limits || {}, a = [];
+  const stor = (st.storage || []).reduce((n, b) => n + (+b.bytes || 0), 0), sq = (L.storage_quota_mb || 1024) * 1048576, sp = Math.round(stor / sq * 100);
+  const dp = Math.round((st.db_bytes || 0) / ((L.db_quota_mb || 500) * 1048576) * 100), ap = Math.round((st.ai_today || 0) / Math.max(1, L.ai_global_daily || 1) * 100);
+  if(sp >= L.block_pct) a.push(['crit', tr('Archivos al') + ' ' + sp + '%: ' + tr('las subidas están bloqueadas')]);
+  else if(sp >= L.warn_pct) a.push(['warn', tr('Archivos al') + ' ' + sp + '% (' + fmtMB(stor) + ' / ' + fmtMB(sq) + ')']);
+  if(dp >= L.warn_pct) a.push([dp >= L.block_pct ? 'crit' : 'warn', tr('Base de datos al') + ' ' + dp + '%']);
+  if(ap >= 100) a.push(['crit', tr('IA: se ha llegado al límite diario de la app') + ' (' + st.ai_today + ')']);
+  else if(ap >= L.warn_pct) a.push(['warn', tr('IA hoy al') + ' ' + ap + '% ' + tr('del límite diario') + ' (' + st.ai_today + ' / ' + L.ai_global_daily + ')']);
+  if(!L.ai_enabled) a.push(['info', tr('La IA está desactivada para todos menos para ti')]);
+  if(!L.uploads_enabled) a.push(['info', tr('Las subidas de archivos están desactivadas')]);
+  (st.users || []).filter(u => !u.admin && !u.blocked && u.ai_today >= (u.ai_limit ?? L.ai_user_daily)).forEach(u => a.push(['warn', u.name + ' ' + tr('ha llegado a su límite de IA de hoy')]));
+  (st.users || []).filter(u => u.ai_blocked_7d >= 5).forEach(u => a.push(['info', u.name + ': ' + u.ai_blocked_7d + ' ' + tr('peticiones de IA frenadas esta semana')]));
+  return { list: a, sp, dp, ap, stor, sq };
+}
+async function adminPanel(tab = 'res'){
+  if(!state.admin) return;
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Panel de administrador'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="seg apseg" id="ap_tabs"><button type="button" data-t="res">${esc(tr('Resumen'))}</button><button type="button" data-t="acc">${esc(tr('Cuentas'))}</button><button type="button" data-t="cfg">${esc(tr('Ajustes'))}</button></div>
+    <div id="ap_body"><div class="box muted small">${esc(tr('Cargando…'))}</div></div>`);
+  const body = sh.querySelector('#ap_body');
+  let st = null;
+  const load = async () => { const { data, error } = await sb.rpc('admin_stats'); if(error){ body.innerHTML = `<div class="box">${esc(error.message)}</div>`; return false; } st = data; LS.set('adminStats', { at: Date.now(), st }); return true; };
+  const bar = (pct, warn, block) => `<div class="apbar"><i style="width:${Math.min(100, pct)}%" class="${pct >= block ? 'crit' : pct >= warn ? 'warn' : ''}"></i><b style="left:${warn}%"></b><b style="left:${block}%"></b></div>`;
+  const draw = () => {
+    sh.querySelectorAll('#ap_tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    const L = st.limits, al = adminAlerts(st);
+    if(tab === 'res'){
+      const days = st.ai_days || [], mx = Math.max(1, ...days.map(d => d.gemini + d.groq + d.fail + d.blocked));
+      const d14 = [...Array(14)].map((_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5); const k = d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); return days.find(x => x.day === k) || { day: k, gemini: 0, groq: 0, fail: 0, blocked: 0 }; });
+      const active = (st.users || []).filter(u => u.last_seen && Date.now() - new Date(u.last_seen) < 7 * 864e5).length;
+      body.innerHTML = `
+        ${al.list.length ? `<div class="apalerts">${al.list.map(([k, t]) => `<div class="apal ${k}">${ico(k === 'info' ? 'bell' : 'alert')}<span>${esc(t)}</span></div>`).join('')}</div>` : `<div class="apal ok">${ico('check')}<span>${esc(tr('Todo en orden: ningún límite cerca'))}</span></div>`}
+        <div class="apkpis"><div><b>${(st.users || []).length}</b><span>${esc(tr('cuentas'))}</span></div><div><b>${active}</b><span>${esc(tr('activas 7 días'))}</span></div><div><b>${st.trips}</b><span>${esc(tr('viajes'))}</span></div><div><b>${st.ai_today}</b><span>${esc(tr('IA hoy'))}</span></div></div>
+        <div class="box"><h4>${esc(tr('Espacio y consumo'))}</h4>
+          <div class="apgauge"><div class="apgl"><span>${esc(tr('Archivos (billetes y fotos)'))}</span><b>${fmtMB(al.stor)} / ${fmtMB(al.sq)}</b></div>${bar(al.sp, L.warn_pct, L.block_pct)}
+            <small>${(st.storage || []).map(b => `${b.bucket === 'docs' ? tr('Documentos') : b.bucket === 'journal' ? tr('Fotos del diario') : esc(b.bucket)}: ${b.files} · ${fmtMB(+b.bytes)}`).join(' · ') || tr('Sin archivos')}</small></div>
+          <div class="apgauge"><div class="apgl"><span>${esc(tr('Base de datos'))}</span><b>${fmtMB(st.db_bytes)} / ${fmtMB(L.db_quota_mb * 1048576)}</b></div>${bar(al.dp, L.warn_pct, L.block_pct)}</div>
+          <div class="apgauge"><div class="apgl"><span>${esc(tr('IA hoy (toda la app)'))}</span><b>${st.ai_today} / ${L.ai_global_daily}</b></div>${bar(al.ap, L.warn_pct, 100)}
+            <small>${esc(tr('Por persona'))}: ${L.ai_user_daily}/${esc(tr('día'))} · ${esc(tr('Sin cuenta no hay IA'))}</small></div>
+          <p class="small muted" style="margin:10px 0 0">${esc(tr('Las rayas marcan el aviso'))} (${L.warn_pct}%) ${esc(tr('y el bloqueo'))} (${L.block_pct}%).</p></div>
+        <div class="box"><h4>${esc(tr('Uso de la IA · 14 días'))}</h4>
+          <div class="apchart">${d14.map(d => { const t = d.gemini + d.groq + d.fail + d.blocked; return `<div class="apcol" title="${d.day}: ${t}"><div class="apstk" style="height:${Math.round(t / mx * 100)}%">${d.blocked ? `<i class="bl" style="flex:${d.blocked}"></i>` : ''}${d.fail ? `<i class="fa" style="flex:${d.fail}"></i>` : ''}${d.groq ? `<i class="gq" style="flex:${d.groq}"></i>` : ''}${d.gemini ? `<i class="gm" style="flex:${d.gemini}"></i>` : ''}</div><span>${+d.day.slice(8)}</span></div>`; }).join('')}</div>
+          <div class="aplegend"><span><i class="gm"></i>Gemini</span><span><i class="gq"></i>Groq</span><span><i class="fa"></i>${esc(tr('Fallos'))}</span><span><i class="bl"></i>${esc(tr('Frenadas'))}</span></div>
+          ${(st.ai_modes || []).length ? `<div class="apmodes">${st.ai_modes.slice(0, 6).map(m => `<div><span>${esc(AP_MODE[m.mode] || AP_MODE[m.fn] || m.mode || m.fn)}</span><b>${m.n}</b></div>`).join('')}</div><p class="small muted" style="margin:6px 0 0">${esc(tr('Últimos 30 días'))}</p>` : ''}</div>
+        <p class="small muted" style="margin:4px 4px 16px">${esc(tr('Plan gratuito de Supabase: si el proyecto pasa 7 días sin usarse se pausa. La IA usa las cuotas gratuitas de Gemini y Groq.'))}</p>`;
+    }
+    if(tab === 'acc'){
+      body.innerHTML = `<p class="small muted" style="margin:0 4px 10px">${esc(tr('Solo tú puedes dar permisos. Cada persona solo ve sus viajes y los que le compartan.'))}</p>
+        ${(st.users || []).map(u => `<div class="box apacc${u.blocked ? ' blk' : ''}" data-u="${u.id}">
+          <div class="apuh"><div class="apav">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</div><div class="grow"><b>${esc(u.name || '')}</b><span>${esc(u.email)}</span></div>
+            ${u.admin ? `<span class="pill apadm">${esc(tr('Administrador'))}</span>` : u.blocked ? `<span class="pill apblk">${esc(tr('Bloqueada'))}</span>` : ''}</div>
+          <div class="apst"><div><b>${esc(apAgo(u.last_seen))}</b><span>${esc(tr('último uso'))}</span></div><div><b>${u.trips_owned} · ${u.trips_member}</b><span>${esc(tr('suyos · compartidos'))}</span></div><div><b>${fmtMB(+u.storage_bytes)}</b><span>${esc(tr('espacio'))}</span></div><div><b>${u.ai_today}<small> / ${u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily)}</small></b><span>${esc(tr('IA hoy'))} · ${u.ai_7d} ${esc(tr('en 7 días'))}</span></div></div>
+          ${u.admin ? '' : `<div class="apctl">
+            <label class="featrow"><span class="grow"><b>${esc(tr('Puede crear viajes'))}</b><small>${esc(tr('Si no, solo usa los viajes que le compartan'))}</small></span><input type="checkbox" class="sw" data-k="can_create"${u.can_create ? ' checked' : ''}></label>
+            <label class="featrow"><span class="grow"><b>${esc(tr('Límite de IA al día'))}</b><small>${esc(tr('Vacío = el general'))} (${L.ai_user_daily})</small></span><input class="apnum" type="number" min="0" max="10000" inputmode="numeric" data-k="ai_limit" value="${u.ai_limit ?? ''}" placeholder="${L.ai_user_daily}"></label>
+            <label class="featrow"><span class="grow"><b>${esc(tr('Bloquear cuenta'))}</b><small>${esc(tr('Sin IA, sin subir archivos y sin crear viajes'))}</small></span><input type="checkbox" class="sw danger" data-k="blocked"${u.blocked ? ' checked' : ''}></label>
+          </div>`}</div>`).join('')}
+        <button class="btn ghost block" id="ap_inv" type="button" style="margin:4px 0 18px">${ico('plus')} ${esc(tr('Invitar a alguien nuevo'))}</button>`;
+      body.querySelectorAll('.apacc[data-u]').forEach(card => {
+        const save = async () => {
+          const u = st.users.find(x => x.id === card.dataset.u); if(!u || u.admin) return;
+          const g = k => card.querySelector(`[data-k="${k}"]`);
+          const lim = g('ai_limit').value.trim() === '' ? null : Math.max(0, Math.min(10000, parseInt(g('ai_limit').value, 10) || 0));
+          if(g('blocked').checked && !u.blocked && !confirm(tr('¿Bloquear a') + ' ' + (u.name || u.email) + '?')){ g('blocked').checked = false; return; }
+          const { error } = await sb.rpc('admin_set_user', { uid: u.id, can_create: g('can_create').checked, is_blocked: g('blocked').checked, ai_limit: lim });
+          if(error) return err(error);
+          Object.assign(u, { can_create: g('can_create').checked, blocked: g('blocked').checked, ai_limit: lim });
+          card.classList.toggle('blk', u.blocked); toast(tr('Guardado'));
+        };
+        card.querySelectorAll('input').forEach(i => i.addEventListener('change', save));
+      });
+      body.querySelector('#ap_inv').onclick = () => adminSheet();
+    }
+    if(tab === 'cfg'){
+      const n = (k, min, max, unit) => `<input class="apnum" type="number" min="${min}" max="${max}" inputmode="numeric" data-c="${k}" value="${L[k]}">${unit ? `<em>${unit}</em>` : ''}`;
+      const sw = (k, cls = '') => `<input type="checkbox" class="sw ${cls}" data-c="${k}"${L[k] ? ' checked' : ''}>`;
+      body.innerHTML = `
+        <div class="box"><h4>${ico('aidoc', 'si')} ${esc(tr('Inteligencia artificial'))}</h4>
+          <label class="featrow"><span class="grow"><b>${esc(tr('IA activa'))}</b><small>${esc(tr('Si la apagas, nadie salvo tú puede usarla'))}</small></span>${sw('ai_enabled')}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Por persona y día'))}</b><small>${esc(tr('Se puede cambiar para cada cuenta'))}</small></span>${n('ai_user_daily', 0, 10000)}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Total de la app al día'))}</b><small>${esc(tr('Protege la cuota gratuita de Gemini y Groq'))}</small></span>${n('ai_global_daily', 0, 100000)}</label></div>
+        <div class="box"><h4>${ico('plus', 'si')} ${esc(tr('Viajes y archivos'))}</h4>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Permitir crear viajes'))}</b><small>${esc(tr('A las cuentas que tengan el permiso'))}</small></span>${sw('new_trips_enabled')}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Permitir subir archivos'))}</b><small>${esc(tr('Billetes, documentos y fotos del diario'))}</small></span>${sw('uploads_enabled')}</label></div>
+        <div class="box"><h4>${ico('bell', 'si')} ${esc(tr('Alarmas y bloqueos'))}</h4>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Avisarme al llegar al'))}</b><small>${esc(tr('Archivos, base de datos e IA'))}</small></span>${n('warn_pct', 10, 100, '%')}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Bloquear subidas al'))}</b><small>${esc(tr('Para no pasarse del plan gratuito'))}</small></span>${n('block_pct', 10, 100, '%')}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Espacio de archivos del plan'))}</b><small>${esc(tr('Gratuito: 1024 MB · Pro: 102400 MB'))}</small></span>${n('storage_quota_mb', 50, 1000000, 'MB')}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Base de datos del plan'))}</b><small>${esc(tr('Gratuito: 500 MB · Pro: 8192 MB'))}</small></span>${n('db_quota_mb', 50, 1000000, 'MB')}</label></div>
+        <p class="small muted" style="margin:0 4px 18px">${esc(tr('Los cambios se guardan solos. Tú, como administrador, nunca quedas bloqueado.'))}</p>`;
+      let t = 0;
+      body.querySelectorAll('[data-c]').forEach(i => i.addEventListener('change', () => { clearTimeout(t); t = setTimeout(async () => {
+        const upd = {}; body.querySelectorAll('[data-c]').forEach(x => upd[x.dataset.c] = x.type === 'checkbox' ? x.checked : Math.max(+x.min, Math.min(+x.max, parseInt(x.value, 10) || 0)));
+        if(upd.block_pct < upd.warn_pct) upd.block_pct = upd.warn_pct;
+        const { error } = await sb.from('app_limits').update({ ...upd, updated_at: new Date().toISOString() }).eq('id', 1);
+        if(error) return err(error); Object.assign(st.limits, upd); toast(tr('Guardado'));
+      }, 300); }));
+    }
+  };
+  sh.querySelectorAll('#ap_tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+  if(await load()) draw();
+}
+const AP_MODE = { 'extract-booking': 'Leer reservas', transcribe: 'Dictado por voz', audit: 'Analizar ruta', auditchat: 'Chat del análisis', plan: 'Planning con IA', places: 'Lugares del planning', stations: 'Estaciones', info: 'Info de lugares', photo: 'Traducir foto', translate: 'Traducir' };
+// aviso al administrador en la pantalla de inicio si hay alarmas (como mucho cada 30 min)
+async function adminAlertBanner(){
+  if(!state.admin || !navigator.onLine) return;
+  let c = LS.get('adminStats');
+  if(!c || Date.now() - c.at > 30 * 60e3){ const { data } = await sb.rpc('admin_stats'); if(!data) return; c = { at: Date.now(), st: data }; LS.set('adminStats', c); }
+  const al = adminAlerts(c.st).list.filter(a => a[0] !== 'info'); const el = document.getElementById('updBanner');
+  if(!al.length || !el || !location.hash.match(/^#?\/?$/) && location.hash) return;
+  el.innerHTML = `<button class="apbanner ${al.some(a => a[0] === 'crit') ? 'crit' : 'warn'}" type="button">${ico('alert')}<span><b>${esc(tr('Panel de administrador'))}</b>${esc(al[0][1])}${al.length > 1 ? ' · +' + (al.length - 1) : ''}</span></button>`;
+  el.querySelector('.apbanner').onclick = () => adminPanel('res');
+}
 async function adminSheet(){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>🛡️ Ajustes de administrador</b><button class="link" data-close>Cerrar</button></div>
@@ -7089,7 +7257,7 @@ async function tripSheet(t){
       ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
     </div>
     ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
-      ${state.admin ? '<button class="btn ghost block" id="t_adm" type="button" style="margin-top:10px">🛡️ Accesos y gastos (administrador)</button>' : ''}
+      ${tAdmin(t) ? '<button class="btn ghost block" id="t_adm" type="button" style="margin-top:10px">🛡️ Accesos y gastos (administrador)</button>' : ''}
       ${isOwner?`<div class="inrow" style="margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona"><button class="btn" id="m_add" type="button">Añadir</button></div>
       <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
       ${isOwner?'<button class="btn danger block" id="delTrip">Eliminar viaje</button>':''}`}
@@ -7170,6 +7338,9 @@ const { data: { session: s0 } } = await sb.auth.getSession();
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   ring:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
   send:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
@@ -7321,8 +7492,9 @@ function moreSheet(){
       ${M('mo_sync', 'sync', 'c-teal', 'Sincronizar ahora', 'Sube tus cambios pendientes y descarga lo último')}
       ${M('mo_settings', 'sliders', 'c-gray', 'Ajustes', 'Tu nombre, idioma, aspecto, avisos y contraseña')}
       ${id && inTrip ? M('mo_import', 'download', 'c-teal', 'Importar', tr('Sitios de Google Maps, reservas y más')) : ''}
-      ${state.admin && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
-      ${state.admin && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
+      ${tAdmin(tobj) && id ? M('mo_feat', 'sliders', 'c-violet', 'Funciones del viaje', (tname || tr('Este viaje')) + ' · ' + tr('qué herramientas ve todo el mundo')) : ''}
+      ${tAdmin(tobj) && id ? M('mo_trip', 'live', 'c-indigo', 'Invitados y accesos', (tname || tr('Este viaje')) + ' · ' + tr('seguimiento en vivo, quién lo ve y gastos')) : ''}
+      ${state.admin ? M('mo_panel', 'chart', 'c-indigo', 'Panel de administrador', 'Cuentas, permisos, uso de la IA, espacio y alarmas') : ''}
       ${state.admin ? M('mo_admin', 'shield', 'c-gray', 'Ajustes de administrador', 'Invitaciones, contraseñas y Gmail') : ''}
       ${isStandalone() ? '' : M('mo_install', 'download', 'c-gray', IS_ANDROID ? 'Instalar en el móvil' : 'Instalar en el iPhone', 'Icono en la pantalla de inicio, sin conexión y avisos')}
       ${M('mo_about', 'review', 'c-gray', 'Acerca de', tr('Versión') + ' ' + APP_VERSION)}
@@ -7336,25 +7508,31 @@ function moreSheet(){
   go('#mo_import', () => importHubSheet());
   go('#mo_trip', () => tripAdminSheet(tobj, moreSheet));
   go('#mo_admin', () => adminSheet());
+  go('#mo_panel', () => adminPanel());
   go('#mo_install', () => installSheet());
   go('#mo_about', () => aboutSheet());
   go('#mo_out', () => logout());
 }
 
+// Quien crea un viaje lo administra (funciones, invitados, gastos, PIN). El administrador de la app solo decide quién usa la app.
+const tAdmin = t => !!t && !!session && t.owner_id === session.user.id;
+const tripAdm = () => tAdmin(state.trip);
 /* ---------------- Inicio ---------------- */
 async function showTrips(){
   app.innerHTML = `<header class="top"><h1>${esc(tr('Mis viajes'))}</h1></header><div class="empty">${esc(tr('Cargando…'))}</div>`;
-  let [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }] = await Promise.all([
+  let [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }, { data: caps }] = await Promise.all([
     sb.from('trips').select('*').order('start_date', { ascending: true }),
     sb.from('trip_days').select('id,trip_id,hotel_status,day_date,title,hotel_name,position'),
     sb.from('trip_transports').select('id,trip_id,status,kind,description,dep_time,arr_time,day_id,leave_min,checkin_done,position'),
     sb.rpc('is_admin'),
+    sb.rpc('my_caps'),
   ]);
   if(error){
     const c = LS.get('cache:trips');
     if(!c) return err(error);
-    ({ trips, days, trs, admin } = c);
-  } else LS.set('cache:trips', { trips, days, trs, admin, at: Date.now() });
+    ({ trips, days, trs, admin, caps } = c);
+  } else LS.set('cache:trips', { trips, days, trs, admin, caps, at: Date.now() });
+  state.caps = caps || {};
   days ||= []; trs ||= [];
   state.trips = trips; state.admin = !!admin;
   const today = todayISO();
@@ -7430,8 +7608,9 @@ async function showTrips(){
     ${hero}${before}${next}${pend}
     ${others.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Otros viajes'))}</h2></div><div class="card">${others.map(mini).join('')}</div></section>` : ''}
     ${past.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Viajes pasados'))}</h2></div><div class="card">${past.map(mini).join('')}</div></section>` : ''}
-    <button class="btn ghost block" id="newTrip">${ico('plus')} ${esc(tr('Nuevo viaje'))}</button>`;
-  $('#newTrip').onclick = () => tripSheet(null);
+    ${state.admin || state.caps?.can_create ? `<button class="btn ghost block" id="newTrip">${ico('plus')} ${esc(tr('Nuevo viaje'))}</button>` : ''}`;
+  $('#newTrip') && ($('#newTrip').onclick = () => tripSheet(null));
+  adminAlertBanner();
   $('#menu').onclick = () => moreSheet();
   $('#heroTrip') && ($('#heroTrip').onclick = () => location.hash = '#/viaje/' + ft.id);
   $('#goHoy') && ($('#goHoy').onclick = () => location.hash = '#/viaje/' + ft.id + '/hoy');
@@ -8259,7 +8438,7 @@ function applyFeatures(){
 }
 let featSaveT = null;
 function setFeat(k, on){
-  const t = featTrip(); if(!t || !state.admin) return;
+  const t = featTrip(); if(!t || !tAdmin(t)) return;
   const m = { ...(t.features || {}) }; if(on) delete m[k]; else m[k] = false;
   [state.trip, ...(state.trips || [])].filter(x => x && x.id === t.id).forEach(x => x.features = m); t.features = m;
   const c = LS.get('cache:trips'); if(c?.trips){ c.trips.forEach(x => { if(x.id === t.id) x.features = m; }); LS.set('cache:trips', c); }
@@ -8268,7 +8447,7 @@ function setFeat(k, on){
 }
 async function syncFeatures(){ /* las funciones vienen con el viaje */ }
 function featuresSheet(){
-  const t = featTrip(); if(!t || !state.admin) return;
+  const t = featTrip(); if(!t || !tAdmin(t)) return;
   const sh = openSheet(`<div class="sheethead"><span></span><b>🎛️ ${esc(tr('Funciones del viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <p class="small muted" style="margin:0 4px 12px"><b>${esc(t.name || '')}</b> · ${esc(tr('Lo que apagues aquí desaparece de los menús y pantallas para todos los que entran en este viaje. No se borra nada: al volver a encenderlo, todo reaparece.'))}</p>
     ${FEATURES.map(([g, list]) => `<div class="box"><h4>${esc(tr(g))}</h4>${list.map(([k, e, n, d]) => `<label class="featrow"><span class="fe">${e}</span><span class="grow"><b>${esc(tr(n))}</b><br><span class="small muted">${esc(tr(d))}</span></span><input type="checkbox" class="sw" data-feat="${k}" ${featOn(k) ? 'checked' : ''}></label>`).join('')}</div>`).join('')}
@@ -8614,7 +8793,7 @@ async function journalSheet(){
   let RX = {}; try{ const { data: rs } = await sb.from('journal_reactions').select('*').eq('trip_id', state.trip.id).order('created_at'); (rs || []).forEach(r => (RX[r.journal_id] ||= []).push(r)); }catch(_){}
   box.innerHTML = list.length ? list.map(j => { const d = dayOf(j.day_id); return `<div class="jcard">
       <div class="jh"><b>${esc(j.author || '')}</b><span class="muted small">${d ? esc(tr('Día')) + ' ' + (state.days.indexOf(d) + 1) + ' · ' + esc(d.title || '') : esc(fmtDay(j.created_at.slice(0, 10)))}</span>
-        ${j.user_id === session.user.id || state.admin ? `<button class="hbtn" data-jdel="${j.id}" aria-label="${esc(tr('Borrar'))}">🗑️</button>` : ''}</div>
+        ${j.user_id === session.user.id || tripAdm() ? `<button class="hbtn" data-jdel="${j.id}" aria-label="${esc(tr('Borrar'))}">🗑️</button>` : ''}</div>
       ${j.text ? `<p>${txs(j.text)}</p>` : ''}${photoGrid(j.photos, 'data-jp-' + j.id.slice(0, 8))}${rxHTML(RX[j.id], j.id, false)}
       ${TXON() ? `<button type="button" class="link small" data-orig>${esc(tr('Ver original'))}</button>` : ''}</div>`; }).join('')
     : `<div class="empty" style="padding:20px">${esc(tr('Aún no hay nada en el diario.'))}</div>`;
@@ -8664,7 +8843,7 @@ function journalForm(dayId){
       const photos = [];
       for(const f of files){
         const path = `${state.trip.id}/${crypto.randomUUID()}.jpg`;
-        const { error } = await sb.storage.from('journal').upload(path, f.blob, { contentType: 'image/jpeg' }); if(error) throw error;
+        const { error } = await sb.storage.from('journal').upload(path, f.blob, { contentType: 'image/jpeg' }); if(error) throw upErr(error);
         photos.push({ path, w: f.w, h: f.h });
       }
       const { error } = await sb.from('trip_journal').insert({ trip_id: state.trip.id, day_id: sh.querySelector('#jf_day').value || null, user_id: session.user.id, author: state.myName, text: text || null, photos });
