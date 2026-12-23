@@ -1466,6 +1466,10 @@
   html[data-theme=dark] .tk-mmn{background:rgba(20,22,26,.85);color:#ccc}
 
   .trmapacc .tk-mm{margin-top:0}
+
+  .tk-mmr{position:absolute;z-index:600;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;background:rgba(255,255,255,.94);color:#111}
+  .tk-mmr svg{width:14px;height:14px}.tk-mmr:disabled{opacity:.5}
+  html[data-theme=dark] .tk-mmr{background:rgba(20,22,26,.88);color:#eee}
 </style>
 </head>
 <body>
@@ -1495,9 +1499,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.37.1';
+const APP_VERSION = '5.38.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.38.0', d: '2026-12-24', items: ['Las rutas de cada trayecto se calculan al guardarlo y quedan guardadas: el mapa se abre al instante', 'Trenes y metro siguen las vías del tren', 'Botón «Recalcular» por si un trazado no convence'] },
   { v: '5.37.1', date: '2026-12-24', items: ['Editar trayecto: «Ruta en el mapa» plegada al final, con la misma configuración que el mapa de la tarjeta'] },
   { v: '5.37.0', date: '2026-12-23', items: ['Mapa de cada trayecto: modo simple (línea recta) o preciso (recorrido real por carretera), a elegir en Funciones del viaje'] },
   { v: '5.36.0', date: '2026-12-23', items: ['Mapa de cada trayecto: «Ver la ruta» despliega el mapa de la estación de salida a la de llegada', 'Se puede ocultar para todo el viaje en Funciones del viaje'] },
@@ -1711,6 +1716,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Recalcular','Recalcula','Recalculate'],['Calculando la ruta… vuelve en un momento','Calculant la ruta… torna d\'aquí a un moment','Working out the route… check back shortly'],
 ['Ruta en el mapa','Ruta al mapa','Route on the map'],
 ['Cómo se dibuja la ruta','Com es dibuixa la ruta','How the route is drawn'],['Simple (recta)','Simple (recta)','Simple (straight)'],['Preciso (carretera)','Precís (carretera)','Precise (roads)'],['Trazado aproximado por carretera','Traçat aproximat per carretera','Approximate road route'],
 ['Ver la ruta','Veure la ruta','Show route'],['Ocultar la ruta','Amaga la ruta','Hide route'],['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],['Mapa de cada trayecto','Mapa de cada trajecte','Map for each journey'],
@@ -8483,13 +8489,15 @@ async function drawMiniMap(el){
   const col = TR_COLOR[t.kind] || TR_COLOR.otro, A = [+t.dep_lat, +t.dep_lng], B = [+t.arr_lat, +t.arr_lng];
   const box = document.createElement('div'); box.className = 'tk-mmc'; el.prepend(box);
   const lab = document.createElement('span'); lab.className = 'tk-mmk'; lab.textContent = tr('Abrir en Google Maps'); el.appendChild(lab);
-  if((state.trip?.features || {}).trmap_mode === 'precise' && t.kind === 'tren'){ const n = document.createElement('span'); n.className = 'tk-mmn'; n.textContent = tr('Trazado aproximado por carretera'); el.appendChild(n); }
   const m = L.map(box, { zoomSnap: 0.1, zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17 }).addTo(m);
   // vuelos: arco; el resto: línea recta o, en modo preciso, el recorrido real por carretera
   let path = [A, B];
   const precise = (state.trip?.features || {}).trmap_mode === 'precise' && !['vuelo', 'ferry'].includes(t.kind);
-  if(precise){ const g = await routeGeom(t); if(g?.length > 1) path = g; }
+  let note = '';
+  if(precise){ const g = routeGeom(t);
+    if(g?.length > 1){ path = g; if(t.kind === 'tren' && t.route_src === 'road') note = tr('Trazado aproximado por carretera'); }
+    else if(t.route_key !== routeKeyOf(t)) note = tr('Calculando la ruta… vuelve en un momento'); }
   if(t.kind === 'vuelo'){ const mid = [(A[0] + B[0]) / 2 + (B[1] - A[1]) * .18, (A[1] + B[1]) / 2 - (B[0] - A[0]) * .18]; path = [...Array(25)].map((_, i) => { const k = i / 24, u = 1 - k; return [u * u * A[0] + 2 * u * k * mid[0] + k * k * B[0], u * u * A[1] + 2 * u * k * mid[1] + k * k * B[1]]; }); }
   L.polyline(path, { color: '#fff', weight: 6, opacity: .9 }).addTo(m);
   L.polyline(path, { color: col, weight: 3.5, dashArray: t.kind === 'vuelo' ? '6 6' : null }).addTo(m);
@@ -8497,22 +8505,20 @@ async function drawMiniMap(el){
   L.marker(B, { icon: L.divIcon({ className: 'tk-mmpin', html: `<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>`, iconSize: [26, 26], iconAnchor: [13, 24] }) }).addTo(m);
   const fit = () => { m.invalidateSize(); m.fitBounds(L.latLngBounds(path), { paddingTopLeft: [24, 24], paddingBottomRight: [24, 46], maxZoom: 15 }); };
   fit(); requestAnimationFrame(fit); setTimeout(fit, 300);
+  if(note){ const n = document.createElement('span'); n.className = 'tk-mmn'; n.textContent = note; el.appendChild(n); }
+  if(precise && !VIEW_AS){ const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'tk-mmr'; rb.innerHTML = ico('sync') + '<span>' + esc(tr('Recalcular')) + '</span>';
+    rb.onclick = async e => { e.stopPropagation(); rb.disabled = true; const { error } = await sb.from('trip_transports').update({ route_key: null }).eq('id', t.id);
+      if(error){ rb.disabled = false; return err(error); } t.route_key = null; toast(tr('Recalculando la ruta: estará lista en unos segundos'), 3000); };
+    el.appendChild(rb); }
   el.onclick = e => { e.stopPropagation(); window.open(`https://www.google.com/maps/dir/?api=1&origin=${A.join(',')}&destination=${B.join(',')}&travelmode=${t.kind === 'vuelo' ? 'driving' : 'transit'}`, '_blank', 'noopener'); };
 }
 // polilínea codificada (precisión 5) → [[lat, lng], …]
 function decodePoly(str){ const out = []; let i = 0, lat = 0, lng = 0;
   while(i < str.length){ for(const k of [0, 1]){ let b, sh = 0, r = 0; do{ b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; }while(b >= 32 && i <= str.length); const d = r & 1 ? ~(r >> 1) : r >> 1; if(k) lng += d; else lat += d; } out.push([lat / 1e5, lng / 1e5]); }
   return out; }
-async function routeGeom(t){
-  const key = [t.dep_lat, t.dep_lng, t.arr_lat, t.arr_lng].map(v => (+v).toFixed(5)).join(',');
-  if(t.route_geom && t.route_key === key) return decodePoly(t.route_geom);
-  if(!navigator.onLine || VIEW_AS) return null;
-  try{
-    const { data, error } = await sb.functions.invoke('route-geom', { body: { id: t.id } });
-    if(error || !data?.geom) return null;
-    Object.assign(t, { route_geom: data.geom, route_key: key }); return decodePoly(data.geom);
-  }catch(_){ return null; }
-}
+// la ruta se calcula en el servidor al guardar el trayecto; aquí solo se lee la guardada
+const routeKeyOf = t => t.kind + ':' + [t.dep_lat, t.dep_lng, t.arr_lat, t.arr_lng].map(v => (+v).toFixed(5)).join(',');
+function routeGeom(t){ return t.route_geom && t.route_key === routeKeyOf(t) ? decodePoly(t.route_geom) : null; }
 function trCard(t, d){
   const r = parseRoute(t.description);
   const col = TR_COLOR[t.kind] || TR_COLOR.otro;
