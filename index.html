@@ -1396,6 +1396,16 @@
   .apbanner b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
   .apbanner svg{width:22px;height:22px;flex:none}
   .apbanner.warn{background:color-mix(in srgb,#EA580C 13%,transparent);color:#C2410C}.apbanner.crit{background:color-mix(in srgb,#DC2626 13%,transparent);color:#B91C1C}
+
+  /* «Ver como» */
+  #vabar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 6px);z-index:4900;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;border-radius:16px;
+    background:#7C3AED;color:#fff;box-shadow:0 8px 24px rgba(76,29,149,.35);font-size:13px}
+  #vabar svg{width:20px;height:20px;flex:none}#vabar span{flex:1;min-width:0}#vabar b{display:block;font-size:14.5px}
+  #vabar button{border:0;border-radius:11px;padding:8px 12px;font:inherit;font-weight:700;background:rgba(255,255,255,.2);color:#fff}
+  html.viewas body{padding-top:calc(env(safe-area-inset-top) + 62px)}
+  .vahid{display:flex;align-items:center;gap:8px;margin:6px 2px 12px;padding:10px 12px;border-radius:14px;font-size:14px;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .vahid svg{width:17px;height:17px}
+  .apva{margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -1425,9 +1435,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.32.0';
+const APP_VERSION = '5.33.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.33.0', date: '2026-12-23', items: ['Panel de administrador: «Ver como» para probar la app con los permisos de cada persona, sin guardar nada'] },
   { v: '5.32.0', date: '2026-12-23', items: ['Panel de administrador: cuentas y permisos, uso de la IA, espacio, alarmas y bloqueos', 'Quien crea un viaje lo administra; crear viajes solo con permiso del administrador', 'Límite diario de IA por persona y para toda la app'] },
   { v: '5.31.2', date: '2026-12-23', items: ['Si la IA está saturada al leer las estaciones, lo vuelve a intentar más tarde en lugar de darlo por hecho'] },
   { v: '5.31.1', date: '2026-12-23', items: ['Los trayectos con billete adjunto toman las estaciones exactas del propio billete'] },
@@ -1596,6 +1607,25 @@ const CHANGELOG = [
 const SUPABASE_URL = 'https://ckzpmfcavfwbevmkqtlj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_rhQKV0UXI3WXS2Fubb_cfg_LWrn2Yq7';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// «Ver como…» (solo administrador): la app se comporta con los permisos de otra persona, enseña solo los viajes que compartís
+// y no guarda nada: toda escritura, subida o llamada a la IA se frena aquí.
+const VIEW_AS = (new URLSearchParams(location.search).get('como') || '').match(/^[0-9a-f-]{36}$/)?.[0] || null;
+if(VIEW_AS){
+  const blkErr = () => ({ data: null, error: { message: 'Modo prueba: no se guarda nada' } });
+  // el aviso solo sale si lo has provocado tú (no por procesos de fondo)
+  addEventListener('pointerdown', () => window.__vaTap = Date.now(), true);
+  const blk = () => { try{ if(Date.now() - (window.__vaTap || 0) < 4000) toast('Modo prueba: no se guarda nada', 2200); }catch(_){} return Promise.resolve(blkErr()); };
+  const chain = () => { const pr = blk(); const px = new Proxy(function(){}, { get: (_, k) => k === 'then' ? pr.then.bind(pr) : k === 'catch' ? pr.catch.bind(pr) : () => px, apply: () => px }); return px; };
+  const of = sb.from.bind(sb);
+  sb.from = t => { const q = of(t); ['insert', 'update', 'upsert', 'delete'].forEach(m => q[m] = () => chain()); return q; };
+  const orpc = sb.rpc.bind(sb);
+  sb.rpc = (n, a, o) => n === 'is_admin' ? Promise.resolve({ data: false, error: null })
+    : n === 'my_caps' ? Promise.resolve({ data: { can_create: !!window.__viewAs?.can_create, blocked: !!window.__viewAs?.blocked, uploads_ok: false }, error: null })
+    : /^(admin_view_as|trip_member_list|get_|check_)/.test(n) ? orpc(n, a, o) : chain();
+  sb.functions.invoke = () => blk();
+  const ost = sb.storage.from.bind(sb.storage);
+  sb.storage.from = b => { const x = ost(b); x.upload = () => blk(); x.remove = () => blk(); x.update = () => blk(); return x; };
+}
 
 const $ = s => document.querySelector(s);
 const app = $('#appView');
@@ -1615,6 +1645,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ver como','Veure com','View as'],['Viendo como','Veient com','Viewing as'],['Modo prueba · no se guarda nada','Mode prova · no es desa res','Test mode · nothing is saved'],['Salir','Surt','Exit'],
 ['Sale de','Surt de','Departs from'],['Llega a','Arriba a','Arrives at'],['Estación, parada o aeropuerto','Estació, parada o aeroport','Station, stop or airport'],
 ['Actualizando la app…','Actualitzant l\'app…','Updating the app…'],['Instalando la versión','Instal·lant la versió','Installing version'],['App actualizada','App actualitzada','App updated'],['Versión','Versió','Version'],
 ['Pregúntale a la IA','Pregunta-li a la IA','Ask the AI'],['¿Qué debería reservar primero?','Què hauria de reservar primer?','What should I book first?'],['¿Cómo arreglo el descuadre más grave?','Com arreglo el problema més greu?','How do I fix the most serious issue?'],['¿Hay algún día demasiado cargado?','Hi ha algun dia massa carregat?','Is any day too packed?'],['¿Encajan bien los trenes con los hoteles?','Encaixen bé els trens amb els hotels?','Do the trains fit the hotels?'],['Pregunta o corrige algo…','Pregunta o corregeix alguna cosa…','Ask or correct something…'],['Enviar','Envia','Send'],['La IA no ha respondido','La IA no ha respost','The AI did not answer'],
@@ -3009,7 +3040,12 @@ async function render(){
   state.readOnly = false;
   if(!session){ const gt = localStorage.getItem('guestTok'); if(gt && !location.hash){ location.hash = '#/vivo/' + gt; return; } $('#authView').classList.remove('hidden'); app.classList.add('hidden'); drawTabbar(); return; }
   $('#authView').classList.add('hidden'); app.classList.remove('hidden');
-  refreshPushTz();
+  if(VIEW_AS && !state.viewAs){
+    const { data, error } = await sb.rpc('admin_view_as', { uid: VIEW_AS });
+    if(error || !data){ toast(tr('Solo el administrador puede usar «Ver como»')); location.replace(location.pathname + location.hash); return; }
+    state.viewAs = window.__viewAs = data; viewAsBar();
+  }
+  if(!VIEW_AS) refreshPushTz();
   if(location.hash.startsWith('#/importar')){
     const q = new URLSearchParams(location.hash.split('?')[1] || '');
     sessionStorage.setItem('pendingImport', JSON.stringify({ text: q.get('texto') || q.get('text') || '', url: q.get('url') || '' }));
@@ -3067,11 +3103,12 @@ async function loadTrip(id){
   state.members = members || [];
   const nm = m => m.name || (m.email||'').split('@')[0];
   const me = (members||[]).find(m => m.user_id === session.user.id);
-  state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
+  state.myName = state.viewAs ? state.viewAs.name : me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
   state.names = [...new Set([...(members||[]).filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)].filter(n => n && n !== 'En común'))];
   if(!state.offline){ cacheTrip(); setTimeout(prefetchDocs, 2500); }
 }
 async function showTrip(id, keepScroll=false){
+  if(state.viewAs && !(state.viewAs.trips || []).includes(id)){ app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">${esc(tr('Este viaje no lo compartís, así que en «Ver como» no se muestra.'))}</div>`; return; }
   const y = window.scrollY;
   if(!keepScroll) app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">Cargando…</div>`;
   // arranque rápido: se enseña al momento la copia guardada del viaje y se actualiza en cuanto llegan los datos
@@ -3079,7 +3116,7 @@ async function showTrip(id, keepScroll=false){
   if(c?.trip && Array.isArray(c.days)){ try{
     Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports || [], atts: c.atts || [], tasks: c.tasks || [], admin: c.admin, places: c.places || [], docs: c.docs || [], members: c.members || [], offline: false });
     const nm = m => m.name || (m.email || '').split('@')[0], me = state.members.find(m => m.user_id === session.user.id);
-    state.myName = me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
+    state.myName = state.viewAs ? state.viewAs.name : me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
     state.names = [...new Set([...state.members.filter(m => !m.pending).map(nm), ...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)].filter(n => n && n !== 'En común'))];
     state.loadedAt = c.at || Date.now(); drawTrip(); window.scrollTo(0, 0); early = true;
   }catch(_){ early = false; } }
@@ -4401,7 +4438,11 @@ async function invitesSheet(){
    ===================================================================== */
 
 /* ---------- almacenamiento local y cola sin conexión ---------- */
-const LS = {
+const LSMEM = {};
+const LS = VIEW_AS ? {
+  get(k){ return k in LSMEM ? JSON.parse(LSMEM[k]) : (/^(cache:|resume|lastHash|audit:|offline|stTry|adminStats|outbox)/.test(k) ? null : (() => { try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } })()); },
+  set(k,v){ LSMEM[k] = JSON.stringify(v); },
+} : {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} },
 };
@@ -5605,6 +5646,7 @@ const stTried = id => { try{ return Date.now() - (+localStorage.getItem('stTry:'
 const stTry = id => { try{ localStorage.setItem('stTry:' + id, String(Date.now())); }catch(_){} };
 let stBusy = false, stT = 0;
 function stationsAuto(){
+  if(VIEW_AS) return;
   if(!state.trip || state.offline || !navigator.onLine || stBusy) return;
   clearTimeout(stT);
   stT = setTimeout(async () => {
@@ -7038,6 +7080,14 @@ function adminAlerts(st){
   (st.users || []).filter(u => u.ai_blocked_7d >= 5).forEach(u => a.push(['info', u.name + ': ' + u.ai_blocked_7d + ' ' + tr('peticiones de IA frenadas esta semana')]));
   return { list: a, sp, dp, ap, stor, sq };
 }
+function viewAsBar(){
+  if(document.getElementById('vabar')) return;
+  const b = document.createElement('div'); b.id = 'vabar'; document.documentElement.classList.add('viewas');
+  b.innerHTML = `${ico('eye')}<span><b>${esc(tr('Viendo como'))} ${esc(state.viewAs.name)}</b>${esc(tr('Modo prueba · no se guarda nada'))}</span><button type="button">${esc(tr('Salir'))}</button>`;
+  document.body.appendChild(b);
+  b.querySelector('button').onclick = () => { try{ window.close(); }catch(_){} setTimeout(() => location.replace(location.pathname + '#/'), 150); };
+}
+function openViewAs(u){ const url = location.pathname + '?como=' + u.id + '#/'; const w = window.open(url, '_blank'); if(!w) location.href = url; }
 async function adminPanel(tab = 'res'){
   if(!state.admin) return;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Panel de administrador'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
@@ -7076,6 +7126,7 @@ async function adminPanel(tab = 'res'){
           <div class="apuh"><div class="apav">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</div><div class="grow"><b>${esc(u.name || '')}</b><span>${esc(u.email)}</span></div>
             ${u.admin ? `<span class="pill apadm">${esc(tr('Administrador'))}</span>` : u.blocked ? `<span class="pill apblk">${esc(tr('Bloqueada'))}</span>` : ''}</div>
           <div class="apst"><div><b>${esc(apAgo(u.last_seen))}</b><span>${esc(tr('último uso'))}</span></div><div><b>${u.trips_owned} · ${u.trips_member}</b><span>${esc(tr('suyos · compartidos'))}</span></div><div><b>${fmtMB(+u.storage_bytes)}</b><span>${esc(tr('espacio'))}</span></div><div><b>${u.ai_today}<small> / ${u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily)}</small></b><span>${esc(tr('IA hoy'))} · ${u.ai_7d} ${esc(tr('en 7 días'))}</span></div></div>
+          ${u.admin ? '' : `<button class="btn ghost block apva" type="button" data-va="${u.id}">${ico('eye')} ${esc(tr('Ver como'))} ${esc(u.name || u.email)}</button>`}
           ${u.admin ? '' : `<div class="apctl">
             <label class="featrow"><span class="grow"><b>${esc(tr('Puede crear viajes'))}</b><small>${esc(tr('Si no, solo usa los viajes que le compartan'))}</small></span><input type="checkbox" class="sw" data-k="can_create"${u.can_create ? ' checked' : ''}></label>
             <label class="featrow"><span class="grow"><b>${esc(tr('Límite de IA al día'))}</b><small>${esc(tr('Vacío = el general'))} (${L.ai_user_daily})</small></span><input class="apnum" type="number" min="0" max="10000" inputmode="numeric" data-k="ai_limit" value="${u.ai_limit ?? ''}" placeholder="${L.ai_user_daily}"></label>
@@ -7096,6 +7147,7 @@ async function adminPanel(tab = 'res'){
         card.querySelectorAll('input').forEach(i => i.addEventListener('change', save));
       });
       body.querySelector('#ap_inv').onclick = () => adminSheet();
+      body.querySelectorAll('[data-va]').forEach(b => b.onclick = () => openViewAs(st.users.find(x => x.id === b.dataset.va)));
     }
     if(tab === 'cfg'){
       const n = (k, min, max, unit) => `<input class="apnum" type="number" min="${min}" max="${max}" inputmode="numeric" data-c="${k}" value="${L[k]}">${unit ? `<em>${unit}</em>` : ''}`;
@@ -7515,7 +7567,7 @@ function moreSheet(){
 }
 
 // Quien crea un viaje lo administra (funciones, invitados, gastos, PIN). El administrador de la app solo decide quién usa la app.
-const tAdmin = t => !!t && !!session && t.owner_id === session.user.id;
+const tAdmin = t => !!t && !!session && t.owner_id === (VIEW_AS || session.user.id);
 const tripAdm = () => tAdmin(state.trip);
 /* ---------------- Inicio ---------------- */
 async function showTrips(){
@@ -7533,6 +7585,7 @@ async function showTrips(){
     ({ trips, days, trs, admin, caps } = c);
   } else LS.set('cache:trips', { trips, days, trs, admin, caps, at: Date.now() });
   state.caps = caps || {};
+  if(state.viewAs){ const ok = new Set(state.viewAs.trips || []); trips = (trips || []).filter(t => ok.has(t.id)); }
   days ||= []; trs ||= [];
   state.trips = trips; state.admin = !!admin;
   const today = todayISO();
@@ -7602,12 +7655,13 @@ async function showTrips(){
   const mini = t => { const s = stats(t.id); return `<button class="lrow" data-trip="${t.id}"><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><span class="t" style="display:block">${esc(t.name)}</span><span class="s">${esc(fmtRange(t.start_date, t.end_date))} · ${s.h + s.t}/${s.ht + s.tt} ${esc(tr('reservado'))}</span></span><span class="chev">${ico('chev')}</span></button>`; };
   app.innerHTML = `
     <header class="top" style="align-items:flex-end;margin-top:12px"><div style="flex:1;min-width:0"><div class="hdate">${esc(longDay(today))}</div><h1>${esc(tr('Mis viajes'))}</h1></div>
-      <button class="avatar" id="menu" aria-label="${esc(tr('Cuenta y ajustes'))}" data-notr>${esc((me || '?').trim().charAt(0).toUpperCase())}</button></header>
+      <button class="avatar" id="menu" aria-label="${esc(tr('Cuenta y ajustes'))}" data-notr>${esc((state.viewAs?.name || me || '?').trim().charAt(0).toUpperCase())}</button></header>
     <div id="updBanner"></div>
     ${trips.length ? '' : `<div class="empty">${esc(tr('Aún no tienes viajes.'))}</div>`}
     ${hero}${before}${next}${pend}
     ${others.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Otros viajes'))}</h2></div><div class="card">${others.map(mini).join('')}</div></section>` : ''}
     ${past.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Viajes pasados'))}</h2></div><div class="card">${past.map(mini).join('')}</div></section>` : ''}
+    ${state.viewAs?.hidden ? `<div class="vahid">${ico('eye')} ${state.viewAs.hidden} ${esc(tr(state.viewAs.hidden === 1 ? 'viaje suyo que no se muestra (no lo compartís)' : 'viajes suyos que no se muestran (no los compartís)'))}</div>` : ''}
     ${state.admin || state.caps?.can_create ? `<button class="btn ghost block" id="newTrip">${ico('plus')} ${esc(tr('Nuevo viaje'))}</button>` : ''}`;
   $('#newTrip') && ($('#newTrip').onclick = () => tripSheet(null));
   adminAlertBanner();
