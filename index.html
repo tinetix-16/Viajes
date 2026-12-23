@@ -1442,6 +1442,19 @@
   .moregrid.mg4 button{min-height:76px;padding:9px 3px;font-size:12px;line-height:1.15}
   .moregrid.mg4 button svg{width:22px;height:22px}
   .apseg.ap4{grid-template-columns:repeat(4,1fr)}.apseg.ap4 button{font-size:13.5px;padding-left:2px;padding-right:2px}
+
+  /* minimapa del trayecto (plegado por defecto, a todo el ancho) */
+  .tk-mmw{order:11;flex:1 0 100%;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+  .tk-mmt{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+  .tk-mmt svg{width:18px;height:18px;color:var(--muted)}.tk-mmt span{flex:1;text-align:left}.tk-mmt em{font-style:normal;font-weight:500;font-size:13px;color:var(--muted)}
+  .tk-mmt .ch{transition:transform .2s}.tk-mmw.open .tk-mmt .ch{transform:rotate(90deg)}
+  .tk-mm{position:relative;width:100%;aspect-ratio:16/9;max-height:240px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);margin-top:4px}
+  .tk-mm[hidden]{display:none}
+  .tk-mmc{position:absolute;inset:0}.tk-mmc .leaflet-tile{filter:saturate(.75)}
+  html[data-theme=dark] .tk-mmc .leaflet-tile{filter:brightness(.62) contrast(1.15) saturate(.6) hue-rotate(185deg) invert(.92)}
+  .tk-mmk{position:absolute;z-index:500;right:8px;bottom:8px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.94);color:#111;pointer-events:none}
+  html[data-theme=dark] .tk-mmk{background:rgba(20,22,26,.88);color:#eee}
+  .tk-mmpin{background:none;border:0}
 </style>
 </head>
 <body>
@@ -1471,9 +1484,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.35.0';
+const APP_VERSION = '5.36.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.36.0', date: '2026-12-23', items: ['Mapa de cada trayecto: «Ver la ruta» despliega el mapa de la estación de salida a la de llegada', 'Se puede ocultar para todo el viaje en Funciones del viaje'] },
   { v: '5.35.0', date: '2026-12-23', items: ['Menú Más reorganizado: buscador y herramientas agrupadas (preparar, durante el viaje, dinero, compartir)', 'Ajustes de este viaje, Mi cuenta y Administración de la app, cada cosa en un solo sitio', '«Añadir reservas» reúne Leer con IA e Importar'] },
   { v: '5.34.1', date: '2026-12-23', items: ['Panel de administrador: cambia el perfil de cada cuenta entre viajero y gestor de viajes'] },
   { v: '5.34.0', date: '2026-12-23', items: ['Permisos detallados por cuenta: IA por función, archivos, compartir, gastos, espacio, viajes y caducidad', 'Papelera de viajes: borrado en dos pasos y restaurar durante 30 días', 'Invitaciones como viajero o gestor de viajes, con tu nombre en el mensaje'] },
@@ -1684,6 +1698,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ver la ruta','Veure la ruta','Show route'],['Ocultar la ruta','Amaga la ruta','Hide route'],['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],['Mapa de cada trayecto','Mapa de cada trajecte','Map for each journey'],
 ['Añadir reservas','Afegir reserves','Add bookings'],['Preparar el viaje','Preparar el viatge','Before the trip'],['Durante el viaje','Durant el viatge','During the trip'],['Dinero','Diners','Money'],['Compartir y exportar','Compartir i exportar','Share and export'],['Configuración','Configuració','Settings'],['Ajustes de este viaje','Ajustos d\'aquest viatge','This trip\'s settings'],['Mi cuenta','El meu compte','My account'],['Administración de la app','Administració de l\'app','App administration'],['Novedades y versión','Novetats i versió','What\'s new and version'],['Buscar una función… (gastos, PIN, idioma)','Busca una funció… (despeses, PIN, idioma)','Search a feature… (expenses, PIN, language)'],['No hay nada con ese nombre','No hi ha res amb aquest nom','Nothing with that name'],['Invitar','Convida','Invite'],['Límites','Límits','Limits'],
 ['te ha compartido el viaje','t\'ha compartit el viatge','has shared the trip'],['para que lo sigas en directo como invitado','perquè el segueixis en directe com a convidat','so you can follow it live as a guest'],['Viajero','Viatger','Traveller'],['Gestor de viajes','Gestor de viatges','Trip manager'],
 ['Ver como','Veure com','View as'],['Viendo como','Veient com','Viewing as'],['Modo prueba · no se guarda nada','Mode prova · no es desa res','Test mode · nothing is saved'],['Salir','Surt','Exit'],
@@ -3593,7 +3608,7 @@ async function aiToTransport(it, cur){
   const desc = [it.number, it.from && it.to ? `${it.from} → ${it.to}` : (it.from || it.to || '')].filter(Boolean).join(' ') + (it.notes ? ` · ${it.notes}` : '');
   const cc = aiCancel(it, cur);
   return { ...cur, ...(await aiPrice(it, cur)), kind: it.kind || cur.kind, description: desc.trim() || cur.description, dep_time: it.dep_time || cur.dep_time, arr_time: it.arr_time || cur.arr_time, ref: it.ref || cur.ref,
-    seats: seats.length ? seats : cur.seats, dep_place: it.dep_place || cur.dep_place, arr_place: it.arr_place || cur.arr_place, status: 'reservado', paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, cancel_until: cc.until, _ai: true };
+    seats: seats.length ? seats : cur.seats, dep_place: it.dep_place || cur.dep_place, arr_place: it.arr_place || cur.arr_place, ...(it.dep_place && it.dep_lat != null ? { dep_lat: +it.dep_lat, dep_lng: +it.dep_lng } : {}), ...(it.arr_place && it.arr_lat != null ? { arr_lat: +it.arr_lat, arr_lng: +it.arr_lng } : {}), status: 'reservado', paid: it.paid ?? cur.paid, pay_by: it.paid ? null : (it.pay_by || cur.pay_by), cancel: cc.cancel, cancel_until: cc.until, _ai: true };
 }
 function trFormHTML(x, t, attNote){
   const lv = x.leave_min == null ? tr('Automático') : +x.leave_min === 0 ? tr('Sin aviso') : x.leave_min >= 60 ? (x.leave_min / 60) + ' h' : x.leave_min + ' min';
@@ -3604,8 +3619,8 @@ function trFormHTML(x, t, attNote){
       <div class="ntk">${TR_KINDS.map(k => `<button type="button" data-kd="${k}" class="${x.kind === k ? 'on' : ''}" style="--kc:${TR_COLOR[k] || '#475467'}">${ico(k)}<span>${esc(tr(KIND_LABEL[k].split(' / ')[0]))}</span></button>`).join('')}</div>
       <label class="ntf"><small>${esc(tr('Trayecto'))}</small><input data-k="description" value="${esc(x.description)}" placeholder="${esc(tr('Tren Taipéi → Taichung'))}"></label>
       <div class="ntt"><label class="ntf"><small>${esc(tr('Sale'))}</small><input data-k="dep_time" value="${esc(x.dep_time)}" placeholder="08:30" inputmode="numeric"></label><span>→</span><label class="ntf"><small>${esc(tr('Llega'))}</small><input data-k="arr_time" value="${esc(x.arr_time)}" placeholder="09:18" inputmode="numeric"></label></div>
-      <div class="ntst"${x.places_auto && x.places_auto === stKey(x) && (x.dep_place || x.arr_place) ? ' data-pauto="1"' : ''}><label class="ntf"><small><span class="nsi o">${ico('ring')}</span>${esc(tr('Sale de'))}</small><input data-k="dep_place" value="${esc(x.dep_place)}" placeholder="${esc(tr('Estación, parada o aeropuerto'))}"></label>
-      <label class="ntf"><small><span class="nsi d">${ico('pin')}</span>${esc(tr('Llega a'))}</small><input data-k="arr_place" value="${esc(x.arr_place)}" placeholder="${esc(tr('Estación, parada o aeropuerto'))}"></label></div>
+      <div class="ntst"${x.places_auto && x.places_auto === stKey(x) && (x.dep_place || x.arr_place) ? ' data-pauto="1"' : ''}><label class="ntf"><small><span class="nsi o">${ico('ring')}</span>${esc(tr('Sale de'))}</small><input data-k="dep_place" data-orig="${esc(x.dep_place || '')}" value="${esc(x.dep_place)}" placeholder="${esc(tr('Estación, parada o aeropuerto'))}"></label>
+      <label class="ntf"><small><span class="nsi d">${ico('pin')}</span>${esc(tr('Llega a'))}</small><input data-k="arr_place" data-orig="${esc(x.arr_place || '')}" value="${esc(x.arr_place)}" placeholder="${esc(tr('Estación, parada o aeropuerto'))}"></label></div>
     </div>
     <div class="box">${seg('tr', x.status || 'pendiente')}
       <div class="ntg"><label class="ntf"><small>${esc(tr('Localizador'))}</small><input data-k="ref" value="${esc(x.ref)}"></label><div class="ntf"><small>${esc(tr('Precio'))}</small>${priceHTML('data-k="price"', x.price, x.price_cur)}</div></div>
@@ -3637,7 +3652,9 @@ function readTrForm(el, d, pos){
   const row = { trip_id: state.trip.id, day_id: d.id, position: pos, kind: g('kind'), dep_time: g('dep_time') || null, arr_time: g('arr_time') || null,
     description: g('description') || null, ref: g('ref') || null, price: pr.v, price_cur: pr.cur, leave_min: g('leave_min') === '' ? null : +g('leave_min'),
     status: el.querySelector('.seg').dataset.val, booked_by: g('booked_by') || null, seats: readSeats(el),
-    dep_place: el.querySelector('[data-k="dep_place"]')?.value.trim() || null, arr_place: el.querySelector('[data-k="arr_place"]')?.value.trim() || null };
+    dep_place: el.querySelector('[data-k="dep_place"]')?.value.trim() || null, arr_place: el.querySelector('[data-k="arr_place"]')?.value.trim() || null,
+    ...(((i => i && i.value.trim() !== (i.dataset.orig || ''))(el.querySelector('[data-k="dep_place"]'))) ? { dep_lat: null, dep_lng: null } : {}),
+    ...(((i => i && i.value.trim() !== (i.dataset.orig || ''))(el.querySelector('[data-k="arr_place"]'))) ? { arr_lat: null, arr_lng: null } : {}) };
   if(row.kind === 'vuelo') row.checkin_done = !!el.querySelector('[data-ci]')?.checked;
   { const pc = readPayCancel(el.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
   if(row.status === 'reservado' && !row.booked_by) row.booked_by = state.myName;
@@ -5707,18 +5724,29 @@ function stationsAuto(){
     let redraw = false;
     // 1) trayectos con billete adjunto: se leen las estaciones exactas del propio billete
     try{ redraw = await stationsFromDocs(); }catch(_){}
-    const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && t.description && !t.dep_place && !t.arr_place && t.places_auto !== stKey(t) && t.places_auto !== 'doc:' + stKey(t) && !stTried(t.id)).slice(0, 30);
+    const needPl = t => !t.dep_place && !t.arr_place && t.places_auto !== stKey(t) && t.places_auto !== 'doc:' + stKey(t);
+    const needGeo = t => (t.dep_place && t.dep_lat == null) || (t.arr_place && t.arr_lat == null);
+    const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && t.description && (needPl(t) || needGeo(t)) && !stTried(t.id)).slice(0, 30);
     if(!todo.length){ stBusy = false; if(redraw && location.hash.startsWith('#/viaje/')) drawTripKeep(); return; }
     try{
       const day = id => state.days.find(d => d.id === id) || {};
       const { data, error } = await sb.functions.invoke('ai-assist', { body: { mode: 'stations', ai: AI_ORDER(), lang: LANG, destination: state.trip.destination || state.trip.name,
-        items: todo.map(t => ({ kind: t.kind, description: t.description, dep_time: t.dep_time, date: day(t.day_id).day_date, day: day(t.day_id).title })) } });
+        items: todo.map(t => ({ kind: t.kind, description: t.description, dep_time: t.dep_time, date: day(t.day_id).day_date, day: day(t.day_id).title, dep_place: t.dep_place || '', arr_place: t.arr_place || '' })) } });
       if(error || !data || data.error) throw 0;
       let n = 0;
       for(const [i, t] of todo.entries()){
         const r = (data.items || []).find(x => x.i === i) || {};
+        const geo = (la, lo) => isFinite(+la) && isFinite(+lo) && la !== null && lo !== null && Math.abs(+la) <= 90 && Math.abs(+lo) <= 180 && !(+la === 0 && +lo === 0) ? [+(+la).toFixed(5), +(+lo).toFixed(5)] : [null, null];
+        if(!needPl(t)){   // ya tiene estaciones: solo coordenadas
+          const [dla, dlo] = t.dep_place && t.dep_lat == null ? geo(r.dep_lat, r.dep_lng) : [t.dep_lat, t.dep_lng], [ala, alo] = t.arr_place && t.arr_lat == null ? geo(r.arr_lat, r.arr_lng) : [t.arr_lat, t.arr_lng];
+          const g = { dep_lat: dla, dep_lng: dlo, arr_lat: ala, arr_lng: alo };
+          if((g.dep_lat == null && t.dep_place) && (g.arr_lat == null && t.arr_place)){ stTry(t.id); continue; }
+          const { error: e3 } = await sb.from('trip_transports').update(g).eq('id', t.id); if(!e3){ Object.assign(t, g); n++; } continue;
+        }
+        const [dla, dlo] = geo(r.dep_lat, r.dep_lng), [ala, alo] = geo(r.arr_lat, r.arr_lng);
         const upd = { places_auto: stKey(t), dep_place: stClean(r.dep_place), arr_place: stClean(r.arr_place) };
         if(!upd.dep_place && !upd.arr_place){ stTry(t.id); continue; }
+        Object.assign(upd, { dep_lat: upd.dep_place ? dla : null, dep_lng: upd.dep_place ? dlo : null, arr_lat: upd.arr_place ? ala : null, arr_lng: upd.arr_place ? alo : null });
         const { error: e2 } = await sb.from('trip_transports').update(upd).eq('id', t.id).is('dep_place', null).is('arr_place', null);
         if(!e2){ Object.assign(t, upd); if(upd.dep_place || upd.arr_place) n++; }
       }
@@ -5748,6 +5776,8 @@ async function stationsFromDocs(){
       const it = its.find(x => x.date === d.day_date && (!x.dep_time || !t.dep_time || x.dep_time === t.dep_time)) || its.find(x => x.date === d.day_date) || (its.length === 1 ? its[0] : null);
       if(!it){ stTry('doc:' + t.id); continue; }   // no se ha podido leer: se reintenta más tarde
       const upd = { places_auto: 'doc:' + stKey(t), dep_place: stClean(it.dep_place) || t.dep_place || null, arr_place: stClean(it.arr_place) || t.arr_place || null };
+      if(upd.dep_place !== t.dep_place){ upd.dep_lat = isFinite(+it.dep_lat) && it.dep_lat != null ? +it.dep_lat : null; upd.dep_lng = isFinite(+it.dep_lng) && it.dep_lng != null ? +it.dep_lng : null; }
+      if(upd.arr_place !== t.arr_place){ upd.arr_lat = isFinite(+it.arr_lat) && it.arr_lat != null ? +it.arr_lat : null; upd.arr_lng = isFinite(+it.arr_lng) && it.arr_lng != null ? +it.arr_lng : null; }
       const { error: e2 } = await sb.from('trip_transports').update(upd).eq('id', t.id); if(!e2){ Object.assign(t, upd); n++; }
     }catch(_){}
   }
@@ -6712,7 +6742,7 @@ function importSheet(opts = {}){
           targets.push({ day_id: ids[0], kind: 'hotel' }); saved++;
         } else {
           const d = state.days.find(x=>x.day_date===g('date')); if(!d) continue;
-          const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: readPrice(box.querySelector('[data-k="price"]')).v, price_cur: readPrice(box.querySelector('[data-k="price"]')).cur, status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null, ...(r.dep_place ? { dep_place: r.dep_place } : {}), ...(r.arr_place ? { arr_place: r.arr_place } : {}) };
+          const row = { kind: g('kind') || 'otro', description: g('desc') || null, dep_time: g('dep') || null, arr_time: g('arr') || null, ref: g('ref') || null, price: readPrice(box.querySelector('[data-k="price"]')).v, price_cur: readPrice(box.querySelector('[data-k="price"]')).cur, status: 'reservado', booked_by: g('by') || state.myName, pay_by: r.pay_by || null, ...(r.dep_place ? { dep_place: r.dep_place } : {}), ...(r.arr_place ? { arr_place: r.arr_place } : {}), ...(r.dep_place && r.dep_lat != null ? { dep_lat: +r.dep_lat, dep_lng: +r.dep_lng } : {}), ...(r.arr_place && r.arr_lat != null ? { arr_lat: +r.arr_lat, arr_lng: +r.arr_lng } : {}) };
           const seats = readSeats(box); if(seats.length || !r.match) row.seats = seats;
           { const pc = readPayCancel(box.querySelector('.paycan')); Object.assign(row, { paid: pc.paid, cancel: pc.cancel, cancel_until: pc.until, pay_by: pc.paid ? null : (g('pay_by') || null) }); }
           if(r.match){
@@ -7957,6 +7987,7 @@ function drawTrip(){
   app.querySelectorAll('[data-hotel]').forEach(b => b.onclick = () => cycleHotel(b.dataset.hotel));
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => cycleTransport(b.dataset.tr));
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => daySheet(state.days.find(d => d.id === b.dataset.edit)));
+  wireMiniMaps(app);
   app.querySelectorAll('[data-swipe]').forEach(el => { const t = state.transports.find(x => x.id === el.dataset.swipe); if(t) wireSwipe(el, () => newTransportSheet(state.days.find(x => x.id === t.day_id), t), () => deleteTransport(t)); });
   app.querySelectorAll('[data-plsw]').forEach(el => { const pl = (state.places || []).find(x => x.id === el.dataset.plsw); if(pl) wireSwipe(el, () => placeSheet(pl), () => deletePlace(pl)); });
   app.querySelectorAll('[data-hswipe]').forEach(el => { const d = state.days.find(x => x.id === el.dataset.hswipe); if(d) wireSwipe(el, () => hotelSheet(d), d.hotel_name ? () => deleteHotel(d) : null); });
@@ -8415,6 +8446,39 @@ function parseRoute(desc){
   return { label, from: split(from), to: split(to), note };
 }
 function durText(min){ if(!(min > 0)) return ''; const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}` : `${m} min`; }
+// minimapa del trayecto (salida ◉ → llegada 📍); se dibuja al verse la tarjeta
+const kmOf = t => { const R = 6371, rad = x => x * Math.PI / 180, a = +t.dep_lat, b = +t.dep_lng, c = +t.arr_lat, d = +t.arr_lng;
+  const h = Math.sin(rad(c - a) / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const kmText = t => { const R = 6371, rad = x => x * Math.PI / 180, a = +t.dep_lat, b = +t.dep_lng, c = +t.arr_lat, d = +t.arr_lng;
+  const h = Math.sin(rad(c - a) / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d - b) / 2) ** 2; const km = 2 * R * Math.asin(Math.sqrt(h));
+  return km < 1 ? Math.round(km * 1000) + ' m' : '≈ ' + (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km).toLocaleString('es-ES')) + ' km'; };
+let mmObs = null;
+function wireMiniMaps(root = document){
+  root.querySelectorAll('[data-mmt]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); const w = b.closest('.tk-mmw'), mm = w.querySelector('.tk-mm'), open = mm.hidden;
+    mm.hidden = !open; w.classList.toggle('open', open); b.querySelector('span').textContent = tr(open ? 'Ocultar la ruta' : 'Ver la ruta');
+    if(open && !mm.dataset.done){ mm.dataset.done = '1'; drawMiniMap(mm); }
+  });
+}
+async function drawMiniMap(el){
+  const t = (state.transports || []).find(x => x.id === el.dataset.mm); if(!t) return;
+  try{ await loadLeaflet(); }catch(_){ return; }
+  const col = TR_COLOR[t.kind] || TR_COLOR.otro, A = [+t.dep_lat, +t.dep_lng], B = [+t.arr_lat, +t.arr_lng];
+  const box = document.createElement('div'); box.className = 'tk-mmc'; el.prepend(box);
+  const lab = document.createElement('span'); lab.className = 'tk-mmk'; lab.textContent = tr('Abrir en Google Maps'); el.appendChild(lab);
+  const m = L.map(box, { zoomSnap: 0.1, zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17 }).addTo(m);
+  // vuelos: arco; el resto: línea recta
+  let path = [A, B];
+  if(t.kind === 'vuelo'){ const mid = [(A[0] + B[0]) / 2 + (B[1] - A[1]) * .18, (A[1] + B[1]) / 2 - (B[0] - A[0]) * .18]; path = [...Array(25)].map((_, i) => { const k = i / 24, u = 1 - k; return [u * u * A[0] + 2 * u * k * mid[0] + k * k * B[0], u * u * A[1] + 2 * u * k * mid[1] + k * k * B[1]]; }); }
+  L.polyline(path, { color: '#fff', weight: 6, opacity: .9 }).addTo(m);
+  L.polyline(path, { color: col, weight: 3.5, dashArray: t.kind === 'vuelo' ? '6 6' : null }).addTo(m);
+  L.circleMarker(A, { radius: 6, color: col, weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(m);
+  L.marker(B, { icon: L.divIcon({ className: 'tk-mmpin', html: `<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>`, iconSize: [26, 26], iconAnchor: [13, 24] }) }).addTo(m);
+  const fit = () => { m.invalidateSize(); m.fitBounds(L.latLngBounds(path), { paddingTopLeft: [24, 24], paddingBottomRight: [24, 46], maxZoom: 15 }); };
+  fit(); requestAnimationFrame(fit); setTimeout(fit, 300);
+  el.onclick = e => { e.stopPropagation(); window.open(`https://www.google.com/maps/dir/?api=1&origin=${A.join(',')}&destination=${B.join(',')}&travelmode=${t.kind === 'vuelo' ? 'driving' : 'transit'}`, '_blank', 'noopener'); };
+}
 function trCard(t, d){
   const r = parseRoute(t.description);
   const col = TR_COLOR[t.kind] || TR_COLOR.otro;
@@ -8438,7 +8502,11 @@ function trCard(t, d){
     : `<div class="tk-solo">${t.dep_time ? `<b>${esc(t.dep_time)}${arr ? '–' + esc(arr) : ''}</b> · ` : ''}${t.description ? txs(t.description) : esc(KIND_LABEL[t.kind])}</div>`;
   // estación / parada de salida y de llegada (abajo a la derecha; al tocarlas abren Google Maps)
   const stLink = (q, cls, icn, lab) => q ? `<a class="tk-sp ${cls}" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="${esc(lab + ': ' + q)}"><span class="tk-si" style="color:${col}">${ico(icn)}</span><span class="tk-st">${esc(q)}</span></a>` : '';
-  const stations = (t.dep_place || t.arr_place) ? `<div class="tk-sts">${stLink(t.dep_place, 'o', 'ring', tr('Sale de'))}${stLink(t.arr_place, 'd', 'pin', tr('Llega a'))}</div>` : '';
+  const hasMM = t.dep_lat != null && t.arr_lat != null && t.dep_lng != null && t.arr_lng != null && kmOf(t) > 0.3;
+  const sts = (t.dep_place || t.arr_place) ? `<div class="tk-sts">${stLink(t.dep_place, 'o', 'ring', tr('Sale de'))}${stLink(t.arr_place, 'd', 'pin', tr('Llega a'))}</div>` : '';
+  // minimapa plegado: un botón «Ver ruta» lo despliega a todo el ancho de la tarjeta
+  const stations = sts + (hasMM ? `<div class="tk-mmw"><button type="button" class="tk-mmt" data-mmt="${t.id}" onclick="event.stopPropagation()">${ico('map')}<span>${esc(tr('Ver la ruta'))}</span><em>${esc(kmText(t))}</em>${ico('chev', 'i ch')}</button>
+    <div class="tk-mm" data-mm="${t.id}" hidden></div></div>` : '');
   const foot = `<div class="tk-f">${stations}${chips.map(chipHTML).join('')}${lv ? `<span class="tk-chip lv leave">${ico('clock')} ${esc(tr('Sal a las'))} ${lv}</span>` : ''}<span class="tk-fr">${mapsBtn(t.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.address) : (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(t.link || '') ? t.link : ''))}${nAtt ? `<button class="hbtn" data-att-tr="${t.id}" aria-label="${esc(tr('Documentos'))}">📎${nAtt > 1 ? nAtt : ''}</button>` : ''}</span></div>`;
   return `<div class="ti2 tk swk st-${t.status}" data-swipe="${t.id}">${SWBG()}<div class="tcard tkc${t.status === 'pendiente' ? ' pend' : ''}">${head}${body}${foot}</div></div>`;
 }
@@ -8644,6 +8712,7 @@ const FEATURES = [
     ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
     ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
     ['plmap', '🗺️', 'Mapa en Sitios y ruta', 'Mapa pequeño con la ruta dentro de la caja de cada día', '.plmap'],
+    ['trmap', '🧭', 'Mapa de cada trayecto', 'Botón «Ver la ruta» en trenes, buses y vuelos, de la salida a la llegada', '.tk-mmw'],
     ['wxhead', '🌡️', 'Tiempo junto al día', 'Icono y temperatura al lado del número de cada día', '.wxc'],
     ['budget', '💶', 'Presupuesto', 'Cuánto lleváis gastado en reservas', '[data-act=budget]'],
     ['cancel', '🔓', 'Cancelables', 'Reservas que aún se pueden cancelar gratis', '[data-act=cancel]'],
