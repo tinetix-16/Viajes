@@ -1383,9 +1383,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.31.1';
+const APP_VERSION = '5.31.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.31.2', date: '2026-12-23', items: ['Si la IA está saturada al leer las estaciones, lo vuelve a intentar más tarde en lugar de darlo por hecho'] },
   { v: '5.31.1', date: '2026-12-23', items: ['Los trayectos con billete adjunto toman las estaciones exactas del propio billete'] },
   { v: '5.31.0', date: '2026-12-23', items: ['Estación o parada de salida y de llegada en cada transporte; al tocarlas se abre Google Maps', 'La IA las deduce sola al añadir un trayecto o leer un billete, y puedes cambiarlas al editarlo'] },
   { v: '5.30.0', date: '2026-12-23', items: ['Nueva pantalla al actualizar la app, con engranajes y barra de progreso', 'Al terminar te enseña lo nuevo de la versión'] },
@@ -5555,6 +5556,10 @@ let offAutoT = null, offAutoBusy = false;
 // (una vez por trayecto; si cambias el trayecto, lo vuelve a intentar).
 const ST_KINDS = ['vuelo', 'tren', 'bus', 'ferry'];
 const stKey = t => ((t.kind || '') + '|' + (t.description || '')).slice(0, 200);
+const stClean = v => { v = String(v || '').trim(); return (!v || v.length > 100 || /vac[ií]o|si aplica|\bor\b|incertidumbre|unknown|desconocid/i.test(v)) ? null : v; };
+// si la IA no ha podido (saturada, sin cuota, no lee el archivo), se reintenta pasadas 6 h sin marcar el trayecto como hecho
+const stTried = id => { try{ return Date.now() - (+localStorage.getItem('stTry:' + id) || 0) < 6 * 3600e3; }catch(_){ return false; } };
+const stTry = id => { try{ localStorage.setItem('stTry:' + id, String(Date.now())); }catch(_){} };
 let stBusy = false, stT = 0;
 function stationsAuto(){
   if(!state.trip || state.offline || !navigator.onLine || stBusy) return;
@@ -5564,17 +5569,18 @@ function stationsAuto(){
     let redraw = false;
     // 1) trayectos con billete adjunto: se leen las estaciones exactas del propio billete
     try{ redraw = await stationsFromDocs(); }catch(_){}
-    const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && t.description && !t.dep_place && !t.arr_place && t.places_auto !== stKey(t) && t.places_auto !== 'doc:' + stKey(t)).slice(0, 30);
+    const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && t.description && !t.dep_place && !t.arr_place && t.places_auto !== stKey(t) && t.places_auto !== 'doc:' + stKey(t) && !stTried(t.id)).slice(0, 30);
     if(!todo.length){ stBusy = false; if(redraw && location.hash.startsWith('#/viaje/')) drawTripKeep(); return; }
     try{
       const day = id => state.days.find(d => d.id === id) || {};
       const { data, error } = await sb.functions.invoke('ai-assist', { body: { mode: 'stations', ai: AI_ORDER(), lang: LANG, destination: state.trip.destination || state.trip.name,
         items: todo.map(t => ({ kind: t.kind, description: t.description, dep_time: t.dep_time, date: day(t.day_id).day_date, day: day(t.day_id).title })) } });
       if(error || !data || data.error) throw 0;
-      const cl = v => String(v || '').trim().slice(0, 160) || null; let n = 0;
+      let n = 0;
       for(const [i, t] of todo.entries()){
         const r = (data.items || []).find(x => x.i === i) || {};
-        const upd = { places_auto: stKey(t), dep_place: cl(r.dep_place), arr_place: cl(r.arr_place) };
+        const upd = { places_auto: stKey(t), dep_place: stClean(r.dep_place), arr_place: stClean(r.arr_place) };
+        if(!upd.dep_place && !upd.arr_place){ stTry(t.id); continue; }
         const { error: e2 } = await sb.from('trip_transports').update(upd).eq('id', t.id).is('dep_place', null).is('arr_place', null);
         if(!e2){ Object.assign(t, upd); if(upd.dep_place || upd.arr_place) n++; }
       }
@@ -5586,7 +5592,7 @@ function stationsAuto(){
 async function stationsFromDocs(){
   const blob64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(b); });
   const auto = t => !(t.dep_place || t.arr_place) || t.places_auto === stKey(t);   // vacías o puestas por la IA sin billete
-  const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && auto(t) && t.places_auto !== 'doc:' + stKey(t)
+  const todo = (state.transports || []).filter(t => ST_KINDS.includes(t.kind) && auto(t) && t.places_auto !== 'doc:' + stKey(t) && !stTried('doc:' + t.id)
     && (state.atts || []).some(a => a.transport_id === t.id && /pdf|image/.test(a.mime || ''))).slice(0, 8);
   let n = 0;
   for(const t of todo){
@@ -5596,15 +5602,15 @@ async function stationsFromDocs(){
       const files = [];
       for(const a of as){ const { data } = await sb.storage.from('docs').createSignedUrl(a.path, 600); if(!data?.signedUrl) continue;
         const r = await fetch(data.signedUrl); if(!r.ok) continue; files.push({ mime: a.mime, data: await blob64(await r.blob()) }); }
-      if(!files.length) continue;
+      if(!files.length){ stTry('doc:' + t.id); continue; }
       const d = state.days.find(x => x.id === t.day_id) || {};
       const { data: res, error } = await sb.functions.invoke('extract-booking', { body: { ai: AI_ORDER(), files, text: 'Trayecto: ' + (t.description || '') + ' · ' + (t.dep_time || ''), context: { destination: state.trip.destination, start: state.trip.start_date, end: state.trip.end_date } } });
-      if(error || !res || res.error) continue;
-      const its = (res.items || []).filter(x => x?.type === 'transport' && (x.dep_place || x.arr_place));
+      if(error || !res || res.error){ stTry('doc:' + t.id); continue; }
+      const its = (res.items || []).filter(x => x?.type === 'transport' && (stClean(x.dep_place) || stClean(x.arr_place)));
       const it = its.find(x => x.date === d.day_date && (!x.dep_time || !t.dep_time || x.dep_time === t.dep_time)) || its.find(x => x.date === d.day_date) || (its.length === 1 ? its[0] : null);
-      const cl = v => String(v || '').trim().slice(0, 160) || null;
-      const upd = { places_auto: 'doc:' + stKey(t), ...(it ? { dep_place: cl(it.dep_place) || t.dep_place || null, arr_place: cl(it.arr_place) || t.arr_place || null } : {}) };
-      const { error: e2 } = await sb.from('trip_transports').update(upd).eq('id', t.id); if(!e2){ Object.assign(t, upd); if(it) n++; }
+      if(!it){ stTry('doc:' + t.id); continue; }   // no se ha podido leer: se reintenta más tarde
+      const upd = { places_auto: 'doc:' + stKey(t), dep_place: stClean(it.dep_place) || t.dep_place || null, arr_place: stClean(it.arr_place) || t.arr_place || null };
+      const { error: e2 } = await sb.from('trip_transports').update(upd).eq('id', t.id); if(!e2){ Object.assign(t, upd); n++; }
     }catch(_){}
   }
   return n > 0;
