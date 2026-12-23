@@ -419,7 +419,7 @@
   .ntacc{background:var(--card);border-radius:14px;margin-bottom:8px}
   .ntacc>summary{display:flex;align-items:center;gap:8px;padding:13px 14px;list-style:none;cursor:pointer;font-weight:600}.ntacc>summary::-webkit-details-marker{display:none}
   .ntacc>summary span{flex:none}.ntacc>summary em{flex:1;text-align:right;font-style:normal;color:var(--muted);font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ntacc>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.ntacc[open]>summary svg{transform:rotate(90deg)}
+  .ntacc>summary svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}.ntacc[open]>summary>svg:last-child{transform:rotate(90deg)}
   .ntin{padding:0 14px 12px}
   .aitx{width:100%;min-height:76px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink)}
   .nwg{border-top:1px solid var(--line)}.nwg:first-of-type{border-top:none}
@@ -1464,6 +1464,8 @@
   .trmode small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.35}
   .tk-mmn{position:absolute;z-index:500;left:8px;top:8px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.92);color:#444;pointer-events:none}
   html[data-theme=dark] .tk-mmn{background:rgba(20,22,26,.85);color:#ccc}
+
+  .trmapacc .tk-mm{margin-top:0}
 </style>
 </head>
 <body>
@@ -1493,9 +1495,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.37.0';
+const APP_VERSION = '5.37.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.37.1', date: '2026-12-24', items: ['Editar trayecto: «Ruta en el mapa» plegada al final, con la misma configuración que el mapa de la tarjeta'] },
   { v: '5.37.0', date: '2026-12-23', items: ['Mapa de cada trayecto: modo simple (línea recta) o preciso (recorrido real por carretera), a elegir en Funciones del viaje'] },
   { v: '5.36.0', date: '2026-12-23', items: ['Mapa de cada trayecto: «Ver la ruta» despliega el mapa de la estación de salida a la de llegada', 'Se puede ocultar para todo el viaje en Funciones del viaje'] },
   { v: '5.35.0', date: '2026-12-23', items: ['Menú Más reorganizado: buscador y herramientas agrupadas (preparar, durante el viaje, dinero, compartir)', 'Ajustes de este viaje, Mi cuenta y Administración de la app, cada cosa en un solo sitio', '«Añadir reservas» reúne Leer con IA e Importar'] },
@@ -1708,6 +1711,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ruta en el mapa','Ruta al mapa','Route on the map'],
 ['Cómo se dibuja la ruta','Com es dibuixa la ruta','How the route is drawn'],['Simple (recta)','Simple (recta)','Simple (straight)'],['Preciso (carretera)','Precís (carretera)','Precise (roads)'],['Trazado aproximado por carretera','Traçat aproximat per carretera','Approximate road route'],
 ['Ver la ruta','Veure la ruta','Show route'],['Ocultar la ruta','Amaga la ruta','Hide route'],['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],['Mapa de cada trayecto','Mapa de cada trajecte','Map for each journey'],
 ['Añadir reservas','Afegir reserves','Add bookings'],['Preparar el viaje','Preparar el viatge','Before the trip'],['Durante el viaje','Durant el viatge','During the trip'],['Dinero','Diners','Money'],['Compartir y exportar','Compartir i exportar','Share and export'],['Configuración','Configuració','Settings'],['Ajustes de este viaje','Ajustos d\'aquest viatge','This trip\'s settings'],['Mi cuenta','El meu compte','My account'],['Administración de la app','Administració de l\'app','App administration'],['Novedades y versión','Novetats i versió','What\'s new and version'],['Buscar una función… (gastos, PIN, idioma)','Busca una funció… (despeses, PIN, idioma)','Search a feature… (expenses, PIN, language)'],['No hay nada con ese nombre','No hi ha res amb aquest nom','Nothing with that name'],['Invitar','Convida','Invite'],['Límites','Límits','Limits'],
@@ -3643,6 +3647,7 @@ function trFormHTML(x, t, attNote){
     <details class="ntacc"><summary><span>${ico('walk','si')} ${esc(tr('Aviso para salir'))}</span><em>${esc(lv)}</em>${ico('chev')}</summary><div class="ntin">${leaveSelectHTML(x)}
       <div class="cibox"${x.kind === 'vuelo' ? '' : ' hidden'}><label class="pcpaid" style="margin-bottom:4px"><input type="checkbox" class="sw" data-ci ${x.checkin_done ? 'checked' : ''}><span>✈️ ${esc(tr('Check-in online hecho'))}</span></label></div></div></details>
     <details class="ntacc"><summary><span>${ico('clip','si')} ${esc(tr('Billete'))}</span><em>${t ? (nAtt ? nAtt + ' ' + esc(tr(nAtt === 1 ? 'archivo' : 'archivos')) : esc(tr('Ninguno'))) : esc(attNote || tr('Ninguno'))}</em>${ico('chev')}</summary><div class="ntin">${t ? attBoxHTML() : `<div class="muted small">${esc(tr(x._ai ? 'Se adjuntará al guardar lo que ha leído la IA.' : 'Para adjuntar el billete, guarda primero el trayecto o léelo con la IA.'))}</div>`}</div></details>
+    ${t && t.dep_lat != null && t.arr_lat != null && t.dep_lng != null && t.arr_lng != null && kmOf(t) > 0.3 ? `<details class="ntacc trmapacc"><summary><span>${ico('map','si')} ${esc(tr('Ruta en el mapa'))}</span><em>${esc(kmText(t))}</em>${ico('chev')}</summary><div class="ntin"><div class="tk-mm" data-mm="${t.id}"></div></div></details>` : ''}
     <button type="button" class="link" data-rm style="color:var(--danger);display:block;margin:10px auto 0">${esc(tr('Eliminar este trayecto'))}</button>
   </div>`;
 }
@@ -3651,6 +3656,7 @@ function wireTrForm(el, sh, d, t, onRm){
   const ks = el.querySelector('[data-k="kind"]');
   el.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { ks.value = b.dataset.kd; el.querySelectorAll('[data-kd]').forEach(z => z.classList.toggle('on', z === b)); const c = el.querySelector('.cibox'); if(c) c.hidden = ks.value !== 'vuelo'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   const rm = el.querySelector('[data-rm]'); if(rm) rm.onclick = () => onRm();
+  const ma = el.querySelector('.trmapacc'); if(ma) ma.addEventListener('toggle', () => { const mm = ma.querySelector('.tk-mm'); if(ma.open && mm && !mm.dataset.done){ mm.dataset.done = '1'; setTimeout(() => drawMiniMap(mm), 60); } });
   // si las estaciones las puso la IA y cambias el trayecto, se vacían para que las vuelva a deducir
   { const st = el.querySelector('.ntst'), ds = el.querySelector('[data-k="description"]'), dp = el.querySelector('[data-k="dep_place"]'), ap = el.querySelector('[data-k="arr_place"]');
     if(st && ds){ const d0 = ds.value, p0 = [dp.value, ap.value].join('|');
@@ -8740,7 +8746,7 @@ const FEATURES = [
     ['review', '🔍', 'Revisar el itinerario', 'Avisos de problemas: horarios que no cuadran, noches sin hotel…', '[data-act=review], .revbanner'],
     ['weather', '🌤️', 'Tiempo previsto', 'Previsión de cada día en el itinerario', '.wxp'],
     ['plmap', '🗺️', 'Mapa en Sitios y ruta', 'Mapa pequeño con la ruta dentro de la caja de cada día', '.plmap'],
-    ['trmap', '🧭', 'Mapa de cada trayecto', 'Botón «Ver la ruta» en trenes, buses y vuelos, de la salida a la llegada', '.tk-mmw'],
+    ['trmap', '🧭', 'Mapa de cada trayecto', 'Botón «Ver la ruta» en trenes, buses y vuelos, de la salida a la llegada', '.tk-mmw, .trmapacc'],
     ['wxhead', '🌡️', 'Tiempo junto al día', 'Icono y temperatura al lado del número de cada día', '.wxc'],
     ['budget', '💶', 'Presupuesto', 'Cuánto lleváis gastado en reservas', '[data-act=budget]'],
     ['cancel', '🔓', 'Cancelables', 'Reservas que aún se pueden cancelar gratis', '[data-act=cancel]'],
