@@ -1359,6 +1359,7 @@
   #ap_body .featrow b{display:block}#ap_body .featrow small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.3}
   #ap_body .box h4{display:flex;align-items:center;justify-content:flex-start;gap:8px}
   .apseg{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+  #i_role{display:grid;grid-template-columns:1fr 1fr}#i_role button.on,
   .apseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .apalerts{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
   .apal{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;font-size:14.5px;font-weight:600;background:color-mix(in srgb,var(--muted) 12%,transparent)}
@@ -1406,6 +1407,24 @@
   .vahid{display:flex;align-items:center;gap:8px;margin:6px 2px 12px;padding:10px 12px;border-radius:14px;font-size:14px;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent)}
   .vahid svg{width:17px;height:17px}
   .apva{margin:12px 0 0}
+
+  .apgrp{border-top:1px solid var(--line);margin-top:4px}
+  .apgrp summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer}
+  .apgrp summary::-webkit-details-marker{display:none}
+  .apgrp summary b{display:block}.apgrp summary small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .apgrp summary svg{width:18px;height:18px;color:var(--muted);transition:transform .2s}.apgrp[open] summary svg{transform:rotate(90deg)}
+  .appg h5{display:flex;align-items:center;gap:6px;margin:12px 0 2px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  #ap_body .featrow.sub{padding-left:14px}
+  .apdate{border:1px solid var(--line);border-radius:10px;padding:8px 8px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink);max-width:150px}
+  .apbar.sm{height:6px;margin:-2px 0 8px}
+
+  /* papelera y borrado de viajes */
+  .trashrow{display:flex;align-items:center;gap:10px;padding:12px 14px}.trashrow+.trashrow{border-top:1px solid var(--line)}
+  .trashrow b{display:block}.trashrow span{font-size:13px;color:var(--muted)}
+  .delbox{text-align:center}.delbox p{color:var(--muted);font-size:14.5px;line-height:1.45;margin:6px 0 14px}.delbox h3{margin:8px 0 0}
+  .delbox .field{text-align:left;margin-bottom:10px}
+  .delic{width:56px;height:56px;margin:4px auto 0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#DC2626 13%,transparent);color:#DC2626}.delic svg{width:28px;height:28px}
+  .btn.danger svg{width:18px;height:18px;vertical-align:-3px}
 </style>
 </head>
 <body>
@@ -1435,9 +1454,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.33.0';
+const APP_VERSION = '5.34.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.34.0', date: '2026-12-23', items: ['Permisos detallados por cuenta: IA por función, archivos, compartir, gastos, espacio, viajes y caducidad', 'Papelera de viajes: borrado en dos pasos y restaurar durante 30 días', 'Invitaciones como viajero o gestor de viajes, con tu nombre en el mensaje'] },
   { v: '5.33.0', date: '2026-12-23', items: ['Panel de administrador: «Ver como» para probar la app con los permisos de cada persona, sin guardar nada'] },
   { v: '5.32.0', date: '2026-12-23', items: ['Panel de administrador: cuentas y permisos, uso de la IA, espacio, alarmas y bloqueos', 'Quien crea un viaje lo administra; crear viajes solo con permiso del administrador', 'Límite diario de IA por persona y para toda la app'] },
   { v: '5.31.2', date: '2026-12-23', items: ['Si la IA está saturada al leer las estaciones, lo vuelve a intentar más tarde en lugar de darlo por hecho'] },
@@ -1645,6 +1665,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['te ha compartido el viaje','t\'ha compartit el viatge','has shared the trip'],['para que lo sigas en directo como invitado','perquè el segueixis en directe com a convidat','so you can follow it live as a guest'],['Viajero','Viatger','Traveller'],['Gestor de viajes','Gestor de viatges','Trip manager'],
 ['Ver como','Veure com','View as'],['Viendo como','Veient com','Viewing as'],['Modo prueba · no se guarda nada','Mode prova · no es desa res','Test mode · nothing is saved'],['Salir','Surt','Exit'],
 ['Sale de','Surt de','Departs from'],['Llega a','Arriba a','Arrives at'],['Estación, parada o aeropuerto','Estació, parada o aeroport','Station, stop or airport'],
 ['Actualizando la app…','Actualitzant l\'app…','Updating the app…'],['Instalando la versión','Instal·lant la versió','Installing version'],['App actualizada','App actualitzada','App updated'],['Versión','Versió','Version'],
@@ -4374,6 +4395,8 @@ async function invitesSheet(){
     <div class="box">
       <h4>Nuevo código</h4>
       <p class="muted small" style="margin:0 0 10px">Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.</p>
+      <div class="seg" id="i_role" data-val="viajero" style="margin-bottom:8px"><button type="button" class="on" data-v="viajero">${esc(tr('Viajero'))}</button><button type="button" data-v="gestor">${esc(tr('Gestor de viajes'))}</button></div>
+      <p class="small muted" id="i_rhelp" style="margin:0 2px 8px">${esc(tr('Solo usa los viajes que le compartan.'))}</p>
       <div class="inrow"><input id="i_note" placeholder="Para quién (opcional)"><button class="btn" id="i_new" type="button">Generar</button></div>
       <div id="i_result"></div>
     </div>
@@ -4404,7 +4427,7 @@ async function invitesSheet(){
     const { data, error } = await sb.from('invite_codes').select('*').order('created_at', { ascending:false });
     if(error) return sh.querySelector('#i_list').textContent = error.message;
     sh.querySelector('#i_list').innerHTML = data.length ? data.map(c => `<div class="member" style="align-items:center">
-        <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''}<br>
+        <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''} · ${esc(tr(c.role === 'gestor' ? 'Gestor de viajes' : 'Viajero'))}<br>
         <span class="muted">${c.used_by?'Usado por '+esc(c.used_email)+' el '+new Date(c.used_at).toLocaleDateString(LOCALE):'Sin usar'}</span></span>
         ${c.used_by?'':`<button class="link" style="color:var(--danger)" data-del="${esc(c.code)}">Anular</button>`}
       </div>`).join('') : 'Todavía no hay códigos.';
@@ -4415,12 +4438,19 @@ async function invitesSheet(){
     });
   };
   load();
+  const roleSeg = sh.querySelector('#i_role');
+  roleSeg.querySelectorAll('button').forEach(b => b.onclick = () => { roleSeg.dataset.val = b.dataset.v; roleSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    sh.querySelector('#i_rhelp').textContent = tr(b.dataset.v === 'gestor' ? 'Puede crear y organizar sus propios viajes (con los límites que pongas).' : 'Solo usa los viajes que le compartan.'); });
   sh.querySelector('#i_new').onclick = async () => {
-    const { data: code, error } = await sb.rpc('create_invite', { note: sh.querySelector('#i_note').value });
+    const role = roleSeg.dataset.val;
+    const { data: code, error } = await sb.rpc('create_invite', { note: sh.querySelector('#i_note').value, inv_role: role });
     if(error) return err(error);
     sh.querySelector('#i_note').value = '';
     const url = location.origin + location.pathname;
-    const text = `Te invito a mi web de viajes: ${url}\nPulsa "Crear una" y usa este código de invitación: ${code}`;
+    const who = (state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0];
+    const text = role === 'gestor'
+      ? `${who} te ha invitado a «Mis viajes» como gestor de viajes: podrás crear y organizar tus propios viajes.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`
+      : `${who} te ha invitado a «Mis viajes» para compartir sus viajes contigo.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`;
     sh.querySelector('#i_result').innerHTML = `<div style="margin-top:12px;text-align:center">
       <div style="font-size:28px;font-weight:800;letter-spacing:.15em">${esc(code)}</div>
       <button class="btn block" id="i_share" type="button" style="margin-top:10px">Enviar código</button></div>`;
@@ -5717,9 +5747,10 @@ const AI_ORDER = () => localStorage.getItem('aiOrder') === 'groq' ? 'groq' : 'ge
 const AI_NAME = { gemini: 'Gemini', groq: 'Groq' };
 function aiWho(res){ if(res?.provider && res.provider !== AI_ORDER()) toast(tr('Ha respondido') + ' ' + AI_NAME[res.provider] + ' · ' + AI_NAME[AI_ORDER()] + ' ' + tr('no estaba disponible'), 3500); }
 const AI_BLOCK = { usuario: 'Has llegado a tu límite diario de IA. Mañana vuelve a estar disponible.', global: 'La app ha llegado a su límite diario de IA. Mañana vuelve a estar disponible.', ia_off: 'El administrador ha desactivado la IA por ahora.', bloqueado: 'Tu cuenta tiene la IA bloqueada. Habla con el administrador.', sin_cuenta: 'Para usar la IA hay que entrar con tu cuenta.' };
+Object.assign(AI_BLOCK, { sin_permiso: 'El administrador no te ha activado la IA.', sin_permiso_tipo: 'El administrador no te ha activado esta función de la IA.' });
 const aiBlockMsg = d => d?.error === 'bloqueado' ? tr(AI_BLOCK[d.reason] || AI_BLOCK.global) : null;
 // subida rechazada por el servidor: espacio lleno, subidas desactivadas o cuenta bloqueada
-const upErr = e => /row-level security|violates|403|Unauthorized/i.test(String(e?.message || e?.error || e)) ? new Error(tr('No se ha podido subir: no queda espacio o el administrador ha desactivado las subidas.')) : e;
+const upErr = e => /row-level security|violates|403|Unauthorized/i.test(String(e?.message || e?.error || e)) ? new Error(tr('No se ha podido subir: no tienes permiso para este tipo de archivo o has llegado a tu espacio máximo. Habla con el administrador.')) : e;
 const AI_ERR = { ocupado: 'Las IA están saturadas ahora mismo (Gemini y Groq). Prueba en un momento.', falta_clave: 'Falta configurar la clave de Gemini en Supabase.', limite: 'Se ha llegado al límite gratuito de las IA por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida.', ia: 'La IA no ha podido hacerlo ahora mismo. Inténtalo otra vez.' };
 async function aiAssist(body){
   if(!navigator.onLine) throw new Error(tr('Necesitas conexión'));
@@ -7088,6 +7119,33 @@ function viewAsBar(){
   b.querySelector('button').onclick = () => { try{ window.close(); }catch(_){} setTimeout(() => location.replace(location.pathname + '#/'), 150); };
 }
 function openViewAs(u){ const url = location.pathname + '?como=' + u.id + '#/'; const w = window.open(url, '_blank'); if(!w) location.href = url; }
+const PERMS = [
+  ['Inteligencia artificial', 'aidoc', [['ai', 'Usar la IA', 'Interruptor general de todas las funciones con IA'], ['ai_read', 'Leer reservas y billetes', 'Capturas, PDF, correos y tickets de gastos'], ['ai_voice', 'Dictado por voz', 'Botón del micro'], ['ai_plan', 'Planning y análisis de la ruta', 'Planning con IA, analizar ruta y su chat'], ['ai_translate', 'Traducir con IA', 'Fotos de cartas y carteles, frases'], ['ai_other', 'Otras ayudas', 'Info de lugares, estaciones, clasificar']]],
+  ['Archivos', 'download', [['up_tickets', 'Subir billetes y reservas', 'Adjuntos de hoteles y transportes (sin cifrar)'], ['up_photos', 'Subir fotos al diario', 'Sin cifrar · lo que más espacio ocupa'], ['docs_vault', 'Pasaportes y documentos', 'Lo único que va cifrado con el PIN']]],
+  ['Compartir', 'share', [['share_people', 'Compartir viajes con otras personas', 'Invitar por email a sus viajes'], ['share_live', 'Enlaces para la familia', 'Seguimiento en vivo'], ['share_link', 'Enlaces de solo lectura y calendario', 'Exportar el viaje como enlace o al calendario']]],
+  ['Viaje', 'wallet', [['expenses', 'Gastos compartidos', 'Activar los gastos en sus viajes']]]];
+const PERM_KEYS = PERMS.flatMap(g => g[2].map(x => x[0]));
+// Borrado de un viaje: solo quien lo administra, con doble confirmación; va a la papelera 30 días y se puede restaurar
+function deleteTripSheet(t){
+  if(!tAdmin(t)) return toast(tr('Solo quien administra el viaje puede eliminarlo'));
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr('Eliminar viaje'))}</b><span></span></div>
+    <div class="box delbox"><div class="delic">${ico('trash')}</div>
+      <h3>${esc(tr('¿Eliminar'))} «${esc(t.name)}»?</h3>
+      <p>${esc(tr('El viaje irá a la papelera y dejará de verse para todos sus miembros y para la familia. Durante 30 días podrás restaurarlo con todo lo que tiene. Después se borrará para siempre, archivos incluidos.'))}</p>
+      <div id="del1"><button class="btn danger block" type="button" id="del_go">${esc(tr('Sí, quiero eliminarlo'))}</button></div>
+      <div id="del2" hidden><label class="field"><span>${esc(tr('Para confirmar, escribe el nombre del viaje'))}</span><input id="del_name" autocomplete="off" autocapitalize="off" placeholder="${esc(t.name)}"></label>
+        <button class="btn danger block" type="button" id="del_ok" disabled>${esc(tr('Eliminar definitivamente en 30 días'))}</button></div></div>`);
+  sh.querySelector('#del_go').onclick = () => { sh.querySelector('#del1').hidden = true; sh.querySelector('#del2').hidden = false; setTimeout(() => sh.querySelector('#del_name').focus(), 50); };
+  const inp = sh.querySelector('#del_name'), ok = sh.querySelector('#del_ok');
+  inp.addEventListener('input', () => ok.disabled = inp.value.trim().toLowerCase() !== String(t.name || '').trim().toLowerCase());
+  ok.onclick = async () => {
+    ok.disabled = true;
+    const { error } = await sb.rpc('soft_delete_trip', { tid: t.id, confirm_name: inp.value });
+    if(error){ ok.disabled = false; return err(error); }
+    try{ localStorage.removeItem('cache:trip:' + t.id); }catch(_){}
+    closeSheet(); location.hash = ''; toast(tr('Viaje en la papelera: puedes restaurarlo durante 30 días'), 3500);
+  };
+}
 async function adminPanel(tab = 'res'){
   if(!state.admin) return;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Panel de administrador'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
@@ -7127,11 +7185,23 @@ async function adminPanel(tab = 'res'){
             ${u.admin ? `<span class="pill apadm">${esc(tr('Administrador'))}</span>` : u.blocked ? `<span class="pill apblk">${esc(tr('Bloqueada'))}</span>` : ''}</div>
           <div class="apst"><div><b>${esc(apAgo(u.last_seen))}</b><span>${esc(tr('último uso'))}</span></div><div><b>${u.trips_owned} · ${u.trips_member}</b><span>${esc(tr('suyos · compartidos'))}</span></div><div><b>${fmtMB(+u.storage_bytes)}</b><span>${esc(tr('espacio'))}</span></div><div><b>${u.ai_today}<small> / ${u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily)}</small></b><span>${esc(tr('IA hoy'))} · ${u.ai_7d} ${esc(tr('en 7 días'))}</span></div></div>
           ${u.admin ? '' : `<button class="btn ghost block apva" type="button" data-va="${u.id}">${ico('eye')} ${esc(tr('Ver como'))} ${esc(u.name || u.email)}</button>`}
-          ${u.admin ? '' : `<div class="apctl">
-            <label class="featrow"><span class="grow"><b>${esc(tr('Puede crear viajes'))}</b><small>${esc(tr('Si no, solo usa los viajes que le compartan'))}</small></span><input type="checkbox" class="sw" data-k="can_create"${u.can_create ? ' checked' : ''}></label>
-            <label class="featrow"><span class="grow"><b>${esc(tr('Límite de IA al día'))}</b><small>${esc(tr('Vacío = el general'))} (${L.ai_user_daily})</small></span><input class="apnum" type="number" min="0" max="10000" inputmode="numeric" data-k="ai_limit" value="${u.ai_limit ?? ''}" placeholder="${L.ai_user_daily}"></label>
+          ${u.admin ? '' : (() => { const D = L.default_perms || {}, P = u.perms || {}, val = k => k in P ? !!P[k] : (k in D ? !!D[k] : true);
+            const on = PERM_KEYS.filter(val).length, sq = u.storage_mb ?? L.default_storage_mb, used = +u.storage_used || 0, pc = sq ? Math.round(used / (sq * 1048576) * 100) : 0;
+            return `<div class="apctl">
             <label class="featrow"><span class="grow"><b>${esc(tr('Bloquear cuenta'))}</b><small>${esc(tr('Sin IA, sin subir archivos y sin crear viajes'))}</small></span><input type="checkbox" class="sw danger" data-k="blocked"${u.blocked ? ' checked' : ''}></label>
-          </div>`}</div>`).join('')}
+            <details class="apgrp"><summary><span class="grow"><b>${esc(tr('Viajes, espacio y caducidad'))}</b><small>${u.can_create ? esc(tr('Crea viajes')) + ' (' + (u.max_trips ?? L.default_max_trips) + ' máx.)' : esc(tr('No crea viajes'))} · ${fmtMB(used)} / ${sq} MB${u.expires_on ? ' · ' + esc(tr('caduca')) + ' ' + esc(fmtDay(u.expires_on)) : ''}</small></span>${ico('chev')}</summary>
+              <label class="featrow"><span class="grow"><b>${esc(tr('Puede crear viajes'))}</b><small>${esc(tr('Si no, solo usa los viajes que le compartan'))}</small></span><input type="checkbox" class="sw" data-k="can_create"${u.can_create ? ' checked' : ''}></label>
+              <label class="featrow"><span class="grow"><b>${esc(tr('Máximo de viajes propios'))}</b><small>${esc(tr('Vacío = el general'))} (${L.default_max_trips}) · ${esc(tr('tiene'))} ${u.trips_owned}</small></span><input class="apnum" type="number" min="0" max="1000" inputmode="numeric" data-k="max_trips" value="${u.max_trips ?? ''}" placeholder="${L.default_max_trips}"></label>
+              <label class="featrow"><span class="grow"><b>${esc(tr('Espacio máximo'))}</b><small>${esc(tr('Usa'))} ${fmtMB(used)} (${pc}%) · ${esc(tr('vacío = el general'))} (${L.default_storage_mb} MB)</small></span><input class="apnum" type="number" min="0" max="1000000" inputmode="numeric" data-k="storage_mb" value="${u.storage_mb ?? ''}" placeholder="${L.default_storage_mb}"><em>MB</em></label>
+              ${sq ? `<div class="apbar sm"><i style="width:${Math.min(100, pc)}%" class="${pc >= 95 ? 'crit' : pc >= 80 ? 'warn' : ''}"></i></div>` : ''}
+              <label class="featrow"><span class="grow"><b>${esc(tr('La cuenta caduca el'))}</b><small>${esc(tr('Vacío = no caduca. Después queda bloqueada'))}</small></span><input class="apdate" type="date" data-k="expires_on" value="${u.expires_on || ''}"></label>
+            </details>
+            <details class="apgrp"><summary><span class="grow"><b>${esc(tr('Permisos'))}</b><small>${on} ${esc(tr('de'))} ${PERM_KEYS.length} ${esc(tr('activados'))} · IA ${u.ai_today}/${u.ai_limit ?? L.ai_user_daily} ${esc(tr('hoy'))}</small></span>${ico('chev')}</summary>
+              ${PERMS.map(([g, ic, list]) => `<div class="appg"><h5>${ico(ic, 'si')} ${esc(tr(g))}</h5>${list.map(([k, n, d]) => `<label class="featrow${k !== 'ai' && k.startsWith('ai') ? ' sub' : ''}"><span class="grow"><b>${esc(tr(n))}</b><small>${esc(tr(d))}${k in P ? '' : ' · ' + esc(tr('como el general'))}</small></span><input type="checkbox" class="sw" data-p="${k}"${val(k) ? ' checked' : ''}></label>`).join('')}
+                ${ic === 'aidoc' ? `<label class="featrow sub"><span class="grow"><b>${esc(tr('Límite de IA al día'))}</b><small>${esc(tr('Vacío = el general'))} (${L.ai_user_daily})</small></span><input class="apnum" type="number" min="0" max="10000" inputmode="numeric" data-k="ai_limit" value="${u.ai_limit ?? ''}" placeholder="${L.ai_user_daily}"></label>` : ''}</div>`).join('')}
+            </details>
+          </div>`; })()}
+        </div>`).join('')}
         <button class="btn ghost block" id="ap_inv" type="button" style="margin:4px 0 18px">${ico('plus')} ${esc(tr('Invitar a alguien nuevo'))}</button>`;
       body.querySelectorAll('.apacc[data-u]').forEach(card => {
         const save = async () => {
@@ -7139,9 +7209,13 @@ async function adminPanel(tab = 'res'){
           const g = k => card.querySelector(`[data-k="${k}"]`);
           const lim = g('ai_limit').value.trim() === '' ? null : Math.max(0, Math.min(10000, parseInt(g('ai_limit').value, 10) || 0));
           if(g('blocked').checked && !u.blocked && !confirm(tr('¿Bloquear a') + ' ' + (u.name || u.email) + '?')){ g('blocked').checked = false; return; }
-          const { error } = await sb.rpc('admin_set_user', { uid: u.id, can_create: g('can_create').checked, is_blocked: g('blocked').checked, ai_limit: lim });
+          const num = (k, mx) => g(k).value.trim() === '' ? null : Math.max(0, Math.min(mx, parseInt(g(k).value, 10) || 0));
+          const D = L.default_perms || {}, perms = {};
+          card.querySelectorAll('[data-p]').forEach(x => { const def = x.dataset.p in D ? !!D[x.dataset.p] : true; if(x.checked !== def) perms[x.dataset.p] = x.checked; });
+          const row = { can_create: g('can_create').checked, blocked: g('blocked').checked, ai_limit: lim, perms, storage_mb: num('storage_mb', 1000000), max_trips: num('max_trips', 1000), expires_on: g('expires_on').value || null };
+          const { error } = await sb.rpc('admin_set_user_full', { uid: u.id, can_create: row.can_create, is_blocked: row.blocked, ai_limit: row.ai_limit, p: row.perms, st_mb: row.storage_mb, mx_trips: row.max_trips, expires: row.expires_on });
           if(error) return err(error);
-          Object.assign(u, { can_create: g('can_create').checked, blocked: g('blocked').checked, ai_limit: lim });
+          Object.assign(u, row);
           card.classList.toggle('blk', u.blocked); toast(tr('Guardado'));
         };
         card.querySelectorAll('input').forEach(i => i.addEventListener('change', save));
@@ -7160,6 +7234,11 @@ async function adminPanel(tab = 'res'){
         <div class="box"><h4>${ico('plus', 'si')} ${esc(tr('Viajes y archivos'))}</h4>
           <label class="featrow"><span class="grow"><b>${esc(tr('Permitir crear viajes'))}</b><small>${esc(tr('A las cuentas que tengan el permiso'))}</small></span>${sw('new_trips_enabled')}</label>
           <label class="featrow"><span class="grow"><b>${esc(tr('Permitir subir archivos'))}</b><small>${esc(tr('Billetes, documentos y fotos del diario'))}</small></span>${sw('uploads_enabled')}</label></div>
+        <div class="box"><h4>${ico('user', 'si')} ${esc(tr('Por defecto para cada cuenta'))}</h4>
+          <p class="small muted" style="margin:0 0 6px">${esc(tr('Se aplica a quien no tenga un valor propio en Cuentas. Tú nunca tienes límites.'))}</p>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Espacio máximo por persona'))}</b><small>${esc(tr('Billetes, documentos y fotos que sube'))}</small></span>${n('default_storage_mb', 0, 1000000, 'MB')}</label>
+          <label class="featrow"><span class="grow"><b>${esc(tr('Viajes propios máximos'))}</b><small>${esc(tr('Para quien pueda crear viajes'))}</small></span>${n('default_max_trips', 0, 1000)}</label>
+          ${PERMS.map(([g, ic, list]) => `<div class="appg"><h5>${ico(ic, 'si')} ${esc(tr(g))}</h5>${list.map(([k, nm, d]) => `<label class="featrow${k !== 'ai' && k.startsWith('ai') ? ' sub' : ''}"><span class="grow"><b>${esc(tr(nm))}</b><small>${esc(tr(d))}</small></span><input type="checkbox" class="sw" data-dp="${k}"${(L.default_perms || {})[k] === false ? '' : ' checked'}></label>`).join('')}</div>`).join('')}</div>
         <div class="box"><h4>${ico('bell', 'si')} ${esc(tr('Alarmas y bloqueos'))}</h4>
           <label class="featrow"><span class="grow"><b>${esc(tr('Avisarme al llegar al'))}</b><small>${esc(tr('Archivos, base de datos e IA'))}</small></span>${n('warn_pct', 10, 100, '%')}</label>
           <label class="featrow"><span class="grow"><b>${esc(tr('Bloquear subidas al'))}</b><small>${esc(tr('Para no pasarse del plan gratuito'))}</small></span>${n('block_pct', 10, 100, '%')}</label>
@@ -7167,8 +7246,9 @@ async function adminPanel(tab = 'res'){
           <label class="featrow"><span class="grow"><b>${esc(tr('Base de datos del plan'))}</b><small>${esc(tr('Gratuito: 500 MB · Pro: 8192 MB'))}</small></span>${n('db_quota_mb', 50, 1000000, 'MB')}</label></div>
         <p class="small muted" style="margin:0 4px 18px">${esc(tr('Los cambios se guardan solos. Tú, como administrador, nunca quedas bloqueado.'))}</p>`;
       let t = 0;
-      body.querySelectorAll('[data-c]').forEach(i => i.addEventListener('change', () => { clearTimeout(t); t = setTimeout(async () => {
+      body.querySelectorAll('[data-c], [data-dp]').forEach(i => i.addEventListener('change', () => { clearTimeout(t); t = setTimeout(async () => {
         const upd = {}; body.querySelectorAll('[data-c]').forEach(x => upd[x.dataset.c] = x.type === 'checkbox' ? x.checked : Math.max(+x.min, Math.min(+x.max, parseInt(x.value, 10) || 0)));
+        upd.default_perms = {}; body.querySelectorAll('[data-dp]').forEach(x => { if(!x.checked) upd.default_perms[x.dataset.dp] = false; });
         if(upd.block_pct < upd.warn_pct) upd.block_pct = upd.warn_pct;
         const { error } = await sb.from('app_limits').update({ ...upd, updated_at: new Date().toISOString() }).eq('id', 1);
         if(error) return err(error); Object.assign(st.limits, upd); toast(tr('Guardado'));
@@ -7312,7 +7392,7 @@ async function tripSheet(t){
       ${tAdmin(t) ? '<button class="btn ghost block" id="t_adm" type="button" style="margin-top:10px">🛡️ Accesos y gastos (administrador)</button>' : ''}
       ${isOwner?`<div class="inrow" style="margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona"><button class="btn" id="m_add" type="button">Añadir</button></div>
       <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
-      ${isOwner?'<button class="btn danger block" id="delTrip">Eliminar viaje</button>':''}`}
+      ${isOwner && !isNew ? `<button class="btn danger block" id="delTrip">${ico('trash')} ${esc(tr('Eliminar viaje'))}</button>` : ''}`}
   `);
   if(!isNew){
     const loadMembers = async () => {
@@ -7329,12 +7409,7 @@ async function tripSheet(t){
         if(error) return toast(error.message);
         sh.querySelector('#m_email').value=''; toast(res==='invitado'?'Invitación guardada':'Viaje compartido'); loadMembers();
       };
-      sh.querySelector('#delTrip').onclick = async () => {
-        if(!confirm(`¿Eliminar "${t.name}" con todos sus días? No se puede deshacer.`)) return;
-        const { error } = await sb.from('trips').delete().eq('id', t.id);
-        if(error) return err(error);
-        closeSheet(); location.hash=''; toast('Viaje eliminado');
-      };
+      sh.querySelector('#delTrip').onclick = () => deleteTripSheet(t);
     }
   }
   sh.querySelector('#save').onclick = async () => {
@@ -7567,6 +7642,17 @@ function moreSheet(){
 }
 
 // Quien crea un viaje lo administra (funciones, invitados, gastos, PIN). El administrador de la app solo decide quién usa la app.
+// esconde lo que el administrador no te ha activado (el servidor lo frena igualmente)
+const PERM_CSS = {
+  ai: '.mic, .aiplan, #f_aiplan, #tripAudit, .auin, .auchips, #au_chat, [data-qai], #dp_read, #h_ai, #gm_read, #gi_read, #tr_photo, [data-act="import"]',
+  ai_read: '[data-qai], #dp_read, #h_ai, #gm_read, [data-act="import"]', ai_voice: '.mic:not(.aiplan)', ai_plan: '.aiplan, #f_aiplan, #tripAudit, .auin, .auchips, #au_chat, #gi_read',
+  ai_translate: '#tr_photo', up_photos: '#hv_jadd', share_live: '#ta_live', expenses: '#ta_expl' };
+function applyPerms(){
+  const P = state.caps?.perms || {}; let st = document.getElementById('permcss');
+  if(!st){ st = document.createElement('style'); st.id = 'permcss'; document.head.appendChild(st); }
+  const off = Object.entries(PERM_CSS).filter(([k]) => P[k] === false).map(([, sel]) => sel);
+  st.textContent = off.length ? off.join(',\n') + '{display:none!important}' : '';
+}
 const tAdmin = t => !!t && !!session && t.owner_id === (VIEW_AS || session.user.id);
 const tripAdm = () => tAdmin(state.trip);
 /* ---------------- Inicio ---------------- */
@@ -7584,9 +7670,10 @@ async function showTrips(){
     if(!c) return err(error);
     ({ trips, days, trs, admin, caps } = c);
   } else LS.set('cache:trips', { trips, days, trs, admin, caps, at: Date.now() });
-  state.caps = caps || {};
+  state.caps = caps || {}; applyPerms();
   if(state.viewAs){ const ok = new Set(state.viewAs.trips || []); trips = (trips || []).filter(t => ok.has(t.id)); }
   days ||= []; trs ||= [];
+  const trash = (trips || []).filter(t => t.deleted_at); trips = (trips || []).filter(t => !t.deleted_at);
   state.trips = trips; state.admin = !!admin;
   const today = todayISO();
   const stats = id => {
@@ -7661,9 +7748,18 @@ async function showTrips(){
     ${hero}${before}${next}${pend}
     ${others.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Otros viajes'))}</h2></div><div class="card">${others.map(mini).join('')}</div></section>` : ''}
     ${past.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Viajes pasados'))}</h2></div><div class="card">${past.map(mini).join('')}</div></section>` : ''}
+    ${trash.length ? `<section class="sec"><div class="sech"><h2>${ico('trash', 'si')} ${esc(tr('Papelera'))}</h2></div><div class="card">${trash.map(t => { const left = Math.max(0, 30 - Math.floor((Date.now() - new Date(t.deleted_at)) / 864e5));
+      return `<div class="trashrow"><div class="grow"><b>${esc(t.name)}</b><span>${esc(tr('Se borrará del todo en'))} ${left} ${esc(tr(left === 1 ? 'día' : 'días'))}</span></div><button class="btn ghost" type="button" data-restore="${t.id}">${esc(tr('Restaurar'))}</button></div>`; }).join('')}</div>
+      <p class="small muted" style="margin:6px 4px 0">${esc(tr('Mientras está en la papelera nadie lo ve. Al restaurarlo vuelve todo: días, reservas, billetes, gastos y diario.'))}</p></section>` : ''}
     ${state.viewAs?.hidden ? `<div class="vahid">${ico('eye')} ${state.viewAs.hidden} ${esc(tr(state.viewAs.hidden === 1 ? 'viaje suyo que no se muestra (no lo compartís)' : 'viajes suyos que no se muestran (no los compartís)'))}</div>` : ''}
     ${state.admin || state.caps?.can_create ? `<button class="btn ghost block" id="newTrip">${ico('plus')} ${esc(tr('Nuevo viaje'))}</button>` : ''}`;
   $('#newTrip') && ($('#newTrip').onclick = () => tripSheet(null));
+  app.querySelectorAll('[data-restore]').forEach(b => b.onclick = async () => {
+    const t = trash.find(x => x.id === b.dataset.restore); if(!t) return;
+    b.disabled = true; const { error } = await sb.rpc('restore_trip', { tid: t.id });
+    if(error){ b.disabled = false; return err(error); }
+    toast(tr('Viaje restaurado')); showTrips();
+  });
   adminAlertBanner();
   $('#menu').onclick = () => moreSheet();
   $('#heroTrip') && ($('#heroTrip').onclick = () => location.hash = '#/viaje/' + ft.id);
@@ -9148,7 +9244,7 @@ async function guestLinksBox(box, t){
         <div style="padding:0 4px">${togglesHTML(DEF, 'new')}</div>
         <button class="btn" id="gl_new" type="button">${ico('plus')} ${esc(tr('Crear enlace de seguimiento'))}</button></div>`;
     const share = async tok => {
-      const url = base + tok; const text = `${tr('Sigue nuestro viaje en directo')}: ${t.name}\n${url}`;
+      const url = base + tok; const text = `${(state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0]} ${tr('te ha compartido el viaje')} «${t.name}» ${tr('para que lo sigas en directo como invitado')}:\n${url}`;
       if(navigator.share){ try{ await navigator.share({ title: t.name, text, url }); return; }catch(_){ } }
       try{ await navigator.clipboard.writeText(url); toast(tr('Enlace copiado')); }catch(_){ prompt(tr('Copia el enlace'), url); }
     };
