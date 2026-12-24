@@ -121,6 +121,7 @@
   .leave.now{color:#fff;background:var(--danger);display:inline-block;padding:3px 8px;border-radius:8px;animation:micp 1.2s ease-in-out infinite}
   .phr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:10px 2px;color:var(--ink)}
   .phr .zh{font-size:22px;white-space:nowrap}
+  .phr .zh.lat{font-size:15.5px;white-space:normal;text-align:right;max-width:55%;font-weight:600}
   .taxi .phrase.big{font-size:44px;line-height:1.25}
   .taxi .tpy{font-size:20px;opacity:.85;margin-top:12px}
   .taxi .tsub{font-size:18px;opacity:.7;margin-top:10px}
@@ -1238,6 +1239,18 @@
   html.tz{-webkit-text-size-adjust:calc(var(--tz) * 100%);text-size-adjust:calc(var(--tz) * 100%)}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+  .pidrop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed color-mix(in srgb,#0B6E6E 40%,transparent);border-radius:16px;padding:22px 12px;color:#0B6E6E;cursor:pointer;text-align:center}
+  html[data-theme=dark] .pidrop{color:#45B8B3}
+  .pidrop .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pidrop .chips span{font-size:12px;border-radius:20px;padding:3px 9px;background:color-mix(in srgb,#0B6E6E 12%,transparent)}
+  .piprog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0 6px}.piprog i{display:block;height:100%;background:#0B6E6E;transition:width .4s}
+  .pisum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:0 0 12px}.pisum div{background:var(--card);border-radius:14px;padding:10px 4px}.pisum b{font-size:21px;display:block}.pisum span{font-size:12px;color:var(--muted)}
+  .piday{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35}.piday:first-child{border-top:0}
+  .pidn{width:38px;flex:none;text-align:center}.pidn b{display:block;font-size:16px}.pidn span{font-size:10.5px;color:var(--muted)}
+  .pitag{display:inline-block;font-size:11.5px;border-radius:7px;padding:2px 6px;margin:4px 4px 0 0}
+  .pitag.h{background:color-mix(in srgb,#0284C7 14%,transparent);color:#0369A1}.pitag.tr{background:color-mix(in srgb,#16A34A 14%,transparent);color:#15803D}.pitag.w{background:color-mix(in srgb,#D97706 16%,transparent);color:#B45309}
+  html[data-theme=dark] .pitag.h{color:#7DD3FC}html[data-theme=dark] .pitag.tr{color:#86EFAC}html[data-theme=dark] .pitag.w{color:#FCD34D}
+  .pichg{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.pichg:first-child{border-top:0}.pichg .sw{flex:none;margin-top:2px}
+  .pimp{width:100%;text-align:left;margin:0 0 4px;border:1.5px solid color-mix(in srgb,#0B6E6E 35%,transparent)}
   /* compartir códigos de invitación */
   .invsh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
   .invsh .btn{margin:0;display:flex;align-items:center;justify-content:center;gap:5px;padding-left:6px;padding-right:6px}
@@ -1466,7 +1479,7 @@
 
   /* papelera y borrado de viajes */
   .trashrow{display:flex;align-items:center;gap:10px;padding:12px 14px}.trashrow+.trashrow{border-top:1px solid var(--line)}
-  .trashrow b{display:block}.trashrow span{font-size:13px;color:var(--muted)}
+  .trashrow b{display:block}.trashrow span{font-size:13px;color:var(--muted)}.trashrow [data-purge]{padding:8px;display:grid;place-items:center}.trashrow [data-purge] svg{width:20px;height:20px}
   .delbox{text-align:center}.delbox p{color:var(--muted);font-size:14.5px;line-height:1.45;margin:6px 0 14px}.delbox h3{margin:8px 0 0}
   .delbox .field{text-align:left;margin-bottom:10px}
   .delic{width:56px;height:56px;margin:4px auto 0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#DC2626 13%,transparent);color:#DC2626}.delic svg{width:28px;height:28px}
@@ -1550,9 +1563,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.45.3';
+const APP_VERSION = '5.46.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.46.0', d: '2026-12-24', items: ['Importar el planning desde Excel, Word, PDF o texto: al crear un viaje, o desde Más › Importar para ponerlo al día (ves los cambios antes de guardar y no se borra nada)', 'Idioma y moneda según el destino: ya no sale el chino por defecto. Se puede elegir el idioma en Ajustes del viaje', 'Frases útiles en el idioma de cualquier destino (se preparan una vez con la IA y van sin conexión)', 'Papelera: botón para borrar un viaje para siempre sin esperar los 30 días'] },
   { v: '5.45.3', d: '2026-12-24', items: ['Códigos de invitación: botones Compartir, Copiar y Correo al crearlos y en cada código sin usar'] },
   { v: '5.45.2', d: '2026-12-24', items: ['Invitados en iPhone: el icono de «Añadir a pantalla de inicio» abre su página de seguimiento (antes abría la pantalla de entrar y no podían activar los avisos)'] },
   { v: '5.45.1', d: '2026-12-24', items: ['Fuera de un viaje, «Más» abre directamente Ajustes con todas las opciones'] },
@@ -1801,6 +1815,9 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Borrar para siempre','Esborra per sempre','Delete forever'],['¿Borrar «{n}» para siempre?','Esborrar «{n}» per sempre?','Delete «{n}» forever?'],['Se borran sus días, reservas, billetes, documentos, gastos y diario, para todos. No se puede deshacer.',"S'esborren els dies, reserves, bitllets, documents, despeses i diari, per a tothom. No es pot desfer.",'Its days, bookings, tickets, documents, expenses and journal are deleted for everyone. This cannot be undone.'],['¿Seguro? Esta es la última confirmación.','Segur? Aquesta és l\'última confirmació.','Are you sure? This is the last confirmation.'],['Viaje borrado para siempre','Viatge esborrat per sempre','Trip deleted forever'],
+['se mantiene la reserva','es manté la reserva','booking kept'],
+['Importar mi planning','Importa el meu planning','Import my plan'],['¿Ya lo tienes en un Excel, Word o PDF? La IA crea los días, hoteles y trayectos.','Ja el tens en un Excel, Word o PDF? La IA crea els dies, hotels i trajectes.','Already have it in Excel, Word or PDF? AI creates the days, hotels and journeys.'],['O empieza de cero','O comença de zero','Or start from scratch'],['Idioma del destino (para traducir y las frases)','Idioma del destí (per traduir i les frases)','Destination language (for translating and phrases)'],['Automático, según el destino','Automàtic, segons el destí','Automatic, from the destination'],['Se traducirá a','Es traduirà a','Will translate to'],['tu idioma: no hace falta traducir','el teu idioma: no cal traduir','your language: no translation needed'],['No reconozco el destino: elige el idioma a mano si quieres frases.','No reconec el destí: tria l\'idioma a mà si vols frases.','I don\'t recognise the destination: pick the language if you want phrases.'],['Importar planning','Importa el planning','Import plan'],['Actualizar desde un archivo','Actualitza des d\'un fitxer','Update from a file'],['Elige el archivo','Tria el fitxer','Choose the file'],['foto','foto','photo'],['…o pega aquí el texto del planning:','…o enganxa aquí el text del planning:','…or paste the plan text here:'],['Día 1 (12 abr): llegada a Roma, hotel…','Dia 1 (12 abr): arribada a Roma, hotel…','Day 1 (12 Apr): arrive in Rome, hotel…'],['Leer con la IA','Llegeix amb la IA','Read with AI'],['Se comparan las fechas del archivo con las del viaje: verás qué cambia antes de guardar. No se borra nada.','Es comparen les dates del fitxer amb les del viatge: veuràs què canvia abans de desar. No s\'esborra res.','The file dates are compared with the trip: you will see what changes before saving. Nothing is deleted.'],['Vale cualquier formato: una fila por día, un documento con «Día 1, Día 2…» o una tabla. Las reservas que ponga (localizadores, horas) también se leen.','Val qualsevol format: una fila per dia, un document amb «Dia 1, Dia 2…» o una taula. Les reserves que hi posi (localitzadors, hores) també es llegeixen.','Any format works: one row per day, a document with «Day 1, Day 2…» or a table. Bookings in it (references, times) are read too.'],['El archivo está vacío.','El fitxer és buit.','The file is empty.'],['Elige un archivo o pega el texto del planning','Tria un fitxer o enganxa el text del planning','Choose a file or paste the plan text'],['Texto pegado','Text enganxat','Pasted text'],['líneas','línies','lines'],['hoja','full','sheet'],['hojas','fulls','sheets'],['filas','files','rows'],['Buscando las fechas del viaje…','Buscant les dates del viatge…','Finding the trip dates…'],['Qué hace','Què fa','What it does'],['Un día por fecha, con su ciudad y lo que hay que hacer','Un dia per data, amb la ciutat i el que cal fer','One day per date, with its city and plans'],['Hoteles de cada noche','Hotels de cada nit','Hotel for each night'],['Vuelos, trenes y buses con horas y localizador','Vols, trens i busos amb hores i localitzador','Flights, trains and buses with times and references'],['Las notas de cada día, tal cual','Les notes de cada dia, tal qual','Each day\'s notes, as they are'],['No inventa nada que no esté en el archivo','No inventa res que no sigui al fitxer','Invents nothing that is not in the file'],['El planning es muy largo: se lee solo el principio.','El planning és molt llarg: només es llegeix el principi.','The plan is very long: only the beginning is read.'],['No he encontrado fechas en el planning. Pon las fechas o el día en que empieza.','No he trobat dates al planning. Posa-hi les dates o el dia que comença.','No dates found in the plan. Add the dates or the start day.'],['Leyendo el planning…','Llegint el planning…','Reading the plan…'],['sin hotel','sense hotel','no hotel'],['se traducirá a','es traduirà a','will translate to'],['hoteles','hotels','hotels'],['Crear el viaje','Crea el viatge','Create the trip'],['Elegir otro archivo','Tria un altre fitxer','Choose another file'],['Después podrás cambiar cualquier cosa del viaje, como siempre.','Després podràs canviar qualsevol cosa del viatge, com sempre.','You can change anything afterwards, as always.'],['Creando…','Creant…','Creating…'],['Viaje creado','Viatge creat','Trip created'],['días cambian','dies canvien','days change'],['días nuevos','dies nous','new days'],['trayectos nuevos','trajectes nous','new journeys'],['Día nuevo: se amplían las fechas del viaje','Dia nou: s\'amplien les dates del viatge','New day: the trip dates are extended'],['Resumen','Resum','Summary'],['Guardar los cambios marcados','Desa els canvis marcats','Save the ticked changes'],['El viaje ya está al día con este archivo.','El viatge ja està al dia amb aquest fitxer.','The trip is already up to date with this file.'],['No se borra nada: lo que tengas en el viaje y no esté en el archivo se queda igual. Si cambia el hotel de una noche, se quitan los datos de la reserva anterior de esa noche.','No s\'esborra res: el que tinguis al viatge i no sigui al fitxer queda igual. Si canvia l\'hotel d\'una nit, es treuen les dades de la reserva anterior d\'aquella nit.','Nothing is deleted: anything in the trip that is not in the file stays the same. If a night\'s hotel changes, the previous booking details for that night are removed.'],['Guardando…','Desant…','Saving…'],['Viaje actualizado','Viatge actualitzat','Trip updated'],['No se ha podido cargar el lector de archivos. Revisa la conexión.','No s\'ha pogut carregar el lector de fitxers. Revisa la connexió.','The file reader could not load. Check your connection.'],['El archivo es demasiado grande (máximo 12 MB).','El fitxer és massa gran (màxim 12 MB).','The file is too big (max 12 MB).'],['Los Word antiguos (.doc) no se pueden leer: guárdalo como .docx o PDF.','Els Word antics (.doc) no es poden llegir: desa\'l com a .docx o PDF.','Old Word files (.doc) cannot be read: save it as .docx or PDF.'],['Ese tipo de archivo no lo sé leer. Usa Excel, Word, PDF o pega el texto.','Aquest tipus de fitxer no el sé llegir. Fes servir Excel, Word, PDF o enganxa el text.','I can\'t read that type of file. Use Excel, Word, PDF or paste the text.'],['Chino (Taiwán, tradicional)','Xinès (Taiwan, tradicional)','Chinese (Taiwan, traditional)'],['Chino (simplificado)','Xinès (simplificat)','Chinese (simplified)'],['Japonés','Japonès','Japanese'],['Coreano','Coreà','Korean'],['Tailandés','Tailandès','Thai'],['Vietnamita','Vietnamita','Vietnamese'],['Inglés','Anglès','English'],['Francés','Francès','French'],['Italiano','Italià','Italian'],['Alemán','Alemany','German'],['Portugués','Portuguès','Portuguese'],['Griego','Grec','Greek'],['Turco','Turc','Turkish'],['Árabe','Àrab','Arabic'],['Castellano','Castellà','Spanish'],['Catalán','Català','Catalan'],
 ['Invitación a «Mis viajes»','Invitació a «Mis viajes»','Invitation to «Mis viajes»'],['Copiado: ya lo puedes pegar','Copiat: ja ho pots enganxar','Copied: you can paste it now'],['Copia este texto','Copia aquest text','Copy this text'],['Pásaselo a quien quieras invitar:','Passa-ho a qui vulguis convidar:','Send it to the person you want to invite:'],
 ['Ahorro de batería','Estalvi de bateria','Battery saver'],['Ahorro de batería activado','Estalvi de bateria activat','Battery saver on'],['Automático','Automàtic','Automatic'],['Siempre','Sempre','Always'],['Nunca','Mai','Never'],['Activado ahora','Activat ara','On now'],['Desactivado ahora','Desactivat ara','Off now'],['siempre activado','sempre activat','always on'],['desactivado','desactivat','off'],['batería baja','bateria baixa','low battery'],['batería','bateria','battery'],['modo de bajo consumo del móvil','mode de baix consum del mòbil','phone low power mode'],['Gasta menos: la ubicación y el mapa se actualizan cada pocos minutos en vez de cada pocos segundos. En automático se activa con la batería por debajo del 20 % o cuando el móvil está en modo de bajo consumo.','Gasta menys: la ubicació i el mapa s\'actualitzen cada pocs minuts en lloc de cada pocs segons. En automàtic s\'activa amb la bateria per sota del 20 % o quan el mòbil és en mode de baix consum.','Uses less: location and map update every few minutes instead of every few seconds. Automatic turns on below 20 % battery or when the phone is in low power mode.'],
 ['Pantalla Hoy','Pantalla Avui','Today screen'],['Mostrar «Siguiente sitio»','Mostrar «Següent lloc»','Show «Next place»'],['Durante el viaje, en Hoy verás el próximo sitio del día que aún no has visitado, cuánto se tarda y un botón para ir.','Durant el viatge, a Avui veuràs el proper lloc del dia que encara no has visitat, quant es triga i un botó per anar-hi.','During the trip, Today shows the next place of the day you haven\'t visited yet, how long it takes and a button to go there.'],
@@ -3864,7 +3881,7 @@ function hotelFormHTML(x, d, stay, nFiles){
     </div>
     <details class="ntacc"><summary><span>${ico('pin','si')} ${esc(tr('Dirección y teléfono'))}</span><em>${x.lat != null ? '📍 ' + esc(tr('Ubicado en el mapa')) : esc(x.addr ? x.addr : tr('Sin dirección'))}</em>${ico('chev')}</summary><div class="ntin">
       <label class="field"><span>${esc(tr('Dirección (en el idioma del país, para el taxi)'))}</span><textarea id="hs_addr" style="min-height:56px">${esc(x.addr)}</textarea></label>
-      ${LOCAL_LANG(state.trip.destination) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
+      ${(state.trip.local_lang || LOCAL_LANG(state.trip.destination)) ? `<button class="link" type="button" id="hs_find" style="margin:-6px 0 8px">🔍 ${esc(tr('Buscar la dirección en el idioma local'))}</button>` : ''}
       <label class="field"><span>${esc(tr('Teléfono'))}</span><input id="hs_phone" type="tel" value="${esc(x.phone)}"></label>
       <label class="field"><span>${esc(tr('Enlace del hotel'))}</span><input id="hs_link" type="url" value="${esc(x.link)}" placeholder="https://…"></label></div></details>
     <details class="ntacc"><summary><span>${ico('card','si')} ${esc(tr('Pago y cancelación'))}</span><em>${esc([x.platform, x.paid ? tr('Pagado') : tr('Sin pagar')].filter(Boolean).join(' · '))}</em>${ico('chev')}</summary><div class="ntin" id="hs_pay">
@@ -4970,7 +4987,7 @@ let hoyTimer = null;
 function taxiMode(d){
   const addr = d.hotel_address || d.hotel_name || '';
   const cjk = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(addr);
-  const phrase = cjk ? (/[\uac00-\ud7af]/.test(addr) ? '이 주소로 가 주세요. 감사합니다.' : /[\u3040-\u30ff]/.test(addr) ? 'この住所までお願いします。' : '請帶我到這個地址，謝謝。') : 'Please take me to this address, thank you.';
+  const phrase = cjk ? (/[\uac00-\ud7af]/.test(addr) ? '이 주소로 가 주세요. 감사합니다.' : /[\u3040-\u30ff]/.test(addr) ? 'この住所までお願いします。' : '請帶我到這個地址，謝謝。') : (phrGen(TLANG())?.at(-1)?.text || 'Please take me to this address, thank you.');
   const el = document.createElement('div'); el.className = 'taxi';
   el.innerHTML = `<button class="close" aria-label="Cerrar">✕</button>
     <div class="phrase">${esc(phrase)}</div>
@@ -5717,10 +5734,22 @@ function bigCard({ zh, py, sub, addr, name, phone }){
   el.querySelector('.close').onclick = () => { try{ lock?.release(); speechSynthesis.cancel(); }catch(_){} el.remove(); };
   const say = el.querySelector('[data-say]'); if(say) say.onclick = () => speak(zh + (addr ? '。' + addr : ''));
 }
-function speak(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = .85; const v = speechSynthesis.getVoices().find(v => /zh[-_]TW/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang)); if(v) u.voice = v; speechSynthesis.speak(u); }catch(_){} }
+function speak(t){ try{ speechSynthesis.cancel(); const L = TLANG() || LANG, b = L.split('-')[0]; const u = new SpeechSynthesisUtterance(t); u.lang = L; u.rate = .85; const vs = speechSynthesis.getVoices(); const v = vs.find(v => v.lang.replace('_', '-').toLowerCase() === L.toLowerCase()) || vs.find(v => v.lang.toLowerCase().startsWith(b)); if(v) u.voice = v; speechSynthesis.speak(u); }catch(_){} }
+// frases de otros idiomas: las mismas que las de chino, traducidas una vez por la IA y guardadas en el viaje (luego van sin conexión)
+const PHR_SRC = () => [...PHRASES_ZH.flatMap(([, list]) => list.map(p => /chino/i.test(p[0]) ? 'No hablo su idioma' : p[0])), 'Lléveme a esta dirección, por favor.'];
+const phrGen = lang => { const t = state.trip; if(!t || !lang) return null; const c = t.phrases?.lang === lang ? t.phrases.items : LS.get('phr:' + t.id + ':' + lang); return Array.isArray(c) && c.length ? c : null; };
+async function phrMake(lang){
+  const src = PHR_SRC(); const r = await aiAssist({ mode: 'phrases', items: src, target: lang });
+  const items = src.map((_, i) => { const x = (r.items || []).find(y => y.i === i); return x ? { text: x.text, rom: x.rom || '' } : null; });
+  if(items.filter(Boolean).length < src.length * .7) throw new Error(tr('No se han podido preparar las frases. Prueba otra vez.'));
+  LS.set('phr:' + state.trip.id + ':' + lang, items); state.trip.phrases = { lang, items };
+  sb.from('trips').update({ phrases: { lang, items } }).eq('id', state.trip.id).then(() => {}, () => {});
+  return items;
+}
 function phrasesSheet(){
   const LI = { es: 0, ca: 1, en: 2 }[LANG] ?? 0;
-  const zh = LOCAL_LANG(state.trip.destination) === 'zh-TW';
+  const tl = TLANG(), zh = tl === 'zh-TW', gen = !zh ? phrGen(tl) : null, NOSPK = PHR_SRC().length - 1;
+  const lname = tl ? tr(LANG_NAMES[tl] || tl) : '';
   const hotels = []; const seen = new Set();
   state.days.forEach(d => { if(d.hotel_status !== 'no_necesario' && d.hotel_name && !seen.has(d.hotel_name)){ seen.add(d.hotel_name); hotels.push(d); } });
   const places = (state.places || []).filter(p => p.name_local || p.name);
@@ -5734,9 +5763,15 @@ function phrasesSheet(){
     </div>
     ${places.length && zh ? `<div class="box"><h4>📍 ¿Dónde está…?</h4>${places.map(p => `<button class="phr" data-place-card="${p.id}"><span class="grow"><b>${esc(p.name)}</b>${p.name_local ? `<br><span class="small muted">${esc(p.name_local)}</span>` : ''}</span></button>`).join('')}</div>` : ''}
     ${zh ? PHRASES_ZH.map(([cat, list]) => `<div class="box"><h4>${esc(cat)}</h4>${list.map((p, i) => `<button class="phr" data-ph="${esc(cat)}|${i}"><span class="grow"><b>${esc(p[LI])}</b><br><span class="small muted">${esc(p[4])}</span></span><span class="zh">${esc(p[3])}</span></button>`).join('')}</div>`).join('')
-      : '<p class="muted small">Las frases están preparadas para Taiwán (chino tradicional). Las tarjetas de los hoteles funcionan en cualquier destino.</p>'}
+      : gen ? (() => { let k = 0; return PHRASES_ZH.map(([cat, list]) => `<div class="box"><h4>${esc(cat)}</h4>${list.map(p => { const g = gen[k], idx = k++; if(!g) return ''; const lb = /chino/i.test(p[0]) ? tr('No hablo su idioma') : p[LI];
+          return `<button class="phr" data-gph="${idx}" data-lb="${esc(lb)}"><span class="grow"><b>${esc(lb)}</b>${g.rom ? `<br><span class="small muted">${esc(g.rom)}</span>` : ''}</span><span class="zh lat">${esc(g.text)}</span></button>`; }).join('')}</div>`).join(''); })()
+      : tl ? `<div class="box"><h4>💬 ${esc(tr('Frases útiles'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Las frases de siempre (saludar, pedir, preguntar el precio…) en'))} <b>${esc(lname)}</b>. ${esc(tr('Se preparan una vez con la IA y después funcionan sin conexión.'))}</p><button class="btn block" id="tr_mkphr" type="button">✨ ${esc(tr('Preparar las frases'))}</button></div>`
+      : `<p class="muted small">${esc(state.trip.destination ? tr('En este destino se habla tu idioma: no hacen falta frases. Si no es así, elige el idioma en Ajustes del viaje.') : tr('Pon el destino o el idioma en Ajustes del viaje para tener frases útiles.'))}</p>`}
     <p class="muted small">Toca una frase para verla en grande. Funciona sin conexión.</p>`);
   sh.querySelector('#tr_photo').onclick = () => photoTranslate();
+  sh.querySelector('#tr_mkphr') && (sh.querySelector('#tr_mkphr').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = '✨ ' + tr('Preparando…');
+    try{ await phrMake(tl); closeSheet(true); phrasesSheet(); }catch(x){ b.disabled = false; b.textContent = '✨ ' + tr('Preparar las frases'); err(x); } });
+  sh.querySelectorAll('[data-gph]').forEach(b => b.onclick = () => { const g = gen[+b.dataset.gph]; bigCard({ zh: g.text, py: g.rom, sub: b.dataset.lb }); });
   sh.querySelector('#tr_voice').onclick = e => voiceTranslate(e.currentTarget, null);
   sh.querySelector('#tr_go').onclick = e => { if(!sh.querySelector('#tr_text').value.trim()) return sh.querySelector('#tr_text').focus(); voiceTranslate(e.currentTarget, sh.querySelector('#tr_text')); };
   sh.querySelector('#tr_text').onkeydown = e => { if(e.key === 'Enter') sh.querySelector('#tr_go').click(); };
@@ -5749,7 +5784,8 @@ function phrasesSheet(){
       if(a){ const ids = state.days.filter(x => x.hotel_name === d.hotel_name).map(x => x.id); await sb.from('trip_days').update({ hotel_address: a }).in('id', ids); state.days.filter(x => ids.includes(x.id)).forEach(x => x.hotel_address = a); b.querySelector('.small').textContent = a; }
       else b.querySelector('.small').textContent = tr('No la he encontrado: escríbela en Editar el día');
     }
-    bigCard({ zh: zh ? '請帶我去這個地址，謝謝。' : null, py: zh ? 'qǐng dài wǒ qù zhège dìzhǐ, xièxie' : null, addr: d.hotel_address || d.hotel_name, name: d.hotel_address ? d.hotel_name : '', phone: d.hotel_phone });
+    const gt = gen?.[NOSPK];
+    bigCard({ zh: zh ? '請帶我去這個地址，謝謝。' : gt?.text || null, py: zh ? 'qǐng dài wǒ qù zhège dìzhǐ, xièxie' : gt?.rom || null, addr: d.hotel_address || d.hotel_name, name: d.hotel_address ? d.hotel_name : '', phone: d.hotel_phone });
   });
   sh.querySelectorAll('[data-place-card]').forEach(b => b.onclick = () => { const p = state.places.find(x => x.id === b.dataset.placeCard); bigCard({ zh: `${p.name_local || p.name}在哪裡？`, py: '… zài nǎlǐ?', name: p.name, sub: tr('¿Dónde está…?') }); });
 }
@@ -5820,7 +5856,7 @@ function guessKind(name){
 }
 async function geocodePlace(p, day){
   try{
-    const lang = LOCAL_LANG(state.trip?.destination);
+    const lang = state.trip?.local_lang || LOCAL_LANG(state.trip?.destination);
     const near = day?.map_stops?.stops?.at(-1) || day?.map_stops?.stops?.[0];
     const vb = near ? `&viewbox=${near.lng-0.5},${near.lat+0.5},${near.lng+0.5},${near.lat-0.5}&bounded=1` : '';
     const q = encodeURIComponent(p.name);
@@ -6038,7 +6074,7 @@ const upErr = e => /row-level security|violates|403|Unauthorized/i.test(String(e
 const AI_ERR = { ocupado: 'Las IA están saturadas ahora mismo (Gemini y Groq). Prueba en un momento.', falta_clave: 'Falta configurar la clave de Gemini en Supabase.', limite: 'Se ha llegado al límite gratuito de las IA por ahora. Prueba en unos minutos.', clave: 'La clave de Gemini no es válida.', ia: 'La IA no ha podido hacerlo ahora mismo. Inténtalo otra vez.' };
 async function aiAssist(body){
   if(!navigator.onLine) throw new Error(tr('Necesitas conexión'));
-  let { data, error } = await sb.functions.invoke('ai-assist', { body: { ...body, ai: AI_ORDER(), lang: LANG, target: LOCAL_LANG(state.trip?.destination) || 'zh-TW', destination: state.trip?.destination } });
+  let { data, error } = await sb.functions.invoke('ai-assist', { body: { ...body, ai: AI_ORDER(), lang: LANG, target: body.target || TLANG() || 'en', destination: state.trip?.destination } });
   if(error){ try{ data = await error.context?.json(); }catch(_){ data = null; } }
   if(aiBlockMsg(data)) throw new Error(aiBlockMsg(data));
   if(!data || data.error){ logClientError('ai-assist: ' + (data?.error || error?.message) + ' · ' + String(data?.detail||'').slice(0,300), '', 'ai'); throw new Error(tr(AI_ERR[data?.error] || AI_ERR.ia)); }
@@ -6636,9 +6672,42 @@ async function fileToPayload(f){
   return { mime: f.type || 'application/pdf', data: await blobB64(f), blob: f, name: f.name };
 }
 function blobB64(b){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); }); }
-const LOCAL_LANG = dest => /taiw|taip/i.test(dest||'') ? 'zh-TW' : /jap|jap/i.test(dest||'') ? 'ja' : /core|korea/i.test(dest||'') ? 'ko' : /china|xina|shang|pek|bei/i.test(dest||'') ? 'zh-CN' : /tail|thai/i.test(dest||'') ? 'th' : null;
+// Idioma y moneda de cada destino (país o ciudades conocidas). El idioma se puede cambiar a mano en Ajustes del viaje.
+const DEST_INFO = [
+  [/taiw|taip|kaohs|taichung|tainan|hualien/i, 'zh-TW', 'TWD'], [/jap|jap[oó]|tokio|tokyo|kyoto|kioto|osaka|hiroshima|nara\b|hokkaido|okinawa/i, 'ja', 'JPY'],
+  [/core|korea|seul|seoul|busan/i, 'ko', 'KRW'], [/hong ?kong/i, 'zh-TW', 'HKD'], [/macao|macau/i, 'zh-TW', 'MOP'],
+  [/china|xina|shangh|xangh|pek[ií]n|beijing|bei ?jing|cant[oó]n|guangzhou|shenzhen|chengdu|xi.?an\b|guilin/i, 'zh-CN', 'CNY'],
+  [/tail|thai|bangkok|phuket|chiang/i, 'th', 'THB'], [/vietn|hanoi|ha ?noi|saig[oó]n|ho chi minh|hoi an|da ?nang/i, 'vi', 'VND'],
+  [/camboya|cambodia|cambodja|siem reap|angkor|phnom/i, 'km', 'USD'], [/laos|luang/i, 'lo', 'LAK'], [/birmania|myanmar/i, 'my', 'MMK'],
+  [/indonesia|bali|java|jakarta|lombok/i, 'id', 'IDR'], [/malasia|malaysia|malàisia|kuala/i, 'ms', 'MYR'], [/singap/i, 'en', 'SGD'], [/filipin|philipp|manila/i, 'tl', 'PHP'],
+  [/india|delhi|mumbai|bombay|jaipur|agra|kerala|goa\b/i, 'hi', 'INR'], [/nepal|katmand/i, 'ne', 'NPR'], [/sri lanka/i, 'en', 'LKR'], [/maldiv/i, 'en', 'USD'],
+  [/francia|fran[çc]a|france|par[ií]s|lyon|niza|nice|marsell|provenz|bretañ|normand/i, 'fr', 'EUR'], [/b[eé]lgica|belgium|bruselas|brussel|brujas|bruges/i, 'fr', 'EUR'], [/suiza|su[ïi]ssa|switzerland|z[uü]rich|ginebra|geneva/i, 'de', 'CHF'],
+  [/italia|itàlia|italy|roma|rome\b|mil[aá]n|venecia|venice|florencia|florence|n[aá]poles|naples|sicilia|toscana|cerde[ñn]a/i, 'it', 'EUR'],
+  [/alemania|alemanya|germany|berl[ií]n|m[uú]nich|hamburg|colonia|frankfurt/i, 'de', 'EUR'], [/austria|àustria|viena|vienna|salzburg/i, 'de', 'EUR'],
+  [/portugal|lisboa|lisbon|oporto|porto\b|algarve|madeira|azores/i, 'pt', 'EUR'], [/brasil|brazil|r[ií]o de janeiro|s[aã]o paulo/i, 'pt-BR', 'BRL'],
+  [/holanda|pa[ií]ses bajos|netherlands|amsterdam|rotterdam/i, 'nl', 'EUR'], [/grecia|gr[eè]cia|greece|atenas|athens|santorin|mykonos|creta/i, 'el', 'EUR'],
+  [/turqu[ií]a|turkey|t[üu]rkiye|estambul|istanbul|capadocia/i, 'tr', 'TRY'], [/rusia|r[úu]ssia|mosc[uú]|san petersburgo/i, 'ru', 'RUB'], [/ucrania|ukrain|kiev|kyiv/i, 'uk', 'UAH'],
+  [/polonia|poland|varsovia|cracovia|krak[oó]w/i, 'pl', 'PLN'], [/chequia|rep[uú]blica checa|czech|praga|prague/i, 'cs', 'CZK'], [/hungr[ií]a|hungary|budapest/i, 'hu', 'HUF'], [/croacia|croatia|dubrovnik|split\b|zagreb/i, 'hr', 'EUR'],
+  [/suecia|sweden|estocolmo|stockholm/i, 'sv', 'SEK'], [/noruega|norway|oslo|fiordos/i, 'no', 'NOK'], [/dinamarca|denmark|copenhag/i, 'da', 'DKK'], [/finlandia|finland|helsinki|laponia/i, 'fi', 'EUR'], [/islandia|iceland|reikiavik|reykjav/i, 'is', 'ISK'],
+  [/ruman[ií]a|romania|bucarest/i, 'ro', 'RON'], [/bulgaria|sof[ií]a\b/i, 'bg', 'BGN'], [/georgia\b|tbilisi/i, 'ka', 'GEL'],
+  [/marruecos|marroc|morocco|marrakech|marrakesh|fez\b|tánger|tanger|casablanca/i, 'ar', 'MAD'], [/egipto|egypt|cairo|luxor/i, 'ar', 'EGP'], [/t[uú]nez|tunisia/i, 'ar', 'TND'], [/jordania|jordan|petra|amm[aá]n/i, 'ar', 'JOD'],
+  [/emiratos|dub[aá]i|abu dhabi/i, 'ar', 'AED'], [/israel|jerusal|tel aviv/i, 'he', 'ILS'], [/ir[aá]n\b|teher[aá]n/i, 'fa', 'IRR'], [/kenia|kenya|tanzania|zanz[ií]bar/i, 'sw', 'KES'],
+  [/reino unido|regne unit|united kingdom|\buk\b|inglaterra|england|escocia|scotland|londres|london|edimburgo|edinburgh|irlanda|ireland|dubl[ií]n/i, 'en', 'GBP'],
+  [/estados unidos|eeuu|ee\. ?uu|usa\b|united states|nueva york|new york|california|florida|miami|los [aá]ngeles|san francisco|las vegas|chicago|hawai/i, 'en', 'USD'],
+  [/canad[aá]|toronto|vancouver|montreal|quebec/i, 'en', 'CAD'], [/australia|s[ií]dney|sydney|melbourne/i, 'en', 'AUD'], [/nueva zelanda|new zealand/i, 'en', 'NZD'], [/sud[aá]frica|south africa|ciudad del cabo|cape town/i, 'en', 'ZAR'],
+  [/m[eé]xico|mexic|canc[uú]n|riviera maya|yucat/i, 'es', 'MXN'], [/argentin|buenos aires|patagonia/i, 'es', 'ARS'], [/per[uú]\b|lima\b|cusco|cuzco|machu/i, 'es', 'PEN'], [/chile\b|santiago de chile|atacama/i, 'es', 'CLP'],
+  [/colombia|bogot|cartagena|medell/i, 'es', 'COP'], [/costa rica/i, 'es', 'CRC'], [/cuba\b|habana/i, 'es', 'CUP'], [/rep[uú]blica dominicana|punta cana/i, 'es', 'DOP'], [/ecuador|gal[aá]pagos/i, 'es', 'USD'],
+  [/espa[ñn]a|spain|madrid|barcelona|sevilla|valencia|mallorca|ibiza|canarias|tenerife|bilbao|galicia|andaluc/i, 'es', 'EUR'],
+];
+const DEST_GUESS = dest => { const d = String(dest || ''); const m = d && DEST_INFO.find(([re]) => re.test(d)); return m ? { lang: m[1], cur: m[2] } : null; };
+const LOCAL_LANG = dest => DEST_GUESS(dest)?.lang || null;
+// idioma al que se traduce en este viaje: el elegido en Ajustes del viaje o el del destino; nada si es el mismo que el tuyo
+const TLANG = (t = state.trip) => { const l = t?.local_lang || LOCAL_LANG(t?.destination); return l && l.split('-')[0] !== LANG ? l : null; };
+const LANG_NAMES = { 'zh-TW': 'Chino (Taiwán, tradicional)', 'zh-CN': 'Chino (simplificado)', ja: 'Japonés', ko: 'Coreano', th: 'Tailandés', vi: 'Vietnamita', km: 'Jemer', lo: 'Lao', my: 'Birmano', id: 'Indonesio', ms: 'Malayo', tl: 'Tagalo', hi: 'Hindi', ne: 'Nepalí',
+  en: 'Inglés', fr: 'Francés', it: 'Italiano', de: 'Alemán', pt: 'Portugués', 'pt-BR': 'Portugués (Brasil)', nl: 'Neerlandés', el: 'Griego', tr: 'Turco', ru: 'Ruso', uk: 'Ucraniano', pl: 'Polaco', cs: 'Checo', hu: 'Húngaro', hr: 'Croata',
+  sv: 'Sueco', no: 'Noruego', da: 'Danés', fi: 'Finés', is: 'Islandés', ro: 'Rumano', bg: 'Búlgaro', ka: 'Georgiano', ar: 'Árabe', he: 'Hebreo', fa: 'Persa', sw: 'Suajili', es: 'Castellano', ca: 'Catalán' };
 async function lookupLocalAddress(name, near){
-  const lang = LOCAL_LANG(state.trip?.destination); if(!lang || !name) return null;
+  const lang = state.trip?.local_lang || LOCAL_LANG(state.trip?.destination); if(!lang || !name) return null;
   try{
     const vb = near ? `&viewbox=${near.lng-0.6},${near.lat+0.6},${near.lng+0.6},${near.lat-0.6}&bounded=1` : '';
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=0&accept-language=${lang}&q=${encodeURIComponent(name)}${vb}`);
@@ -6897,7 +6966,7 @@ function importSheet(opts = {}){
         <div class="grid2"><label class="field"><span>Entrada</span><input type="date" data-k="ci" value="${esc(r.ci)}"></label><label class="field"><span>Salida</span><input type="date" data-k="co" value="${esc(r.co)}"></label></div>
         <div class="imdays small"></div>
         <label class="field"><span>Dirección (en el idioma del país, para el taxi)</span><textarea data-k="addr" style="min-height:52px">${esc(r.addr)}</textarea></label>
-        ${!r.addr && LOCAL_LANG(state.trip.destination) ? '<button class="link" type="button" data-findaddr>🔍 Buscar la dirección en el idioma local</button>' : ''}
+        ${!r.addr && (state.trip.local_lang || LOCAL_LANG(state.trip.destination)) ? '<button class="link" type="button" data-findaddr>🔍 Buscar la dirección en el idioma local</button>' : ''}
         <div class="grid2"><label class="field"><span>Nº de reserva</span><input data-k="ref" value="${esc(r.ref)}"></label><label class="field"><span>Plataforma</span><input data-k="platform" value="${esc(r.platform)}"></label></div>
         <div class="grid2"><label class="field"><span>Precio total</span>${priceHTML('data-k="price"', r.price, r.cur)}</label><label class="field"><span>Teléfono</span><input data-k="phone" value="${esc(r.phone)}"></label></div>
         <label class="field"><span>Reservado por</span>${peopleSelect('data-k="by"', state.myName||'')}</label>
@@ -7680,6 +7749,8 @@ async function tripSheet(t){
   const isOwner = isNew || t.owner_id === session.user.id;
   const sh = openSheet(`
     <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo viaje':'Ajustes del viaje'}</b><button class="link" id="save">Guardar</button></div>
+    ${isNew ? `<button type="button" class="card lrow pimp" id="t_import"><span class="ic s c-teal">${ico('aidoc')}</span><span class="grow"><span class="t">${esc(tr('Importar mi planning'))}</span><br><span class="s">${esc(tr('¿Ya lo tienes en un Excel, Word o PDF? La IA crea los días, hoteles y trayectos.'))}</span></span>${ico('chev', 'i ch')}</button>
+      <div class="hdate mogh">${esc(tr('O empieza de cero'))}</div>` : ''}
     <div class="box">
       <label class="field"><span>Nombre</span><input id="t_name" value="${esc(t.name)}" placeholder="Japón 2027"></label>
       <label class="field"><span>Destino</span><input id="t_dest" value="${esc(t.destination)}"></label>
@@ -7689,6 +7760,8 @@ async function tripSheet(t){
       </div>
       <label class="field"><span>Notas generales</span><textarea id="t_notes">${esc(t.notes)}</textarea></label>
       <label class="field"><span>Moneda local (código de 3 letras)</span><input id="t_cur" value="${esc(t.currency)}" placeholder="TWD, JPY, USD…" maxlength="3" style="text-transform:uppercase"></label>
+      <label class="field"><span>${esc(tr('Idioma del destino (para traducir y las frases)'))}</span><select id="t_lang"><option value="">${esc(tr('Automático, según el destino'))}</option>${Object.entries(LANG_NAMES).map(([k, v]) => `<option value="${k}" ${t.local_lang === k ? 'selected' : ''}>${esc(tr(v))}</option>`).join('')}</select></label>
+      <div class="small muted" id="t_langh" style="margin:-4px 0 10px"></div>
       ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
     </div>
     ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
@@ -7715,8 +7788,17 @@ async function tripSheet(t){
       sh.querySelector('#delTrip').onclick = () => deleteTripSheet(t);
     }
   }
+  sh.querySelector('#t_import') && (sh.querySelector('#t_import').onclick = () => { closeSheet(true); planImportSheet(null); });
+  // al escribir el destino se propone la moneda y se ve qué idioma se usará
+  const curI = sh.querySelector('#t_cur'), destI = sh.querySelector('#t_dest'), langS = sh.querySelector('#t_lang'), langH = sh.querySelector('#t_langh');
+  let curAuto = !curI.value;
+  curI.addEventListener('input', () => { curAuto = !curI.value; });
+  const langHint = () => { const g = DEST_GUESS(destI.value); if(curAuto && g?.cur){ curI.value = g.cur; } const l = langS.value || g?.lang;
+    langH.textContent = !langS.value ? (l ? tr('Se traducirá a') + ' ' + tr(LANG_NAMES[l] || l) + (l.split('-')[0] === LANG ? ' (' + tr('tu idioma: no hace falta traducir') + ')' : '') : tr('No reconozco el destino: elige el idioma a mano si quieres frases.')) : ''; };
+  destI.addEventListener('input', langHint); langS.addEventListener('change', langHint); langHint();
   sh.querySelector('#save').onclick = async () => {
     const row = {
+      local_lang: langS.value || null,
       name: sh.querySelector('#t_name').value.trim(),
       destination: sh.querySelector('#t_dest').value.trim() || null,
       start_date: sh.querySelector('#t_start').value || null,
@@ -7744,6 +7826,171 @@ async function tripSheet(t){
       }
     }catch(e){ err(e); btn.disabled=false; }
   };
+}
+
+/* ---------- 📄 importar el planning (Excel, Word, PDF o texto) para crear un viaje o ponerlo al día ---------- */
+const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', MAMMOTH_URL = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
+const PLAN_ACCEPT = '.xlsx,.xls,.xlsm,.ods,.csv,.docx,.pdf,.txt,.md,image/*';
+const loadLib = src => loadScript(src).catch(() => { throw new Error(tr('No se ha podido cargar el lector de archivos. Revisa la conexión.')); });
+// texto de un Word: las tablas quedan con «|» entre columnas y una fila por línea (DOMParser no ejecuta nada)
+const htmlToPlain = h => { const doc = new DOMParser().parseFromString(String(h).replace(/<\/(td|th)>/gi, ' | </$1>').replace(/<\/(p|tr|li|h\d)>/gi, '\n</$1>').replace(/<br\s*\/?>/gi, '\n'), 'text/html');
+  return (doc.body.textContent || '').split('\n').map(l => l.replace(/\s+/g, ' ').replace(/(\s*\|\s*)+$/, '').trim()).filter(Boolean).join('\n'); };
+const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+async function planRead(f){
+  const n = (f.name || '').toLowerCase();
+  if(/\.(xlsx|xls|xlsm|ods|csv)$/.test(n)){
+    await loadLib(XLSX_URL);
+    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellNF: true });
+    // fechas de Excel en AAAA-MM-DD (sin el formato del país ni desfases por la zona horaria)
+    const fixDates = ws => { for(const k in ws){ if(k[0] === '!') continue; const c = ws[k]; if(c.t !== 'n' || !c.z || !XLSX.SSF.is_date(c.z)) continue;
+      const d = XLSX.SSF.parse_date_code(Math.round(c.v * 1440) / 1440); if(!d) continue; const p2 = n => String(n).padStart(2, '0'), day = c.v >= 1, hasT = (d.H || d.M) && /h/i.test(c.z);
+      c.w = (day ? `${d.y}-${p2(d.m)}-${p2(d.d)}` : '') + (hasT ? `${day ? ' ' : ''}${p2(d.H)}:${p2(d.M)}` : ''); } };
+    let rows = 0;
+    const text = wb.SheetNames.map(sn => { fixDates(wb.Sheets[sn]); const a = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, blankrows: false, defval: '' });
+      const lines = a.map(r => r.map(c => String(c ?? '').replace(/\s+/g, ' ').trim()).join(' | ').replace(/(\s*\|\s*)+$/, '')).filter(l => l.replace(/[|\s]/g, ''));
+      rows += lines.length; return lines.length ? '### ' + sn + '\n' + lines.join('\n') : ''; }).filter(Boolean).join('\n\n');
+    return { text, icon: '📊', info: `${wb.SheetNames.length} ${tr(wb.SheetNames.length === 1 ? 'hoja' : 'hojas')} · ${rows} ${tr('filas')}` };
+  }
+  if(/\.docx$/.test(n)){
+    await loadLib(MAMMOTH_URL);
+    const { value } = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
+    const text = htmlToPlain(value); return { text, icon: '📝', info: `${text.split('\n').length} ${tr('líneas')}` };
+  }
+  if(/\.(txt|md)$/.test(n) || f.type === 'text/plain'){ const text = await f.text(); return { text, icon: '📝', info: `${text.split('\n').length} ${tr('líneas')}` }; }
+  if(/\.pdf$/.test(n) || f.type === 'application/pdf' || /^image\//.test(f.type)){
+    if(f.size > 12e6) throw new Error(tr('El archivo es demasiado grande (máximo 12 MB).'));
+    return { file: { mime: f.type || 'application/pdf', data: await fileB64(f) }, icon: /^image/.test(f.type) ? '🖼️' : '📄', info: (f.size / 1048576).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' MB' };
+  }
+  if(/\.doc$/.test(n)) throw new Error(tr('Los Word antiguos (.doc) no se pueden leer: guárdalo como .docx o PDF.'));
+  throw new Error(tr('Ese tipo de archivo no lo sé leer. Usa Excel, Word, PDF o pega el texto.'));
+}
+const fmtDayShort = iso => { const x = parseDate(iso); return x ? x.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) : ''; };
+// mismo hotel con el nombre algo distinto (erratas, «Hotel» de más…): se cambia el nombre y se mantiene la reserva
+const sameHotel = (a, b) => { const w = x => new Set(String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(t => t.length > 2 && !/^(hotel|hostel|the|inn)$/.test(t)));
+  const A = w(a), B = w(b); if(!A.size || !B.size) return false; let k = 0; A.forEach(t => { if(B.has(t)) k++; }); return k / Math.min(A.size, B.size) >= .5; };
+const normTr = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+// t = viaje que se pone al día; sin t, se crea uno nuevo
+function planImportSheet(t){
+  const upd = !!t;
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr(upd ? 'Actualizar desde un archivo' : 'Importar planning'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div><div id="pi"></div>`);
+  const box = sh.querySelector('#pi');
+  let src = null, res = null;
+  const step1 = () => {
+    box.innerHTML = `<div class="box"><label class="pidrop"><input type="file" id="pi_f" accept="${PLAN_ACCEPT}" hidden><span style="font-size:30px">📥</span><b>${esc(tr('Elige el archivo'))}</b>
+        <span class="chips"><span>.xlsx</span><span>.docx</span><span>.pdf</span><span>${esc(tr('foto'))}</span></span></label>
+      <div class="small muted" style="margin:12px 0 6px">${esc(tr('…o pega aquí el texto del planning:'))}</div>
+      <textarea id="pi_t" rows="5" style="width:100%;box-sizing:border-box" placeholder="${esc(tr('Día 1 (12 abr): llegada a Roma, hotel…'))}"></textarea>
+      <button class="btn block" id="pi_go" type="button" style="margin-top:10px">✨ ${esc(tr('Leer con la IA'))}</button></div>
+      <p class="small muted" style="padding:0 6px">${esc(tr(upd ? 'Se comparan las fechas del archivo con las del viaje: verás qué cambia antes de guardar. No se borra nada.' : 'Vale cualquier formato: una fila por día, un documento con «Día 1, Día 2…» o una tabla. Las reservas que ponga (localizadores, horas) también se leen.'))}</p>`;
+    box.querySelector('#pi_f').onchange = async e => { const f = e.target.files?.[0]; if(!f) return;
+      try{ box.querySelector('.pidrop b').textContent = tr('Abriendo…'); const r = await planRead(f); if(r.text !== undefined && !r.text.trim()) throw new Error(tr('El archivo está vacío.')); src = { ...r, name: f.name }; read(); }
+      catch(x){ box.querySelector('.pidrop b').textContent = tr('Elige el archivo'); err(x); } };
+    box.querySelector('#pi_go').onclick = () => { const t2 = box.querySelector('#pi_t').value.trim(); if(t2.length < 20) return toast(tr('Elige un archivo o pega el texto del planning')); src = { text: t2, icon: '📝', name: tr('Texto pegado'), info: `${t2.split('\n').length} ${tr('líneas')}` }; read(); };
+  };
+  const read = async () => {
+    box.innerHTML = `<div class="box"><div class="lrow" style="padding:0"><span class="ic s c-teal" style="font-size:20px">${src.icon}</span><span class="grow"><span class="t">${esc(src.name)}</span><br><span class="s">${esc(src.info || '')}</span></span></div>
+      <div class="piprog"><i style="width:6%"></i></div><div class="small muted" id="pi_st">${esc(tr('Buscando las fechas del viaje…'))}</div></div>
+      <div class="box"><h4>${esc(tr('Qué hace'))}</h4><div class="small" style="line-height:1.7">✓ ${esc(tr('Un día por fecha, con su ciudad y lo que hay que hacer'))}<br>✓ ${esc(tr('Hoteles de cada noche'))}<br>✓ ${esc(tr('Vuelos, trenes y buses con horas y localizador'))}<br>✓ ${esc(tr('Las notas de cada día, tal cual'))}<br>✗ ${esc(tr('No inventa nada que no esté en el archivo'))}</div></div>`;
+    const bar = box.querySelector('.piprog i'), st = box.querySelector('#pi_st');
+    const base = { text: src.text || '', file: src.file || null, year: +(t?.start_date || '').slice(0, 4) || new Date().getFullYear() };
+    try{
+      if((src.text || '').length > 90000) toast(tr('El planning es muy largo: se lee solo el principio.'));
+      const o = await aiAssist({ mode: 'tripoutline', ...base });
+      const dates = [...new Set((o.dates || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
+      if(!dates.length) throw new Error(o.warning || tr('No he encontrado fechas en el planning. Pon las fechas o el día en que empieza.'));
+      const chunks = []; for(let i = 0; i < dates.length; i += 5) chunks.push(dates.slice(i, i + 5));
+      const days = {}, trs = []; let done = 0;
+      const one = async c => { const r = await aiAssist({ mode: 'tripdays', ...base, from: c[0], to: c.at(-1) });
+        (r.days || []).forEach(d => { if(/^\d{4}-\d{2}-\d{2}$/.test(d.date) && !days[d.date]) days[d.date] = d; });
+        (r.transports || []).forEach(x => { if(/^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date >= c[0] && x.date <= c.at(-1)) trs.push(x); });
+        done++; bar.style.width = Math.round(8 + 92 * done / chunks.length) + '%'; st.textContent = tr('Leyendo el planning…') + ` ${Math.min(done * 5, dates.length)} ${tr('de')} ${dates.length} ${tr('días')}`; };
+      st.textContent = tr('Leyendo el planning…') + ` 0 ${tr('de')} ${dates.length} ${tr('días')}`;
+      for(let i = 0; i < chunks.length; i += 2) await Promise.all(chunks.slice(i, i + 2).map(one));
+      const all = Object.keys(days).sort();
+      const g = DEST_GUESS(o.destination);
+      res = { meta: { name: o.name || '', destination: o.destination || '', currency: (o.currency || g?.cur || '').toUpperCase().slice(0, 3), local_lang: o.local_lang && LANG_NAMES[o.local_lang] ? o.local_lang : (g?.lang || null), notes: o.notes || '',
+        start_date: [o.start_date, all[0]].filter(Boolean).sort()[0], end_date: [o.end_date, all.at(-1)].filter(Boolean).sort().at(-1) }, days, trs };
+      upd ? reviewUpdate() : reviewNew();
+    }catch(x){ err(x); step1(); }
+  };
+  const tagT = x => `<span class="pitag tr">${esc((KINDS[x.kind] || '📍') + ' ' + (x.description || '').slice(0, 34) + (x.dep_time ? ' · ' + x.dep_time : ''))}</span>`;
+  const dayRow = (iso, n, d, extra = '') => { const ts = res.trs.filter(x => x.date === iso);
+    return `<div class="piday"><div class="pidn"><b>${n}</b><span>${esc(fmtDayShort(iso))}</span></div><div class="grow"><b>${esc(d?.title || '—')}</b>${d?.activities ? ' · ' + esc(d.activities.slice(0, 70)) : ''}<br>
+      ${ts.map(tagT).join('')}${d?.hotel_name ? `<span class="pitag h">🛏 ${esc(d.hotel_name.slice(0, 30))}</span>` : iso < res.meta.end_date && !ts.some(x => x.kind === 'vuelo' && x.arr_time && x.date === iso) ? `<span class="pitag w">⚠ ${esc(tr('sin hotel'))}</span>` : ''}${extra}</div></div>`; };
+  const reviewNew = () => {
+    const M = res.meta, nd = daysBetween(M.start_date, M.end_date) + 1, nh = new Set(Object.values(res.days).map(d => d.hotel_name).filter(Boolean)).size;
+    box.innerHTML = `<div class="box"><label class="field"><span>${esc(tr('Nombre'))}</span><input id="pr_name" value="${esc(M.name)}"></label>
+        <div class="grid2"><label class="field"><span>${esc(tr('Destino'))}</span><input id="pr_dest" value="${esc(M.destination)}"></label><label class="field"><span>${esc(tr('Moneda'))}</span><input id="pr_cur" value="${esc(M.currency)}" maxlength="3" style="text-transform:uppercase"></label></div>
+        <div class="small muted">${esc(fmtDay(M.start_date))} – ${esc(fmtDay(M.end_date))}${M.local_lang ? ' · ' + esc(tr('se traducirá a')) + ' ' + esc(tr(LANG_NAMES[M.local_lang] || M.local_lang)) : ''}</div></div>
+      <div class="pisum"><div><b>${nd}</b><span>${esc(tr('días'))}</span></div><div><b>${nh}</b><span>${esc(tr('hoteles'))}</span></div><div><b>${res.trs.length}</b><span>${esc(tr('trayectos'))}</span></div></div>
+      <div class="box" style="padding:4px 14px">${Array.from({ length: Math.min(nd, 120) }, (_, i) => addDays(M.start_date, i)).map((iso, i) => dayRow(iso, i + 1, res.days[iso])).join('')}</div>
+      <button class="btn block" id="pr_go" type="button">${esc(tr('Crear el viaje'))}</button><button class="btn ghost block" id="pr_back" type="button" style="margin-top:8px">${esc(tr('Elegir otro archivo'))}</button>
+      <p class="small muted" style="padding:0 6px">${esc(tr('Después podrás cambiar cualquier cosa del viaje, como siempre.'))}</p>`;
+    box.querySelector('#pr_back').onclick = step1;
+    box.querySelector('#pr_go').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = tr('Creando…');
+      try{
+        const row = { name: box.querySelector('#pr_name').value.trim() || M.name || tr('Viaje'), destination: box.querySelector('#pr_dest').value.trim() || null, start_date: M.start_date, end_date: M.end_date,
+          currency: box.querySelector('#pr_cur').value.trim().toUpperCase() || null, notes: M.notes || null, local_lang: M.local_lang || null };
+        const { data: trip, error } = await sb.from('trips').insert(row).select().single(); if(error) throw error;
+        const rows = Array.from({ length: Math.min(nd, 120) }, (_, i) => { const iso = addDays(M.start_date, i), d = res.days[iso] || {};
+          return { trip_id: trip.id, position: i + 1, day_date: iso, title: d.title || null, activities: d.activities || null, notes: d.notes || null,
+            hotel_name: d.hotel_name || null, hotel_address: d.hotel_address || null, hotel_ref: d.hotel_ref || null, hotel_status: d.hotel_name && d.hotel_booked ? 'reservado' : 'pendiente' }; });
+        const { data: dd, error: e2 } = await sb.from('trip_days').insert(rows).select('id,day_date'); if(e2) throw e2;
+        await planInsertTrs(trip.id, dd, res.trs);
+        closeSheet(true); toast('✓ ' + tr('Viaje creado')); location.hash = '#/viaje/' + trip.id;
+      }catch(x){ b.disabled = false; b.textContent = tr('Crear el viaje'); err(x); }
+    };
+  };
+  const reviewUpdate = () => {
+    const have = Object.fromEntries(state.days.map(d => [d.day_date, d]));
+    const F = [['title', 'Ciudad'], ['activities', 'Resumen'], ['notes', 'Notas'], ['hotel_name', 'Hotel']];
+    const changes = [];
+    Object.keys(res.days).sort().forEach(iso => { const n = res.days[iso], o = have[iso];
+      if(!o){ changes.push({ iso, add: true, d: n }); return; }
+      const f = F.filter(([k]) => n[k] && String(n[k]).trim() !== String(o[k] || '').trim()).map(([k]) => k);
+      if(f.length) changes.push({ iso, d: n, o, f }); });
+    const newTrs = res.trs.filter(x => { const o = have[x.date]; if(!o) return true;
+      return !state.transports.some(y => y.day_id === o.id && ((x.ref && y.ref && normTr(x.ref) === normTr(y.ref)) || (y.kind === x.kind && (normTr(y.description).includes(normTr(x.description).slice(0, 12)) || normTr(x.description).includes(normTr(y.description).slice(0, 12)) || (x.dep_time && y.dep_time === x.dep_time))))); });
+    const nAdd = changes.filter(c => c.add).length, nMod = changes.length - nAdd;
+    box.innerHTML = `<div class="pisum"><div><b>${nMod}</b><span>${esc(tr('días cambian'))}</span></div><div><b>${nAdd}</b><span>${esc(tr('días nuevos'))}</span></div><div><b>${newTrs.length}</b><span>${esc(tr('trayectos nuevos'))}</span></div></div>
+      ${changes.length || newTrs.length ? `<div class="box" style="padding:4px 14px">${changes.map((c, i) => `<label class="pichg"><input type="checkbox" class="sw" data-ci="${i}" checked><div class="grow"><b>${esc(fmtDay(c.iso))}</b> · ${esc(c.d.title || '')}<br><span class="small muted">${c.add ? esc(tr('Día nuevo: se amplían las fechas del viaje')) : c.f.map(k => k === 'hotel_name' ? `🛏 ${esc(c.o.hotel_name || '—')} → ${esc(c.d.hotel_name)}${c.o.hotel_name && sameHotel(c.o.hotel_name, c.d.hotel_name) ? ' (' + esc(tr('se mantiene la reserva')) + ')' : ''}` : esc(tr(F.find(x => x[0] === k)[1]))).join(' · ')}</span></div></label>`).join('')}
+        ${newTrs.map((x, i) => `<label class="pichg"><input type="checkbox" class="sw" data-ti="${i}" checked><div class="grow"><b>${esc(fmtDay(x.date))}</b><br>${tagT(x)}</div></label>`).join('')}</div>
+        <button class="btn block" id="pr_go" type="button">${esc(tr('Guardar los cambios marcados'))}</button>`
+      : `<div class="box"><b>✓ ${esc(tr('El viaje ya está al día con este archivo.'))}</b></div>`}
+      <button class="btn ghost block" id="pr_back" type="button" style="margin-top:8px">${esc(tr('Elegir otro archivo'))}</button>
+      <p class="small muted" style="padding:0 6px">${esc(tr('No se borra nada: lo que tengas en el viaje y no esté en el archivo se queda igual. Si cambia el hotel de una noche, se quitan los datos de la reserva anterior de esa noche.'))}</p>`;
+    box.querySelector('#pr_back').onclick = step1;
+    box.querySelector('#pr_go') && (box.querySelector('#pr_go').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = tr('Guardando…');
+      try{
+        const selC = changes.filter((c, i) => box.querySelector(`[data-ci="${i}"]`)?.checked), selT = newTrs.filter((x, i) => box.querySelector(`[data-ti="${i}"]`)?.checked);
+        for(const c of selC.filter(c => !c.add)){
+          const u = {}; c.f.forEach(k => { if(k !== 'hotel_name') u[k] = c.d[k]; });
+          if(c.f.includes('hotel_name') && c.o.hotel_name && sameHotel(c.o.hotel_name, c.d.hotel_name)){ u.hotel_name = c.d.hotel_name; if(c.d.hotel_address && !c.o.hotel_address) u.hotel_address = c.d.hotel_address; }
+          else if(c.f.includes('hotel_name')){ Object.assign(u, HOTEL_CLEAR, { hotel_name: c.d.hotel_name, hotel_address: c.d.hotel_address || null, hotel_ref: c.d.hotel_ref || null, hotel_status: c.d.hotel_booked ? 'reservado' : 'pendiente' }); }
+          const { error } = await sb.from('trip_days').update(u).eq('id', c.o.id); if(error) throw error;
+        }
+        const adds = selC.filter(c => c.add);
+        if(adds.length){
+          const dates = [...state.days.map(d => d.day_date), ...adds.map(c => c.iso)].sort();
+          const s0 = dates[0], s1 = dates.at(-1), need = []; for(let i = 0, iso = s0; iso <= s1 && i < 150; i++, iso = addDays(s0, i)) if(!have[iso]) need.push(iso);
+          const { error: e1 } = await sb.from('trips').update({ start_date: s0, end_date: s1 }).eq('id', t.id); if(e1) throw e1;
+          const rows = need.map(iso => { const d = adds.find(c => c.iso === iso)?.d || {}; return { trip_id: t.id, day_date: iso, position: 0, title: d.title || null, activities: d.activities || null, notes: d.notes || null, hotel_name: d.hotel_name || null, hotel_address: d.hotel_address || null, hotel_ref: d.hotel_ref || null, hotel_status: d.hotel_name && d.hotel_booked ? 'reservado' : 'pendiente' }; });
+          const { error: e2 } = await sb.from('trip_days').insert(rows); if(e2) throw e2;
+          const { data: alld } = await sb.from('trip_days').select('id,day_date').eq('trip_id', t.id).order('day_date');
+          for(const [i, d] of (alld || []).entries()) await sb.from('trip_days').update({ position: i + 1 }).eq('id', d.id);
+        }
+        if(selT.length){ const { data: alld } = await sb.from('trip_days').select('id,day_date').eq('trip_id', t.id); await planInsertTrs(t.id, alld, selT); }
+        closeSheet(true); toast('✓ ' + tr('Viaje actualizado')); showTrip(t.id, true);
+      }catch(x){ b.disabled = false; b.textContent = tr('Guardar los cambios marcados'); err(x); }
+    });
+  };
+  step1();
+}
+async function planInsertTrs(tripId, days, trs){
+  const byDate = Object.fromEntries((days || []).map(d => [d.day_date, d.id]));
+  const rows = trs.filter(x => byDate[x.date]).map((x, i) => ({ trip_id: tripId, day_id: byDate[x.date], position: 100 + i, kind: KINDS[x.kind] ? x.kind : 'otro', description: x.description || null,
+    dep_time: x.dep_time || null, arr_time: x.arr_time || null, ref: x.ref || null, status: x.booked ? 'reservado' : 'pendiente' }));
+  if(rows.length){ const { error } = await sb.from('trip_transports').insert(rows); if(error) throw error; }
 }
 
 /* ---------- registro de errores (para poder arreglarlos) ---------- */
@@ -7890,7 +8137,7 @@ const TRIP_ACTIONS = {
   map: () => mapSheet(), import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
   pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
-  settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(),
+  settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(), planimp: () => planImportSheet(state.trip),
 };
 function runOnTrip(key){
   const id = ctxTripId(); if(!id) return;
@@ -7916,7 +8163,7 @@ function moreSheet(){
     ['Durante el viaje', [['live', 'live', 'En vivo', 'c-indigo', '', 'vuelo tiempo real donde esta'], ['journal', 'book', 'Diario', 'c-pink', '', 'fotos postal'], ['phrases', 'translate', 'Traducir', 'c-violet', '', 'frases chino idioma foto voz taxi'],
       ['fx', 'fx', 'Cambio', 'c-yellow', '', 'moneda divisa euros'], ['offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '', 'sin conexion offline mapas descargar']]],
     ['Dinero', [['budget', 'budget', 'Presupuesto', 'c-green', '', 'coste total'], ...(exp ? [['exp', 'wallet', 'Gastos', 'c-green', '', 'pagar cuentas quien debe']] : [])]],
-    ['Compartir y exportar', [['share', 'share', 'Exportar', 'c-sky', '', 'pdf enlace solo lectura compartir'], ['cal', 'cal', 'Calendario', 'c-pink', '', 'iphone google calendario']]]] : [];
+    ['Compartir y exportar', [['planimp', 'aidoc', 'Importar', 'c-teal', '', 'importar actualizar excel word pdf planning archivo'], ['share', 'share', 'Exportar', 'c-sky', '', 'pdf enlace solo lectura compartir'], ['cal', 'cal', 'Calendario', 'c-pink', '', 'iphone google calendario']]]] : [];
   const T = ([k, icon, label, cls, badge, kw]) => `<button type="button" class="${cls}" data-act="${k}" data-kw="${esc((tr(label) + ' ' + kw).toLowerCase())}">${ico(icon)}<span>${esc(tr(label))}</span>${badge}</button>`;
   const M = (mid, icon, cls, label, sub, kw = '') => `<button type="button" class="lrow" id="${mid}" data-kw="${esc((tr(label) + ' ' + tr(sub) + ' ' + kw).toLowerCase())}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(tr(sub))}</span></span>${ico('chev', 'i ch')}</button>`;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${id && tname ? esc(tname) : esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
@@ -8168,11 +8415,19 @@ async function showTrips(bg){
     ${others.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Otros viajes'))}</h2></div><div class="card">${others.map(mini).join('')}</div></section>` : ''}
     ${past.length ? `<section class="sec"><div class="sech"><h2>${esc(tr('Viajes pasados'))}</h2></div><div class="card">${past.map(mini).join('')}</div></section>` : ''}
     ${trash.length ? `<section class="sec"><div class="sech"><h2>${ico('trash', 'si')} ${esc(tr('Papelera'))}</h2></div><div class="card">${trash.map(t => { const left = Math.max(0, 30 - Math.floor((Date.now() - new Date(t.deleted_at)) / 864e5));
-      return `<div class="trashrow"><div class="grow"><b>${esc(t.name)}</b><span>${esc(tr('Se borrará del todo en'))} ${left} ${esc(tr(left === 1 ? 'día' : 'días'))}</span></div><button class="btn ghost" type="button" data-restore="${t.id}">${esc(tr('Restaurar'))}</button></div>`; }).join('')}</div>
+      return `<div class="trashrow"><div class="grow"><b>${esc(t.name)}</b><span>${esc(tr('Se borrará del todo en'))} ${left} ${esc(tr(left === 1 ? 'día' : 'días'))}</span></div><button class="btn ghost" type="button" data-restore="${t.id}">${esc(tr('Restaurar'))}</button>${t.owner_id === session?.user?.id ? `<button class="link" type="button" style="color:var(--danger)" data-purge="${t.id}" aria-label="${esc(tr('Borrar para siempre'))}">${ico('trash')}</button>` : ''}</div>`; }).join('')}</div>
       <p class="small muted" style="margin:6px 4px 0">${esc(tr('Mientras está en la papelera nadie lo ve. Al restaurarlo vuelve todo: días, reservas, billetes, gastos y diario.'))}</p></section>` : ''}
     ${state.viewAs?.hidden ? `<div class="vahid">${ico('eye')} ${state.viewAs.hidden} ${esc(tr(state.viewAs.hidden === 1 ? 'viaje suyo que no se muestra (no lo compartís)' : 'viajes suyos que no se muestran (no los compartís)'))}</div>` : ''}
     ${state.admin || state.caps?.can_create ? `<button class="btn ghost block" id="newTrip">${ico('plus')} ${esc(tr('Nuevo viaje'))}</button>` : ''}`;
   $('#newTrip') && ($('#newTrip').onclick = () => tripSheet(null));
+  app.querySelectorAll('[data-purge]').forEach(b => b.onclick = async () => {
+    const t = trash.find(x => x.id === b.dataset.purge); if(!t) return;
+    if(!confirm(tr('¿Borrar «{n}» para siempre?').replace('{n}', t.name) + '\n\n' + tr('Se borran sus días, reservas, billetes, documentos, gastos y diario, para todos. No se puede deshacer.'))) return;
+    if(!confirm(tr('¿Seguro? Esta es la última confirmación.'))) return;
+    b.disabled = true; const { error } = await sb.rpc('purge_trip_now', { tid: t.id });
+    if(error){ b.disabled = false; return err(error); }
+    toast(tr('Viaje borrado para siempre')); showTrips();
+  });
   app.querySelectorAll('[data-restore]').forEach(b => b.onclick = async () => {
     const t = trash.find(x => x.id === b.dataset.restore); if(!t) return;
     b.disabled = true; const { error } = await sb.rpc('restore_trip', { tid: t.id });
