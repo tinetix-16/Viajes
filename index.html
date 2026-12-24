@@ -1254,6 +1254,8 @@
   .aireq{width:100%;text-align:left;margin:0 0 12px;border:1.5px solid color-mix(in srgb,#4F46E5 40%,transparent)}
   .ailrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line)}.ailrow:first-child{border-top:0}
   .ailbtns{display:flex;gap:6px;flex:none}.ailbtns .btn{margin:0;padding-left:10px;padding-right:10px}
+  .oftrow{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.oftrow:first-child{border-top:0}.oftrow .grow{min-width:0}.oftrow .sw{flex:none}
+  .oftst.ok{color:var(--ok)}.oftst.warn{color:#D97706}.oftrow .piprog{margin:8px 0 2px}
   .pimp{width:100%;text-align:left;margin:0 0 4px;border:1.5px solid color-mix(in srgb,#0B6E6E 35%,transparent)}
   /* visor de archivos a pantalla completa */
   html.fvlock,html.fvlock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -1589,9 +1591,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.47.1';
+const APP_VERSION = '5.48.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.48.0', d: '2026-12-24', items: ['Ajustes › Sin conexión: eliges qué viajes llevas en el móvil para usarlos sin cobertura, los actualizas o los quitas para liberar espacio'] },
   { v: '5.47.1', d: '2026-12-24', items: ['Cuentas y permisos: una línea por persona con buscador y filtros; al tocarla se ve el detalle', 'Dentro de un viaje, Más › «Ajustes del viaje» abre solo lo del viaje; la cuenta, el idioma, los avisos y la administración quedan en Ajustes desde el inicio'] },
   { v: '5.47.0', d: '2026-12-24', items: ['IA: cuando alguien llega a su límite diario, el administrador recibe un aviso y se lo puede ampliar para ese día (+10, +25 o +50) desde Ajustes › Peticiones de IA', 'La administración de la app solo está en Ajustes desde el inicio; dentro de un viaje queda solo lo del viaje'] },
   { v: '5.46.2', d: '2026-12-24', items: ['Importar planning: lee bien los Excel con los días en columnas y las celdas combinadas (un hotel para varias noches); la IA busca mejor hoteles y trayectos'] },
@@ -1845,6 +1848,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Espera un momento: se está preparando un viaje para sin conexión','Espera un moment: s\'està preparant un viatge per a sense connexió','Wait a moment: a trip is being prepared for offline use'],['Sin conexión','Sense connexió','Offline'],['Qué viajes llevas en el móvil para usarlos sin cobertura','Quins viatges portes al mòbil per fer-los servir sense cobertura','Which trips you keep on your phone for offline use'],['Elige qué viajes quieres llevar en el móvil para usarlos sin cobertura: días, reservas, billetes, documentos, frases y mapas de tus paradas.','Tria quins viatges vols portar al mòbil per fer-los servir sense cobertura: dies, reserves, bitllets, documents, frases i mapes de les parades.','Choose which trips to keep on your phone for offline use: days, bookings, tickets, documents, phrases and maps of your stops.'],['Listo','Llest','Ready'],['No está en el móvil','No és al mòbil','Not on this phone'],['Actualizar los marcados','Actualitza els marcats','Update the ticked ones'],['Al desmarcar un viaje se borra del móvil y liberas espacio. Los marcados se ponen al día solos cuando abres el viaje con wifi.','En desmarcar un viatge s\'esborra del mòbil i alliberes espai. Els marcats es posen al dia sols quan obres el viatge amb wifi.','Unticking a trip removes it from your phone and frees space. Ticked trips update themselves when you open them on wifi.'],['Espacio usado por la app en el móvil:','Espai que fa servir l\'app al mòbil:','Space used by the app on this phone:'],['¿Quitar «{n}» del móvil? Necesitarás conexión para verlo.','Treure «{n}» del mòbil? Necessitaràs connexió per veure\'l.','Remove «{n}» from this phone? You will need a connection to see it.'],['Quitado del móvil','Tret del mòbil','Removed from this phone'],['Espera a que acabe la descarga que está en marcha','Espera que acabi la baixada en marxa','Wait for the current download to finish'],['Descargando…','Baixant…','Downloading…'],
 ['Ajustes del viaje','Ajustos del viatge','Trip settings'],['datos, personas, invitados y funciones','dades, persones, convidats i funcions','details, people, guests and features'],
 ['Tu cuenta, el idioma, los avisos y la administración están en Ajustes desde el Inicio.',"El teu compte, l'idioma, els avisos i l'administració són a Ajustos des de l'Inici.",'Your account, language, notifications and admin are in Settings from Home.'],
 ['No hay nadie con ese nombre','No hi ha ningú amb aquest nom','Nobody with that name'],
@@ -3364,6 +3368,8 @@ async function loadTrip(id){
   if(!state.offline){ cacheTrip(); setTimeout(prefetchDocs, 2500); }
 }
 async function showTrip(id, keepScroll=false){
+  // mientras se descarga otro viaje para sin conexión, ese viaje ocupa los datos de la app: se espera a que acabe
+  if(OFFBATCH){ toast(tr('Espera un momento: se está preparando un viaje para sin conexión')); history.replaceState(null, '', '#/'); return; }
   if(state.viewAs && !(state.viewAs.trips || []).includes(id)){ app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">${esc(tr('Este viaje no lo compartís, así que en «Ver como» no se muestra.'))}</div>`; return; }
   const y = window.scrollY;
   if(!keepScroll) app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">Cargando…</div>`;
@@ -6151,6 +6157,62 @@ async function stationsFromDocs(){
   }
   return n > 0;
 }
+/* ---------- 📴 elegir qué viajes van en el móvil para usarlos sin conexión ---------- */
+let OFFBATCH = false;
+// carga otro viaje un momento (para descargarlo) y después deja la app como estaba
+async function withTrip(id, fn){
+  const keys = ['trip', 'days', 'transports', 'atts', 'tasks', 'admin', 'offline', 'places', 'docs', 'members', 'myName', 'names'];
+  const saved = Object.fromEntries(keys.map(k => [k, state[k]]));
+  try{ await loadTrip(id); if(state.offline) throw new Error(tr('Necesitas conexión')); return await fn(); }
+  finally{ keys.forEach(k => { state[k] = saved[k]; }); }
+}
+async function offlineForget(id){
+  const c = LS.get('cache:trip:' + id);
+  try{ const cc = await caches.open('viajes-docs'); for(const a of c?.atts || []) await cc.delete(`${SUPABASE_URL}/storage/v1/object/sign/docs/${a.path.split('/').map(encodeURIComponent).join('/')}`, { ignoreSearch: true }); }catch(_){}
+  ['offline:', 'offdone:'].forEach(k => localStorage.removeItem(k + id));
+}
+async function offlineTripsSheet(){
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Sin conexión'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div><div id="oft"></div>`);
+  const box = sh.querySelector('#oft');
+  const trips = () => ((state.trips?.length ? state.trips : LS.get('cache:trips')?.trips) || []).filter(t => !t.deleted_at).sort((a, b) => String(a.start_date || '9').localeCompare(String(b.start_date || '9')));
+  const fmtAt = at => new Date(at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const draw = async () => {
+    let used = null; try{ const e = await navigator.storage?.estimate?.(); if(e?.usage) used = e.usage; }catch(_){}
+    const list = trips();
+    box.innerHTML = `<p class="small muted" style="margin:0 6px 12px">${esc(tr('Elige qué viajes quieres llevar en el móvil para usarlos sin cobertura: días, reservas, billetes, documentos, frases y mapas de tus paradas.'))}</p>
+      <div class="card">${list.length ? list.map(t => { const o = LS.get('offline:' + t.id);
+        return `<div class="oftrow" data-t="${t.id}"><span class="ic s c-teal">${ico('offline')}</span><div class="grow"><b>${esc(t.name || '')}</b>
+          <div class="small oftst ${o ? 'ok' : 'muted'}">${o ? '✓ ' + esc(tr('Listo')) + ' · ' + esc(fmtAt(o.at)) + (o.mb ? ` · ${o.mb} MB` : '') : esc(tr('No está en el móvil'))}</div><div class="piprog" hidden><i style="width:0"></i></div></div>
+          <input type="checkbox" class="sw" ${o ? 'checked' : ''} aria-label="${esc(t.name || '')}"></div>`; }).join('') : `<div class="muted small" style="padding:14px">${esc(tr('Aún no tienes viajes.'))}</div>`}</div>
+      ${list.some(t => LS.get('offline:' + t.id)) ? `<button class="btn block" id="oft_all" type="button">🔄 ${esc(tr('Actualizar los marcados'))}</button>` : ''}
+      <p class="small muted" style="margin:12px 6px">${esc(tr('Al desmarcar un viaje se borra del móvil y liberas espacio. Los marcados se ponen al día solos cuando abres el viaje con wifi.'))}</p>
+      ${used ? `<div class="small muted" style="margin:0 8px">${esc(tr('Espacio usado por la app en el móvil:'))} ${Math.round(used / 1048576)} MB</div>` : ''}`;
+    box.querySelectorAll('.oftrow .sw').forEach(sw => sw.onchange = async () => {
+      const row = sw.closest('.oftrow'), id = row.dataset.t, t = trips().find(x => x.id === id);
+      if(!sw.checked){
+        if(OFFBATCH || !confirm(tr('¿Quitar «{n}» del móvil? Necesitarás conexión para verlo.').replace('{n}', t?.name || ''))){ sw.checked = true; return; }
+        await offlineForget(id); toast(tr('Quitado del móvil')); return draw();
+      }
+      await getOne(id, row) ; draw();
+    });
+    box.querySelector('#oft_all') && (box.querySelector('#oft_all').onclick = async e => { const b = e.currentTarget; b.disabled = true;
+      for(const t of trips().filter(t => LS.get('offline:' + t.id))){ const row = box.querySelector(`.oftrow[data-t="${t.id}"]`); if(!(await getOne(t.id, row))) break; }
+      draw(); });
+  };
+  const getOne = async (id, row) => {
+    const sw = row?.querySelector('.sw');
+    if(!navigator.onLine){ toast(tr('Necesitas conexión')); if(sw) sw.checked = !!LS.get('offline:' + id); return false; }
+    if(OFFBATCH){ toast(tr('Espera a que acabe la descarga que está en marcha')); if(sw) sw.checked = !!LS.get('offline:' + id); return false; }
+    OFFBATCH = true; box.querySelectorAll('.sw,#oft_all').forEach(x => x.disabled = true);
+    const st = row.querySelector('.oftst'), pw = row.querySelector('.piprog'), bar = pw.querySelector('i');
+    st.className = 'small oftst warn'; st.textContent = tr('Descargando…'); pw.hidden = false;
+    try{ await navigator.storage?.persist?.(); }catch(_){}
+    try{ await withTrip(id, () => offlineRun({ msg: st, bar })); return true; }
+    catch(x){ err(x); return false; }
+    finally{ OFFBATCH = false; box.querySelectorAll('.sw,#oft_all').forEach(x => x.disabled = false); }
+  };
+  draw();
+}
 function offlineAuto(){
   if(!state.trip || state.offline || !navigator.onLine || offAutoBusy || !LS.get('offline:' + state.trip.id)) return;
   const cn = navigator.connection; if(cn && (cn.saveData || cn.type === 'cellular')) return;
@@ -8367,6 +8429,7 @@ function cfgHub(isRoot = false){
       ['acfg', 'alert', 'c-indigo', 'Límites y alarmas', tr('Topes de IA y espacio, y avisos'), 'limite espacio ia alarmas gmail', () => adminPanel('cfg')]]]] : []),
     ...(isRoot ? [[tr('La app'), [
       ['sync', 'sync', 'c-teal', 'Sincronizar ahora', tr('Sube tus cambios pendientes y descarga lo último'), 'sincronizar actualizar subir bajar', () => syncNow()],
+      ['offl', 'offline', 'c-gray', 'Sin conexión', tr('Qué viajes llevas en el móvil para usarlos sin cobertura'), 'sin conexion offline cobertura descargar viajes espacio', () => offlineTripsSheet()],
       ['about', 'download', 'c-gray', 'Novedades y versión', tr('Versión') + ' ' + APP_VERSION + (isStandalone() ? '' : ' · ' + tr(IS_ANDROID ? 'instalar en el móvil' : 'instalar en el iPhone')), 'novedades version instalar acerca arranque', () => isStandalone() ? aboutSheet() : installOrAbout()]]]] : [])];
   const flat = groups.flatMap(g => g[1]);
   const R = r => `<button type="button" class="lrow" data-c="${r[0]}"><span class="ic s ${r[2]}">${ico(r[1])}</span><span class="grow"><span class="t">${esc(tr(r[3]))}</span><br><span class="s">${esc(r[4])}</span></span>${ico('chev', 'i ch')}</button>`;
