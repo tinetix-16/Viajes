@@ -1546,9 +1546,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.45.1';
+const APP_VERSION = '5.45.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.45.2', d: '2026-12-24', items: ['Invitados en iPhone: el icono de «Añadir a pantalla de inicio» abre su página de seguimiento (antes abría la pantalla de entrar y no podían activar los avisos)'] },
   { v: '5.45.1', d: '2026-12-24', items: ['Fuera de un viaje, «Más» abre directamente Ajustes con todas las opciones'] },
   { v: '5.45.0', d: '2026-12-24', items: ['Hoy: «Siguiente sitio» con lo próximo que toca ver, cuánto se tarda y botón para ir (se puede ocultar en Ajustes › Idioma y aspecto)', 'Ahorro de batería: automático, siempre o nunca. Con poca batería o el móvil en bajo consumo, la ubicación y el mapa se actualizan menos'] },
   { v: '5.44.1', d: '2026-12-24', items: ['Invitados: el día del viaje cambia a medianoche de allí, no de aquí'] },
@@ -9864,10 +9865,23 @@ function gFollow(on){
   }
   G.fitted = false; setTimeout(() => { G.map?.invalidateSize(); gDrawMap(); }, 60);
 }
+// En iPhone, el icono de «Añadir a pantalla de inicio» abre su propia copia de la web (sin lo guardado en Safari):
+// si abriera «./» saldría la pantalla de entrar. Para los invitados, el icono abre directamente su enlace.
+function gManifest(tok){
+  try{
+    const base = location.href.split('#')[0].split('?')[0], abs = f => new URL(f, base).href;
+    const m = { name: tr('Seguir el viaje'), short_name: (G?.data?.trip?.name || tr('Viaje')).slice(0, 14), start_url: base + '#/vivo/' + tok, scope: new URL('./', base).href, display: 'standalone',
+      background_color: '#f6f5f2', theme_color: '#f6f5f2', icons: [['icon-192.png', '192x192'], ['icon-512.png', '512x512']].map(([f, sz]) => ({ src: abs(f), sizes: sz, type: 'image/png' })) };
+    const href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m));
+    const l = document.querySelector('link[rel="manifest"]'); if(l && l.getAttribute('href') !== href) l.setAttribute('href', href);
+    const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(t) t.setAttribute('content', m.short_name);
+  }catch(_){}
+}
 async function showLiveGuest(tok, quiet){
   G = G || {};
   $('#authView').classList.add('hidden'); app.classList.remove('hidden');
   try{ localStorage.setItem('guestTok', tok); }catch(_){}
+  if(!IS_DEMO()) gManifest(tok);
   if(!quiet){ G.map = null; app.innerHTML = `<div class="empty">${esc(tr('Cargando…'))}</div>`; }
   let data;
   try{ if(G.play && G.raw) data = demoInject(structuredClone(G.raw)); else { data = await gFetch(tok); if(IS_DEMO()){ G.raw = structuredClone(data); data = demoInject(data); } else LS.set('cache:guest:' + tok, data); } }
@@ -9877,7 +9891,7 @@ async function showLiveGuest(tok, quiet){
   }
   // idioma del enlace (solo si quien mira no es un usuario de la app)
   if(!session && data.link.lang && data.link.lang !== LANG && !sessionStorage.getItem('glang')){ sessionStorage.setItem('glang', 1); localStorage.setItem('lang', data.link.lang); location.reload(); return; }
-  G.tok = tok; G.data = data; window.__tripTz = gTripTz(data);
+  G.tok = tok; G.data = data; window.__tripTz = gTripTz(data); if(!IS_DEMO()) gManifest(tok);
   if(IS_DEMO() && G.raw && !G.sim){ G.play = true; const steps = gSimSteps(); if(steps.length){ const nowT = Date.now(); let i = steps.findIndex(t => t >= nowT); if(i < 0 || new URLSearchParams(location.search).get('play')) i = 0; G.sim = { steps, i, playing: false, speed: 1 }; Object.keys(localStorage).filter(k => k.startsWith('arr:' + tok)).forEach(k => localStorage.removeItem(k)); window.__simNow = steps[i]; } else G.play = false; }
   const tdays = (data.days || []).map(d => ({ ...d, title: d.title_t || d.title, activities: d.activities_t || d.activities }));
   Object.assign(state, { trip: { ...data.trip, id: null }, days: tdays, transports: (data.transports || []).map(t => ({ ...t, description: t.description_t || t.description })), readOnly: true, guest: true, atts: [], places: [], tasks: [], docs: [], guestLocs: (data.people || []).filter(p => nowDate().getTime() - new Date(p.updated_at) < 24 * 3600e3), guestMode: data.link.loc_mode });
