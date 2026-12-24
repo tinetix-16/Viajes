@@ -907,6 +907,24 @@
   .gmap{isolation:isolate;border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
   #g_mapbox{height:340px;background:#e5e7eb}
   .gnow{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;opacity:.95}.gnow svg{width:16px;height:16px}
+  .gnowc{border-radius:22px;padding:18px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;background:linear-gradient(160deg,#F59E0B,#EA580C 55%,#7C3AED)}
+  .gnowc.t-noon{background:linear-gradient(160deg,#0EA5E9,#0D9488 60%,#4F46E5)}.gnowc.t-evening{background:linear-gradient(160deg,#F472B6,#9333EA 60%,#312E81)}.gnowc.t-night{background:linear-gradient(160deg,#1E1B4B,#312E81 55%,#0F172A)}
+  .gnowc .gsun{position:absolute;right:-6px;top:-8px;font-size:78px;opacity:.95;pointer-events:none}
+  .gnowc .ey{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}.gnowc .big{font-family:var(--hfont);font-size:30px;font-weight:800;margin:4px 0 2px;padding-right:70px}
+  .gnowc .mood{display:flex;gap:8px;align-items:flex-start;font-size:15.5px;font-weight:600;background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;margin-top:10px}.gnowc .mood svg{width:20px;height:20px;flex:none}
+  .gnowc .row{display:flex;gap:18px;margin-top:12px;font-size:13px;opacity:.95}.gnowc .row b{display:block;font-size:20px}
+  .gtrack{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.gtrack::-webkit-scrollbar{display:none}
+  .gst{flex:none;width:68px;border:0;background:none;padding:0;text-align:center;font:inherit;font-size:11.5px;color:var(--muted);position:relative;scroll-snap-align:center}
+  .gst i{display:flex;width:36px;height:36px;margin:0 auto 5px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-size:18px;background:var(--line);position:relative;z-index:1}
+  .gst:not(:last-child)::after{content:'';position:absolute;top:17px;left:50%;width:68px;height:3px;background:var(--line)}
+  .gst.done i{background:color-mix(in srgb,#14B8A6 25%,transparent)}.gst.done::after{background:#14B8A6}
+  .gst.cur{color:var(--ink);font-weight:800}.gst.cur i{background:#F97316;box-shadow:0 0 0 5px color-mix(in srgb,#F97316 25%,transparent)}
+  .gst.sel span{text-decoration:underline;text-underline-offset:3px}.gst span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+  #g_stinfo{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}
+  .gstats4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.gstats4 div{background:var(--bg);border-radius:14px;padding:10px 4px}.gstats4 b{display:block;font-size:20px;font-family:var(--hfont)}.gstats4 span{font-size:11.5px;color:var(--muted)}
+  .gfun{margin-top:10px;font-size:13.5px;background:color-mix(in srgb,#FACC15 22%,transparent);border-radius:12px;padding:9px 11px}
+  .gtom{display:flex;gap:12px;align-items:center;margin-bottom:16px}.gtom .e{font-size:30px}.gtom b{font-size:16px;display:block}.gtom small{color:var(--muted);display:block;margin-top:2px}
+  .ghome{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0D9488,#0EA5E9)!important;color:#fff;margin-bottom:16px}.ghome b{font-size:26px;font-family:var(--hfont)}.ghome .e{font-size:40px}
   .glegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 4px 0;font-size:13px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:6px}.glegend i{width:18px;height:4px;border-radius:2px;display:inline-block}
   .gpin{width:100%;height:100%;border-radius:50%;background:#94A3B8;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .gpin.done{background:#0D9488}.gpin.now{background:#F25C3B;font-size:14px;box-shadow:0 0 0 6px rgba(242,92,59,.25)}
@@ -1528,9 +1546,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.43.1';
+const APP_VERSION = '5.44.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.44.0', d: '2026-12-24', items: ['Invitados: página nueva más visual y divertida: «Ahora mismo» (ciudad, hora allí y qué estaréis haciendo), el viaje parada a parada, contador del viaje, «Mañana» y cuenta atrás para volver', 'Cada bloque se puede quitar en la configuración de cada enlace de invitados (por defecto, todos activos)'] },
   { v: '5.43.1', d: '2026-12-24', items: ['Ruta de los invitados: va de noche a noche según dónde dormís (sin excursiones de un día ni idas y vueltas dentro de Taipéi)'] },
   { v: '5.43.0', d: '2026-12-24', items: ['Más funciona como los Ajustes del iPhone: pantalla completa, cada opción entra deslizando desde la derecha y «‹» vuelve atrás paso a paso', 'Sin X en esas pantallas; para salir de Más toca otra pestaña'] },
   { v: '5.42.3', d: '2026-12-24', items: ['Ajustes › Tu cuenta: cada opción se abre sola con su título, sin bajar automáticamente hasta la mitad'] },
@@ -1773,6 +1792,14 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ahora mismo: ciudad, hora y qué estarán haciendo','Ara mateix: ciutat, hora i què deuen estar fent','Right now: city, time and what they\'re up to'],['El viaje, parada a parada','El viatge, parada a parada','The trip, stop by stop'],['Contador del viaje','Comptador del viatge','Trip counter'],['Mañana','Demà','Tomorrow'],['Cuenta atrás para volver','Compte enrere per tornar','Countdown to coming home'],
+['la ciudad','la ciutat','the city'],['Allí es de noche: están durmiendo (o deberían).','Allà és de nit: estan dormint (o haurien).','It\'s night there: they\'re sleeping (or should be).'],['Empieza el día allí: desayuno y a por todas.','Comença el dia allà: esmorzar i som-hi.','The day is starting there: breakfast and off they go.'],
+['Media mañana: seguramente están explorando','Mig matí: segurament estan explorant','Mid-morning: they\'re probably exploring'],['Hora de comer allí. ¿Qué estarán probando?','Hora de dinar allà. Què deuen tastar?','Lunchtime there. What are they trying?'],['Tarde de paseo y fotos por','Tarda de passeig i fotos per','Afternoon of walks and photos around'],
+['Cae la noche: toca cenar y dar una vuelta.','Cau la nit: toca sopar i fer un tomb.','Night falls: dinner and a stroll.'],['Última hora del día allí: a descansar.','Última hora del dia allà: a descansar.','Late there: time to rest.'],['Ahora mismo','Ara mateix','Right now'],['hacia','cap a','to'],
+['Hoy cambian de ciudad: salen hacia','Avui canvien de ciutat: surten cap a','Moving city today: leaving for'],['a las','a les','at'],['hora allí','hora allà','time there'],['más que aquí','més que aquí','ahead of here'],['menos que aquí','menys que aquí','behind here'],
+['Casa','Casa','Home'],['Vuelta a casa','Tornada a casa','Back home'],['noche','nit','night'],['noches','nits','nights'],['ciudad','ciutat','city'],['ciudades','ciutats','cities'],['tren','tren','train'],['trenes','trens','trains'],['fotos','fotos','photos'],
+['Ya llevan el','Ja porten el','They\'ve already done'],['de una vuelta al mundo.','d\'una volta al món.','of a trip around the world.'],['Es como ir de Barcelona a Madrid','És com anar de Barcelona a Madrid','It\'s like going from Barcelona to Madrid'],['vez','vegada','time'],['veces','vegades','times'],['Lo que serían unas','El que serien unes','That would be about'],['horas andando.','hores caminant.','hours on foot.'],
+['aquí','aquí','here'],['Hoy vuelven a casa','Avui tornen a casa','They\'re coming home today'],['Vuelven a casa en','Tornen a casa d\'aquí a','Coming home in'],['día','dia','day'],['días','dies','days'],
 ['Atrás','Enrere','Back'],
 ['Ajustes','Ajustos','Settings'],['tu cuenta','el teu compte','your account'],['administración','administració','admin'],['versión','versió','version'],['Este viaje','Aquest viatge','This trip'],['Tu cuenta','El teu compte','Your account'],
 ['Perfil y contraseña','Perfil i contrasenya','Profile and password'],['Idioma y aspecto','Idioma i aspecte','Language and look'],['Idioma, claro u oscuro y tamaño del texto','Idioma, clar o fosc i mida del text','Language, light or dark and text size'],
@@ -8550,6 +8577,105 @@ function gWriteSheet(jid){
 /* ---------- 📮 Postales, hora y tiempo, llegada y recuerdo final (página de la familia) ---------- */
 function dayStopIdx(seq, i){ return seq.find(s => s.days.includes(i)); }
 function kmOfDay(seq, i){ if(i <= 0) return 0; const a = dayStopIdx(seq, i - 1), b = dayStopIdx(seq, i); return a && b && a !== b ? Math.round(distKmF(a, b)) : 0; }
+/* ---- página de invitados: bloques ---- */
+const gTz = () => window.__tripTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
+const gLocalH = () => +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: gTz() }).format(nowDate()) % 24;
+function gMood(h, city){
+  const c = city || tr('la ciudad');
+  if(h < 6) return ['🌙', tr('Allí es de noche: están durmiendo (o deberían).'), 'night'];
+  if(h < 9) return ['☕', tr('Empieza el día allí: desayuno y a por todas.'), 'morning'];
+  if(h < 12) return ['🚶', tr('Media mañana: seguramente están explorando') + ' ' + c + '.', 'morning'];
+  if(h < 15) return ['🍜', tr('Hora de comer allí. ¿Qué estarán probando?'), 'noon'];
+  if(h < 19) return ['📸', tr('Tarde de paseo y fotos por') + ' ' + c + '.', 'noon'];
+  if(h < 22) return ['🌃', tr('Cae la noche: toca cenar y dar una vuelta.'), 'evening'];
+  return ['🛌', tr('Última hora del día allí: a descansar.'), 'night'];
+}
+function gNowStop(idx){
+  const seq = buildRoute(); if(idx < 0) return null; if(idx >= 1e9) return seq.at(-1) || null;
+  const DS = gDayState(idx); let i = seq.findIndex(s => s.days.includes(idx));
+  if(i > 0 && !DS.arrived && Math.min(...seq[i].days) === idx) i--;
+  return i >= 0 ? seq[i] : null;
+}
+function gNowHTML(d, P, nDays, pct){
+  const seq = buildRoute(), idx = P.idx, DS = gDayState(idx);
+  const there = seq.find(s => s.days.includes(idx)), here = seq.filter(s => Math.min(...s.days) < idx).at(-1);
+  const cur = gNowStop(idx) || there || here, city = cur?.name || d?.title || '';
+  const h = gLocalH(); let [emo, txt, tone] = gMood(h, city);
+  const mv = gMoving();
+  if(mv){ emo = ico(mv.kind); txt = tr('Ahora van en') + ' ' + tr(KIND_LABEL[mv.kind]?.split(' / ')[0] || 'Trayecto').toLowerCase() + (mv.to ? ' ' + tr('hacia') + ' ' + mv.to : '') + '.'; }
+  else if(DS.before && here && there && here !== there) txt = '🧳 ' + tr('Hoy cambian de ciudad: salen hacia') + ' ' + there.name + ' ' + tr('a las') + ' ' + new Date(DS.first).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() }) + '.';
+  const diff = Math.round((tzOffsetMin(gTz(), nowDate()) + nowDate().getTimezoneOffset()) / 60);
+  const ICON = { night: '🌙', morning: '☀️', noon: '🌤️', evening: '🌆' };
+  return `<div class="gnowc t-${tone}"><div class="gsun">${ICON[tone]}</div>
+    <div class="ey">${esc(tr('Ahora mismo'))} · ${esc(tr('Día'))} ${idx + 1} ${esc(tr('de'))} ${nDays}</div>
+    <div class="big">📍 ${esc(city)}</div>
+    <div class="mood"><span>${mv ? emo : esc(emo)}</span><span>${esc(txt)}</span></div>
+    <div class="row"><div><b>${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() })}</b>${esc(tr('hora allí'))}</div>
+      ${diff ? `<div><b>${diff > 0 ? '+' : ''}${diff} h</b>${esc(tr(diff > 0 ? 'más que aquí' : 'menos que aquí'))}</div>` : ''}<div><b>${pct}%</b>${esc(tr('del viaje'))}</div></div></div>`;
+}
+const gCityEmoji = n => { const t = String(n || '').toLowerCase();
+  return /lake|lago|moon|llac/.test(t) ? '🏞️' : /shan|mont|mountain|sierra|alp|pico/.test(t) ? '⛰️' : /beach|playa|platja|isla|island|coast|costa/.test(t) ? '🏖️' : /park|parque|gorge|taroko|bosque|forest/.test(t) ? '🌲' : /fen|old|casco|templ|temple/.test(t) ? '🏮' : '🏙️'; };
+function gTrackHTML(P){
+  const seq = buildRoute(); if(seq.length < 2) return '';
+  const idx = P.phase === 'during' ? P.idx : -1, nowS = idx >= 0 ? gNowStop(idx) : null;
+  const ni = nowS ? seq.findIndex(x => x.name === nowS.name && x.days[0] === nowS.days[0]) : -1;
+  const items = seq.map((s, i) => { const cur = ni >= 0 ? i === ni : s.days.includes(idx), done = !cur && idx >= 0 && (ni >= 0 ? ni > i : Math.max(...s.days) < idx);
+    return `<button type="button" class="gst${done ? ' done' : ''}${cur ? ' cur' : ''}" data-gst="${i}"><i>${cur ? '📍' : gCityEmoji(s.name)}</i><span>${esc(s.name)}</span></button>`; }).join('')
+    + `<button type="button" class="gst home" data-gst="home"><i>🏠</i><span>${esc(tr('Casa'))}</span></button>`;
+  return `<section class="sec"><div class="sech"><h2>${esc(tr('El viaje, parada a parada'))}</h2></div><div class="card"><div class="gtrack" id="g_track">${items}</div><div id="g_stinfo" class="small muted" hidden></div></div></section>`;
+}
+function gTrackWire(){
+  const tr0 = document.getElementById('g_track'); if(!tr0) return;
+  const cur = tr0.querySelector('.cur'); if(cur) tr0.scrollLeft = Math.max(0, cur.offsetLeft - tr0.clientWidth / 2 + cur.offsetWidth / 2);
+  const seq = buildRoute(), info = document.getElementById('g_stinfo');
+  tr0.querySelectorAll('[data-gst]').forEach(b => b.onclick = () => {
+    tr0.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    if(b.dataset.gst === 'home'){ info.hidden = false; info.innerHTML = `🏠 <b>${esc(tr('Vuelta a casa'))}</b> · ${esc(fmtDay(state.trip.end_date))}`; return; }
+    const s = seq[+b.dataset.gst], ds = s.days.map(i => state.days[i]).filter(Boolean);
+    const nights = s.days.length;
+    info.hidden = false;
+    info.innerHTML = `${gCityEmoji(s.name)} <b>${esc(s.name)}</b> · ${esc(fmtDay(ds[0]?.day_date))}${nights > 1 ? ' – ' + esc(fmtDay(ds.at(-1)?.day_date)) : ''} · ${nights} ${esc(tr(nights === 1 ? 'noche' : 'noches'))}`
+      + ds.filter(x => x.activities && G.data?.link?.show?.days !== false).slice(0, 2).map(x => `<div style="margin-top:4px">${esc(x.title || '')}: ${esc(String(x.activities).slice(0, 120))}</div>`).join('');
+  });
+}
+function gStatsHTML(P, J){
+  const now = nowDate().getTime(), ix = new Map(state.days.map((d, i) => [d.id, i])), DS = gDayState(P.idx);
+  let km = 0, trains = 0;
+  for(const g of G.data?.legs || []){ const i = ix.get(g.day_id); if(i == null || i > P.idx) continue;
+    if(i === P.idx){ const end = DS.legEnd?.get(g); if(g.kind !== 'vuelo' ? !(end ? now >= end : DS.arrived) : true) { if(g.kind !== 'vuelo') continue; } }
+    if(g.kind === 'vuelo'){ const f = (G.data.flights_live || []).find(x => AIRPORTS[x.to] && Math.abs(AIRPORTS[x.to][0] - g.arr_lat) < .3 && Math.abs(AIRPORTS[x.to][1] - g.arr_lng) < .3 && AIRPORTS[x.from] && Math.abs(AIRPORTS[x.from][0] - g.dep_lat) < .3); if(f && now < new Date(f.landed_at || f.arr).getTime()) continue; }
+    if(g.dep_lat == null || g.arr_lat == null) continue;
+    let path = g.geom ? decodePoly(g.geom) : null; if(!path || path.length < 2) path = [[+g.dep_lat, +g.dep_lng], [+g.arr_lat, +g.arr_lng]];
+    for(let k = 1; k < path.length; k++) km += distKmF({ lat: path[k - 1][0], lng: path[k - 1][1] }, { lat: path[k][0], lng: path[k][1] });
+    if(['tren', 'metro'].includes(g.kind)) trains++; }
+  const seq = buildRoute(), ns = gNowStop(P.idx), cities = ns ? seq.findIndex(x => x.name === ns.name && x.days[0] === ns.days[0]) + 1 : seq.filter(s => Math.min(...s.days) <= P.idx).length;
+  const photos = J.reduce((n, j) => n + (j.photos || []).length, 0);
+  const uniq = new Set(seq.slice(0, Math.max(0, cities)).map(x => x.name)).size;
+  const K = Math.round(km);
+  const fun = K >= 8000 ? `🌍 ${tr('Ya llevan el')} ${Math.round(K / 40075 * 100)}% ${tr('de una vuelta al mundo.')}` : K >= 500 ? `🚄 ${tr('Es como ir de Barcelona a Madrid')} ${Math.round(K / 505)} ${tr(Math.round(K / 505) === 1 ? 'vez' : 'veces')}.` : K > 0 ? `🚶 ${tr('Lo que serían unas')} ${Math.round(K / 5)} ${tr('horas andando.')}` : '';
+  return `<section class="sec"><div class="sech"><h2>${esc(tr('Contador del viaje'))}</h2></div><div class="card"><div class="gstats4">
+    <div><b>${K.toLocaleString(LOCALE)}</b><span>km</span></div><div><b>${uniq}</b><span>${esc(tr(uniq === 1 ? 'ciudad' : 'ciudades'))}</span></div><div><b>${trains}</b><span>${esc(tr(trains === 1 ? 'tren' : 'trenes'))}</span></div><div><b>${photos}</b><span>${esc(tr('fotos'))}</span></div></div>
+    ${fun ? `<div class="gfun">${esc(fun)}</div>` : ''}</div></section>`;
+}
+function gTomorrowHTML(P, SH){
+  const n = state.days[P.idx + 1]; if(!n) return '';
+  const seq = buildRoute(), dest = seq.find(s => s.days.includes(P.idx + 1)), cur = seq.find(s => s.days.includes(P.idx));
+  const legs = (G.data?.legs || []).filter(g => g.day_id === n.id).sort((a, b) => (a.dep_time || '99') < (b.dep_time || '99') ? -1 : 1);
+  const g = legs.find(x => x.kind !== 'vuelo' || SH.flights) || null, moving = dest && cur && dest !== cur;
+  const K = g ? g.kind : moving ? 'tren' : 'cal';
+  const emo = { tren: '🚆', bus: '🚌', vuelo: '✈️', coche: '🚗', taxi: '🚕', metro: '🚇', ferry: '⛴️', a_pie: '🚶', bici: '🚲' }[K] || (moving ? '🧳' : '📅');
+  let title = moving ? `${tr('Mañana')}: ${g && SH.transports !== false ? tr(KIND_LABEL[g.kind]?.split(' / ')[0] || '') + ' → ' : ''}${dest.name}` : `${tr('Mañana')}: ${n.title || dest?.name || ''}`;
+  let sub = '';
+  if(SH.transports && g){ const lt = gLegTimes(g, n.day_date, gTz());
+    if(lt){ sub = `${tr('sale a las')} ${new Date(lt[0]).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() })}${gTzDiff() ? ' (' + new Date(lt[0]).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) + ' ' + tr('aquí') + ')' : ''}${lt[2] ? '' : ' · ' + fmtDur(lt[1] - lt[0])}`; } }
+  else if(!SH.transports && moving) title = `${tr('Mañana')}: ${dest.name}`;
+  if(!sub && SH.days && n.activities) sub = String(n.activities).slice(0, 110);
+  return `<div class="card gtom"><span class="e">${emo}</span><div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
+}
+function gHomeHTML(){
+  const end = state.trip.end_date; if(!end) return ''; const n = daysBetween(todayISO(), end); if(n < 0) return '';
+  return `<div class="card ghome"><div>${esc(tr(n === 0 ? 'Hoy vuelven a casa' : 'Vuelven a casa en'))}${n ? `<br><b>${n} ${esc(tr(n === 1 ? 'día' : 'días'))}</b>` : ''}</div><div class="e">🏠</div></div>`;
+}
 function gPostcardsHTML(J){
   const by = {}; J.forEach(j => { if(j.day_id) (by[j.day_id] ||= []).push(j); });
   const ids = Object.keys(by).filter(id => state.days.some(d => d.id === id)).sort((a, b) => state.days.findIndex(d => d.id === b) - state.days.findIndex(d => d.id === a));
@@ -9710,7 +9836,7 @@ async function showLiveGuest(tok, quiet){
   if(IS_DEMO() && G.raw && !G.sim){ G.play = true; const steps = gSimSteps(); if(steps.length){ const nowT = Date.now(); let i = steps.findIndex(t => t >= nowT); if(i < 0 || new URLSearchParams(location.search).get('play')) i = 0; G.sim = { steps, i, playing: false, speed: 1 }; Object.keys(localStorage).filter(k => k.startsWith('arr:' + tok)).forEach(k => localStorage.removeItem(k)); window.__simNow = steps[i]; } else G.play = false; }
   const tdays = (data.days || []).map(d => ({ ...d, title: d.title_t || d.title, activities: d.activities_t || d.activities }));
   Object.assign(state, { trip: { ...data.trip, id: null }, days: tdays, transports: (data.transports || []).map(t => ({ ...t, description: t.description_t || t.description })), readOnly: true, guest: true, atts: [], places: [], tasks: [], docs: [], guestLocs: (data.people || []).filter(p => nowDate().getTime() - new Date(p.updated_at) < 24 * 3600e3), guestMode: data.link.loc_mode });
-  const SH = { flights: true, map: true, today: true, days: true, transports: false, hotels: false, ...(data.link.show || {}) };
+  const SH = { b_now: true, b_track: true, b_stats: true, b_tomorrow: true, b_home: true, flights: true, map: true, today: true, days: true, transports: false, hotels: false, ...(data.link.show || {}) };
   const P = tripPhase(); const now = nowDate().getTime();
   const d = P.phase === 'during' ? state.days[P.idx] : null;
   const nDays = state.days.length;
@@ -9759,15 +9885,19 @@ async function showLiveGuest(tok, quiet){
     <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}${gTzDiff() ? ` · ${esc(tr('allí son las'))} ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: window.__tripTz })}` : ''}</div>
       <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div>
       ${localStorage.getItem('guestName') ? `<button type="button" class="gme" id="g_me">${ico('user')}<span>${esc(tr('Hola'))}, <b>${esc(localStorage.getItem('guestName'))}</b></span><u>${esc(tr('Cambiar'))}</u></button>` : ''}</div>
-    ${P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${gNowLine(d)}${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
+    ${P.phase === 'during' && SH.b_now && !LOh ? gNowHTML(d, P, nDays, pct) : P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${gNowLine(d)}${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
       ${P.phase !== 'before' ? `<div class="tk" style="margin-top:14px"><i style="width:${pct}%;background:#FACC15"></i></div><div class="sub" style="margin-top:6px;font-size:12px">${pct}% ${esc(tr('del viaje'))}</div>` : ''}${P.phase === 'before' ? '<div class="gcd" id="g_cd"></div>' : ''}</div>`}
     ${flight}${F.air ? '' : gMovingHTML()}
+    ${SH.b_track && P.phase !== 'after' ? gTrackHTML(P) : ''}
     ${SH.map ? `<div class="gmap"><div id="g_mapbox"></div></div>` : ''}
+    ${SH.b_stats && P.phase === 'during' ? gStatsHTML(P, J) : ''}
+    ${SH.b_tomorrow && P.phase === 'during' ? gTomorrowHTML(P, SH) : ''}
     ${people}
     ${todayTr.length || tonight ? `<section class="sec"><div class="sech"><h2>${esc(tr('Hoy'))}</h2></div><div class="card">${todayTr.map(x => `<div class="lrow">${kTile(x.kind, true)}<span class="grow"><span class="t" style="display:block">${esc(x.description || KIND_LABEL[x.kind])}</span><span class="s">${esc(x.dep_time || '')}${x.arr_time ? '–' + esc(x.arr_time) : ''}</span></span></div>`).join('')}${tonight ? `<div class="lrow">${kTile('hotel', true)}<span class="grow"><span class="t" style="display:block">${esc(tonight)}</span><span class="s">${esc(tr('Esta noche'))}</span></span></div>` : ''}</div></section>` : ''}
     ${gPostcardsHTML(J)}
     ${J.length ? `<section class="sec"><div class="sech"><h2>📔 ${esc(tr('Diario del viaje'))}</h2></div>${J.map(j => `<div class="jcard"><div class="jh"><b>${esc(j.author || '')}</b><span class="muted small">${esc(dayName(j.day_id) || fmtDay(j.created_at.slice(0, 10)))} · ${esc(ago(j.created_at))}</span></div>${j.text ? `<p>${esc(j.text_t || j.text)}</p>` : ''}${photoGrid(j.photos, 'data-gj-' + j.id.slice(0, 8))}${rxHTML(j.reactions, j.id, true)}</div>`).join('')}</section>` : ''}
     ${upcoming.length && P.phase !== 'after' ? `<section class="sec"><div class="sech"><h2>${esc(tr('Próximos días'))}</h2></div><div class="card">${upcoming.map(x => `<div class="lrow"><span class="ic s c-teal">${ico('cal')}</span><span class="grow"><span class="t" style="display:block">${esc(x.title || '')}</span><span class="s">${esc(fmtDay(x.day_date))}${SH.days && x.activities ? ' · ' + esc(x.activities.slice(0, 90)) + (x.activities.length > 90 ? '…' : '') : ''}</span></span></div>`).join('')}</div></section>` : ''}
+    ${SH.b_home && P.phase === 'during' ? gHomeHTML() : ''}
     <section class="sec"><div class="card gpush">
       ${pushState ? `<div>🔔 <b>${esc(tr('Avisos activados'))}</b><div class="small muted">${esc(tr('Te avisaremos cuando despeguen, aterricen o suban fotos.'))}</div></div><button class="btn ghost sm" id="g_unpush">${esc(tr('Desactivar'))}</button>`
       : needInstall ? `<div><b>🔔 ${esc(tr('¿Quieres recibir avisos?'))}</b><div class="small" style="margin-top:6px">${esc(tr('En iPhone: toca Compartir'))} <span style="font-size:16px">⎋</span> → <b>${esc(tr('Añadir a pantalla de inicio'))}</b>. ${esc(tr('Abre el icono nuevo y pulsa «Avisarme».'))}</div></div>`
@@ -9777,7 +9907,7 @@ async function showLiveGuest(tok, quiet){
     <p class="small muted" style="text-align:center;margin-bottom:30px">${esc(tr('Página de solo lectura. Se actualiza sola cada minuto.'))}</p>
   </div>`;
   J.forEach(j => app.querySelectorAll(`[data-gj-${j.id.slice(0, 8)}]`).forEach(b => b.onclick = () => lightbox(j.photos.map(p => p.url), +b.getAttribute('data-gj-' + j.id.slice(0, 8)))));
-  gPlayWire();
+  gPlayWire(); try{ gTrackWire(); }catch(_){}
   app.querySelectorAll('[data-gpexit]').forEach(b => b.onclick = () => { if(G.sim){ G.sim.playing = false; clearTimeout(G.sim.tm); } window.__simNow = null; G.play = false; G.sim = null;
     try{ window.close(); }catch(_){} setTimeout(() => location.replace(location.pathname + (session ? '#/' : location.hash)), 150); });
   app.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => { const q = new URLSearchParams(location.search); q.set('ahora', b.dataset.demo); q.set('demo', '1'); Object.keys(localStorage).filter(k => k.startsWith('arr:')).forEach(k => localStorage.removeItem(k)); location.href = location.pathname + '?' + q + location.hash.replace(/\/postal\/.*/, ''); });
@@ -9828,8 +9958,8 @@ async function guestLinksBox(box, t){
     const base = location.origin + location.pathname + '#/vivo/';
     const modeTxt = { exact: tr('Ubicación exacta'), city: tr('Solo la zona'), off: tr('Sin ubicación') };
     const live = (data || []).filter(l => new Date(l.expires_at) > new Date());
-    const OPTS = [['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['journal', 'Diario con fotos'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
-    const DEF = { flights: true, map: true, journal: true, today: true, days: true, transports: false, hotels: false };
+    const OPTS = [['b_now', 'Ahora mismo: ciudad, hora y qué estarán haciendo'], ['b_track', 'El viaje, parada a parada'], ['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['b_stats', 'Contador del viaje'], ['b_tomorrow', 'Mañana'], ['journal', 'Diario con fotos'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['b_home', 'Cuenta atrás para volver'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
+    const DEF = { b_now: true, b_track: true, b_stats: true, b_tomorrow: true, b_home: true, flights: true, map: true, journal: true, today: true, days: true, transports: false, hotels: false };
     const RT = [['simple', 'Simple: de noche a noche'], ['precise', 'Detallada: por donde pasa (vías y carreteras)']];
     const routeSel = (sv, pre) => `<div class="glroute${sv.map ? '' : ' hidden'}" data-rtbox-${pre}><label class="field" style="margin:2px 0 8px"><span>${esc(tr('Cómo se ve la ruta'))}</span><select data-rt-${pre}>${RT.map(([v, n]) => `<option value="${v}" ${((sv.route === 'detail' ? 'precise' : sv.route) || 'simple') === v ? 'selected' : ''}>${esc(tr(n))}</option>`).join('')}</select></label></div>`;
     const togglesHTML = (sv, pre) => OPTS.map(([k, lbl]) => `<label class="acc${sv[k] ? ' on' : ''}" style="padding:7px 0"><span class="grow">${esc(tr(lbl))}</span><input type="checkbox" class="sw" data-${pre}="${k}" ${sv[k] ? 'checked' : ''}></label>` + (k === 'map' ? routeSel(sv, pre) : '')).join('');
