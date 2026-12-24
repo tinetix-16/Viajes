@@ -1514,9 +1514,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.11';
+const APP_VERSION = '5.41.12';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.12', d: '2026-12-24', items: ['Sin cobertura más rápido: documentos, mapa e información de los sitios se descargan a la vez (documentos de 4 en 4, información de 2 días en 2 días)'] },
   { v: '5.41.11', d: '2026-12-24', items: ['El botón del itinerario ahora se llama «Analizar viaje»'] },
   { v: '5.41.10', d: '2026-12-24', items: ['Itinerario: hoteles, transportes, pendientes y «Analizar» en una sola fila con iconos'] },
   { v: '5.41.9', d: '2026-12-24', items: ['Enlaces para la familia: «Crear otro enlace» va plegado en su propia tarjeta, separado de los enlaces que ya tienes'] },
@@ -5725,15 +5726,17 @@ async function offlineRun(ui, auto){
   const seedOnly = auto && !hadDone;   // descarga completa hecha con una versión anterior: se da por buena y solo se apunta
   const dDocs = new Set(auto ? done.docs : []), dTiles = new Set(auto ? done.tiles : []);
     // 2) documentos adjuntos
+    // (documentos, mapa e información de los sitios van a la vez; antes iban uno detrás de otro)
     const atts = seedOnly ? [] : (state.atts || []).filter(a => !dDocs.has(a.path)); let docs = 0, bytes = 0; const gotDocs = [];
-    if(atts.length){
-      const { data: urls } = await sb.storage.from('docs').createSignedUrls(atts.map(a => a.path), 3600);
-      for(const [i, u] of (urls || []).entries()){
-        msg.textContent = `${tr('Documentos')} ${i + 1}/${urls.length}…`; bar.style.width = (i / Math.max(1, urls.length) * 30) + '%';
-        if(!u?.signedUrl) continue;
-        try{ const r = await fetch(u.signedUrl); if(r.ok){ docs++; gotDocs.push(atts[i].path); bytes += +(r.headers.get('content-length') || 0); } }catch(_){}
-      }
-    }
+    const P = { d: 0, dn: atts.length, t: 0, tn: 0, i: 0, in: 0 };
+    const paint = () => { const parts = []; if(P.dn) parts.push(`${tr('Documentos')} ${P.d}/${P.dn}`); if(P.tn) parts.push(`${tr('Mapa')} ${P.t}/${P.tn}`); if(P.in) parts.push(`${tr('Información de los sitios')} ${P.i}/${P.in}`);
+      if(parts.length) msg.textContent = parts.join(' · ') + '…'; const tot = P.dn + P.tn + P.in * 25; bar.style.width = (tot ? (P.d + P.t + P.i * 25) / tot * 100 : 100) + '%'; };
+    const docsJob = (async () => { if(!atts.length) return;
+      const { data: urls } = await sb.storage.from('docs').createSignedUrls(atts.map(a => a.path), 3600); let j = 0;
+      const w = async () => { while(j < (urls || []).length){ const i = j++, u = urls[i];
+        if(u?.signedUrl){ try{ const r = await fetch(u.signedUrl); if(r.ok){ docs++; gotDocs.push(atts[i].path); bytes += +(r.headers.get('content-length') || 0); } }catch(_){} }
+        P.d++; paint(); } };
+      await Promise.all([w(), w(), w(), w()]); })().catch(() => {});
     // 3) mapa alrededor de hoteles y paradas (z13–16, ~1,5 km) y vista general (z7–10)
     // los hoteles que aún no tienen sitio en el mapa: se buscan una vez (y se guardan para todos los días de esa estancia)
     const hseen = new Set();
@@ -5756,17 +5759,23 @@ async function offlineRun(ui, auto){
     if(pts.length){ const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng); const c = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lng: (Math.min(...lngs) + Math.max(...lngs)) / 2 }; const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs)) * 111 / 2 + 20; [7, 8, 9, 10].forEach(z => tilesAround(c.lat, c.lng, z, span).forEach(t => list.add(t))); }
     if(seedOnly){ LS.set(doneK, { docs: (state.atts || []).map(a => a.path), tiles: [...list].slice(0, 6000) }); return { docs: 0, tiles: 0 }; }
     list = [...list].filter(t => !dTiles.has(t)).slice(0, auto ? 600 : 4000);
-    let tiles = 0, k = 0;
+    let tiles = 0, k = 0; P.tn = list.length;
     const sub = ['a', 'b', 'c'];
-    const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://${sub[k % 3]}.tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; dTiles.add(t); bytes += 15000; } }catch(_){} if(k % 20 === 0){ msg.textContent = `${tr('Mapa')} ${k}/${list.length}…`; bar.style.width = (30 + k / list.length * 70) + '%'; } } };
-    await Promise.all([worker(), worker()]);
-    bar.style.width = '100%';
-    // 4) la información (ⓘ) de cada sitio, para leerla sin datos (en automático no: gasta cupo de la IA)
+    // 2 conexiones a la vez como máximo: es lo que permite el servidor de mapas de OpenStreetMap
+    const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://${sub[k % 3]}.tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; dTiles.add(t); bytes += 15000; } }catch(_){} P.t = k; if(k % 10 === 0) paint(); } };
+    const tilesJob = Promise.all([worker(), worker()]);
+    // 4) la información (ⓘ) de cada sitio, para leerla sin datos (en automático no: gasta cupo de la IA) · 2 días a la vez
     let infos = 0;
-    if(!auto) for(const d of state.days){ const need = dayPlaces(d).filter(p => !(p.info || {})[LANG]); if(!need.length) continue;
-      msg.textContent = `${tr('Información de los sitios')} · ${tr('día')} ${state.days.indexOf(d) + 1}…`;
-      try{ const r = await aiAssist({ mode: 'info', places: need.map(p => ({ name: p.name, city: dayCity(d) })) });
-        (r.items || []).forEach(x => { const p = need[x.i]; if(!p || !x.summary) return; p.info = { ...(p.info || {}), [LANG]: { summary: x.summary, tip: x.tip || '' } }; infos++; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); }); }catch(_){ break; } }
+    const infoJob = (async () => { if(auto) return;
+      const q = state.days.map(d => [d, dayPlaces(d).filter(p => !(p.info || {})[LANG])]).filter(x => x[1].length); P.in = q.length; let j = 0, stop = false;
+      const w = async () => { while(j < q.length && !stop){ const [d, need] = q[j++];
+        try{ const r = await aiAssist({ mode: 'info', places: need.map(p => ({ name: p.name, city: dayCity(d) })) });
+          (r.items || []).forEach(x => { const p = need[x.i]; if(!p || !x.summary) return; p.info = { ...(p.info || {}), [LANG]: { summary: x.summary, tip: x.tip || '' } }; infos++; saveOrQueue('trip_places', 'update', { info: p.info }, p.id); }); }catch(_){ stop = true; }
+        P.i++; paint(); } };
+      await Promise.all([w(), w()]); })().catch(() => {});
+    paint();
+    await Promise.all([docsJob, tilesJob, infoJob]);
+    bar.style.width = '100%';
     LS.set(doneK, { docs: [...new Set([...dDocs, ...gotDocs, ...(auto ? [] : (state.atts || []).map(a => a.path))])], tiles: [...dTiles].slice(-6000) });
     const prev = LS.get('offline:' + state.trip.id) || {};
     const res = auto ? { ...prev, at: Date.now(), docs: (prev.docs || 0) + docs, tiles: (prev.tiles || 0) + tiles, routes: nRoutes, mb: (prev.mb || 0) + Math.round(bytes / 1e6) } : { at: Date.now(), docs, tiles, routes: nRoutes, infos, mb: Math.round(bytes / 1e6) };
