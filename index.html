@@ -1579,9 +1579,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.46.1';
+const APP_VERSION = '5.46.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.46.2', d: '2026-12-24', items: ['Importar planning: lee bien los Excel con los días en columnas y las celdas combinadas (un hotel para varias noches); la IA busca mejor hoteles y trayectos'] },
   { v: '5.46.1', d: '2026-12-24', items: ['Archivos a pantalla completa: la pantalla ya no se mueve, X grande para cerrar, ampliar y alejar con los dedos, doble toque o + −, y PDF con todas sus páginas'] },
   { v: '5.46.0', d: '2026-12-24', items: ['Importar el planning desde Excel, Word, PDF o texto: al crear un viaje, o desde Más › Importar para ponerlo al día (ves los cambios antes de guardar y no se borra nada)', 'Idioma y moneda según el destino: ya no sale el chino por defecto. Se puede elegir el idioma en Ajustes del viaje', 'Frases útiles en el idioma de cualquier destino (se preparan una vez con la IA y van sin conexión)', 'Papelera: botón para borrar un viaje para siempre sin esperar los 30 días'] },
   { v: '5.45.3', d: '2026-12-24', items: ['Códigos de invitación: botones Compartir, Copiar y Correo al crearlos y en cada código sin usar'] },
@@ -1832,6 +1833,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Cabecera','Capçalera','Header'],['Fila','Fila','Row'],['un bloque por día','un bloc per dia','one block per day'],
 ['Alejar','Allunya','Zoom out'],['Ampliar','Amplia','Zoom in'],['Ajustar','Ajusta','Fit'],['Solo se ven las 40 primeras páginas: usa Compartir para abrirlo entero.',"Només es veuen les 40 primeres pàgines: fes servir Compartir per obrir-lo sencer.",'Only the first 40 pages are shown: use Share to open the whole file.'],['Este archivo no se puede ver aquí. Usa Compartir para abrirlo con otra app.',"Aquest fitxer no es pot veure aquí. Fes servir Compartir per obrir-lo amb una altra app.","This file can't be shown here. Use Share to open it in another app."],
 ['Borrar para siempre','Esborra per sempre','Delete forever'],['¿Borrar «{n}» para siempre?','Esborrar «{n}» per sempre?','Delete «{n}» forever?'],['Se borran sus días, reservas, billetes, documentos, gastos y diario, para todos. No se puede deshacer.',"S'esborren els dies, reserves, bitllets, documents, despeses i diari, per a tothom. No es pot desfer.",'Its days, bookings, tickets, documents, expenses and journal are deleted for everyone. This cannot be undone.'],['¿Seguro? Esta es la última confirmación.','Segur? Aquesta és l\'última confirmació.','Are you sure? This is the last confirmation.'],['Viaje borrado para siempre','Viatge esborrat per sempre','Trip deleted forever'],
 ['se mantiene la reserva','es manté la reserva','booking kept'],
@@ -7926,9 +7928,24 @@ async function planRead(f){
     const fixDates = ws => { for(const k in ws){ if(k[0] === '!') continue; const c = ws[k]; if(c.t !== 'n' || !c.z || !XLSX.SSF.is_date(c.z)) continue;
       const d = XLSX.SSF.parse_date_code(Math.round(c.v * 1440) / 1440); if(!d) continue; const p2 = n => String(n).padStart(2, '0'), day = c.v >= 1, hasT = (d.H || d.M) && /h/i.test(c.z);
       c.w = (day ? `${d.y}-${p2(d.m)}-${p2(d.d)}` : '') + (hasT ? `${day ? ' ' : ''}${p2(d.H)}:${p2(d.M)}` : ''); } };
+    // celdas combinadas (p. ej. un hotel para dos noches): el valor se copia a todas las celdas que ocupa
+    const fillMerges = ws => (ws['!merges'] || []).forEach(m => { const top = ws[XLSX.utils.encode_cell(m.s)]; if(!top) return;
+      for(let r = m.s.r; r <= m.e.r; r++) for(let c = m.s.c; c <= m.e.c; c++){ const k = XLSX.utils.encode_cell({ r, c }); if(!ws[k] || ws[k].v === '' || ws[k].v == null) ws[k] = { ...top }; } });
+    const isISO = v => /^\d{4}-\d{2}-\d{2}/.test(v);
     let rows = 0;
-    const text = wb.SheetNames.map(sn => { fixDates(wb.Sheets[sn]); const a = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, blankrows: false, defval: '' });
-      const lines = a.map(r => r.map(c => String(c ?? '').replace(/\s+/g, ' ').trim()).join(' | ').replace(/(\s*\|\s*)+$/, '')).filter(l => l.replace(/[|\s]/g, ''));
+    const text = wb.SheetNames.map(sn => { const ws = wb.Sheets[sn]; fixDates(ws); fillMerges(ws);
+      const a = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, blankrows: false, defval: '' }).map(r => r.map(c => String(c ?? '').replace(/\s+/g, ' ').trim()));
+      // tabla con los días en columnas (una fila con 3 fechas o más): se pasa a «un bloque por día» para que la IA no mezcle columnas
+      const hr = a.findIndex(r => r.filter(isISO).length >= 3);
+      if(hr >= 0){
+        const cols = a[hr].map((v, i) => isISO(v) ? i : -1).filter(i => i >= 0), first = cols[0];
+        const label = r => r.slice(0, first).filter(Boolean).join(' · ');
+        const blocks = cols.map(c => { const lines = a.map((r, i) => i === hr || !r[c] ? '' : `${label(r) || (i < hr ? tr('Cabecera') : tr('Fila') + ' ' + (i + 1))}: ${r[c]}`).filter(Boolean);
+          return `DÍA ${a[hr][c].slice(0, 10)}\n` + lines.join('\n'); });
+        const extra = a.filter((r, i) => i !== hr && !cols.some(c => r[c]) && r.some(Boolean)).map(r => r.filter(Boolean).join(' | '));
+        rows += cols.length; return `### ${sn} (${tr('un bloque por día')})\n` + blocks.join('\n\n') + (extra.length ? '\n\n' + extra.join('\n') : '');
+      }
+      const lines = a.map(r => r.join(' | ').replace(/(\s*\|\s*)+$/, '')).filter(l => l.replace(/[|\s]/g, ''));
       rows += lines.length; return lines.length ? '### ' + sn + '\n' + lines.join('\n') : ''; }).filter(Boolean).join('\n\n');
     return { text, icon: '📊', info: `${wb.SheetNames.length} ${tr(wb.SheetNames.length === 1 ? 'hoja' : 'hojas')} · ${rows} ${tr('filas')}` };
   }
