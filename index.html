@@ -1238,6 +1238,10 @@
   html.tz{-webkit-text-size-adjust:calc(var(--tz) * 100%);text-size-adjust:calc(var(--tz) * 100%)}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+  /* compartir códigos de invitación */
+  .invsh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+  .invsh .btn{margin:0;display:flex;align-items:center;justify-content:center;gap:5px;padding-left:6px;padding-right:6px}
+  .invsh .btn svg{width:16px;height:16px;flex:none}
   /* Siguiente sitio (Hoy) */
   .nxp{padding:14px 16px}
   .nxrow{display:flex;gap:12px;align-items:flex-start}
@@ -1546,9 +1550,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.45.2';
+const APP_VERSION = '5.45.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.45.3', d: '2026-12-24', items: ['Códigos de invitación: botones Compartir, Copiar y Correo al crearlos y en cada código sin usar'] },
   { v: '5.45.2', d: '2026-12-24', items: ['Invitados en iPhone: el icono de «Añadir a pantalla de inicio» abre su página de seguimiento (antes abría la pantalla de entrar y no podían activar los avisos)'] },
   { v: '5.45.1', d: '2026-12-24', items: ['Fuera de un viaje, «Más» abre directamente Ajustes con todas las opciones'] },
   { v: '5.45.0', d: '2026-12-24', items: ['Hoy: «Siguiente sitio» con lo próximo que toca ver, cuánto se tarda y botón para ir (se puede ocultar en Ajustes › Idioma y aspecto)', 'Ahorro de batería: automático, siempre o nunca. Con poca batería o el móvil en bajo consumo, la ubicación y el mapa se actualizan menos'] },
@@ -1796,6 +1801,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Invitación a «Mis viajes»','Invitació a «Mis viajes»','Invitation to «Mis viajes»'],['Copiado: ya lo puedes pegar','Copiat: ja ho pots enganxar','Copied: you can paste it now'],['Copia este texto','Copia aquest text','Copy this text'],['Pásaselo a quien quieras invitar:','Passa-ho a qui vulguis convidar:','Send it to the person you want to invite:'],
 ['Ahorro de batería','Estalvi de bateria','Battery saver'],['Ahorro de batería activado','Estalvi de bateria activat','Battery saver on'],['Automático','Automàtic','Automatic'],['Siempre','Sempre','Always'],['Nunca','Mai','Never'],['Activado ahora','Activat ara','On now'],['Desactivado ahora','Desactivat ara','Off now'],['siempre activado','sempre activat','always on'],['desactivado','desactivat','off'],['batería baja','bateria baixa','low battery'],['batería','bateria','battery'],['modo de bajo consumo del móvil','mode de baix consum del mòbil','phone low power mode'],['Gasta menos: la ubicación y el mapa se actualizan cada pocos minutos en vez de cada pocos segundos. En automático se activa con la batería por debajo del 20 % o cuando el móvil está en modo de bajo consumo.','Gasta menys: la ubicació i el mapa s\'actualitzen cada pocs minuts en lloc de cada pocs segons. En automàtic s\'activa amb la bateria per sota del 20 % o quan el mòbil és en mode de baix consum.','Uses less: location and map update every few minutes instead of every few seconds. Automatic turns on below 20 % battery or when the phone is in low power mode.'],
 ['Pantalla Hoy','Pantalla Avui','Today screen'],['Mostrar «Siguiente sitio»','Mostrar «Següent lloc»','Show «Next place»'],['Durante el viaje, en Hoy verás el próximo sitio del día que aún no has visitado, cuánto se tarda y un botón para ir.','Durant el viatge, a Avui veuràs el proper lloc del dia que encara no has visitat, quant es triga i un botó per anar-hi.','During the trip, Today shows the next place of the day you haven\'t visited yet, how long it takes and a button to go there.'],
 ['Ahora mismo: ciudad, hora y qué estarán haciendo','Ara mateix: ciutat, hora i què deuen estar fent','Right now: city, time and what they\'re up to'],['El viaje, parada a parada','El viatge, parada a parada','The trip, stop by stop'],['Contador del viaje','Comptador del viatge','Trip counter'],['Mañana','Demà','Tomorrow'],['Cuenta atrás para volver','Compte enrere per tornar','Countdown to coming home'],
@@ -4672,6 +4678,20 @@ async function invitesSheet(){
       else { await navigator.clipboard.writeText(text); toast('Copiado'); }
     };
   };
+  const invText = (code, role) => { const url = location.origin + location.pathname, who = (state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0];
+    return role === 'gestor'
+      ? `${who} te ha invitado a «Mis viajes» como gestor de viajes: podrás crear y organizar tus propios viajes.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`
+      : `${who} te ha invitado a «Mis viajes» para compartir sus viajes contigo.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`; };
+  const shareBtns = (code, role, big) => `<div class="invsh${big ? ' big' : ''}" data-code="${esc(code)}" data-role="${esc(role || '')}">
+      <button class="btn${big ? '' : ' ghost'} sm" type="button" data-sh="share">${ico('share')} ${esc(tr('Compartir'))}</button>
+      <button class="btn ghost sm" type="button" data-sh="copy">${ico('copy')} ${esc(tr('Copiar'))}</button>
+      <button class="btn ghost sm" type="button" data-sh="mail">${ico('mail')} ${esc(tr('Correo'))}</button></div>`;
+  const wireShare = root => root.querySelectorAll('.invsh [data-sh]').forEach(b => b.onclick = async () => {
+    const box = b.closest('.invsh'), text = invText(box.dataset.code, box.dataset.role), how = b.dataset.sh;
+    if(how === 'share' && navigator.share){ try{ await navigator.share({ text }); }catch(_){} return; }
+    if(how === 'mail'){ location.href = 'mailto:?subject=' + encodeURIComponent(tr('Invitación a «Mis viajes»')) + '&body=' + encodeURIComponent(text); return; }
+    try{ await navigator.clipboard.writeText(text); toast(tr('Copiado: ya lo puedes pegar')); }catch(_){ prompt(tr('Copia este texto'), text); }
+  });
   const load = async () => {
     const { data, error } = await sb.from('invite_codes').select('*').order('created_at', { ascending:false });
     if(error) return sh.querySelector('#i_list').textContent = error.message;
@@ -4679,7 +4699,8 @@ async function invitesSheet(){
         <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''} · ${esc(tr(c.role === 'gestor' ? 'Gestor de viajes' : 'Viajero'))}<br>
         <span class="muted">${c.used_by?'Usado por '+esc(c.used_email)+' el '+new Date(c.used_at).toLocaleDateString(LOCALE):'Sin usar'}</span></span>
         ${c.used_by?'':`<button class="link" style="color:var(--danger)" data-del="${esc(c.code)}">Anular</button>`}
-      </div>`).join('') : 'Todavía no hay códigos.';
+      </div>${c.used_by ? '' : shareBtns(c.code, c.role)}`).join('') : 'Todavía no hay códigos.';
+    wireShare(sh.querySelector('#i_list'));
     sh.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       if(!confirm('¿Anular el código '+b.dataset.del+'?')) return;
       const { error } = await sb.from('invite_codes').delete().eq('code', b.dataset.del);
@@ -4695,18 +4716,10 @@ async function invitesSheet(){
     const { data: code, error } = await sb.rpc('create_invite', { note: sh.querySelector('#i_note').value, inv_role: role });
     if(error) return err(error);
     sh.querySelector('#i_note').value = '';
-    const url = location.origin + location.pathname;
-    const who = (state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0];
-    const text = role === 'gestor'
-      ? `${who} te ha invitado a «Mis viajes» como gestor de viajes: podrás crear y organizar tus propios viajes.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`
-      : `${who} te ha invitado a «Mis viajes» para compartir sus viajes contigo.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`;
     sh.querySelector('#i_result').innerHTML = `<div style="margin-top:12px;text-align:center">
       <div style="font-size:28px;font-weight:800;letter-spacing:.15em">${esc(code)}</div>
-      <button class="btn block" id="i_share" type="button" style="margin-top:10px">Enviar código</button></div>`;
-    sh.querySelector('#i_share').onclick = async () => {
-      if(navigator.share){ try{ await navigator.share({ text }); }catch(_){} }
-      else { await navigator.clipboard.writeText(text); toast('Copiado'); }
-    };
+      <div class="small muted" style="margin:2px 0 10px">${esc(tr('Pásaselo a quien quieras invitar:'))}</div>${shareBtns(code, role, true)}</div>`;
+    wireShare(sh.querySelector('#i_result'));
     load();
   };
 }
@@ -7817,6 +7830,8 @@ const ICP = {
   fx:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   translate:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
   share:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   offline:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8"/><path d="M12 12v8M9 17l3 3 3-3"/>',
   sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
