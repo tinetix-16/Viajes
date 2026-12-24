@@ -1508,9 +1508,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.5';
+const APP_VERSION = '5.41.6';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.6', d: '2026-12-24', items: ['Vuelos en curva otra vez en el mapa de la familia, y el avión avanza por esa misma curva (ida y vuelta por el mismo arco)'] },
   { v: '5.41.5', d: '2026-12-24', items: ['Ruta detallada de la familia: los vuelos van en línea recta, la misma por la que se mueve el avión, sin arcos repetidos'] },
   { v: '5.41.4', d: '2026-12-24', items: ['Botones de cada enlace para la familia en una sola fila'] },
   { v: '5.41.3', d: '2026-12-24', items: ['Enlaces para la familia: quitado el botón «Ver», ya está «Simular lo que ven»'] },
@@ -9318,12 +9319,17 @@ function gLayover(){
     if(now >= a.arrT && now < b.depT && a.to === b.from && b.depT - a.arrT < 24 * 3600e3 && AIRPORTS[a.to]) return { at: a.to, name: a.toName || AIRPORTS[a.to][3], prev: a, next: b }; }
   return null;
 }
+// arco de un vuelo: siempre curvado hacia el mismo lado, así la ida y la vuelta van por la misma curva
+function flightCtl(A, B){ const [P, Q] = A[1] <= B[1] ? [A, B] : [B, A]; return [(P[0] + Q[0]) / 2 + (Q[1] - P[1]) * .18, (P[1] + Q[1]) / 2 - (Q[0] - P[0]) * .18]; }
+function flightAt(A, B, k){ const C = flightCtl(A, B), u = 1 - k; return [u * u * A[0] + 2 * u * k * C[0] + k * k * B[0], u * u * A[1] + 2 * u * k * C[1] + k * k * B[1]]; }
+function flightArc(A, B, n = 32){ return [...Array(n + 1)].map((_, i) => flightAt(A, B, i / n)); }
 function gPlanePos(f){
   const a = AIRPORTS[f.from], b = AIRPORTS[f.to];
   if(f.lat != null && f.seen_at && nowDate().getTime() - new Date(f.seen_at) < 20 * 60e3) return { lat: f.lat, lng: f.lng, real: true, heading: f.heading };
   if(!a || !b) return null;
   const k = Math.max(0, Math.min(1, (nowDate().getTime() - f.depT) / (f.arrT - f.depT)));
-  return { lat: a[0] + (b[0] - a[0]) * k, lng: a[1] + (b[1] - a[1]) * k, real: false, heading: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
+  const A = [a[0], a[1]], B = [b[0], b[1]], p = flightAt(A, B, k), q = flightAt(A, B, Math.min(1, k + .01)), o = flightAt(A, B, Math.max(0, k - .01));
+  return { lat: p[0], lng: p[1], real: false, heading: Math.atan2(q[1] - o[1], q[0] - o[0]) * 180 / Math.PI };
 }
 async function gDrawMap(){
   const el = document.getElementById('g_mapbox'); if(!el) return;
@@ -9357,7 +9363,7 @@ async function gDrawMap(){
   const F = gFlightNow();
   if(F.air){
     const a = AIRPORTS[F.air.from], b = AIRPORTS[F.air.to];
-    if(a && b && !legs.some(g => g.kind === 'vuelo')){ L.polyline([[a[0], a[1]], [b[0], b[1]]], { color: '#4F46E5', weight: 2, dashArray: '4 8', opacity: .8 }).addTo(G.layers); }
+    if(a && b && !legs.some(g => g.kind === 'vuelo')){ L.polyline(flightArc([a[0], a[1]], [b[0], b[1]]), { color: '#4F46E5', weight: 2, dashArray: '4 8', opacity: .8 }).addTo(G.layers); }
     const pp = gPlanePos(F.air);
     if(pp){ L.marker([pp.lat, pp.lng], { icon: L.divIcon({ className: '', html: GPLANE(pp.heading), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 5000 }).addTo(G.layers);
       if(!G.fitted || G.follow){ G.map.setView([pp.lat, pp.lng], G.follow ? Math.max(G.map.getZoom() || 6, 6) : 5, { animate: !!G.fitted }); G.fitted = true; } }
@@ -9381,7 +9387,7 @@ function gLegs(todayIdx){
     const A = [+g.dep_lat, +g.dep_lng], B = [+g.arr_lat, +g.arr_lng], day = ix.has(g.day_id) ? ix.get(g.day_id) : -1;
     let path = [A, B];
     // vuelos: la misma línea por la que se mueve el avión (ida y vuelta coinciden)
-    if(g.kind === 'vuelo'){ /* recta */ }
+    if(g.kind === 'vuelo') path = flightArc(A, B);
     else if(mode === 'precise' && g.geom){ const p = decodePoly(g.geom); if(p.length > 1) path = p; }
     return { kind: g.kind, day, done: day >= 0 && day < todayIdx, path };
   });
