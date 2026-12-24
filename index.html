@@ -1463,6 +1463,12 @@
   .apmodes{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px;font-size:13.5px}.apmodes div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
   .apacc.blk{opacity:.75;border-color:color-mix(in srgb,#DC2626 40%,var(--line))}
   .apuh{display:flex;align-items:center;gap:10px}.apuh .grow{min-width:0}.apuh b{display:block}.apuh span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .apacc{padding:10px 12px;margin-bottom:8px}.apacc .apuh{cursor:pointer}.apacc:not(.open) .apdet{display:none}.apdet{margin-top:10px}.apmail{margin:0 2px 8px}
+  .apacc .apch{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .2s}.apacc.open .apch{transform:rotate(90deg)}
+  .apsum{display:flex!important;align-items:center;gap:4px;font-size:12.5px!important;margin-top:2px;white-space:nowrap}.apsum svg{width:13px;height:13px;flex:none;opacity:.8}.apsum i{width:6px}
+  .apfull{color:var(--danger);font-size:10px}
+  .apdot{flex:none;font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 8px}.apdot.adm{background:color-mix(in srgb,#4F46E5 18%,transparent);color:#6366F1}.apdot.ges{background:color-mix(in srgb,#0B6E6E 16%,transparent);color:var(--accent)}.apdot.via{background:var(--line);color:var(--muted)}.apdot.blk{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+  .apq{margin:0 0 8px}.apflt{margin:0 0 10px}.apflt button{font-size:13px}
   .apav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),#4F46E5);flex:none}
   .pill.apadm{background:color-mix(in srgb,#4F46E5 14%,transparent);color:#4338CA}.pill.apblk{background:color-mix(in srgb,#DC2626 14%,transparent);color:#B91C1C}
   .apst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
@@ -1583,9 +1589,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.47.0';
+const APP_VERSION = '5.47.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.47.1', d: '2026-12-24', items: ['Cuentas y permisos: una línea por persona con buscador y filtros; al tocarla se ve el detalle', 'Dentro de un viaje, Más › «Ajustes del viaje» abre solo lo del viaje; la cuenta, el idioma, los avisos y la administración quedan en Ajustes desde el inicio'] },
   { v: '5.47.0', d: '2026-12-24', items: ['IA: cuando alguien llega a su límite diario, el administrador recibe un aviso y se lo puede ampliar para ese día (+10, +25 o +50) desde Ajustes › Peticiones de IA', 'La administración de la app solo está en Ajustes desde el inicio; dentro de un viaje queda solo lo del viaje'] },
   { v: '5.46.2', d: '2026-12-24', items: ['Importar planning: lee bien los Excel con los días en columnas y las celdas combinadas (un hotel para varias noches); la IA busca mejor hoteles y trayectos'] },
   { v: '5.46.1', d: '2026-12-24', items: ['Archivos a pantalla completa: la pantalla ya no se mueve, X grande para cerrar, ampliar y alejar con los dedos, doble toque o + −, y PDF con todas sus páginas'] },
@@ -1838,6 +1845,10 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ajustes del viaje','Ajustos del viatge','Trip settings'],['datos, personas, invitados y funciones','dades, persones, convidats i funcions','details, people, guests and features'],
+['Tu cuenta, el idioma, los avisos y la administración están en Ajustes desde el Inicio.',"El teu compte, l'idioma, els avisos i l'administració són a Ajustos des de l'Inici.",'Your account, language, notifications and admin are in Settings from Home.'],
+['No hay nadie con ese nombre','No hi ha ningú amb aquest nom','Nobody with that name'],
+['Buscar por nombre o correo','Cerca per nom o correu','Search by name or email'],['Todas','Totes','All'],['Gestores','Gestors','Managers'],['Viajeros','Viatgers','Travellers'],['Bloqueadas','Bloquejades','Blocked'],['Admin','Admin','Admin'],['Gestor','Gestor','Manager'],
 ['Peticiones de IA','Peticions d\'IA','AI requests'],['Quién ha llegado hoy a su límite de IA','Qui ha arribat avui al límit d\'IA','Who reached their AI limit today'],['{n} ha llegado a su límite de IA','{n} ha arribat al límit d\'IA','{n} reached their AI limit'],['{k} personas han llegado a su límite de IA','{k} persones han arribat al límit d\'IA','{k} people reached their AI limit'],['Toca para ampliárselo hoy','Toca per ampliar-l\'hi avui','Tap to raise it for today'],['Ha usado {u} de {l} consultas hoy','Ha fet servir {u} de {l} consultes avui','Used {u} of {l} requests today'],['Nadie ha llegado hoy a su límite de IA.','Ningú no ha arribat avui al límit d\'IA.','Nobody reached their AI limit today.'],['La ampliación vale solo para hoy. Para cambiar el límite de siempre de una persona, ve a Cuentas y permisos.','L\'ampliació val només per avui. Per canviar el límit habitual d\'una persona, ves a Comptes i permisos.','The increase is only for today. To change someone\'s usual limit, go to Accounts and permissions.'],['Ampliado: puede hacer {n} consultas más hoy','Ampliat: pot fer {n} consultes més avui','Raised: {n} more requests today'],['Has llegado a tu límite diario de IA. Ya se ha avisado al administrador: si te lo amplía, podrás seguir usándola enseguida.','Has arribat al teu límit diari d\'IA. Ja s\'ha avisat l\'administrador: si te l\'amplia, podràs continuar fent-la servir de seguida.','You reached your daily AI limit. The administrator has been notified: if they raise it, you can carry on straight away.'],
 ['Cabecera','Capçalera','Header'],['Fila','Fila','Row'],['un bloque por día','un bloc per dia','one block per day'],
 ['Alejar','Allunya','Zoom out'],['Ampliar','Amplia','Zoom in'],['Ajustar','Ajusta','Fit'],['Solo se ven las 40 primeras páginas: usa Compartir para abrirlo entero.',"Només es veuen les 40 primeres pàgines: fes servir Compartir per obrir-lo sencer.",'Only the first 40 pages are shown: use Share to open the whole file.'],['Este archivo no se puede ver aquí. Usa Compartir para abrirlo con otra app.',"Aquest fitxer no es pot veure aquí. Fes servir Compartir per obrir-lo amb una altra app.","This file can't be shown here. Use Share to open it in another app."],
@@ -7622,10 +7633,16 @@ async function adminPanel(tab = 'res'){
         <p class="small muted" style="margin:4px 4px 16px">${esc(tr('Plan gratuito de Supabase: si el proyecto pasa 7 días sin usarse se pausa. La IA usa las cuotas gratuitas de Gemini y Groq.'))}</p>`;
     }
     if(tab === 'acc'){
-      body.innerHTML = `<p class="small muted" style="margin:0 4px 10px">${esc(tr('Solo tú puedes dar permisos. Cada persona solo ve sus viajes y los que le compartan.'))}</p>
-        ${(st.users || []).map(u => `<div class="box apacc${u.blocked ? ' blk' : ''}" data-u="${u.id}">
-          <div class="apuh"><div class="apav">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</div><div class="grow"><b>${esc(u.name || '')}</b><span>${esc(u.email)}</span></div>
-            ${u.admin ? `<span class="pill apadm">${esc(tr('Administrador'))}</span>` : u.blocked ? `<span class="pill apblk">${esc(tr('Bloqueada'))}</span>` : `<span class="pill ${u.can_create ? 'apges' : 'apvia'}">${esc(tr(u.can_create ? 'Gestor de viajes' : 'Viajero'))}</span>`}</div>
+      // lista compacta (una línea por persona, con buscador); al tocar a alguien se abre su detalle
+      const users = [...(st.users || [])].sort((a, b) => (b.admin - a.admin) || String(b.last_seen || '').localeCompare(String(a.last_seen || '')));
+      const lim = u => u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily);
+      body.innerHTML = `<label class="mosearch apq">${ico('search')}<input id="ap_q" type="search" placeholder="${esc(tr('Buscar por nombre o correo'))}" autocomplete="off"></label>
+        <div class="seg apflt" id="ap_flt">${[['all', tr('Todas') + ' ' + users.length], ['ges', tr('Gestores')], ['via', tr('Viajeros')], ['blk', tr('Bloqueadas')]].map(([k, v], i) => `<button type="button" data-f="${k}"${i ? '' : ' class="on"'}>${esc(v)}</button>`).join('')}</div>
+        ${users.map(u => `<div class="box apacc${u.blocked ? ' blk' : ''}" data-u="${u.id}" data-f="${u.blocked ? 'blk' : u.admin || u.can_create ? 'ges' : 'via'}" data-q="${esc((u.name || '') + ' ' + (u.email || ''))}">
+          <div class="apuh" role="button" tabindex="0"><div class="apav">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</div><div class="grow"><b>${esc(u.name || u.email || '')}</b>
+            <span class="apsum">${ico('clock')}${esc(apAgo(u.last_seen))}<i></i>${ico('map')}${u.trips_owned}·${u.trips_member}<i></i>${ico('aidoc')}${u.ai_today}/${lim(u)}${!u.admin && u.ai_today >= lim(u) ? ' <b class="apfull">●</b>' : ''}</span></div>
+            <span class="apdot ${u.admin ? 'adm' : u.blocked ? 'blk' : u.can_create ? 'ges' : 'via'}" title="${esc(tr(u.admin ? 'Administrador' : u.blocked ? 'Bloqueada' : u.can_create ? 'Gestor de viajes' : 'Viajero'))}">${esc(tr(u.admin ? 'Admin' : u.blocked ? 'Bloqueada' : u.can_create ? 'Gestor' : 'Viajero'))}</span>${ico('chev', 'apch')}</div>
+          <div class="apdet"><div class="small muted apmail">${esc(u.email || '')}</div>
           ${u.admin ? '' : `<div class="approf"><span>${esc(tr('Perfil'))}</span><div class="seg approfseg" data-prof><button type="button" data-v="0"${u.can_create ? '' : ' class="on"'}>${esc(tr('Viajero'))}</button><button type="button" data-v="1"${u.can_create ? ' class="on"' : ''}>${esc(tr('Gestor de viajes'))}</button></div>
             <small>${esc(tr(u.can_create ? 'Puede crear y administrar sus propios viajes' : 'Solo usa los viajes que le compartan'))}</small></div>`}
           <div class="apst"><div><b>${esc(apAgo(u.last_seen))}</b><span>${esc(tr('último uso'))}</span></div><div><b>${u.trips_owned} · ${u.trips_member}</b><span>${esc(tr('suyos · compartidos'))}</span></div><div><b>${fmtMB(+u.storage_bytes)}</b><span>${esc(tr('espacio'))}</span></div><div><b>${u.ai_today}<small> / ${u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily)}</small></b><span>${esc(tr('IA hoy'))} · ${u.ai_7d} ${esc(tr('en 7 días'))}</span></div></div>
@@ -7646,8 +7663,18 @@ async function adminPanel(tab = 'res'){
                 ${ic === 'aidoc' ? `<label class="featrow sub"><span class="grow"><b>${esc(tr('Límite de IA al día'))}</b><small>${esc(tr('Vacío = el general'))} (${L.ai_user_daily})</small></span><input class="apnum" type="number" min="0" max="10000" inputmode="numeric" data-k="ai_limit" value="${u.ai_limit ?? ''}" placeholder="${L.ai_user_daily}"></label>` : ''}</div>`).join('')}
             </details>
           </div>`; })()}
-        </div>`).join('')}
+        </div></div>`).join('')}
+        <div class="muted small" id="ap_none" hidden style="padding:10px 6px">${esc(tr('No hay nadie con ese nombre'))}</div>
+        <p class="small muted" style="margin:8px 4px 10px">${esc(tr('Solo tú puedes dar permisos. Cada persona solo ve sus viajes y los que le compartan.'))}</p>
         <button class="btn ghost block" id="ap_inv" type="button" style="margin:4px 0 18px">${ico('plus')} ${esc(tr('Invitar a alguien nuevo'))}</button>`;
+      if(window.__apOpen) body.querySelector(`.apacc[data-u="${window.__apOpen}"]`)?.classList.add('open');
+      body.querySelectorAll('.apacc .apuh').forEach(h => { const tg = () => { const c = h.closest('.apacc'); c.classList.toggle('open'); window.__apOpen = c.classList.contains('open') ? c.dataset.u : null; }; h.onclick = tg; h.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tg(); } }; });
+      let flt = 'all';
+      const filt = () => { const v = String(body.querySelector('#ap_q').value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); let n = 0;
+        body.querySelectorAll('.apacc[data-u]').forEach(c => { const ok = (flt === 'all' || c.dataset.f === flt) && (!v || c.dataset.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(v)); c.hidden = !ok; if(ok) n++; });
+        body.querySelector('#ap_none').hidden = !!n; };
+      body.querySelector('#ap_q').addEventListener('input', filt);
+      body.querySelectorAll('#ap_flt button').forEach(b => b.onclick = () => { flt = b.dataset.f; body.querySelectorAll('#ap_flt button').forEach(x => x.classList.toggle('on', x === b)); filt(); });
       body.querySelectorAll('.apacc[data-u]').forEach(card => {
         const save = async () => {
           const u = st.users.find(x => x.id === card.dataset.u); if(!u || u.admin) return;
@@ -8277,12 +8304,12 @@ function moreSheet(){
     <div id="mo_all" data-notr>
     ${groups.map(([g, list]) => list.length ? `<div class="hdate mogh">${esc(tr(g))}</div><div class="moregrid mg4">${list.map(T).join('')}</div>` : '').join('')}
     <div class="hdate mogh">${esc(tr('Configuración'))}</div><div class="card">
-      ${M('mo_cfg', 'sliders', 'c-gray', 'Ajustes', [id && tname ? tname : '', tr('tu cuenta'), state.admin ? tr('administración') : '', tr('versión') + ' ' + APP_VERSION].filter(Boolean).join(' · '), 'ajustes configuracion viaje cuenta idioma aspecto avisos contraseña pin invitados funciones gastos administracion sincronizar version cerrar sesion')}
+      ${M('mo_cfg', 'sliders', 'c-gray', id ? 'Ajustes del viaje' : 'Ajustes', id ? [tname, tr('datos, personas, invitados y funciones')].filter(Boolean).join(' · ') : [tr('tu cuenta'), state.admin ? tr('administración') : '', tr('versión') + ' ' + APP_VERSION].filter(Boolean).join(' · '), 'ajustes configuracion viaje cuenta idioma aspecto avisos contraseña pin invitados funciones gastos administracion sincronizar version cerrar sesion')}
     </div></div>`);
   sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => openFromMenu(moreSheet, () => runOnTrip(b.dataset.act)));
   const go = (sel, fn) => sh.querySelectorAll(sel).forEach(b => b.onclick = () => { closeSheet(); fn(); });
   const bindAll = () => {
-    sh.querySelectorAll('#mo_cfg').forEach(b => b.onclick = () => openFromMenu(moreSheet, () => cfgHub()));
+    sh.querySelectorAll('#mo_cfg').forEach(b => b.onclick = () => openFromMenu(moreSheet, () => id ? (loaded ? tripHub(state.trip) : runOnTrip('settings')) : cfgHub()));
     go('#mo_trip', () => tobj && (loaded ? tripHub(state.trip) : runOnTrip('settings')));
     go('#mo_settings', () => settingsSheet());
     go('#mo_panel', () => adminPanel());
@@ -8296,8 +8323,9 @@ function moreSheet(){
     ...(id && tAdmin(tobj) ? [['Personas del viaje', 'invitar compartir acceso miembros', () => tripHub(tobj, 'people')], ['Invitados', 'familia seguimiento en vivo invitados enlace', () => tripHub(tobj, 'live')],
       ['Funciones del viaje', 'funciones herramientas apagar ocultar', () => featuresSheet()], ['Gastos compartidos', 'activar gastos', () => tripHub(tobj, 'exp')], ['PIN de los pasaportes', 'pin pasaporte cifrado face id', () => tripHub(tobj, 'pin')],
       ['Eliminar viaje', 'borrar papelera eliminar', () => deleteTripSheet(tobj)]] : []),
+    ...(!id ? [
     ['Idioma', 'idioma català english', () => settingsSheet('Pantalla')], ['Aspecto (claro u oscuro)', 'oscuro claro tema', () => settingsSheet('Pantalla')], ['Tamaño del texto', 'letra grande', () => settingsSheet('Pantalla')],
-    ['Avisos', 'notificaciones sal ya check-in', () => settingsSheet('Avisos y tiempo')], ['Contraseña', 'cambiar contraseña', () => settingsSheet('Cuenta')], ['Orden de las IA', 'gemini groq ia', () => settingsSheet('Inteligencia artificial')],
+    ['Avisos', 'notificaciones sal ya check-in', () => settingsSheet('Avisos y tiempo')], ['Contraseña', 'cambiar contraseña', () => settingsSheet('Cuenta')], ['Orden de las IA', 'gemini groq ia', () => settingsSheet('Inteligencia artificial')]] : []),
     ...(state.admin && !id ? [['Cuentas y permisos', 'usuarios perfil viajero gestor permisos ver como', () => adminPanel('acc')], ['Invitar a alguien', 'invitacion codigo recuperar contraseña', () => adminPanel('inv')], ['Límites y alarmas', 'limite espacio ia alarmas gmail', () => adminPanel('cfg')]] : [])];
   const q = sh.querySelector('#mo_q'), res = sh.querySelector('#mo_res'), all = sh.querySelector('#mo_all');
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -8323,12 +8351,13 @@ function cfgHub(isRoot = false){
   const groups = [
     ...(tobj ? [[tr('Este viaje') + ' · ' + tobj.name, [
       ['trip', 'sliders', 'c-violet', 'Ajustes de este viaje', adm ? tr('Datos, personas, invitados, funciones, gastos y PIN') : tr('Datos del viaje y personas'), 'nombre fechas destino moneda personas invitar compartir invitados familia enlace funciones gastos pin pasaporte eliminar borrar papelera sin conexion mapas', () => loaded ? tripHub(state.trip) : runOnTrip('settings')]]]] : []),
-    [tr('Tu cuenta'), [
+    // la cuenta y la administración son de toda la app: solo en Ajustes desde el inicio; dentro de un viaje, solo lo del viaje
+    ...(isRoot ? [[tr('Tu cuenta'), [
       ['acc', 'user', 'c-teal', 'Perfil y contraseña', session?.user?.email || '', 'nombre email correo contraseña cambiar cuenta perfil', () => settingsSheet('Cuenta')],
       ['scr', 'eye', 'c-sky', 'Idioma y aspecto', tr('Idioma, claro u oscuro y tamaño del texto'), 'idioma català english castellano oscuro claro tema siguiente sitio hoy bateria batería ahorro letra texto grande', () => settingsSheet('Pantalla')],
       ['bell', 'bell', 'c-amber', 'Avisos y tiempo', tr('Notificaciones, «sal ya», check-in y tiempo'), 'avisos notificaciones sal ya check-in tiempo temperatura', () => settingsSheet('Avisos y tiempo')],
       ['ai', 'spark', 'c-violet', 'Inteligencia artificial', tr('Qué IA se usa y en qué orden'), 'ia gemini groq claude inteligencia artificial', () => settingsSheet('Inteligencia artificial')],
-      ['sec', 'shield', 'c-coral', 'Seguridad de este móvil', tr('Face ID o huella para los documentos'), 'face id huella seguridad documentos movil', () => settingsSheet('Seguridad de este móvil')]]],
+      ['sec', 'shield', 'c-coral', 'Seguridad de este móvil', tr('Face ID o huella para los documentos'), 'face id huella seguridad documentos movil', () => settingsSheet('Seguridad de este móvil')]]]] : []),
     // la administración es de toda la app: solo en Ajustes desde el inicio, no dentro de un viaje
     ...(state.admin && isRoot ? [[tr('Administración de la app'), [
       ['ares', 'chart', 'c-indigo', 'Resumen y consumo', tr('Uso de la IA, espacio y accesos'), 'estadisticas uso consumo espacio base de datos accesos resumen', () => adminPanel('res')],
@@ -8336,9 +8365,9 @@ function cfgHub(isRoot = false){
       ['ainv', 'send', 'c-indigo', 'Invitar a alguien', tr('Códigos de invitación'), 'invitacion codigo nueva cuenta recuperar', () => adminPanel('inv')],
       ['aai', 'bell', 'c-indigo', 'Peticiones de IA', tr('Quién ha llegado hoy a su límite de IA'), 'peticiones ia limite ampliar consultas aviso', () => aiLimitSheet()],
       ['acfg', 'alert', 'c-indigo', 'Límites y alarmas', tr('Topes de IA y espacio, y avisos'), 'limite espacio ia alarmas gmail', () => adminPanel('cfg')]]]] : []),
-    [tr('La app'), [
+    ...(isRoot ? [[tr('La app'), [
       ['sync', 'sync', 'c-teal', 'Sincronizar ahora', tr('Sube tus cambios pendientes y descarga lo último'), 'sincronizar actualizar subir bajar', () => syncNow()],
-      ['about', 'download', 'c-gray', 'Novedades y versión', tr('Versión') + ' ' + APP_VERSION + (isStandalone() ? '' : ' · ' + tr(IS_ANDROID ? 'instalar en el móvil' : 'instalar en el iPhone')), 'novedades version instalar acerca arranque', () => isStandalone() ? aboutSheet() : installOrAbout()]]]];
+      ['about', 'download', 'c-gray', 'Novedades y versión', tr('Versión') + ' ' + APP_VERSION + (isStandalone() ? '' : ' · ' + tr(IS_ANDROID ? 'instalar en el móvil' : 'instalar en el iPhone')), 'novedades version instalar acerca arranque', () => isStandalone() ? aboutSheet() : installOrAbout()]]]] : [])];
   const flat = groups.flatMap(g => g[1]);
   const R = r => `<button type="button" class="lrow" data-c="${r[0]}"><span class="ic s ${r[2]}">${ico(r[1])}</span><span class="grow"><span class="t">${esc(tr(r[3]))}</span><br><span class="s">${esc(r[4])}</span></span>${ico('chev', 'i ch')}</button>`;
   const sh = openSheet(`<div class="sheethead">${isRoot ? '<span></span>' : `<button class="link" data-back>‹ ${esc(tr('Más'))}</button>`}<b>${esc(tr('Ajustes'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
@@ -8346,7 +8375,8 @@ function cfgHub(isRoot = false){
     <div id="cf_res" class="card" hidden></div>
     <div id="cf_all" data-notr>
       ${groups.map(([g, list]) => `<div class="hdate mogh">${esc(g)}</div><div class="card">${list.map(R).join('')}</div>`).join('')}
-      <div class="card" style="margin-top:18px"><button type="button" class="lrow" data-c="out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session?.user?.email || '')}</span></span></button></div>
+      ${isRoot ? '' : `<p class="small muted" style="padding:10px 6px 0">${esc(tr('Tu cuenta, el idioma, los avisos y la administración están en Ajustes desde el Inicio.'))}</p>`}
+      <div class="card" style="margin-top:18px${isRoot ? '' : ';display:none'}"><button type="button" class="lrow" data-c="out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session?.user?.email || '')}</span></span></button></div>
     </div>`);
   if(!isRoot) sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
   const bind = root => root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; if(k === 'out'){ closeSheet(true); return logout(); } if(k === 'sync'){ closeSheet(true); return syncNow(); } openFromMenu(() => cfgHub(isRoot), () => flat.find(r => r[0] === k)?.[6]()); });
@@ -8416,7 +8446,7 @@ function tripHub(t, open = ''){
   const off = LS.get('offline:' + t.id);
   const R = (k, icon, cls, label, sub) => `<button type="button" class="lrow" data-h="${k}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(sub)}</span></span>${ico('chev', 'i ch')}</button>`;
   const fmtR = [t.start_date && t.end_date ? fmtRange(t.start_date, t.end_date) : '', t.currency || ''].filter(Boolean).join(' · ');
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Ajustes'))}</button><b>${esc(tr('Ajustes de este viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr('Ajustes de este viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div class="card">
       ${R('data', 'cal', 'c-sky', 'Nombre, fechas y destino', [t.name, fmtR].filter(Boolean).join(' · '))}
       ${R('people', 'user', 'c-teal', 'Personas del viaje', mem.length ? mem.map(m => m.name || m.email).slice(0, 4).join(' · ') : tr('Quién lo comparte contigo'))}
@@ -8428,7 +8458,7 @@ function tripHub(t, open = ''){
     </div>
     ${adm ? `<div class="card" style="margin-top:12px">${R('del', 'trash', 'c-coral', 'Eliminar viaje', tr('Va a la papelera 30 días; se puede restaurar'))}</div>
       <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque administras este viaje. Los demás miembros solo ven los datos y las personas.'))}</p>` : ''}`);
-  sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), cfgHub());
+  sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
   const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => tripAdminSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
     pin: () => tripAdminSheet(t, () => tripHub(t)), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
   const myBack = $('#sheetRoot')._back;   // si vienes de Ajustes, al cerrar este menú vuelves allí
