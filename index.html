@@ -948,7 +948,10 @@
   .gall{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:16px;overflow:hidden}
   .gall button{aspect-ratio:1;border:none;padding:0;background:#ddd center/cover}
   .demobar .gph{display:flex;align-items:center;gap:10px}.demobar .gph span{flex:1;min-width:0}.demobar .gpx{width:auto!important;height:auto!important;border:0;border-radius:11px;padding:7px 12px;font:inherit;font-weight:700;background:rgba(255,255,255,.18);color:#fff}
-.glbtns{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:6px;width:100%;margin-top:8px}.glbtns .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
+  .glnew{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card)}
+  .glnew summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}.glnew summary::-webkit-details-marker{display:none}
+  .glnew summary small{display:block;color:var(--muted);font-size:13px;font-weight:400}.glnew summary>svg{width:18px;height:18px;color:var(--muted);transition:transform .2s}.glnew[open] summary>svg{transform:rotate(90deg)}
+  .glbtns{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:6px;width:100%;margin-top:8px}.glbtns .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
   .gplay .gpl{display:flex;align-items:center;gap:8px;margin-top:8px}.gplay button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
   .gplay button svg{width:18px;height:18px}.gplay .pp{width:46px;height:46px;background:#FACC15;color:#111827;font-size:16px;font-weight:800}.gplay .gsp{width:auto;padding:0 12px;border-radius:19px;font-weight:700}
   .gplay .gpw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.gplay .gpw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gplay .gpw small{opacity:.7;font-size:11px}
@@ -1509,9 +1512,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.8';
+const APP_VERSION = '5.41.9';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.9', d: '2026-12-24', items: ['Enlaces para la familia: «Crear otro enlace» va plegado en su propia tarjeta, separado de los enlaces que ya tienes'] },
   { v: '5.41.8', d: '2026-12-24', items: ['Trayectos con solo hora de salida: la llegada se estima por la distancia (se marca con ≈)'] },
   { v: '5.41.7', d: '2026-12-24', items: ['Seguimiento de la familia: hasta que sale el primer trayecto del día, el mapa os sitúa donde dormisteis («Ahora en Taipéi · salen a las 10:00»); al llegar, en el destino'] },
   { v: '5.41.6', d: '2026-12-24', items: ['Vuelos en curva otra vez en el mapa de la familia, y el avión avanza por esa misma curva (ida y vuelta por el mismo arco)'] },
@@ -1737,6 +1741,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Crear otro enlace','Crea un altre enllaç','Create another link'],['Crear un enlace','Crea un enllaç','Create a link'],['Para otra persona o grupo, con sus propias opciones','Per a una altra persona o grup, amb les seves opcions','For another person or group, with its own options'],
 ['Ahora en','Ara a','Now in'],['salen a las','surten a les','leaving at'],
 ['Simular','Simula','Simulate'],
 ['En escala','En escala','Layover'],['En escala en','En escala a','Layover in'],['Sale en','Surt en','Leaves in'],
@@ -9664,13 +9669,14 @@ async function guestLinksBox(box, t){
           <div class="grid2"><label class="field" style="margin:8px 0"><span>${esc(tr('Idioma'))}</span>${langSel('data-llang="' + l.token + '"', l.lang)}</label>
           <label class="field" style="margin:8px 0"><span>${esc(tr('Ubicación'))}</span><select data-lmode="${l.token}"><option value="city" ${l.loc_mode === 'city' ? 'selected' : ''}>${esc(tr('Solo la zona'))}</option><option value="exact" ${l.loc_mode === 'exact' ? 'selected' : ''}>${esc(tr('Exacta'))}</option><option value="off" ${l.loc_mode === 'off' ? 'selected' : ''}>${esc(tr('Sin ubicación'))}</option></select></label></div>
           ${togglesHTML({ ...DEF, ...(l.show || {}) }, 'v-' + l.token.slice(0, 8))}</div></div>`).join('')}
+      <details class="glnew"${live.length ? '' : ' open'}><summary><span class="ic s c-teal">${ico('plus')}</span><span class="grow"><b>${esc(tr(live.length ? 'Crear otro enlace' : 'Crear un enlace'))}</b><small>${esc(tr('Para otra persona o grupo, con sus propias opciones'))}</small></span>${ico('chev')}</summary>
       <div style="display:grid;gap:8px;margin-top:10px">
         <input id="gl_label" placeholder="${esc(tr('Para quién (p. ej. Familia)'))}" style="height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px">
         <div class="grid2">${langSel('id="gl_lang" style="height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;padding:0 8px"', 'es')}
         <select id="gl_mode" style="height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;padding:0 8px">
           <option value="city">${esc(tr('Ubicación: solo la zona'))}</option><option value="exact">${esc(tr('Ubicación: exacta'))}</option><option value="off">${esc(tr('Sin ubicación'))}</option></select></div>
         <div style="padding:0 4px">${togglesHTML(DEF, 'new')}</div>
-        <button class="btn" id="gl_new" type="button">${ico('plus')} ${esc(tr('Crear enlace de seguimiento'))}</button></div>`;
+        <button class="btn" id="gl_new" type="button">${ico('plus')} ${esc(tr('Crear enlace de seguimiento'))}</button></div></details>`;
     const share = async tok => {
       const url = base + tok; const text = `${(state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0]} ${tr('te ha compartido el viaje')} «${t.name}» ${tr('para que lo sigas en directo como invitado')}:\n${url}`;
       if(navigator.share){ try{ await navigator.share({ title: t.name, text, url }); return; }catch(_){ } }
