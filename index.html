@@ -1251,6 +1251,22 @@
   html[data-theme=dark] .pitag.h{color:#7DD3FC}html[data-theme=dark] .pitag.tr{color:#86EFAC}html[data-theme=dark] .pitag.w{color:#FCD34D}
   .pichg{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.pichg:first-child{border-top:0}.pichg .sw{flex:none;margin-top:2px}
   .pimp{width:100%;text-align:left;margin:0 0 4px;border:1.5px solid color-mix(in srgb,#0B6E6E 35%,transparent)}
+  /* visor de archivos a pantalla completa */
+  html.fvlock,html.fvlock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+  .fv{position:fixed;inset:0;z-index:9800;background:#0b0f14;display:flex;flex-direction:column;overscroll-behavior:none}
+  .fvbar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px;color:#fff;background:rgba(11,15,20,.92);z-index:2}
+  .fvt{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fvx{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}
+  .fvx svg{width:24px;height:24px;stroke-width:2.4}
+  .fvview{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  .fvc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}
+  .fvc img{display:block;-webkit-user-drag:none;pointer-events:none}
+  .fvpg{display:block;background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none}
+  .fvif{width:100%;height:calc(100vh - 160px);border:0;background:#fff}
+  .fvmsg{color:#cbd5e1;padding:40px 24px;text-align:center;font-size:15px;max-width:340px}
+  .fvbot{display:flex;justify-content:center;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(11,15,20,.92)}
+  .fvb{min-width:48px;height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:600;display:grid;place-items:center;cursor:pointer}
+  .fvb[data-z=fit]{font-size:14.5px}.fvb svg{width:20px;height:20px}
   /* compartir códigos de invitación */
   .invsh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
   .invsh .btn{margin:0;display:flex;align-items:center;justify-content:center;gap:5px;padding-left:6px;padding-right:6px}
@@ -1563,9 +1579,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.46.0';
+const APP_VERSION = '5.46.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.46.1', d: '2026-12-24', items: ['Archivos a pantalla completa: la pantalla ya no se mueve, X grande para cerrar, ampliar y alejar con los dedos, doble toque o + −, y PDF con todas sus páginas'] },
   { v: '5.46.0', d: '2026-12-24', items: ['Importar el planning desde Excel, Word, PDF o texto: al crear un viaje, o desde Más › Importar para ponerlo al día (ves los cambios antes de guardar y no se borra nada)', 'Idioma y moneda según el destino: ya no sale el chino por defecto. Se puede elegir el idioma en Ajustes del viaje', 'Frases útiles en el idioma de cualquier destino (se preparan una vez con la IA y van sin conexión)', 'Papelera: botón para borrar un viaje para siempre sin esperar los 30 días'] },
   { v: '5.45.3', d: '2026-12-24', items: ['Códigos de invitación: botones Compartir, Copiar y Correo al crearlos y en cada código sin usar'] },
   { v: '5.45.2', d: '2026-12-24', items: ['Invitados en iPhone: el icono de «Añadir a pantalla de inicio» abre su página de seguimiento (antes abría la pantalla de entrar y no podían activar los avisos)'] },
@@ -1815,6 +1832,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Alejar','Allunya','Zoom out'],['Ampliar','Amplia','Zoom in'],['Ajustar','Ajusta','Fit'],['Solo se ven las 40 primeras páginas: usa Compartir para abrirlo entero.',"Només es veuen les 40 primeres pàgines: fes servir Compartir per obrir-lo sencer.",'Only the first 40 pages are shown: use Share to open the whole file.'],['Este archivo no se puede ver aquí. Usa Compartir para abrirlo con otra app.',"Aquest fitxer no es pot veure aquí. Fes servir Compartir per obrir-lo amb una altra app.","This file can't be shown here. Use Share to open it in another app."],
 ['Borrar para siempre','Esborra per sempre','Delete forever'],['¿Borrar «{n}» para siempre?','Esborrar «{n}» per sempre?','Delete «{n}» forever?'],['Se borran sus días, reservas, billetes, documentos, gastos y diario, para todos. No se puede deshacer.',"S'esborren els dies, reserves, bitllets, documents, despeses i diari, per a tothom. No es pot desfer.",'Its days, bookings, tickets, documents, expenses and journal are deleted for everyone. This cannot be undone.'],['¿Seguro? Esta es la última confirmación.','Segur? Aquesta és l\'última confirmació.','Are you sure? This is the last confirmation.'],['Viaje borrado para siempre','Viatge esborrat per sempre','Trip deleted forever'],
 ['se mantiene la reserva','es manté la reserva','booking kept'],
 ['Importar mi planning','Importa el meu planning','Import my plan'],['¿Ya lo tienes en un Excel, Word o PDF? La IA crea los días, hoteles y trayectos.','Ja el tens en un Excel, Word o PDF? La IA crea els dies, hotels i trajectes.','Already have it in Excel, Word or PDF? AI creates the days, hotels and journeys.'],['O empieza de cero','O comença de zero','Or start from scratch'],['Idioma del destino (para traducir y las frases)','Idioma del destí (per traduir i les frases)','Destination language (for translating and phrases)'],['Automático, según el destino','Automàtic, segons el destí','Automatic, from the destination'],['Se traducirá a','Es traduirà a','Will translate to'],['tu idioma: no hace falta traducir','el teu idioma: no cal traduir','your language: no translation needed'],['No reconozco el destino: elige el idioma a mano si quieres frases.','No reconec el destí: tria l\'idioma a mà si vols frases.','I don\'t recognise the destination: pick the language if you want phrases.'],['Importar planning','Importa el planning','Import plan'],['Actualizar desde un archivo','Actualitza des d\'un fitxer','Update from a file'],['Elige el archivo','Tria el fitxer','Choose the file'],['foto','foto','photo'],['…o pega aquí el texto del planning:','…o enganxa aquí el text del planning:','…or paste the plan text here:'],['Día 1 (12 abr): llegada a Roma, hotel…','Dia 1 (12 abr): arribada a Roma, hotel…','Day 1 (12 Apr): arrive in Rome, hotel…'],['Leer con la IA','Llegeix amb la IA','Read with AI'],['Se comparan las fechas del archivo con las del viaje: verás qué cambia antes de guardar. No se borra nada.','Es comparen les dates del fitxer amb les del viatge: veuràs què canvia abans de desar. No s\'esborra res.','The file dates are compared with the trip: you will see what changes before saving. Nothing is deleted.'],['Vale cualquier formato: una fila por día, un documento con «Día 1, Día 2…» o una tabla. Las reservas que ponga (localizadores, horas) también se leen.','Val qualsevol format: una fila per dia, un document amb «Dia 1, Dia 2…» o una taula. Les reserves que hi posi (localitzadors, hores) també es llegeixen.','Any format works: one row per day, a document with «Day 1, Day 2…» or a table. Bookings in it (references, times) are read too.'],['El archivo está vacío.','El fitxer és buit.','The file is empty.'],['Elige un archivo o pega el texto del planning','Tria un fitxer o enganxa el text del planning','Choose a file or paste the plan text'],['Texto pegado','Text enganxat','Pasted text'],['líneas','línies','lines'],['hoja','full','sheet'],['hojas','fulls','sheets'],['filas','files','rows'],['Buscando las fechas del viaje…','Buscant les dates del viatge…','Finding the trip dates…'],['Qué hace','Què fa','What it does'],['Un día por fecha, con su ciudad y lo que hay que hacer','Un dia per data, amb la ciutat i el que cal fer','One day per date, with its city and plans'],['Hoteles de cada noche','Hotels de cada nit','Hotel for each night'],['Vuelos, trenes y buses con horas y localizador','Vols, trens i busos amb hores i localitzador','Flights, trains and buses with times and references'],['Las notas de cada día, tal cual','Les notes de cada dia, tal qual','Each day\'s notes, as they are'],['No inventa nada que no esté en el archivo','No inventa res que no sigui al fitxer','Invents nothing that is not in the file'],['El planning es muy largo: se lee solo el principio.','El planning és molt llarg: només es llegeix el principi.','The plan is very long: only the beginning is read.'],['No he encontrado fechas en el planning. Pon las fechas o el día en que empieza.','No he trobat dates al planning. Posa-hi les dates o el dia que comença.','No dates found in the plan. Add the dates or the start day.'],['Leyendo el planning…','Llegint el planning…','Reading the plan…'],['sin hotel','sense hotel','no hotel'],['se traducirá a','es traduirà a','will translate to'],['hoteles','hotels','hotels'],['Crear el viaje','Crea el viatge','Create the trip'],['Elegir otro archivo','Tria un altre fitxer','Choose another file'],['Después podrás cambiar cualquier cosa del viaje, como siempre.','Després podràs canviar qualsevol cosa del viatge, com sempre.','You can change anything afterwards, as always.'],['Creando…','Creant…','Creating…'],['Viaje creado','Viatge creat','Trip created'],['días cambian','dies canvien','days change'],['días nuevos','dies nous','new days'],['trayectos nuevos','trajectes nous','new journeys'],['Día nuevo: se amplían las fechas del viaje','Dia nou: s\'amplien les dates del viatge','New day: the trip dates are extended'],['Resumen','Resum','Summary'],['Guardar los cambios marcados','Desa els canvis marcats','Save the ticked changes'],['El viaje ya está al día con este archivo.','El viatge ja està al dia amb aquest fitxer.','The trip is already up to date with this file.'],['No se borra nada: lo que tengas en el viaje y no esté en el archivo se queda igual. Si cambia el hotel de una noche, se quitan los datos de la reserva anterior de esa noche.','No s\'esborra res: el que tinguis al viatge i no sigui al fitxer queda igual. Si canvia l\'hotel d\'una nit, es treuen les dades de la reserva anterior d\'aquella nit.','Nothing is deleted: anything in the trip that is not in the file stays the same. If a night\'s hotel changes, the previous booking details for that night are removed.'],['Guardando…','Desant…','Saving…'],['Viaje actualizado','Viatge actualitzat','Trip updated'],['No se ha podido cargar el lector de archivos. Revisa la conexión.','No s\'ha pogut carregar el lector de fitxers. Revisa la connexió.','The file reader could not load. Check your connection.'],['El archivo es demasiado grande (máximo 12 MB).','El fitxer és massa gran (màxim 12 MB).','The file is too big (max 12 MB).'],['Los Word antiguos (.doc) no se pueden leer: guárdalo como .docx o PDF.','Els Word antics (.doc) no es poden llegir: desa\'l com a .docx o PDF.','Old Word files (.doc) cannot be read: save it as .docx or PDF.'],['Ese tipo de archivo no lo sé leer. Usa Excel, Word, PDF o pega el texto.','Aquest tipus de fitxer no el sé llegir. Fes servir Excel, Word, PDF o enganxa el text.','I can\'t read that type of file. Use Excel, Word, PDF or paste the text.'],['Chino (Taiwán, tradicional)','Xinès (Taiwan, tradicional)','Chinese (Taiwan, traditional)'],['Chino (simplificado)','Xinès (simplificat)','Chinese (simplified)'],['Japonés','Japonès','Japanese'],['Coreano','Coreà','Korean'],['Tailandés','Tailandès','Thai'],['Vietnamita','Vietnamita','Vietnamese'],['Inglés','Anglès','English'],['Francés','Francès','French'],['Italiano','Italià','Italian'],['Alemán','Alemany','German'],['Portugués','Portuguès','Portuguese'],['Griego','Grec','Greek'],['Turco','Turc','Turkish'],['Árabe','Àrab','Arabic'],['Castellano','Castellà','Spanish'],['Catalán','Català','Catalan'],
@@ -5041,22 +5059,85 @@ async function openAttachments(list){
     <div class="box" style="padding:4px 12px">${list.map((a,i)=>`<button class="stop" data-i="${i}"><span style="font-size:20px">${/pdf/.test(a.mime)?'📄':/image/.test(a.mime)?'🖼️':'📎'}</span><span><b>${esc(a.name)}</b><br><span class="muted small">${a.size?Math.round(a.size/1024)+' KB':''}</span></span></button>`).join('')}</div>`);
   sh.querySelectorAll('[data-i]').forEach(b => b.onclick = () => viewAttachment(list[+b.dataset.i]));
 }
+// 📄 visor a pantalla completa: la pantalla no se mueve; solo se amplía (pellizco, doble toque o + −) y se desplaza el documento
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs', PDFJS_W = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+let pdfLib = null;
+async function loadPdfJs(){
+  if(pdfLib) return pdfLib;
+  const lib = await import(PDFJS);
+  try{ const src = await (await fetch(PDFJS_W)).text(); lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); }catch(_){ lib.GlobalWorkerOptions.workerSrc = PDFJS_W; }
+  return pdfLib = lib;
+}
+function zoomPan(view, cont){
+  let s = 1, x = 0, y = 0, last = null, pinch = null, tap = { t: 0, x: 0, y: 0 }, moved = 0;
+  const P = new Map();
+  const rect = () => view.getBoundingClientRect();
+  const clamp = () => { const W = view.clientWidth, H = view.clientHeight, cw = cont.offsetWidth * s, ch = cont.offsetHeight * s;
+    x = cw <= W ? (W - cw) / 2 : Math.min(0, Math.max(W - cw, x)); y = ch <= H ? (H - ch) / 2 : Math.min(0, Math.max(H - ch, y)); };
+  const apply = () => { clamp(); cont.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`; };
+  const zoomAt = (ns, cx, cy) => { ns = Math.min(6, Math.max(1, ns)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; apply(); };
+  const mid = () => { const [a, b] = [...P.values()]; const r = rect(); return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  view.addEventListener('pointerdown', e => { try{ view.setPointerCapture(e.pointerId); }catch(_){} P.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; last = { x: e.clientX, y: e.clientY }; if(P.size === 2) pinch = mid(); });
+  view.addEventListener('pointermove', e => { if(!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if(P.size >= 2 && pinch){ const m = mid(); zoomAt(s * m.d / (pinch.d || 1), m.x, m.y); x += m.x - pinch.x; y += m.y - pinch.y; apply(); pinch = m; moved += 10; return; }
+    if(P.size === 1 && last){ const dx = e.clientX - last.x, dy = e.clientY - last.y; moved += Math.abs(dx) + Math.abs(dy); x += dx; y += dy; apply(); last = { x: e.clientX, y: e.clientY }; } });
+  const up = e => { P.delete(e.pointerId); if(P.size < 2) pinch = null; if(P.size === 1){ last = [...P.values()][0]; return; } last = null;
+    if(e.type === 'pointerup' && moved < 10){ const now = Date.now(), r = rect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+      if(now - tap.t < 320 && Math.hypot(cx - tap.x, cy - tap.y) < 30){ zoomAt(s > 1.3 ? 1 : 2.5, cx, cy); tap.t = 0; } else tap = { t: now, x: cx, y: cy }; } };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('wheel', e => { e.preventDefault(); const r = rect(); if(e.ctrlKey) zoomAt(s * Math.exp(-e.deltaY / 200), e.clientX - r.left, e.clientY - r.top); else { x -= e.deltaX; y -= e.deltaY; apply(); } }, { passive: false });
+  // iOS: sin esto Safari amplía o mueve toda la página con el gesto
+  ['gesturestart', 'gesturechange', 'touchmove'].forEach(ev => view.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  return { apply, zoomBy: k => zoomAt(s * k, view.clientWidth / 2, view.clientHeight / 2), fit: () => { s = 1; x = 0; y = 0; apply(); } };
+}
 async function viewAttachment(a){
-  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(a.name)}</b><button class="link" data-close>Cerrar</button></div><div id="av" class="muted small">Abriendo…</div>`);
+  const el = document.createElement('div'); el.className = 'fv';
+  el.innerHTML = `<div class="fvbar"><b class="fvt">${esc(a.name || '')}</b><button class="fvx" type="button" aria-label="${esc(tr('Cerrar'))}">${ico('x')}</button></div>
+    <div class="fvview"><div class="fvc"><div class="fvmsg">${esc(tr('Abriendo…'))}</div></div></div>
+    <div class="fvbot"><button type="button" class="fvb" data-z="out" aria-label="${esc(tr('Alejar'))}">−</button><button type="button" class="fvb" data-z="fit">${esc(tr('Ajustar'))}</button><button type="button" class="fvb" data-z="in" aria-label="${esc(tr('Ampliar'))}">+</button><button type="button" class="fvb fvsh" hidden>${ico('share')}</button></div>`;
+  document.body.appendChild(el); document.documentElement.classList.add('fvlock');
+  const view = el.querySelector('.fvview'), cont = el.querySelector('.fvc'), zp = zoomPan(view, cont);
+  let url = null;
+  const close = () => { el.remove(); document.documentElement.classList.remove('fvlock'); document.removeEventListener('keydown', onKey); setTimeout(() => url && URL.revokeObjectURL(url), 1000); };
+  const onKey = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  el.querySelector('.fvx').onclick = close;
+  el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => b.dataset.z === 'in' ? zp.zoomBy(1.5) : b.dataset.z === 'out' ? zp.zoomBy(1 / 1.5) : zp.fit());
   try{
     let blob = await attBlob(a);
     if(a.dec) blob = await a.dec(blob);
-    const url = URL.createObjectURL(blob);
-    const isImg = /image/.test(a.mime || blob.type), isPdf = /pdf/.test(a.mime || blob.type);
-    sh.querySelector('#av').innerHTML = `${isImg?`<img src="${url}" style="width:100%;border-radius:12px;background:#fff">`: isPdf ? `<iframe src="${url}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>` : '<div class="box">Vista previa no disponible.</div>'}
-      <div class="actions" style="margin-top:10px"><button class="btn" id="av_open" type="button">Abrir</button><button class="btn ghost" id="av_share" type="button">Compartir / Guardar</button></div>`;
-    sh.querySelector('#av_open').onclick = () => window.open(url, '_blank');
-    sh.querySelector('#av_share').onclick = async () => {
-      const file = new File([blob], a.name, { type: blob.type || a.mime || 'application/octet-stream' });
-      if(navigator.canShare?.({ files:[file] })) { try{ await navigator.share({ files:[file], title: a.name }); }catch(_){} }
-      else { const l = document.createElement('a'); l.href = url; l.download = a.name; l.click(); }
-    };
-  }catch(e){ sh.querySelector('#av').textContent = e.message; }
+    url = URL.createObjectURL(blob);
+    const mime = a.mime || blob.type || '', isImg = /image/.test(mime), isPdf = /pdf/.test(mime);
+    const sb2 = el.querySelector('.fvsh'); sb2.hidden = false;
+    sb2.onclick = async () => { const file = new File([blob], a.name, { type: blob.type || mime || 'application/octet-stream' });
+      if(navigator.canShare?.({ files: [file] })){ try{ await navigator.share({ files: [file], title: a.name }); }catch(_){} } else { const l = document.createElement('a'); l.href = url; l.download = a.name; l.click(); } };
+    const W = view.clientWidth;
+    if(isImg){
+      const img = new Image(); img.src = url; img.draggable = false; await img.decode().catch(() => {});
+      const ratio = img.naturalHeight / (img.naturalWidth || 1), H = view.clientHeight, w = Math.min(W, H / (ratio || 1));
+      img.style.width = w + 'px'; cont.innerHTML = ''; cont.appendChild(img); zp.apply();
+    } else if(isPdf){
+      try{
+        const lib = await loadPdfJs(); const doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+        cont.innerHTML = ''; const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for(let i = 1; i <= Math.min(doc.numPages, 40); i++){
+          if(!el.isConnected) return;
+          const pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 }), fit = (W - 16) / v1.width;
+          const q = Math.min(fit * dpr * 1.6, Math.sqrt(5e6 / (v1.width * v1.height)));   // nítido al ampliar, sin pasarse de memoria
+          const vp = pg.getViewport({ scale: q }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          c.style.width = (W - 16) + 'px'; c.style.height = Math.round(v1.height * fit) + 'px'; c.className = 'fvpg'; cont.appendChild(c); zp.apply();
+          await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        }
+        if(doc.numPages > 40) cont.insertAdjacentHTML('beforeend', `<div class="fvmsg">${esc(tr('Solo se ven las 40 primeras páginas: usa Compartir para abrirlo entero.'))}</div>`);
+        zp.apply();
+      }catch(_){
+        // sin el lector (p. ej. sin conexión la primera vez): se enseña con el visor del móvil
+        cont.innerHTML = `<iframe src="${url}" class="fvif"></iframe>`; cont.style.width = W + 'px'; zp.apply();
+      }
+    } else {
+      cont.innerHTML = `<div class="fvmsg">${esc(tr('Este archivo no se puede ver aquí. Usa Compartir para abrirlo con otra app.'))}</div>`; zp.apply();
+    }
+  }catch(e){ cont.innerHTML = `<div class="fvmsg">${esc(e.message || String(e))}</div>`; zp.apply(); }
 }
 function attListHTML(list){
   return list.map(a => `<div class="attrow"><button class="link" type="button" data-view="${a.id}">${/pdf/.test(a.mime)?'📄':/image/.test(a.mime)?'🖼️':'📎'} ${esc(a.name)}</button><button class="link" type="button" data-delatt="${a.id}" style="color:var(--danger)">✕</button></div>`).join('');
