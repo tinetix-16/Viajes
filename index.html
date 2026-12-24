@@ -1519,9 +1519,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.42.2';
+const APP_VERSION = '5.42.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.42.3', d: '2026-12-24', items: ['Ajustes › Tu cuenta: cada opción se abre sola con su título, sin bajar automáticamente hasta la mitad'] },
   { v: '5.42.2', d: '2026-12-24', items: ['Arreglado: algunas pantallas no se cerraban con la X', 'Si una opción de Ajustes abre otra pantalla, al cerrarla también vuelves al menú'] },
   { v: '5.42.1', d: '2026-12-24', items: ['Al cerrar una opción abierta desde Ajustes (o desde Ajustes de este viaje) vuelves a ese menú para elegir otra'] },
   { v: '5.42.0', d: '2026-12-24', items: ['Nuevo menú ⚙️ Ajustes (en Más): este viaje, tu cuenta separada por temas, administración, sincronizar y versión, con buscador', 'Los buscadores llevan lupa'] },
@@ -7895,7 +7896,14 @@ function regroupSettings(focus){
   G.forEach(([g]) => { const list = boxes.filter(b => by(b) === g); if(!list.length) return;
     const hd = document.createElement('div'); hd.className = 'hdate mogh'; hd.textContent = tr(g); hd.dataset.grp = g;
     parent.insertBefore(hd, anchor ? anchor.nextSibling : first); anchor = hd; list.forEach(b => { parent.insertBefore(b, anchor.nextSibling); anchor = b; }); });
-  if(focus){ const hd = sh.querySelector(`[data-grp="${focus}"]`); if(hd) setTimeout(() => hd.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250); }
+  // abierto desde Ajustes con un tema: se enseña solo ese tema (antes se abría todo y bajaba solo hasta él)
+  if(focus && sh.querySelector(`[data-grp="${focus}"]`)){
+    boxes.forEach(b => { if(by(b) !== focus) b.style.display = 'none'; });
+    sh.querySelectorAll('[data-grp]').forEach(h => h.style.display = 'none');
+    const T = { 'Cuenta': 'Perfil y contraseña', 'Pantalla': 'Idioma y aspecto', 'Avisos y tiempo': 'Avisos y tiempo', 'Inteligencia artificial': 'Inteligencia artificial', 'Seguridad de este móvil': 'Seguridad de este móvil' };
+    const b = sh.querySelector('.sheethead b'); if(b) b.textContent = tr(T[focus] || focus);
+    sh.scrollTop = 0;
+  }
 }
 // Ajustes de un viaje en una sola lista
 function tripHub(t, open = ''){
