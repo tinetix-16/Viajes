@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-5.41.13';
+const V = 'viajes-app-5.41.14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
@@ -18,7 +18,9 @@ self.addEventListener('fetch', e => {
   if (u.hostname.endsWith('supabase.co')) return;                                              // datos: la app guarda su copia
   if (u.hostname.endsWith('tile.openstreetmap.org')) { e.respondWith(cacheFirst(r, 'viajes-tiles')); return; }
   if (u.hostname === 'cdn.jsdelivr.net') { e.respondWith(cacheFirst(r, 'viajes-lib')); return; }
-  if (u.origin === location.origin) { e.respondWith(networkFirst(r)); return; }                 // la web: siempre la última si hay red
+  // la web: se abre al momento con la copia guardada y se pone al día por detrás (la app avisa y se recarga sola si hay versión nueva);
+  // al recargar para actualizar (?v=…) sí se pide primero al servidor
+  if (u.origin === location.origin) { e.respondWith(u.searchParams.has('v') || u.pathname.endsWith('version.json') ? networkFirst(r) : staleWhileRevalidate(r)); return; }
 });
 
 // La web: pregunta al servidor si hay versión nueva, pero si la red va lenta (más de 1,5 s) abre la copia guardada
@@ -32,6 +34,12 @@ async function networkFirst(r) {
   } catch (_) {
     return (await cached()) || Response.error();
   }
+}
+async function staleWhileRevalidate(r) {
+  const hit = await caches.match(r, { ignoreSearch: true }) || (r.mode === 'navigate' ? await caches.match('./index.html') : null);
+  const net = fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok) { const c = await caches.open(V); await c.put(r, res.clone()); } return res; });
+  if (hit) { net.catch(() => {}); return hit; }
+  return net.catch(() => Response.error());
 }
 async function cacheFirst(r, name) {
   const hit = await caches.match(r);

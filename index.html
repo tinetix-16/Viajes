@@ -1514,9 +1514,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.13';
+const APP_VERSION = '5.41.14';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.14', d: '2026-12-24', items: ['La app abre al momento con la copia guardada y se pone al día por detrás (también con poca cobertura)'] },
   { v: '5.41.13', d: '2026-12-24', items: ['Sin cobertura la app abre mucho más rápido: usa la sesión y la copia guardadas en vez de esperar a la red'] },
   { v: '5.41.12', d: '2026-12-24', items: ['Sin cobertura más rápido: documentos, mapa e información de los sitios se descargan a la vez (documentos de 4 en 4, información de 2 días en 2 días)'] },
   { v: '5.41.11', d: '2026-12-24', items: ['El botón del itinerario ahora se llama «Analizar viaje»'] },
@@ -7617,7 +7618,7 @@ sb.auth.onAuthStateChange((e, s) => {
 // Para no esperar: si no contesta en 1,5 s se usa la sesión guardada en el móvil (la renovación sigue sola cuando vuelva la red).
 const storedSession = () => { try{ const v = JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token') || 'null'); return v?.user ? (v.currentSession || v) : null; }catch(_){ return null; } };
 const s0 = !navigator.onLine && storedSession() ? storedSession()
-  : await Promise.race([sb.auth.getSession().then(r => r.data.session).catch(() => storedSession()), new Promise(ok => setTimeout(() => ok(storedSession()), 1500))]);
+  : await Promise.race([sb.auth.getSession().then(r => r.data.session).catch(() => storedSession()), new Promise(ok => setTimeout(() => ok(storedSession()), 800))]);
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
@@ -7877,7 +7878,7 @@ async function showTrips(bg){
   ]);
   let res;
   if(cached && !bg){
-    res = !navigator.onLine ? null : await Promise.race([q, new Promise(ok => setTimeout(() => ok(null), 3000))]);
+    res = !navigator.onLine ? null : await Promise.race([q, new Promise(ok => setTimeout(() => ok(null), 700))]);
     if(!res) q.then(r => { if(r?.[0]?.error) return; const h = location.hash; if((h === '' || h === '#' || h === '#/') && !document.querySelector('.backdrop')) showTrips(true); }).catch(() => {});
   } else res = await q;
   let [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }, { data: caps }] = res || [{ error: { message: 'network' } }, {}, {}, {}, {}];
