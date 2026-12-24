@@ -1546,9 +1546,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.44.0';
+const APP_VERSION = '5.44.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.44.1', d: '2026-12-24', items: ['Invitados: el día del viaje cambia a medianoche de allí, no de aquí'] },
   { v: '5.44.0', d: '2026-12-24', items: ['Invitados: página nueva más visual y divertida: «Ahora mismo» (ciudad, hora allí y qué estaréis haciendo), el viaje parada a parada, contador del viaje, «Mañana» y cuenta atrás para volver', 'Cada bloque se puede quitar en la configuración de cada enlace de invitados (por defecto, todos activos)'] },
   { v: '5.43.1', d: '2026-12-24', items: ['Ruta de los invitados: va de noche a noche según dónde dormís (sin excursiones de un día ni idas y vueltas dentro de Taipéi)'] },
   { v: '5.43.0', d: '2026-12-24', items: ['Más funciona como los Ajustes del iPhone: pantalla completa, cada opción entra deslizando desde la derecha y «‹» vuelve atrás paso a paso', 'Sin X en esas pantallas; para salir de Más toca otra pestaña'] },
@@ -2987,7 +2988,7 @@ function dayQuickMenu(d){
 }
 function fmtDay(d){ if(!d) return ''; return memo('d' + d, () => { const x=parseDate(d); return x ? x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}) : ''; }); }
 function fmtRange(a,b){ if(!a) return ''; return memo('r' + a + b, () => { const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }); }
-function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; if(window.__tripTz){ try{ return new Intl.DateTimeFormat('en-CA', { timeZone: window.__tripTz }).format(nowDate()); }catch(_){} } const n=nowDate(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && !window.__tripTz && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; if(window.__tripTz){ try{ return new Intl.DateTimeFormat('en-CA', { timeZone: window.__tripTz }).format(nowDate()); }catch(_){} } const n=nowDate(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
 function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
