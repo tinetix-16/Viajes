@@ -1596,9 +1596,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.49.0';
+const APP_VERSION = '5.49.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.49.1', d: '2026-12-24', items: ['Al cerrar sesión ya no se abre la página de invitado («¿quién eres?»): sale la pantalla de entrar'] },
   { v: '5.49.0', d: '2026-12-24', items: ['Entrar con Google («Continuar con Google»). Las cuentas nuevas necesitan su código de invitación antes de poder usar la app'] },
   { v: '5.48.0', d: '2026-12-24', items: ['Ajustes › Sin conexión: eliges qué viajes llevas en el móvil para usarlos sin cobertura, los actualizas o los quitas para liberar espacio'] },
   { v: '5.47.1', d: '2026-12-24', items: ['Cuentas y permisos: una línea por persona con buscador y filtros; al tocarla se ve el detalle', 'Dentro de un viaje, Más › «Ajustes del viaje» abre solo lo del viaje; la cuenta, el idioma, los avisos y la administración quedan en Ajustes desde el inicio'] },
@@ -3329,7 +3330,8 @@ async function render(){
   if(lv){ state.readOnly = true; drawTabbar(); return showLiveGuest(lv[1]); }
   state.guest = false; clearInterval(liveGuestTimer);
   state.readOnly = false;
-  if(!session){ const gt = localStorage.getItem('guestTok'); if(gt && !location.hash){ location.hash = '#/vivo/' + gt; return; } $('#authView').classList.remove('hidden'); app.classList.add('hidden'); drawTabbar(); return; }
+  if(session) localStorage.setItem('wasUser', '1');
+  if(!session){ const gt = localStorage.getItem('guestTok'); if(gt && !location.hash && !localStorage.getItem('wasUser')){ location.hash = '#/vivo/' + gt; return; } $('#authView').classList.remove('hidden'); app.classList.add('hidden'); drawTabbar(); return; }
   // cuenta nueva entrada con Google: no ve nada hasta que pone su código de invitación
   if(state.invPend == null && !VIEW_AS){
     const k = 'invPend:' + session.user.id, known = localStorage.getItem(k);
@@ -3370,7 +3372,7 @@ async function render(){
 }
 
 /* ---------- lista de viajes ---------- */
-async function logout(){ await sb.auth.signOut(); location.hash=''; }
+async function logout(){ try{ localStorage.removeItem('guestTok'); }catch(_){} await sb.auth.signOut(); location.hash=''; }
 
 /* ---------- vista de un viaje ---------- */
 async function loadTrip(id){
@@ -10423,7 +10425,7 @@ function gManifest(tok){
 async function showLiveGuest(tok, quiet){
   G = G || {};
   $('#authView').classList.add('hidden'); app.classList.remove('hidden');
-  try{ localStorage.setItem('guestTok', tok); }catch(_){}
+  try{ if(!session && !localStorage.getItem('wasUser')) localStorage.setItem('guestTok', tok); }catch(_){}
   if(!IS_DEMO()) gManifest(tok);
   if(!quiet){ G.map = null; app.innerHTML = `<div class="empty">${esc(tr('Cargando…'))}</div>`; }
   let data;
