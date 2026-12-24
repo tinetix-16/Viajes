@@ -1596,9 +1596,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.49.1';
+const APP_VERSION = '5.49.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.49.2', d: '2026-12-24', items: ['Invitados: el campo del nombre dice «Escribe tu nombre»'] },
   { v: '5.49.1', d: '2026-12-24', items: ['Al cerrar sesión ya no se abre la página de invitado («¿quién eres?»): sale la pantalla de entrar'] },
   { v: '5.49.0', d: '2026-12-24', items: ['Entrar con Google («Continuar con Google»). Las cuentas nuevas necesitan su código de invitación antes de poder usar la app'] },
   { v: '5.48.0', d: '2026-12-24', items: ['Ajustes › Sin conexión: eliges qué viajes llevas en el móvil para usarlos sin cobertura, los actualizas o los quitas para liberar espacio'] },
@@ -2530,7 +2531,7 @@ const I18N_ROWS = [
 ['¿Quién eres?','Qui ets?','Who are you?'],
 ['Seguir','Continua','Continue'],
 ['Tu nombre (lo verán junto a tus reacciones)','El teu nom (el veuran al costat de les teves reaccions)','Your name (shown next to your reactions)'],
-['Mamá, tío Jordi…','Mama, tiet Jordi…','Mum, uncle Jordi…'],
+['Escribe tu nombre','Escriu el teu nom','Type your name'],
 ['Mensaje enviado','Missatge enviat','Message sent'],
 ['Mensaje','Missatge','Message'],
 ['Les llegará como aviso al móvil','Els arribarà com a avís al mòbil','They\'ll get it as a phone notification'],
@@ -9125,7 +9126,7 @@ function guestWelcome(tok, edit){
     <div class="gwic">${ico('user')}</div>
     <h2>${esc(edit ? tr('Cambiar tu nombre') : tr('¡Hola! ¿Quién eres?'))}</h2>
     <p>${esc(tr('Escribe tu nombre para seguir el viaje. Los viajeros lo verán cuando abras el enlace, reacciones o les escribas.'))}</p>
-    <input id="gw_name" class="ntf" maxlength="40" autocomplete="given-name" enterkeyhint="go" aria-label="${esc(tr('Tu nombre'))}" placeholder="${esc(tr('Mamá, tío Jordi…'))}" value="${esc(cur)}">
+    <input id="gw_name" class="ntf" maxlength="40" autocomplete="given-name" enterkeyhint="go" aria-label="${esc(tr('Tu nombre'))}" placeholder="${esc(tr('Escribe tu nombre'))}" value="${esc(cur)}">
     <button type="button" class="btn block" id="gw_go">${esc(edit ? tr('Guardar') : tr('Entrar'))}</button></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('gwlock');
   const inp = el.querySelector('#gw_name');
@@ -9139,7 +9140,7 @@ function guestWelcome(tok, edit){
 function guestName(cb){
   const n = localStorage.getItem('guestName'); if(n) return cb(n);
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr('¿Quién eres?'))}</b><button class="link" id="gn_ok">${esc(tr('Seguir'))}</button></div>
-    <div class="box"><label class="field"><span>${esc(tr('Tu nombre (lo verán junto a tus reacciones)'))}</span><input id="gn_name" maxlength="40" placeholder="${esc(tr('Mamá, tío Jordi…'))}"></label></div>`);
+    <div class="box"><label class="field"><span>${esc(tr('Tu nombre (lo verán junto a tus reacciones)'))}</span><input id="gn_name" maxlength="40" placeholder="${esc(tr('Escribe tu nombre'))}"></label></div>`);
   const go = () => { const v = sh.querySelector('#gn_name').value.trim(); if(!v) return toast(tr('Escribe tu nombre')); localStorage.setItem('guestName', v); closeSheet(); cb(v); };
   sh.querySelector('#gn_ok').onclick = go; sh.querySelector('#gn_name').onkeydown = e => { if(e.key === 'Enter') go(); };
   setTimeout(() => sh.querySelector('#gn_name').focus(), 200);
@@ -9357,7 +9358,7 @@ function demoInject(data){
     { i: 1, a: 'Xavi', h: 13, t: L3('¡Llegamos! Primera cena en el mercado nocturno de Raohe 🥟', 'Hem arribat! Primer sopar al mercat nocturn de Raohe 🥟', "We're here! First dinner at Raohe night market 🥟"), p: [['🏮', 'Raohe', '#F25C3B', '#7C3AED'], ['🥟', 'Dumplings', '#F59E0B', '#EF4444']],
       r: [{ name: 'Mama', emoji: '❤️' }, { name: 'Papa', emoji: '😍' }, { name: 'Mama', text: L3('¡Qué buena pinta! Disfrutad mucho', 'Quina bona pinta! Gaudiu molt', 'Looks delicious! Enjoy') }] },
     { i: 2, a: 'David', h: 12, t: L3('Subida a Elephant Mountain al atardecer, con el Taipei 101 enfrente', "Pujada a Elephant Mountain a la posta de sol, amb el Taipei 101 davant", 'Elephant Mountain at sunset, with Taipei 101 right in front'), p: [['🌇', 'Elephant Mountain', '#F97316', '#DB2777'], ['🏙️', 'Taipei 101', '#0EA5E9', '#4F46E5'], ['🍵', 'Bubble tea', '#10B981', '#0D9488']],
-      r: [{ name: 'Tiet Jordi', emoji: '👏' }, { name: 'Mama', emoji: '❤️' }] },
+      r: [{ name: 'Laura', emoji: '👏' }, { name: 'Mama', emoji: '❤️' }] },
     { i: 3, a: 'David', h: 4, t: L3('En el tren bala hemos visto el monte Jade entre las nubes', 'Al tren bala hem vist el mont Jade entre els núvols', 'From the bullet train we saw Jade Mountain through the clouds'), p: [['🚄', 'HSR', '#06B6D4', '#2563EB'], ['🌈', 'Rainbow Village', '#EC4899', '#F59E0B']], r: [] },
   ];
   if(!(data.journal || []).length) data.journal = S.filter(x => days[x.i] && days[x.i].day_date <= today).map((x, k) => ({ id: 'dddddddd-0000-0000-0000-00000000000' + k, day_id: days[x.i].id, author: x.a, text: x.t, text_t: x.t, created_at: at(x.i, x.h),
