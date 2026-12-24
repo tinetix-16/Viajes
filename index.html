@@ -1256,6 +1256,9 @@
   .ailbtns{display:flex;gap:6px;flex:none}.ailbtns .btn{margin:0;padding-left:10px;padding-right:10px}
   .oftrow{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.oftrow:first-child{border-top:0}.oftrow .grow{min-width:0}.oftrow .sw{flex:none}
   .oftst.ok{color:var(--ok)}.oftst.warn{color:#D97706}.oftrow .piprog{margin:8px 0 2px}
+  .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f2937!important;border:1px solid #dadce0!important}
+  .gor{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:14px 0 4px}.gor::before,.gor::after{content:'';flex:1;height:1px;background:var(--line)}
+  .redeem{max-width:420px;margin:40px auto 0;padding:0 4px}.redeem h1{text-align:center;margin-bottom:18px}
   .pimp{width:100%;text-align:left;margin:0 0 4px;border:1.5px solid color-mix(in srgb,#0B6E6E 35%,transparent)}
   /* visor de archivos a pantalla completa */
   html.fvlock,html.fvlock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -1565,6 +1568,8 @@
 <section id="authView" class="auth hidden">
   <h1>✈️ Mis viajes</h1>
   <p id="authSub">Entra con tu cuenta</p>
+  <div id="googleBox" hidden><button type="button" class="btn block gbtn" id="googleBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continuar con Google</span></button>
+    <div class="gor"><span>o con tu correo</span></div></div>
   <form id="authForm">
     <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" required></label>
     <label class="field"><span id="pwLabel">Contraseña</span><input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -1591,9 +1596,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.48.0';
+const APP_VERSION = '5.49.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.49.0', d: '2026-12-24', items: ['Entrar con Google («Continuar con Google»). Las cuentas nuevas necesitan su código de invitación antes de poder usar la app'] },
   { v: '5.48.0', d: '2026-12-24', items: ['Ajustes › Sin conexión: eliges qué viajes llevas en el móvil para usarlos sin cobertura, los actualizas o los quitas para liberar espacio'] },
   { v: '5.47.1', d: '2026-12-24', items: ['Cuentas y permisos: una línea por persona con buscador y filtros; al tocarla se ve el detalle', 'Dentro de un viaje, Más › «Ajustes del viaje» abre solo lo del viaje; la cuenta, el idioma, los avisos y la administración quedan en Ajustes desde el inicio'] },
   { v: '5.47.0', d: '2026-12-24', items: ['IA: cuando alguien llega a su límite diario, el administrador recibe un aviso y se lo puede ampliar para ese día (+10, +25 o +50) desde Ajustes › Peticiones de IA', 'La administración de la app solo está en Ajustes desde el inicio; dentro de un viaje queda solo lo del viaje'] },
@@ -1809,7 +1815,7 @@ const CHANGELOG = [
 ];
 const SUPABASE_URL = 'https://ckzpmfcavfwbevmkqtlj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_rhQKV0UXI3WXS2Fubb_cfg_LWrn2Yq7';
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, flowType: 'pkce' } });
 // «Ver como…» (solo administrador): la app se comporta con los permisos de otra persona, enseña solo los viajes que compartís
 // y no guarda nada: toda escritura, subida o llamada a la IA se frena aquí.
 const VIEW_AS = (new URLSearchParams(location.search).get('como') || '').match(/^[0-9a-f-]{36}$/)?.[0] || null;
@@ -1848,6 +1854,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Continuar con Google','Continua amb Google','Continue with Google'],['o con tu correo','o amb el teu correu','or with your email'],['¡Hola, {n}!','Hola, {n}!','Hi, {n}!'],['Esta app es solo con invitación. Pon el código que te han pasado para empezar.','Aquesta app és només amb invitació. Posa el codi que t\'han passat per començar.','This app is invitation-only. Enter the code you were given to start.'],['Usar otra cuenta','Fes servir un altre compte','Use another account'],['El código no es correcto o ya se ha usado.','El codi no és correcte o ja s\'ha fet servir.','The code is wrong or already used.'],['¡Bienvenido!','Benvingut!','Welcome!'],
 ['Espera un momento: se está preparando un viaje para sin conexión','Espera un moment: s\'està preparant un viatge per a sense connexió','Wait a moment: a trip is being prepared for offline use'],['Sin conexión','Sense connexió','Offline'],['Qué viajes llevas en el móvil para usarlos sin cobertura','Quins viatges portes al mòbil per fer-los servir sense cobertura','Which trips you keep on your phone for offline use'],['Elige qué viajes quieres llevar en el móvil para usarlos sin cobertura: días, reservas, billetes, documentos, frases y mapas de tus paradas.','Tria quins viatges vols portar al mòbil per fer-los servir sense cobertura: dies, reserves, bitllets, documents, frases i mapes de les parades.','Choose which trips to keep on your phone for offline use: days, bookings, tickets, documents, phrases and maps of your stops.'],['Listo','Llest','Ready'],['No está en el móvil','No és al mòbil','Not on this phone'],['Actualizar los marcados','Actualitza els marcats','Update the ticked ones'],['Al desmarcar un viaje se borra del móvil y liberas espacio. Los marcados se ponen al día solos cuando abres el viaje con wifi.','En desmarcar un viatge s\'esborra del mòbil i alliberes espai. Els marcats es posen al dia sols quan obres el viatge amb wifi.','Unticking a trip removes it from your phone and frees space. Ticked trips update themselves when you open them on wifi.'],['Espacio usado por la app en el móvil:','Espai que fa servir l\'app al mòbil:','Space used by the app on this phone:'],['¿Quitar «{n}» del móvil? Necesitarás conexión para verlo.','Treure «{n}» del mòbil? Necessitaràs connexió per veure\'l.','Remove «{n}» from this phone? You will need a connection to see it.'],['Quitado del móvil','Tret del mòbil','Removed from this phone'],['Espera a que acabe la descarga que está en marcha','Espera que acabi la baixada en marxa','Wait for the current download to finish'],['Descargando…','Baixant…','Downloading…'],
 ['Ajustes del viaje','Ajustos del viatge','Trip settings'],['datos, personas, invitados y funciones','dades, persones, convidats i funcions','details, people, guests and features'],
 ['Tu cuenta, el idioma, los avisos y la administración están en Ajustes desde el Inicio.',"El teu compte, l'idioma, els avisos i l'administració són a Ajustos des de l'Inici.",'Your account, language, notifications and admin are in Settings from Home.'],
@@ -3257,6 +3264,13 @@ function setAuthMode(m){
   $('#authMsg').textContent = '';
 }
 $('#authToggle').onclick = () => setAuthMode(authMode==='login' ? 'signup' : 'login');
+// «Continuar con Google»: el botón sale solo si Google está activado en Supabase
+(async () => { try{ const r = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } }); const j = await r.json(); if(j?.external?.google) $('#googleBox').hidden = false; }catch(_){} })();
+$('#googleBtn').onclick = async () => {
+  if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+  if(error){ $('#authMsg').className = 'msg'; $('#authMsg').textContent = error.message; }
+};
 $('#forgotBtn').onclick = () => setAuthMode('reset');
 document.querySelectorAll('#authLangs [data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.onclick = () => setLang(b.dataset.lang); });
 $('#authForm').onsubmit = async (ev) => {
@@ -3289,6 +3303,24 @@ $('#authForm').onsubmit = async (ev) => {
 };
 
 
+function showRedeem(){
+  $('#authView').classList.add('hidden'); app.classList.remove('hidden'); document.querySelector('.tabbar')?.classList.add('hidden');
+  const nm = (session.user.user_metadata?.name || session.user.user_metadata?.full_name || session.user.email || '').split(' ')[0];
+  app.innerHTML = `<div class="redeem"><h1>✈️ ${esc(tr('Mis viajes'))}</h1>
+    <div class="box"><h3 style="margin:0 0 6px">${esc(tr('¡Hola, {n}!').replace('{n}', nm))}</h3>
+      <p class="small muted" style="margin:0 0 12px">${esc(tr('Esta app es solo con invitación. Pon el código que te han pasado para empezar.'))}</p>
+      <label class="field"><span>${esc(tr('Código de invitación'))}</span><input id="rd_code" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. 5K2P9X"></label>
+      <div id="rd_msg" class="msg"></div>
+      <button class="btn block" id="rd_go" type="button">${esc(tr('Entrar'))}</button></div>
+    <p class="small muted" style="text-align:center">${esc(session.user.email || '')}<br><button class="link" type="button" id="rd_out">${esc(tr('Usar otra cuenta'))}</button></p></div>`;
+  const go = async () => { const b = $('#rd_go'), msg = $('#rd_msg'), code = $('#rd_code').value.trim().toUpperCase(); if(code.length < 4) return;
+    b.disabled = true; msg.textContent = '';
+    const { data, error } = await sb.rpc('redeem_invite', { code });
+    if(error || data !== 'ok'){ b.disabled = false; msg.className = 'msg'; msg.textContent = error?.message || tr('El código no es correcto o ya se ha usado.'); return; }
+    state.invPend = false; localStorage.setItem('invPend:' + session.user.id, '0'); toast('✓ ' + tr('¡Bienvenido!')); setTimeout(() => location.reload(), 600); };
+  $('#rd_go').onclick = go; $('#rd_code').onkeydown = e => { if(e.key === 'Enter') go(); };
+  $('#rd_out').onclick = () => { state.invPend = null; logout(); };
+}
 async function render(){
   bootStep('render ' + (location.hash || '#').slice(0, 9));
   const sh = location.hash.match(/^#\/compartido\/([0-9a-f-]{36})/);
@@ -3298,6 +3330,16 @@ async function render(){
   state.guest = false; clearInterval(liveGuestTimer);
   state.readOnly = false;
   if(!session){ const gt = localStorage.getItem('guestTok'); if(gt && !location.hash){ location.hash = '#/vivo/' + gt; return; } $('#authView').classList.remove('hidden'); app.classList.add('hidden'); drawTabbar(); return; }
+  // cuenta nueva entrada con Google: no ve nada hasta que pone su código de invitación
+  if(state.invPend == null && !VIEW_AS){
+    const k = 'invPend:' + session.user.id, known = localStorage.getItem(k);
+    state.invPend = known === '1';
+    if(known !== '0' && navigator.onLine){   // solo se pregunta hasta saber que la cuenta ya tiene código
+      const ask = sb.rpc('my_invite_pending').then(({ data, error }) => { if(error) return state.invPend; localStorage.setItem(k, data ? '1' : '0'); return !!data; }, () => state.invPend);
+      state.invPend = await Promise.race([ask, new Promise(r => setTimeout(() => r(state.invPend), known === '1' ? 4000 : 1500))]);
+    }
+  }
+  if(state.invPend) return showRedeem();
   $('#authView').classList.add('hidden'); app.classList.remove('hidden');
   if(VIEW_AS && !state.viewAs){
     const { data, error } = await sb.rpc('admin_view_as', { uid: VIEW_AS });
