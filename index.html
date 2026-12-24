@@ -1507,9 +1507,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.1';
+const APP_VERSION = '5.41.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.2', d: '2026-12-24', items: ['Ruta de los enlaces de invitado: quedan dos opciones, simple o detallada por donde pasa'] },
   { v: '5.41.1', d: '2026-12-24', items: ['Durante una escala, el seguimiento de la familia muestra la ciudad de la escala y cuándo sale el siguiente vuelo', 'Botón «Salir» en la simulación de lo que ven los invitados'] },
   { v: '5.41.0', d: '2026-12-24', items: ['Botón «Simular lo que ven» en cada enlace de invitado', 'Reproductor con play, pausa, pasos y velocidad para recorrer todo el viaje tal como lo ve la familia'] },
   { v: '5.40.0', d: '2026-12-24', items: ['Seguimiento de invitados con la hora del lugar del viaje: el día y «allí son las…» van con la hora de allí', 'Tarjeta «Ahora van en tren/bus…» con lo que falta y la hora de llegada (también en la hora de quien mira)', 'Icono que avanza por la ruta en el mapa según el horario', 'Trenes largos: el trazado por las vías ya sigue la costa cuando toca'] },
@@ -9369,7 +9370,7 @@ async function gDrawMap(){
 }
 // ruta detallada del enlace de invitado: un tramo por trayecto (recto o por donde pasa)
 function gLegs(todayIdx){
-  const mode = G.data?.link?.show?.route; if(mode !== 'detail' && mode !== 'precise') return [];
+  const mode = G.data?.link?.show?.route === 'detail' ? 'precise' : G.data?.link?.show?.route; if(mode !== 'precise') return [];
   const ix = new Map(state.days.map((d, i) => [d.id, i]));
   return (G.data.legs || []).filter(g => g.dep_lat != null && g.arr_lat != null).map(g => {
     const A = [+g.dep_lat, +g.dep_lng], B = [+g.arr_lat, +g.arr_lng], day = ix.has(g.day_id) ? ix.get(g.day_id) : -1;
@@ -9400,7 +9401,7 @@ function gMoving(){
     const frac = (now - t0) / (t1 - t0); let pos = null, from = '', to = '';
     if(g.dep_lat != null && g.arr_lat != null){
       const A = [+g.dep_lat, +g.dep_lng], B = [+g.arr_lat, +g.arr_lng];
-      let path = [A, B]; if(G.data.link?.show?.route === 'precise' && g.geom){ const q = decodePoly(g.geom); if(q.length > 1) path = q; }
+      let path = [A, B]; if(['precise', 'detail'].includes(G.data.link?.show?.route) && g.geom){ const q = decodePoly(g.geom); if(q.length > 1) path = q; }
       const seg = path.slice(1).map((p, i) => distKmF({ lat: path[i][0], lng: path[i][1] }, { lat: p[0], lng: p[1] })), tot = seg.reduce((x, y) => x + y, 0);
       let k = frac * tot, i = 0; while(i < seg.length - 1 && k > seg[i]){ k -= seg[i]; i++; }
       const f = seg[i] ? k / seg[i] : 0; pos = [path[i][0] + (path[i + 1][0] - path[i][0]) * f, path[i][1] + (path[i + 1][1] - path[i][1]) * f];
@@ -9599,8 +9600,8 @@ async function guestLinksBox(box, t){
     const live = (data || []).filter(l => new Date(l.expires_at) > new Date());
     const OPTS = [['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['journal', 'Diario con fotos'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
     const DEF = { flights: true, map: true, journal: true, today: true, days: true, transports: false, hotels: false };
-    const RT = [['simple', 'Simple: de noche a noche'], ['detail', 'Detallada: cada trayecto en línea recta'], ['precise', 'Detallada: por donde pasa (vías y carreteras)']];
-    const routeSel = (sv, pre) => `<div class="glroute${sv.map ? '' : ' hidden'}" data-rtbox-${pre}><label class="field" style="margin:2px 0 8px"><span>${esc(tr('Cómo se ve la ruta'))}</span><select data-rt-${pre}>${RT.map(([v, n]) => `<option value="${v}" ${(sv.route || 'simple') === v ? 'selected' : ''}>${esc(tr(n))}</option>`).join('')}</select></label></div>`;
+    const RT = [['simple', 'Simple: de noche a noche'], ['precise', 'Detallada: por donde pasa (vías y carreteras)']];
+    const routeSel = (sv, pre) => `<div class="glroute${sv.map ? '' : ' hidden'}" data-rtbox-${pre}><label class="field" style="margin:2px 0 8px"><span>${esc(tr('Cómo se ve la ruta'))}</span><select data-rt-${pre}>${RT.map(([v, n]) => `<option value="${v}" ${((sv.route === 'detail' ? 'precise' : sv.route) || 'simple') === v ? 'selected' : ''}>${esc(tr(n))}</option>`).join('')}</select></label></div>`;
     const togglesHTML = (sv, pre) => OPTS.map(([k, lbl]) => `<label class="acc${sv[k] ? ' on' : ''}" style="padding:7px 0"><span class="grow">${esc(tr(lbl))}</span><input type="checkbox" class="sw" data-${pre}="${k}" ${sv[k] ? 'checked' : ''}></label>` + (k === 'map' ? routeSel(sv, pre) : '')).join('');
     const langSel = (id, v) => `<select ${id}>${Object.entries(LANGN).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     box.classList.remove('muted');
