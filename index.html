@@ -1519,9 +1519,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.42.0';
+const APP_VERSION = '5.42.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.42.1', d: '2026-12-24', items: ['Al cerrar una opción abierta desde Ajustes (o desde Ajustes de este viaje) vuelves a ese menú para elegir otra'] },
   { v: '5.42.0', d: '2026-12-24', items: ['Nuevo menú ⚙️ Ajustes (en Más): este viaje, tu cuenta separada por temas, administración, sincronizar y versión, con buscador', 'Los buscadores llevan lupa'] },
   { v: '5.41.19', d: '2026-12-24', items: ['«Enlaces para la familia» pasa a llamarse «Invitados» en toda la app'] },
   { v: '5.41.18', d: '2026-12-24', items: ['Arreglado: sin cobertura, al abrir directamente en un viaje se quedaba unos segundos en «Cargando…» esperando a la red; ahora sale al momento con lo guardado'] },
@@ -3322,6 +3323,7 @@ function openSheet(html, o = {}){
   }
   { const sr = $('#sheetSub'); if(sr){ sr.innerHTML = ''; sr._onClose = null; } }
   const root = $('#sheetRoot');
+  root._back = nextBack; nextBack = null;
   root.innerHTML = `<div class="backdrop"><div class="sheet">${html}</div></div>`;
   unifyHead(root);
   document.body.style.overflow='hidden';
@@ -3330,7 +3332,10 @@ function openSheet(html, o = {}){
   return root.querySelector('.sheet');
 }
 function closeSheetRec(){ if(activeRec) activeRec.stop(true); }
-function closeSheet(){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } $('#sheetRoot').innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
+// volver al menú: una pantalla abierta desde Ajustes (o desde Ajustes de este viaje) vuelve a él al cerrarla
+let nextBack = null, nextBackT = 0;
+function openFromMenu(back, fn){ closeSheet(true); nextBack = back; clearTimeout(nextBackT); nextBackT = setTimeout(() => { nextBack = null; }, 2500); setTimeout(fn, 120); }
+function closeSheet(skipBack){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } const root = $('#sheetRoot'), back = skipBack === true ? null : root._back; root._back = null; if(back){ root.innerHTML = ''; setTimeout(back, 40); return; } root.innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
   if(pendingUpd){ const v = pendingUpd; pendingUpd = null; setTimeout(() => { if(!document.querySelector('.backdrop')) doUpdate(v); else pendingUpd = v; }, 400); } }
 // ¿se puede recargar la app ahora sin perder nada? (nada escrito a medias; solo vistas que se pueden volver a abrir)
 function canReloadNow(){
@@ -7308,7 +7313,7 @@ function deleteTripSheet(t){
     const { error } = await sb.rpc('soft_delete_trip', { tid: t.id, confirm_name: inp.value });
     if(error){ ok.disabled = false; return err(error); }
     try{ localStorage.removeItem('cache:trip:' + t.id); }catch(_){}
-    closeSheet(); location.hash = ''; toast(tr('Viaje en la papelera: puedes restaurarlo durante 30 días'), 3500);
+    closeSheet(true); location.hash = ''; toast(tr('Viaje en la papelera: puedes restaurarlo durante 30 días'), 3500);
   };
 }
 async function adminPanel(tab = 'res'){
@@ -7870,8 +7875,8 @@ function cfgHub(){
       ${groups.map(([g, list]) => `<div class="hdate mogh">${esc(g)}</div><div class="card">${list.map(R).join('')}</div>`).join('')}
       <div class="card" style="margin-top:18px"><button type="button" class="lrow" data-c="out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session?.user?.email || '')}</span></span></button></div>
     </div>`);
-  sh.querySelector('[data-back]').onclick = () => { closeSheet(); moreSheet(); };
-  const bind = root => root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; closeSheet(); if(k === 'out') return logout(); setTimeout(() => flat.find(r => r[0] === k)?.[6](), 120); });
+  sh.querySelector('[data-back]').onclick = () => { closeSheet(true); moreSheet(); };
+  const bind = root => root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; if(k === 'out'){ closeSheet(true); return logout(); } if(k === 'sync'){ closeSheet(true); return syncNow(); } openFromMenu(cfgHub, () => flat.find(r => r[0] === k)?.[6]()); });
   bind(sh);
   const q = sh.querySelector('#cf_q'), res = sh.querySelector('#cf_res'), all = sh.querySelector('#cf_all');
   const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -7901,7 +7906,7 @@ function tripHub(t, open = ''){
   const off = LS.get('offline:' + t.id);
   const R = (k, icon, cls, label, sub) => `<button type="button" class="lrow" data-h="${k}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(sub)}</span></span>${ico('chev', 'i ch')}</button>`;
   const fmtR = [t.start_date && t.end_date ? fmtRange(t.start_date, t.end_date) : '', t.currency || ''].filter(Boolean).join(' · ');
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr('Ajustes de este viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Ajustes'))}</button><b>${esc(tr('Ajustes de este viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div class="card">
       ${R('data', 'cal', 'c-sky', 'Nombre, fechas y destino', [t.name, fmtR].filter(Boolean).join(' · '))}
       ${R('people', 'user', 'c-teal', 'Personas del viaje', mem.length ? mem.map(m => m.name || m.email).slice(0, 4).join(' · ') : tr('Quién lo comparte contigo'))}
@@ -7913,10 +7918,11 @@ function tripHub(t, open = ''){
     </div>
     ${adm ? `<div class="card" style="margin-top:12px">${R('del', 'trash', 'c-coral', 'Eliminar viaje', tr('Va a la papelera 30 días; se puede restaurar'))}</div>
       <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque administras este viaje. Los demás miembros solo ven los datos y las personas.'))}</p>` : ''}`);
-  sh.querySelector('[data-back]').onclick = () => { closeSheet(); moreSheet(); };
+  sh.querySelector('[data-back]').onclick = () => { closeSheet(true); cfgHub(); };
   const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => tripAdminSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
     pin: () => tripAdminSheet(t, () => tripHub(t)), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
-  sh.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { closeSheet(); setTimeout(() => A[b.dataset.h]?.(), 120); });
+  const myBack = $('#sheetRoot')._back;   // si vienes de Ajustes, al cerrar este menú vuelves allí
+  sh.querySelectorAll('[data-h]').forEach(b => b.onclick = () => b.dataset.h === 'offline' ? (closeSheet(true), A.offline()) : openFromMenu(() => { nextBack = myBack; tripHub(t); }, () => A[b.dataset.h]?.()));
 }
 
 // Quien crea un viaje lo administra (funciones, invitados, gastos, PIN). El administrador de la app solo decide quién usa la app.
