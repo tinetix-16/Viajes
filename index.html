@@ -488,6 +488,15 @@
 
   /* Sheet */
   #sheetSub .backdrop{z-index:40}
+  .backdrop.nav{background:var(--bg);align-items:stretch;z-index:14;overflow:hidden}
+  .backdrop.nav .sheet{max-width:none;max-height:none;height:100%;border-radius:0!important;box-shadow:none;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 90px);will-change:transform}
+  .backdrop.nav .sheethead{top:calc(-8px - env(safe-area-inset-top))}
+  .backdrop.nav.in-push .sheet{animation:navIn .34s cubic-bezier(.2,.8,.2,1)}.backdrop.nav.in-pop .sheet{animation:navUnder .34s cubic-bezier(.2,.8,.2,1)}
+  .backdrop.navold{position:fixed;inset:0}.backdrop.navold.push .sheet{animation:navUnderOut .34s cubic-bezier(.2,.8,.2,1) forwards}.backdrop.navold.pop{z-index:16}.backdrop.navold.pop .sheet{animation:navOut .34s cubic-bezier(.2,.8,.2,1) forwards}
+  .backdrop.nav.in-push{box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+  @keyframes navIn{from{transform:translateX(100%)}to{transform:none}}@keyframes navOut{from{transform:none}to{transform:translateX(100%)}}
+  @keyframes navUnder{from{transform:translateX(-28%);opacity:.7}to{transform:none;opacity:1}}@keyframes navUnderOut{from{transform:none}to{transform:translateX(-28%);opacity:.7}}
+  .navback{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;justify-self:start;text-align:left}
   .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
   .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
   .sheet h2{margin:4px 0 14px;font-size:20px}
@@ -1519,9 +1528,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.42.3';
+const APP_VERSION = '5.43.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.43.0', d: '2026-12-24', items: ['Más funciona como los Ajustes del iPhone: pantalla completa, cada opción entra deslizando desde la derecha y «‹» vuelve atrás paso a paso', 'Sin X en esas pantallas; para salir de Más toca otra pestaña'] },
   { v: '5.42.3', d: '2026-12-24', items: ['Ajustes › Tu cuenta: cada opción se abre sola con su título, sin bajar automáticamente hasta la mitad'] },
   { v: '5.42.2', d: '2026-12-24', items: ['Arreglado: algunas pantallas no se cerraban con la X', 'Si una opción de Ajustes abre otra pantalla, al cerrarla también vuelves al menú'] },
   { v: '5.42.1', d: '2026-12-24', items: ['Al cerrar una opción abierta desde Ajustes (o desde Ajustes de este viaje) vuelves a ese menú para elegir otra'] },
@@ -1762,6 +1772,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Atrás','Enrere','Back'],
 ['Ajustes','Ajustos','Settings'],['tu cuenta','el teu compte','your account'],['administración','administració','admin'],['versión','versió','version'],['Este viaje','Aquest viatge','This trip'],['Tu cuenta','El teu compte','Your account'],
 ['Perfil y contraseña','Perfil i contrasenya','Profile and password'],['Idioma y aspecto','Idioma i aspecte','Language and look'],['Idioma, claro u oscuro y tamaño del texto','Idioma, clar o fosc i mida del text','Language, light or dark and text size'],
 ['Notificaciones, «sal ya», check-in y tiempo','Notificacions, «surt ja», check-in i temps','Notifications, «leave now», check-in and weather'],['Qué IA se usa y en qué orden','Quina IA es fa servir i en quin ordre','Which AI is used and in what order'],
@@ -3325,19 +3336,42 @@ function openSheet(html, o = {}){
   }
   { const sr = $('#sheetSub'); if(sr){ sr.innerHTML = ''; sr._onClose = null; } }
   const root = $('#sheetRoot');
-  root._back = nextBack; nextBack = null;
-  root.innerHTML = `<div class="backdrop"><div class="sheet">${html}</div></div>`;
+  const backLbl = navMode ? (navStack.at(-1)?.label || '') : ''; nextBackLabel = '';
+  root._back = navMode ? null : nextBack; nextBack = null;
+  const hasBack = navMode && navStack.length > 0;
+  const anim = navAnim; navAnim = '';
+  let old = null;
+  if(navMode && anim && root.firstElementChild){ old = root.firstElementChild; old.classList.add('navold', anim); old.style.pointerEvents = 'none'; }
+  if(old){ const tmp = document.createElement('div'); tmp.innerHTML = `<div class="backdrop nav in-${anim}"><div class="sheet">${html}</div></div>`; const nw = tmp.firstElementChild;
+    if(anim === 'pop') root.insertBefore(nw, old); else root.appendChild(nw);
+    setTimeout(() => { old.remove(); nw.classList.remove('in-' + anim); }, 380);
+  } else root.innerHTML = `<div class="backdrop${navMode ? ' nav' : ''}"><div class="sheet">${html}</div></div>`;
   unifyHead(root);
+  if(navMode){ const nw = root.querySelector('.backdrop.nav:not(.navold)'), h = nw?.querySelector('.sheethead');
+    if(h){ h.querySelectorAll('[data-close]').forEach(b => b.style.visibility = 'hidden');
+      h.querySelectorAll('[data-back]').forEach(b => { if(hasBack){ b.onclick = null; b.addEventListener('click', ev => { ev.stopImmediatePropagation(); closeSheet(); }, true); } });
+      if(hasBack && !h.querySelector('[data-back]')){ const first = h.firstElementChild; const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'link navback'; bb.textContent = '‹ ' + (backLbl || tr('Atrás')); bb.onclick = () => closeSheet();
+        if(first && !first.textContent.trim() && !first.querySelector('button')) first.replaceWith(bb); else h.insertBefore(bb, first); } } }
   document.body.style.overflow='hidden';
-  root.querySelector('.backdrop').addEventListener('click', e => { if(e.target.classList.contains('backdrop')) closeSheet(); });
-  root.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
-  return root.querySelector('.sheet');
+  const bd = root.querySelector('.backdrop:not(.navold)');
+  if(!navMode) bd.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) closeSheet(); });
+  bd.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
+  return bd.querySelector('.sheet');
 }
 function closeSheetRec(){ if(activeRec) activeRec.stop(true); }
 // volver al menú: una pantalla abierta desde Ajustes (o desde Ajustes de este viaje) vuelve a él al cerrarla
-let nextBack = null, nextBackT = 0;
-function openFromMenu(back, fn){ closeSheet(true); nextBack = back; clearTimeout(nextBackT); nextBackT = setTimeout(() => { nextBack = null; }, 2500); setTimeout(fn, 120); }
-function closeSheet(skipBack){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } const root = $('#sheetRoot'), back = skipBack === true ? null : root._back; root._back = null; if(back){ root.innerHTML = ''; nextBack = back; setTimeout(() => { if(!root.innerHTML){ nextBack = null; back(); } }, 250); return; } /* si la pantalla abre otra al cerrarse, la nueva hereda la vuelta */ root.innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
+let nextBack = null, nextBackT = 0, nextBackLabel = '';
+// Más funciona como los Ajustes del iPhone: pantalla completa, cada opción entra deslizando desde la derecha y «‹» vuelve atrás
+let navMode = false, navAnim = '', navStack = [];
+const sheetTitle = () => ($('#sheetRoot .sheethead b')?.textContent || '').trim();
+function openFromMenu(back, fn){
+  if(navMode){ navStack.push({ fn: back, label: sheetTitle() }); navAnim = 'push'; fn(); return; }
+  closeSheet(true); nextBack = back; clearTimeout(nextBackT); nextBackT = setTimeout(() => { nextBack = null; }, 2500); setTimeout(fn, 120); }
+function closeAllSheets(){ navMode = false; navStack = []; const r = $('#sheetRoot'); if(r) r._back = null; closeSheet(true); }
+function closeSheet(skipBack){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } const root = $('#sheetRoot'), back = skipBack === true ? null : root._back; root._back = null;
+  if(navMode && skipBack !== true && navStack.length){ const e = navStack.pop(); navAnim = 'pop'; nextBack = null; root._popping = true; e.fn(); root._popping = false; return; }
+  if(navMode && skipBack === true){ navStack = []; }
+  if(back){ root.innerHTML = ''; nextBack = back; setTimeout(() => { if(!root.innerHTML){ nextBack = null; back(); } }, 250); return; } /* si la pantalla abre otra al cerrarse, la nueva hereda la vuelta */ navMode = false; navStack = []; root.innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
   if(pendingUpd){ const v = pendingUpd; pendingUpd = null; setTimeout(() => { if(!document.querySelector('.backdrop')) doUpdate(v); else pendingUpd = v; }, 400); } }
 // ¿se puede recargar la app ahora sin perder nada? (nada escrito a medias; solo vistas que se pueden volver a abrir)
 function canReloadNow(){
@@ -7764,6 +7798,7 @@ function drawTabbar(){
   tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
   tb.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     const k = b.dataset.tab, id = ctxTripId();
+    if(navMode && k !== 'more') closeAllSheets();
     if(k === 'home') location.hash = '';
     else if(k === 'itin'){ if(id) location.hash = '#/viaje/' + id; }
     else if(k === 'hoy'){ if(id) location.hash = '#/viaje/' + id + '/hoy'; }
@@ -7784,6 +7819,7 @@ function runOnTrip(key){
   if(location.hash.startsWith('#/viaje/' + id)) render(); else location.hash = '#/viaje/' + id;
 }
 function moreSheet(){
+  if(!navMode || !$('#sheetRoot')._popping){ navMode = true; navStack = []; navAnim = ''; const r = $('#sheetRoot'); if(r){ r.innerHTML = ''; r._back = null; } }
   const inTrip = /^#\/viaje\//.test(location.hash) && !state.readOnly;
   const id = inTrip ? ctxTripId() : null; const loaded = !!id && state.trip?.id === id;
   const B = n => n ? `<span class="n">${n}</span>` : '';
@@ -7810,10 +7846,10 @@ function moreSheet(){
     <div class="hdate mogh">${esc(tr('Configuración'))}</div><div class="card">
       ${M('mo_cfg', 'sliders', 'c-gray', 'Ajustes', [id && tname ? tname : '', tr('tu cuenta'), state.admin ? tr('administración') : '', tr('versión') + ' ' + APP_VERSION].filter(Boolean).join(' · '), 'ajustes configuracion viaje cuenta idioma aspecto avisos contraseña pin invitados funciones gastos administracion sincronizar version cerrar sesion')}
     </div></div>`);
-  sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { closeSheet(); runOnTrip(b.dataset.act); });
+  sh.querySelectorAll('[data-act]').forEach(b => b.onclick = () => openFromMenu(moreSheet, () => runOnTrip(b.dataset.act)));
   const go = (sel, fn) => sh.querySelectorAll(sel).forEach(b => b.onclick = () => { closeSheet(); fn(); });
   const bindAll = () => {
-    go('#mo_cfg', () => cfgHub());
+    sh.querySelectorAll('#mo_cfg').forEach(b => b.onclick = () => openFromMenu(moreSheet, () => cfgHub()));
     go('#mo_trip', () => tobj && (loaded ? tripHub(state.trip) : runOnTrip('settings')));
     go('#mo_settings', () => settingsSheet());
     go('#mo_panel', () => adminPanel());
@@ -7842,7 +7878,7 @@ function moreSheet(){
       + ex.map(([n], k) => `<button type="button" class="lrow" data-ex="${extra.indexOf(ex[k])}"><span class="ic s c-gray">${ico('sliders')}</span><span class="grow"><span class="t">${esc(tr(n))}</span></span>${ico('chev', 'i ch')}</button>`).join('')
       || `<div class="muted small" style="padding:14px">${esc(tr('No hay nada con ese nombre'))}</div>`;
     res.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => all.querySelector(`[data-act="${b.dataset.hit}"], #${CSS.escape(b.dataset.hit)}`)?.click());
-    res.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { closeSheet(); extra[+b.dataset.ex][2](); });
+    res.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => openFromMenu(moreSheet, () => extra[+b.dataset.ex][2]()));
   });
 }
 function installOrAbout(){ aboutSheet(); }
@@ -7877,7 +7913,7 @@ function cfgHub(){
       ${groups.map(([g, list]) => `<div class="hdate mogh">${esc(g)}</div><div class="card">${list.map(R).join('')}</div>`).join('')}
       <div class="card" style="margin-top:18px"><button type="button" class="lrow" data-c="out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session?.user?.email || '')}</span></span></button></div>
     </div>`);
-  sh.querySelector('[data-back]').onclick = () => { closeSheet(true); moreSheet(); };
+  sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
   const bind = root => root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; if(k === 'out'){ closeSheet(true); return logout(); } if(k === 'sync'){ closeSheet(true); return syncNow(); } openFromMenu(cfgHub, () => flat.find(r => r[0] === k)?.[6]()); });
   bind(sh);
   const q = sh.querySelector('#cf_q'), res = sh.querySelector('#cf_res'), all = sh.querySelector('#cf_all');
@@ -7927,7 +7963,7 @@ function tripHub(t, open = ''){
     </div>
     ${adm ? `<div class="card" style="margin-top:12px">${R('del', 'trash', 'c-coral', 'Eliminar viaje', tr('Va a la papelera 30 días; se puede restaurar'))}</div>
       <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque administras este viaje. Los demás miembros solo ven los datos y las personas.'))}</p>` : ''}`);
-  sh.querySelector('[data-back]').onclick = () => { closeSheet(true); cfgHub(); };
+  sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), cfgHub());
   const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => tripAdminSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
     pin: () => tripAdminSheet(t, () => tripHub(t)), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
   const myBack = $('#sheetRoot')._back;   // si vienes de Ajustes, al cerrar este menú vuelves allí
