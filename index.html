@@ -1546,9 +1546,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.45.0';
+const APP_VERSION = '5.45.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.45.1', d: '2026-12-24', items: ['Fuera de un viaje, «Más» abre directamente Ajustes con todas las opciones'] },
   { v: '5.45.0', d: '2026-12-24', items: ['Hoy: «Siguiente sitio» con lo próximo que toca ver, cuánto se tarda y botón para ir (se puede ocultar en Ajustes › Idioma y aspecto)', 'Ahorro de batería: automático, siempre o nunca. Con poca batería o el móvil en bajo consumo, la ubicación y el mapa se actualizan menos'] },
   { v: '5.44.1', d: '2026-12-24', items: ['Invitados: el día del viaje cambia a medianoche de allí, no de aquí'] },
   { v: '5.44.0', d: '2026-12-24', items: ['Invitados: página nueva más visual y divertida: «Ahora mismo» (ciudad, hora allí y qué estaréis haciendo), el viaje parada a parada, contador del viaje, «Mañana» y cuenta atrás para volver', 'Cada bloque se puede quitar en la configuración de cada enlace de invitados (por defecto, todos activos)'] },
@@ -7885,6 +7886,7 @@ function moreSheet(){
   if(!navMode || !$('#sheetRoot')._popping){ navMode = true; navStack = []; navAnim = ''; const r = $('#sheetRoot'); if(r){ r.innerHTML = ''; r._back = null; } }
   const inTrip = /^#\/viaje\//.test(location.hash) && !state.readOnly;
   const id = inTrip ? ctxTripId() : null; const loaded = !!id && state.trip?.id === id;
+  if(!id) return cfgHub(true);   // fuera de un viaje «Más» solo tendría «Ajustes»: se abre directamente
   const B = n => n ? `<span class="n">${n}</span>` : '';
   let r = { n: 0 }, nt = 0, nc = 0, pk = 0, dI = 0, off = false;
   if(loaded){ try{ r = reviewBadge(); nt = (state.tasks || []).filter(t => !t.done).length; nc = cancelBadge(); pk = packLeft(); dI = docIssues(state.docs || []).filter(x => x.lvl !== 'info').length; off = !!LS.get('offline:' + id); }catch(_){} }
@@ -7946,7 +7948,7 @@ function moreSheet(){
 }
 function installOrAbout(){ aboutSheet(); }
 // ⚙️ Ajustes: todo lo que no se usa el día a día, agrupado y con buscador
-function cfgHub(){
+function cfgHub(isRoot = false){
   const inTrip = /^#\/viaje\//.test(location.hash) && !state.readOnly, id = inTrip ? ctxTripId() : null, loaded = !!id && state.trip?.id === id;
   const tobj = loaded ? state.trip : (LS.get('cache:trips')?.trips || []).find(t => t.id === id), adm = tAdmin(tobj);
   // [clave, icono, color, título, detalle, palabras para el buscador, acción]
@@ -7969,15 +7971,15 @@ function cfgHub(){
       ['about', 'download', 'c-gray', 'Novedades y versión', tr('Versión') + ' ' + APP_VERSION + (isStandalone() ? '' : ' · ' + tr(IS_ANDROID ? 'instalar en el móvil' : 'instalar en el iPhone')), 'novedades version instalar acerca arranque', () => isStandalone() ? aboutSheet() : installOrAbout()]]]];
   const flat = groups.flatMap(g => g[1]);
   const R = r => `<button type="button" class="lrow" data-c="${r[0]}"><span class="ic s ${r[2]}">${ico(r[1])}</span><span class="grow"><span class="t">${esc(tr(r[3]))}</span><br><span class="s">${esc(r[4])}</span></span>${ico('chev', 'i ch')}</button>`;
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr('Ajustes'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+  const sh = openSheet(`<div class="sheethead">${isRoot ? '<span></span>' : `<button class="link" data-back>‹ ${esc(tr('Más'))}</button>`}<b>${esc(tr('Ajustes'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <label class="mosearch">${ico('search')}<input id="cf_q" type="search" placeholder="${esc(tr('Buscar un ajuste… (idioma, PIN, contraseña)'))}" autocomplete="off"></label>
     <div id="cf_res" class="card" hidden></div>
     <div id="cf_all" data-notr>
       ${groups.map(([g, list]) => `<div class="hdate mogh">${esc(g)}</div><div class="card">${list.map(R).join('')}</div>`).join('')}
       <div class="card" style="margin-top:18px"><button type="button" class="lrow" data-c="out"><span class="ic s c-gray">${ico('user')}</span><span class="grow"><span class="t" style="color:var(--danger)">${esc(tr('Cerrar sesión'))}</span><br><span class="s">${esc(session?.user?.email || '')}</span></span></button></div>
     </div>`);
-  sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
-  const bind = root => root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; if(k === 'out'){ closeSheet(true); return logout(); } if(k === 'sync'){ closeSheet(true); return syncNow(); } openFromMenu(cfgHub, () => flat.find(r => r[0] === k)?.[6]()); });
+  if(!isRoot) sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
+  const bind = root => root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; if(k === 'out'){ closeSheet(true); return logout(); } if(k === 'sync'){ closeSheet(true); return syncNow(); } openFromMenu(() => cfgHub(isRoot), () => flat.find(r => r[0] === k)?.[6]()); });
   bind(sh);
   const q = sh.querySelector('#cf_q'), res = sh.querySelector('#cf_res'), all = sh.querySelector('#cf_all');
   const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
