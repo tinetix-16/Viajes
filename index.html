@@ -1519,9 +1519,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.42.1';
+const APP_VERSION = '5.42.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.42.2', d: '2026-12-24', items: ['Arreglado: algunas pantallas no se cerraban con la X', 'Si una opción de Ajustes abre otra pantalla, al cerrarla también vuelves al menú'] },
   { v: '5.42.1', d: '2026-12-24', items: ['Al cerrar una opción abierta desde Ajustes (o desde Ajustes de este viaje) vuelves a ese menú para elegir otra'] },
   { v: '5.42.0', d: '2026-12-24', items: ['Nuevo menú ⚙️ Ajustes (en Más): este viaje, tu cuenta separada por temas, administración, sincronizar y versión, con buscador', 'Los buscadores llevan lupa'] },
   { v: '5.41.19', d: '2026-12-24', items: ['«Enlaces para la familia» pasa a llamarse «Invitados» en toda la app'] },
@@ -3335,7 +3336,7 @@ function closeSheetRec(){ if(activeRec) activeRec.stop(true); }
 // volver al menú: una pantalla abierta desde Ajustes (o desde Ajustes de este viaje) vuelve a él al cerrarla
 let nextBack = null, nextBackT = 0;
 function openFromMenu(back, fn){ closeSheet(true); nextBack = back; clearTimeout(nextBackT); nextBackT = setTimeout(() => { nextBack = null; }, 2500); setTimeout(fn, 120); }
-function closeSheet(skipBack){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } const root = $('#sheetRoot'), back = skipBack === true ? null : root._back; root._back = null; if(back){ root.innerHTML = ''; setTimeout(back, 40); return; } root.innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
+function closeSheet(skipBack){ closeSheetRec(); const sr = $('#sheetSub'); if(sr && sr.innerHTML){ sr.innerHTML = ''; setResume(resumeMain); const f = sr._onClose; sr._onClose = null; if(f) f(); return; } const root = $('#sheetRoot'), back = skipBack === true ? null : root._back; root._back = null; if(back){ root.innerHTML = ''; nextBack = back; setTimeout(() => { if(!root.innerHTML){ nextBack = null; back(); } }, 250); return; } /* si la pantalla abre otra al cerrarse, la nueva hereda la vuelta */ root.innerHTML=''; document.body.style.overflow=''; resumeMain = null; setResume(null);
   if(pendingUpd){ const v = pendingUpd; pendingUpd = null; setTimeout(() => { if(!document.querySelector('.backdrop')) doUpdate(v); else pendingUpd = v; }, 400); } }
 // ¿se puede recargar la app ahora sin perder nada? (nada escrito a medias; solo vistas que se pueden volver a abrir)
 function canReloadNow(){
