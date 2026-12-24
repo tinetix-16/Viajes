@@ -1528,9 +1528,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.43.0';
+const APP_VERSION = '5.43.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.43.1', d: '2026-12-24', items: ['Ruta de los invitados: va de noche a noche según dónde dormís (sin excursiones de un día ni idas y vueltas dentro de Taipéi)'] },
   { v: '5.43.0', d: '2026-12-24', items: ['Más funciona como los Ajustes del iPhone: pantalla completa, cada opción entra deslizando desde la derecha y «‹» vuelve atrás paso a paso', 'Sin X en esas pantallas; para salir de Más toca otra pestaña'] },
   { v: '5.42.3', d: '2026-12-24', items: ['Ajustes › Tu cuenta: cada opción se abre sola con su título, sin bajar automáticamente hasta la mitad'] },
   { v: '5.42.2', d: '2026-12-24', items: ['Arreglado: algunas pantallas no se cerraban con la X', 'Si una opción de Ajustes abre otra pantalla, al cerrarla también vuelves al menú'] },
@@ -4226,7 +4227,29 @@ async function ensureStops(onProgress){
   }
   return missing;
 }
+// Ruta de los invitados: solo dónde dormís cada noche (sin excursiones de un día ni idas y vueltas dentro de la misma ciudad).
+// La noche de cada día es de donde sale el primer trayecto del día siguiente; si no hay, donde llega el último de ese día; si no, la última parada.
+function buildNightRoute(){
+  const seq = [], legs = (G.data?.legs || []).filter(g => g.dep_lat != null && g.arr_lat != null);
+  const ix = new Map(state.days.map((d, i) => [d.id, i]));
+  const byDay = i => legs.filter(g => ix.get(g.day_id) === i).sort((a, b) => (a.dep_time || '99') < (b.dep_time || '99') ? -1 : 1);
+  const stopsOf = d => (d && derivePlaces(d) && d.map_stops && d.map_stops.q === derivePlaces(d)) ? (d.map_stops.stops || []) : [];
+  const near = (lat, lng, list) => { let best = null, bd = 1e9; for(const st of list){ const k = distKmF({ lat, lng }, st); if(k < bd){ bd = k; best = st; } } return best && bd < 40 ? best : null; };
+  state.days.forEach((d, i) => {
+    const sts = stopsOf(d); if(!sts.length) return;
+    const nxt = byDay(i + 1).find(g => g.kind !== 'vuelo' || true), lastT = byDay(i).filter(g => g.kind !== 'vuelo').at(-1);
+    let pt = null;
+    if(nxt){ const n = near(+nxt.dep_lat, +nxt.dep_lng, [...sts, ...stopsOf(state.days[i + 1])]); if(n && sts.some(x => x.name === n.name)) pt = sts.find(x => x.name === n.name); }
+    if(!pt && lastT){ const n = near(+lastT.arr_lat, +lastT.arr_lng, sts); if(n) pt = n; }
+    if(!pt) pt = sts.at(-1);
+    const last = seq.at(-1);
+    if(last && (last.name === pt.name || distKmF(last, pt) < 15)){ if(!last.days.includes(i)) last.days.push(i); return; }
+    seq.push({ ...pt, days: [i] });
+  });
+  return seq;
+}
 function buildRoute(){
+  if(state.guest && G?.data) return buildNightRoute();
   const seq = [];
   state.days.forEach((d, i) => {
     const q = derivePlaces(d); if(!q || !d.map_stops || d.map_stops.q !== q) return;
