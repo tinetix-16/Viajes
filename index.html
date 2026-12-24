@@ -1546,9 +1546,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.44.1';
+const APP_VERSION = '5.45.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.45.0', d: '2026-12-24', items: ['Hoy: «Siguiente sitio» con lo próximo que toca ver, cuánto se tarda y botón para ir (se puede ocultar en Ajustes › Idioma y aspecto)', 'Ahorro de batería: automático, siempre o nunca. Con poca batería o el móvil en bajo consumo, la ubicación y el mapa se actualizan menos'] },
   { v: '5.44.1', d: '2026-12-24', items: ['Invitados: el día del viaje cambia a medianoche de allí, no de aquí'] },
   { v: '5.44.0', d: '2026-12-24', items: ['Invitados: página nueva más visual y divertida: «Ahora mismo» (ciudad, hora allí y qué estaréis haciendo), el viaje parada a parada, contador del viaje, «Mañana» y cuenta atrás para volver', 'Cada bloque se puede quitar en la configuración de cada enlace de invitados (por defecto, todos activos)'] },
   { v: '5.43.1', d: '2026-12-24', items: ['Ruta de los invitados: va de noche a noche según dónde dormís (sin excursiones de un día ni idas y vueltas dentro de Taipéi)'] },
@@ -1793,6 +1794,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ahorro de batería','Estalvi de bateria','Battery saver'],['Ahorro de batería activado','Estalvi de bateria activat','Battery saver on'],['Automático','Automàtic','Automatic'],['Siempre','Sempre','Always'],['Nunca','Mai','Never'],['Activado ahora','Activat ara','On now'],['Desactivado ahora','Desactivat ara','Off now'],['siempre activado','sempre activat','always on'],['desactivado','desactivat','off'],['batería baja','bateria baixa','low battery'],['batería','bateria','battery'],['modo de bajo consumo del móvil','mode de baix consum del mòbil','phone low power mode'],['Gasta menos: la ubicación y el mapa se actualizan cada pocos minutos en vez de cada pocos segundos. En automático se activa con la batería por debajo del 20 % o cuando el móvil está en modo de bajo consumo.','Gasta menys: la ubicació i el mapa s\'actualitzen cada pocs minuts en lloc de cada pocs segons. En automàtic s\'activa amb la bateria per sota del 20 % o quan el mòbil és en mode de baix consum.','Uses less: location and map update every few minutes instead of every few seconds. Automatic turns on below 20 % battery or when the phone is in low power mode.'],
+['Pantalla Hoy','Pantalla Avui','Today screen'],['Mostrar «Siguiente sitio»','Mostrar «Següent lloc»','Show «Next place»'],['Durante el viaje, en Hoy verás el próximo sitio del día que aún no has visitado, cuánto se tarda y un botón para ir.','Durant el viatge, a Avui veuràs el proper lloc del dia que encara no has visitat, quant es triga i un botó per anar-hi.','During the trip, Today shows the next place of the day you haven\'t visited yet, how long it takes and a button to go there.'],
 ['Ahora mismo: ciudad, hora y qué estarán haciendo','Ara mateix: ciutat, hora i què deuen estar fent','Right now: city, time and what they\'re up to'],['El viaje, parada a parada','El viatge, parada a parada','The trip, stop by stop'],['Contador del viaje','Comptador del viatge','Trip counter'],['Mañana','Demà','Tomorrow'],['Cuenta atrás para volver','Compte enrere per tornar','Countdown to coming home'],
 ['la ciudad','la ciutat','the city'],['Allí es de noche: están durmiendo (o deberían).','Allà és de nit: estan dormint (o haurien).','It\'s night there: they\'re sleeping (or should be).'],['Empieza el día allí: desayuno y a por todas.','Comença el dia allà: esmorzar i som-hi.','The day is starting there: breakfast and off they go.'],
 ['Media mañana: seguramente están explorando','Mig matí: segurament estan explorant','Mid-morning: they\'re probably exploring'],['Hora de comer allí. ¿Qué estarán probando?','Hora de dinar allà. Què deuen tastar?','Lunchtime there. What are they trying?'],['Tarde de paseo y fotos por','Tarda de passeig i fotos per','Afternoon of walks and photos around'],
@@ -4451,7 +4454,7 @@ async function autoUpdateCheck(){
 }
 document.addEventListener('visibilitychange', autoUpdateCheck);
 window.addEventListener('pageshow', e => { if(e.persisted) autoUpdateCheck(); });
-setInterval(autoUpdateCheck, 5 * 60e3);
+setInterval(() => ecoGate('upd', 15 * 60e3) && autoUpdateCheck(), 5 * 60e3);
 setTimeout(autoUpdateCheck, 4000);
 // Pantalla «Actualizando la app»: dura al menos 10 s en total (antes y después de recargar),
 // para que se vea que se está instalando una versión nueva y no parezca un parpadeo raro.
@@ -4523,6 +4526,13 @@ function _settingsSheet(){
     <div class="box"><h4>${esc(tr('Tamaño del texto'))}</h4>
       <div class="seg" id="s_tsz">${[['auto', tr(IS_ANDROID ? 'Como el móvil' : 'Como el iPhone')], ['1', tr('Normal')], ['1.12', tr('Grande')], ['1.25', tr('Muy grande')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${(localStorage.getItem('textSize') || 'auto') === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:6px">${esc(tr('«Como el iPhone» sigue el tamaño de letra que tengas en Ajustes › Pantalla y brillo › Tamaño del texto.'))}</div></div>
+    <div class="box"><h4>📍 ${esc(tr('Pantalla Hoy'))}</h4>
+      <label class="pcpaid" style="margin:0;height:auto"><input type="checkbox" class="sw" id="s_nx" ${NX_ON() ? 'checked' : ''}><span>${esc(tr('Mostrar «Siguiente sitio»'))}</span></label>
+      <div class="small muted" style="margin-top:6px">${esc(tr('Durante el viaje, en Hoy verás el próximo sitio del día que aún no has visitado, cuánto se tarda y un botón para ir.'))}</div></div>
+    <div class="box"><h4>🔋 ${esc(tr('Ahorro de batería'))}</h4>
+      <div class="seg" id="s_eco">${[['auto', tr('Automático')], ['on', tr('Siempre')], ['off', tr('Nunca')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${ECO_MODE() === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
+      <div class="small" id="s_ecost" style="margin-top:8px">${ecoStatus()}</div>
+      <div class="small muted" style="margin-top:6px">${esc(tr('Gasta menos: la ubicación y el mapa se actualizan cada pocos minutos en vez de cada pocos segundos. En automático se activa con la batería por debajo del 20 % o cuando el móvil está en modo de bajo consumo.'))}</div></div>
     <div class="box"><h4>🌡️ ${esc(tr('Tiempo junto al día'))}</h4>
       <div class="seg" id="s_wxs">${[['maxmin', tr('Máx. y mín.')], ['max', tr('Solo máxima')], ['off', tr('Ocultar')]].map(([k, v]) => `<button type="button" data-v="${k}" class="${wxPref().show === k ? 'on reservado' : ''}">${esc(v)}</button>`).join('')}</div>
       <div class="seg" id="s_wxu" style="margin-top:8px">${[['C', '°C'], ['F', '°F']].map(([k, v]) => `<button type="button" data-v="${k}" class="${wxPref().unit === k ? 'on reservado' : ''}">${v}</button>`).join('')}</div>
@@ -4536,6 +4546,8 @@ function _settingsSheet(){
       <button class="btn block" id="s_savePw" type="button">Cambiar contraseña</button>
     </div>`);
   pushBoxHTML(sh.querySelector('#s_push'));
+  sh.querySelectorAll('#s_eco button').forEach(b => b.onclick = () => { const was = ecoMode(); sh.querySelectorAll('#s_eco button').forEach(x => x.classList.remove('on', 'reservado')); b.classList.add('on', 'reservado'); localStorage.setItem('battery', b.dataset.v); ecoChanged(was); toast(tr('Guardado')); });
+  sh.querySelector('#s_nx').onchange = e => { if(e.target.checked) localStorage.removeItem('nxOff'); else localStorage.setItem('nxOff', '1'); toast(tr('Guardado')); if(state.trip) setTimeout(() => render(), 300); };
   sh.querySelector('#s_tx').onchange = e => { if(e.target.checked) localStorage.removeItem('txOff'); else localStorage.setItem('txOff', '1'); toast(tr('Guardado')); if(state.trip) setTimeout(() => render(), 300); };
   sh.querySelectorAll('#s_lang button').forEach(b => b.onclick = () => { if(b.dataset.v !== LANG){ updatePushLang(b.dataset.v); setTimeout(() => setLang(b.dataset.v), 300); } });
   [['#s_wxs', 'show'], ['#s_wxu', 'unit']].forEach(([sel, key]) => sh.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
@@ -6085,7 +6097,7 @@ const shareKey = () => 'shareloc:' + state.trip.id;
 async function pushMyLocation(pos, force){
   const last = LS.get('lastpush:' + state.trip.id);
   const now = Date.now();
-  if(!force && last && now - last.t < 45000 && Math.abs(last.lat - pos.coords.latitude) + Math.abs(last.lng - pos.coords.longitude) < 0.0005) return;
+  if(!force && last && now - last.t < (ecoMode() ? 180000 : 45000) && Math.abs(last.lat - pos.coords.latitude) + Math.abs(last.lng - pos.coords.longitude) < 0.0005) return;
   LS.set('lastpush:' + state.trip.id, { t: now, lat: pos.coords.latitude, lng: pos.coords.longitude });
   await sb.from('live_locations').upsert({ trip_id: state.trip.id, user_id: session.user.id, name: state.myName, lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy), updated_at: new Date().toISOString() });
 }
@@ -7231,7 +7243,7 @@ async function flightView(sh, f, sim){
       liveTimers.push(playing);
     };
     sh.querySelector('#lv_back').onclick = () => { clearInterval(playing); liveSheet(); };
-  } else { update(nowDate()); liveTimers.push(setInterval(() => update(nowDate()), 20000)); pullReal(); liveTimers.push(setInterval(pullReal, 60000)); }
+  } else { update(nowDate()); liveTimers.push(setInterval(() => ecoGate('fl', 60000) && update(nowDate()), 20000)); pullReal(); liveTimers.push(setInterval(() => ecoGate('pr', 180000) && pullReal(), 60000)); }
 }
 async function groundView(sh, flights){
   const P = tripPhase(), now = nowDate();
@@ -7271,7 +7283,7 @@ async function groundView(sh, flights){
     box.innerHTML = fresh.map(o => `<button class="stop" data-who="${o.user_id}"><span class="mkp sm">${esc((o.name||'?')[0].toUpperCase())}</span><span><b>${esc(o.name||'')}</b><br><span class="small muted">${esc(agoTxt(o.updated_at))}${lastPos ? ' · ' + (d => d < 1 ? Math.round(d*1000) + ' m' : d.toFixed(1) + ' km')(distKmF({ lat: lastPos[0], lng: lastPos[1] }, o)) : ''}</span></span></button>`).join('') || `<span class="small muted">${esc(tr('Nadie más está compartiendo ahora.'))}</span>`;
     box.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { const m = others[b.dataset.who]; if(m){ map.setView(m.getLatLng(), 16); m.openPopup(); } });
   };
-  clearInterval(liveTimer); drawOthers(); liveTimer = setInterval(drawOthers, 20000);
+  clearInterval(liveTimer); drawOthers(); liveTimer = setInterval(() => ecoGate('oth', 60000) && drawOthers(), 20000);
   sh.querySelector('#lv_share').onchange = async e => {
     if(e.target.checked){ LS.set(shareKey(), 1); toast(tr('Compartiendo tu ubicación')); if(lastGeo) pushMyLocation(lastGeo, true).catch(()=>{}); else navigator.geolocation?.getCurrentPosition(p => pushMyLocation(p, true).catch(()=>{}), () => toast(tr('Sin permiso de ubicación')), { enableHighAccuracy: true, timeout: 15000 }); }
     else { LS.del?.(shareKey()); localStorage.removeItem(shareKey()); await sb.from('live_locations').delete().eq('trip_id', state.trip.id).eq('user_id', session.user.id); toast(tr('Has dejado de compartir')); }
@@ -7285,7 +7297,7 @@ async function groundView(sh, flights){
     else { me.setLatLng(ll); acc.setLatLng(ll).setRadius(pos.coords.accuracy); }
     if(first){ map.setView(ll, 14); first = false; }
     sh.querySelector('#lv_gps').textContent = `📍 Tu ubicación en tiempo real · precisión ${Math.round(pos.coords.accuracy)} m · ${new Date().toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
-  }, e => { sh.querySelector('#lv_gps').textContent = e.code===1 ? 'Sin permiso de ubicación: actívalo para ver dónde estás.' : 'No se ha podido obtener la ubicación.'; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  }, e => { sh.querySelector('#lv_gps').textContent = e.code===1 ? 'Sin permiso de ubicación: actívalo para ver dónde estás.' : 'No se ha podido obtener la ubicación.'; }, { enableHighAccuracy: !ecoMode(), maximumAge: ecoMode() ? 60000 : 5000, timeout: 20000 });
   const stop = () => navigator.geolocation.clearWatch(id);
   gpsStop = stop;
   sh.closest('.backdrop')?.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) stop(); });
@@ -7943,7 +7955,7 @@ function cfgHub(){
       ['trip', 'sliders', 'c-violet', 'Ajustes de este viaje', adm ? tr('Datos, personas, invitados, funciones, gastos y PIN') : tr('Datos del viaje y personas'), 'nombre fechas destino moneda personas invitar compartir invitados familia enlace funciones gastos pin pasaporte eliminar borrar papelera sin conexion mapas', () => loaded ? tripHub(state.trip) : runOnTrip('settings')]]]] : []),
     [tr('Tu cuenta'), [
       ['acc', 'user', 'c-teal', 'Perfil y contraseña', session?.user?.email || '', 'nombre email correo contraseña cambiar cuenta perfil', () => settingsSheet('Cuenta')],
-      ['scr', 'eye', 'c-sky', 'Idioma y aspecto', tr('Idioma, claro u oscuro y tamaño del texto'), 'idioma català english castellano oscuro claro tema letra texto grande', () => settingsSheet('Pantalla')],
+      ['scr', 'eye', 'c-sky', 'Idioma y aspecto', tr('Idioma, claro u oscuro y tamaño del texto'), 'idioma català english castellano oscuro claro tema siguiente sitio hoy bateria batería ahorro letra texto grande', () => settingsSheet('Pantalla')],
       ['bell', 'bell', 'c-amber', 'Avisos y tiempo', tr('Notificaciones, «sal ya», check-in y tiempo'), 'avisos notificaciones sal ya check-in tiempo temperatura', () => settingsSheet('Avisos y tiempo')],
       ['ai', 'spark', 'c-violet', 'Inteligencia artificial', tr('Qué IA se usa y en qué orden'), 'ia gemini groq claude inteligencia artificial', () => settingsSheet('Inteligencia artificial')],
       ['sec', 'shield', 'c-coral', 'Seguridad de este móvil', tr('Face ID o huella para los documentos'), 'face id huella seguridad documentos movil', () => settingsSheet('Seguridad de este móvil')]]],
@@ -7977,7 +7989,7 @@ function cfgHub(){
 function regroupSettings(focus){
   const sh = [...document.querySelectorAll('.sheet')].pop(); if(!sh) return;
   const boxes = [...sh.querySelectorAll('.box')].filter(b => b.querySelector('h4'));
-  const G = [['Cuenta', /Tu cuenta|Cambiar contraseña/], ['Pantalla', /Idioma|Apariencia|Tamaño del texto/], ['Avisos y tiempo', /Avisos|Tiempo junto/], ['Inteligencia artificial', /Inteligencia artificial/], ['Seguridad de este móvil', /Documentos protegidos/]];
+  const G = [['Cuenta', /Tu cuenta|Cambiar contraseña/], ['Pantalla', /Idioma|Apariencia|Tamaño del texto|Pantalla Hoy|Ahorro de batería/], ['Avisos y tiempo', /Avisos|Tiempo junto/], ['Inteligencia artificial', /Inteligencia artificial/], ['Seguridad de este móvil', /Documentos protegidos/]];
   const by = b => { const h = b.querySelector('h4')?.textContent || ''; const g = G.find(([, re]) => re.test(h)); return g ? g[0] : null; };
   const first = boxes[0]; if(!first) return; const parent = first.parentNode; let anchor = null;
   G.forEach(([g]) => { const list = boxes.filter(b => by(b) === g); if(!list.length) return;
@@ -8343,12 +8355,42 @@ function hotelSearchSheet(d){
 /* ---------------- Hoy ---------------- */
 // «Siguiente sitio» en Hoy: el primer sitio de la ruta de hoy que aún no has marcado como hecho
 let hoyGeo = null, hoyGeoAsk = 0;
-const NX_ON = () => localStorage.getItem('nxPreview') === '1';   // pendiente de aprobar el diseño
+// Ahorro de batería: «auto» se activa con poca batería (Android) o si el iPhone está en modo de bajo consumo (la pantalla va a 30 fps)
+const ECO = { low: false, lpm: false, level: null, slow: 0, warned: false };
+const ECO_MODE = () => localStorage.getItem('battery') || 'auto';
+const ecoMode = () => ECO_MODE() === 'on' || (ECO_MODE() === 'auto' && (ECO.low || ECO.lpm));
+const ecoLast = {};
+function ecoGate(k, ms){ if(!ecoMode()) return true; const n = Date.now(); if(n - (ecoLast[k] || 0) < ms) return false; ecoLast[k] = n; return true; }
+function ecoChanged(was){
+  const on = ecoMode(); document.documentElement.classList.toggle('eco', on);
+  if(on && !was && ECO_MODE() === 'auto' && !ECO.warned && session){ ECO.warned = true; toast('🔋 ' + tr('Ahorro de batería activado')); }
+  const st = document.getElementById('s_ecost'); if(st) st.innerHTML = ecoStatus();
+}
+function ecoStatus(){
+  const on = ecoMode(), why = ECO_MODE() === 'on' ? tr('siempre activado') : ECO_MODE() === 'off' ? tr('desactivado') : ECO.low ? tr('batería baja') + (ECO.level != null ? ` (${Math.round(ECO.level * 100)} %)` : '') : ECO.lpm ? tr('modo de bajo consumo del móvil') : '';
+  return `${on ? '🔋 <b>' + esc(tr('Activado ahora')) + '</b>' : esc(tr('Desactivado ahora'))}${why && on ? ' · ' + esc(why) : ''}${ECO.level != null && !on ? ' · ' + esc(tr('batería')) + ' ' + Math.round(ECO.level * 100) + ' %' : ''}`;
+}
+function ecoFps(){
+  if(document.visibilityState !== 'visible') return;
+  let n = 0, t0 = 0; const step = t => { if(!t0) t0 = t; n++; if(t - t0 < 1500) return requestAnimationFrame(step);
+    const fps = (n - 1) * 1000 / (t - t0), was = ecoMode();
+    if(fps < 40) ECO.slow++; else if(fps > 50) ECO.slow = 0;
+    ECO.lpm = ECO.slow >= 2; if(fps < 40 && ECO.slow < 2) setTimeout(ecoFps, 3000);
+    if(was !== ecoMode()) ecoChanged(was); };
+  requestAnimationFrame(step);
+}
+async function ecoDetect(){
+  try{ const b = await navigator.getBattery?.(); if(b){ const f = () => { const was = ecoMode(); ECO.level = b.level; ECO.low = !b.charging && b.level <= 0.2; ecoChanged(was); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); } }catch(_){}
+  setTimeout(ecoFps, 2500);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(ecoFps, 800); });
+}
+ecoDetect();
+const NX_ON = () => localStorage.getItem('nxOff') !== '1';   // se puede ocultar en Ajustes › Idioma y aspecto
 function hoyGeoRefresh(force){
-  if(!navigator.geolocation || (!force && Date.now() - hoyGeoAsk < 60000)) return; hoyGeoAsk = Date.now();
+  if(!navigator.geolocation || (!force && Date.now() - hoyGeoAsk < (ecoMode() ? 300000 : 60000))) return; hoyGeoAsk = Date.now();
   const go = () => navigator.geolocation.getCurrentPosition(pos => { const g = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     const moved = !hoyGeo || distKmF(hoyGeo, g) > .05; hoyGeo = g; if(moved && state.view === 'hoy' && document.querySelector('.hoyv') && !document.querySelector('.backdrop')) drawTripKeep(); },
-    () => { if(force) toast(tr('Sin permiso de ubicación')); }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 });
+    () => { if(force) toast(tr('Sin permiso de ubicación')); }, { enableHighAccuracy: !ecoMode(), maximumAge: ecoMode() ? 300000 : 60000, timeout: 15000 });
   if(force) return go();
   try{ navigator.permissions?.query({ name: 'geolocation' }).then(r => { if(r.state === 'granted') go(); }).catch(() => {}); }catch(_){}
 }
@@ -8472,7 +8514,7 @@ function drawHoyView(){
   app.querySelectorAll('[data-att-hotel]').forEach(b => b.onclick = () => openAttachments(state.atts.filter(a => a.day_id === b.dataset.attHotel && a.kind === 'hotel')));
   app.querySelectorAll('[data-wx]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.wx; state.wxOpen ||= new Set(); state.wxOpen.has(id) ? state.wxOpen.delete(id) : state.wxOpen.add(id); drawTripKeep(); });
   clearInterval(hoyTimer);
-  hoyTimer = setInterval(() => { if(state.view === 'hoy' && document.querySelector('.hoyv') && !document.querySelector('.backdrop')) drawTripKeep(); }, 60000);
+  hoyTimer = setInterval(() => { if(state.view === 'hoy' && document.querySelector('.hoyv') && !document.querySelector('.backdrop') && ecoGate('hoy', 180000)) drawTripKeep(); }, 60000);
   drawTabbar();
 }
 
@@ -9944,7 +9986,7 @@ async function showLiveGuest(tok, quiet){
   if(!localStorage.getItem('guestName') && !session) guestWelcome(tok); else if(!quiet) gHello(tok);
   clearInterval(liveGuestTimer);
   liveGuestTimer = setInterval(async () => {
-    if(!location.hash.includes(tok) || document.visibilityState !== 'visible' || G.play) return;
+    if(!location.hash.includes(tok) || document.visibilityState !== 'visible' || G.play || !ecoGate('g', 180000)) return;
     if(G.follow){ try{ G.data = await gFetch(tok); }catch(_){ return; } gDrawMap(); gFollowBar(); return; }
     if(!document.querySelector('.backdrop, .lbox, .pcfull, .garr')){ const y = window.scrollY; showLiveGuest(tok, true).then(() => window.scrollTo(0, y)); }
   }, 60000);
