@@ -1519,9 +1519,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.41.18';
+const APP_VERSION = '5.41.19';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.19', d: '2026-12-24', items: ['«Enlaces para la familia» pasa a llamarse «Invitados» en toda la app'] },
   { v: '5.41.18', d: '2026-12-24', items: ['Arreglado: sin cobertura, al abrir directamente en un viaje se quedaba unos segundos en «Cargando…» esperando a la red; ahora sale al momento con lo guardado'] },
   { v: '5.41.17', d: '2026-12-24', items: ['Cronómetro del arranque: apunta también cada paso y si algo falla'] },
   { v: '5.41.16', d: '2026-12-24', items: ['Cronómetro del arranque: se ve también el arranque actual y cuánto ocupan los datos guardados', 'Tras actualizar, la próxima vez la app ya abre directamente la versión nueva'] },
@@ -1757,6 +1758,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Invitados','Convidats','Guests'],['Datos, personas, invitados, funciones, gastos y PIN','Dades, persones, convidats, funcions, despeses i PIN','Details, people, guests, features, expenses and PIN'],
 ['Todavía no hay datos','Encara no hi ha dades','No data yet'],['Datos guardados en el móvil','Dades desades al mòbil','Data saved on the phone'],
 ['Últimos arranques','Últimes arrencades','Last start-ups'],['código','codi','code'],['sesión','sessió','session'],['pantalla','pantalla','screen'],['total','total','total'],
 ['Analizar viaje','Analitza el viatge','Check trip'],
@@ -2316,7 +2318,7 @@ const I18N_ROWS = [
 ['Pasaportes, seguros y documentos protegidos','Passaports, assegurances i documents protegits','Passports, insurance and protected documents'],
 ['Check-in online','Check-in en línia','Online check-in'],
 ['Aviso para hacer el check-in de los vuelos','Avís per fer el check-in dels vols','Reminder to check in for flights'],
-['Fotos y frases de cada día (la familia también las ve)','Fotos i frases de cada dia (la família també les veu)','Photos and notes for each day (family sees them too)'],
+['Fotos y frases de cada día (los invitados también las ven)','Fotos i frases de cada dia (els convidats també les veuen)','Photos and notes for each day (guests see them too)'],
 ['Vuelo en directo y compartir ubicación entre vosotros','Vol en directe i compartir ubicació entre vosaltres','Live flight and sharing location between you'],
 ['Traducir y frases','Traduir i frases','Translate & phrases'],
 ['Traductor por voz y foto, frases en chino','Traductor per veu i foto, frases en xinès','Voice and photo translator, Chinese phrases'],
@@ -2394,7 +2396,7 @@ const I18N_ROWS = [
 ['Un día del viaje','Un dia del viatge','A day of the trip'],
 ['Al terminar','En acabar','At the end'],
 ['Simulación','Simulació','Simulation'],
-['así lo verá la familia','així ho veurà la família','what family will see'],
+['así lo verán tus invitados','així ho veuran els teus convidats','what your guests will see'],
 ['En la simulación no se envía nada','A la simulació no s\'envia res','Nothing is sent in the simulation'],
 ['En la simulación no se activan avisos','A la simulació no s\'activen avisos','Notifications aren\'t enabled in the simulation'],
 ['Escribir un mensaje','Escriure un missatge','Write a message'],
@@ -2438,9 +2440,9 @@ const I18N_ROWS = [
 ['Los mapas que abres en la app se quedan guardados. Para ir andando o en coche sin cobertura, descarga también en Google Maps las zonas del viaje: tu foto de perfil → Mapas sin conexión → Selecciona tu propio mapa.','Els mapes que obres a l\'app es queden desats. Per anar caminant o en cotxe sense cobertura, descarrega també a Google Maps les zones del viatge: la teva foto de perfil → Mapes sense connexió → Selecciona el teu mapa.','Maps you open in the app are kept. To walk or drive without coverage, also download the trip areas in Google Maps: your profile picture → Offline maps → Select your own map.'],
 ['Diario del viaje','Diari del viatge','Trip journal'],
 ['Añadir fotos y una frase','Afegeix fotos i una frase','Add photos and a line'],
-['Lo que añadas aquí lo verá la familia en su enlace de seguimiento (si les has dejado ver el diario), traducido a su idioma.','El que afegeixis aquí ho veurà la família al seu enllaç de seguiment (si els has deixat veure el diari), traduït al seu idioma.','What you add here will be seen by family on their tracking link (if you let them see the journal), translated to their language.'],
+['Lo que añadas aquí lo verán los invitados en su enlace de seguimiento (si les has dejado ver el diario), traducido a su idioma.','El que afegeixis aquí ho veuran els convidats al seu enllaç de seguiment (si els has deixat veure el diari), traduït al seu idioma.','What you add here will be seen by guests on their tracking link (if you let them see the journal), translated to their language.'],
 ['Aún no hay nada en el diario.','Encara no hi ha res al diari.','Nothing in the journal yet.'],
-['¿Borrar esta entrada del diario? También desaparecerá para la familia.','Esborrar aquesta entrada del diari? També desapareixerà per a la família.','Delete this journal entry? Family won\'t see it either.'],
+['¿Borrar esta entrada del diario? También desaparecerá para los invitados.','Esborrar aquesta entrada del diari? També desapareixerà per als convidats.','Delete this journal entry? Guests won\'t see it either.'],
 ['Borrado','Esborrat','Deleted'],
 ['Nueva entrada','Nova entrada','New entry'],
 ['Publicar','Publica','Post'],
@@ -2455,7 +2457,7 @@ const I18N_ROWS = [
 ['Publicado en el diario','Publicat al diari','Posted to the journal'],
 ['Ver foto','Veure foto','View photo'],
 ['Diario','Diari','Journal'],
-['La familia lo verá en su enlace, traducido','La família ho veurà al seu enllaç, traduït','Family will see it on their link, translated'],
+['Los invitados lo verán en su enlace, traducido','Els convidats ho veuran al seu enllaç, traduït','Guests will see it on their link, translated'],
 ['Aterrizan en','Aterren en','Landing in'],
 ['nada','res','no time'],
 ['Hora de llegada','Hora d\'arribada','Arrival time'],
@@ -2527,7 +2529,7 @@ const I18N_ROWS = [
 ['Ubicación exacta','Ubicació exacta','Exact location'],
 ['Solo la zona','Només la zona','Area only'],
 ['Sin ubicación','Sense ubicació','No location'],
-['Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.','Família i amics poden seguir el viatge sense compte. Mai veuen localitzadors, preus ni documents; la resta ho tries tu a cada enllaç.','Family and friends can follow the trip without an account. They never see booking codes, prices or documents; you choose the rest for each link.'],
+['Los invitados pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.','Els convidats poden seguir el viatge sense compte. Mai veuen localitzadors, preus ni documents; la resta ho tries tu a cada enllaç.','Guests can follow the trip without an account. They never see booking codes, prices or documents; you choose the rest for each link.'],
 ['Enlace','Enllaç','Link'],
 ['caduca el','caduca el','expires on'],
 ['Enviar','Envia','Send'],
@@ -7278,7 +7280,7 @@ function openViewAs(u){ const url = location.pathname + '?como=' + u.id + '#/'; 
 const PERMS = [
   ['Inteligencia artificial', 'aidoc', [['ai', 'Usar la IA', 'Interruptor general de todas las funciones con IA'], ['ai_read', 'Leer reservas y billetes', 'Capturas, PDF, correos y tickets de gastos'], ['ai_voice', 'Dictado por voz', 'Botón del micro'], ['ai_plan', 'Planning y análisis de la ruta', 'Planning con IA, analizar ruta y su chat'], ['ai_translate', 'Traducir con IA', 'Fotos de cartas y carteles, frases'], ['ai_other', 'Otras ayudas', 'Info de lugares, estaciones, clasificar']]],
   ['Archivos', 'download', [['up_tickets', 'Subir billetes y reservas', 'Adjuntos de hoteles y transportes (sin cifrar)'], ['up_photos', 'Subir fotos al diario', 'Sin cifrar · lo que más espacio ocupa'], ['docs_vault', 'Pasaportes y documentos', 'Lo único que va cifrado con el PIN']]],
-  ['Compartir', 'share', [['share_people', 'Compartir viajes con otras personas', 'Invitar por email a sus viajes'], ['share_live', 'Enlaces para la familia', 'Seguimiento en vivo'], ['share_link', 'Enlaces de solo lectura y calendario', 'Exportar el viaje como enlace o al calendario']]],
+  ['Compartir', 'share', [['share_people', 'Compartir viajes con otras personas', 'Invitar por email a sus viajes'], ['share_live', 'Invitados', 'Seguimiento en vivo'], ['share_link', 'Enlaces de solo lectura y calendario', 'Exportar el viaje como enlace o al calendario']]],
   ['Viaje', 'wallet', [['expenses', 'Gastos compartidos', 'Activar los gastos en sus viajes']]]];
 const PERM_KEYS = PERMS.flatMap(g => g[2].map(x => x[0]));
 // Borrado de un viaje: solo quien lo administra, con doble confirmación; va a la papelera 30 días y se puede restaurar
@@ -7287,7 +7289,7 @@ function deleteTripSheet(t){
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr('Eliminar viaje'))}</b><span></span></div>
     <div class="box delbox"><div class="delic">${ico('trash')}</div>
       <h3>${esc(tr('¿Eliminar'))} «${esc(t.name)}»?</h3>
-      <p>${esc(tr('El viaje irá a la papelera y dejará de verse para todos sus miembros y para la familia. Durante 30 días podrás restaurarlo con todo lo que tiene. Después se borrará para siempre, archivos incluidos.'))}</p>
+      <p>${esc(tr('El viaje irá a la papelera y dejará de verse para todos sus miembros y para los invitados. Durante 30 días podrás restaurarlo con todo lo que tiene. Después se borrará para siempre, archivos incluidos.'))}</p>
       <div id="del1"><button class="btn danger block" type="button" id="del_go">${esc(tr('Sí, quiero eliminarlo'))}</button></div>
       <div id="del2" hidden><label class="field"><span>${esc(tr('Para confirmar, escribe el nombre del viaje'))}</span><input id="del_name" autocomplete="off" autocapitalize="off" placeholder="${esc(t.name)}"></label>
         <button class="btn danger block" type="button" id="del_ok" disabled>${esc(tr('Eliminar definitivamente en 30 días'))}</button></div></div>`);
@@ -7792,7 +7794,7 @@ function moreSheet(){
     <div id="mo_all" data-notr>
     ${groups.map(([g, list]) => list.length ? `<div class="hdate mogh">${esc(tr(g))}</div><div class="moregrid mg4">${list.map(T).join('')}</div>` : '').join('')}
     <div class="hdate mogh">${esc(tr('Configuración'))}</div><div class="card">
-      ${id ? M('mo_trip', 'sliders', 'c-violet', 'Ajustes de este viaje', tAdmin(tobj) ? 'Datos, personas, familia, funciones, gastos y PIN' : 'Datos del viaje y personas', 'nombre fechas destino moneda personas invitar compartir familia enlace funciones gastos pin pasaporte eliminar borrar papelera sin conexion') : ''}
+      ${id ? M('mo_trip', 'sliders', 'c-violet', 'Ajustes de este viaje', tAdmin(tobj) ? 'Datos, personas, invitados, funciones, gastos y PIN' : 'Datos del viaje y personas', 'nombre fechas destino moneda personas invitar compartir familia enlace funciones gastos pin pasaporte eliminar borrar papelera sin conexion') : ''}
       ${M('mo_settings', 'user', 'c-teal', 'Mi cuenta', 'Nombre, idioma, aspecto, IA, avisos y contraseña', 'nombre idioma oscuro claro tema texto letra avisos notificaciones tiempo contraseña ia gemini groq face id')}
       ${state.admin ? M('mo_panel', 'chart', 'c-indigo', 'Administración de la app', 'Cuentas, invitaciones, límites y alarmas', 'cuentas usuarios permisos invitacion codigo contraseña recuperar limites espacio ia alarmas gmail ver como') : ''}
     </div>
@@ -7814,7 +7816,7 @@ function moreSheet(){
   bindAll();
   // buscador: filtra herramientas y ajustes (también los de dentro de cada pantalla)
   const extra = [
-    ...(id && tAdmin(tobj) ? [['Personas del viaje', 'invitar compartir acceso miembros', () => tripHub(tobj, 'people')], ['Enlaces para la familia', 'familia seguimiento en vivo invitados enlace', () => tripHub(tobj, 'live')],
+    ...(id && tAdmin(tobj) ? [['Personas del viaje', 'invitar compartir acceso miembros', () => tripHub(tobj, 'people')], ['Invitados', 'familia seguimiento en vivo invitados enlace', () => tripHub(tobj, 'live')],
       ['Funciones del viaje', 'funciones herramientas apagar ocultar', () => featuresSheet()], ['Gastos compartidos', 'activar gastos', () => tripHub(tobj, 'exp')], ['PIN de los pasaportes', 'pin pasaporte cifrado face id', () => tripHub(tobj, 'pin')],
       ['Eliminar viaje', 'borrar papelera eliminar', () => deleteTripSheet(tobj)]] : []),
     ['Idioma', 'idioma català english', () => settingsSheet('Pantalla')], ['Aspecto (claro u oscuro)', 'oscuro claro tema', () => settingsSheet('Pantalla')], ['Tamaño del texto', 'letra grande', () => settingsSheet('Pantalla')],
@@ -7861,7 +7863,7 @@ function tripHub(t, open = ''){
     <div class="card">
       ${R('data', 'cal', 'c-sky', 'Nombre, fechas y destino', [t.name, fmtR].filter(Boolean).join(' · '))}
       ${R('people', 'user', 'c-teal', 'Personas del viaje', mem.length ? mem.map(m => m.name || m.email).slice(0, 4).join(' · ') : tr('Quién lo comparte contigo'))}
-      ${adm ? R('live', 'live', 'c-indigo', 'Enlaces para la familia', tr('Seguimiento en vivo para invitados')) : ''}
+      ${adm ? R('live', 'live', 'c-indigo', 'Invitados', tr('Seguimiento en vivo para invitados')) : ''}
       ${adm ? R('feat', 'sliders', 'c-violet', 'Funciones del viaje', offN ? offN + ' ' + tr(offN === 1 ? 'apagada' : 'apagadas') : tr('Todas activadas')) : ''}
       ${adm ? R('exp', 'wallet', 'c-green', 'Gastos compartidos', t.expenses_enabled ? tr('Activados') : tr('Desactivados')) : ''}
       ${adm ? R('pin', 'shield', 'c-coral', 'PIN de los pasaportes', tr('Lo único que va cifrado')) : ''}
@@ -8298,7 +8300,7 @@ function drawHoyView(){
         ${hotelD.hotel_phone ? `<a class="btn ghost" href="tel:${esc(hotelD.hotel_phone.replace(/[^\d+]/g, ''))}">${ico('phone')} ${esc(tr('Llamar'))}</a>` : ''}${hn ? `<button class="btn ghost" data-att-hotel="${hotelD.id}">${ico('clip')} ${esc(tr('Reserva'))}</button>` : ''}</div>
     </div></section>` : ''}
     ${P.phase === 'during' ? `<section class="sec"><div class="sech"><h2>📔 ${esc(tr('Diario'))}</h2><button class="link" id="hv_jall">${esc(tr('Ver todo'))}</button></div>
-      <button class="card jadd" id="hv_jadd" type="button"><span class="ic c-pink">${ico('plus')}</span><span class="grow"><b>${esc(tr('Añadir fotos y una frase'))}</b><br><span class="small muted">${esc(tr('La familia lo verá en su enlace, traducido'))}</span></span></button></section>` : ''}
+      <button class="card jadd" id="hv_jadd" type="button"><span class="ic c-pink">${ico('plus')}</span><span class="grow"><b>${esc(tr('Añadir fotos y una frase'))}</b><br><span class="small muted">${esc(tr('Los invitados lo verán en su enlace, traducido'))}</span></span></button></section>` : ''}
     ${d && (d.activities || ps.length || restT.length) ? `<section class="sec"><div class="sech"><h2>${esc(tr(P.phase === 'during' ? 'Plan de hoy' : 'Plan del primer día'))}</h2></div><div class="card">
       ${restT.map(x => `<div class="planrow">${kTile(x.t.kind, true)}<span class="grow"><b>${esc(x.t.dep_time || '')}</b> ${esc(x.t.description || KIND_LABEL[x.t.kind])}</span><span class="pill ${x.t.status}">${STATUS[x.t.status].short}</span></div>`).join('')}
       ${d.activities ? `<div class="planrow">${kTile('lugar', true)}<span class="grow">${txs(d.activities)}</span></div>` : ''}
@@ -8556,7 +8558,7 @@ function gPlayerHTML(){
   const S = G.sim; if(!S || !S.steps.length) return '';
   const t = S.steps[S.i], tz = window.__tripTz;
   const when = new Date(t).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
-  return `<div class="demobar gplay"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div>
+  return `<div class="demobar gplay"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verán tus invitados'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div>
     <div class="gpl"><button type="button" data-gp="prev" aria-label="${esc(tr('Anterior'))}"><span style="display:flex;transform:rotate(180deg)">${ico('chev')}</span></button><button type="button" class="pp" data-gp="pp" aria-label="${esc(tr(S.playing ? 'Pausa' : 'Reproducir'))}">${S.playing ? '❚❚' : '▶'}</button><button type="button" data-gp="next" aria-label="${esc(tr('Siguiente'))}">${ico('chev')}</button>
       <span class="gpw"><b>${esc(when)}</b>${tz ? `<small>${esc(tr('hora local'))}</small>` : ''}</span><button type="button" class="gsp" data-gp="speed">${S.speed}×</button></div>
     <input type="range" class="gpr" min="0" max="${S.steps.length - 1}" value="${S.i}" aria-label="${esc(tr('Momento del viaje'))}"></div>`;
@@ -8586,7 +8588,7 @@ function demoBar(){
   if(G?.sim) return gPlayerHTML();
   const q = new URLSearchParams(location.search); const cur = q.get('ahora') || '';
   const opts = [['2026-12-26T10:00', tr('Antes del viaje')], ['2026-12-31T16:00', tr('En pleno vuelo')], ['2027-01-01T08:00', tr('Al aterrizar')], ['2027-01-03T06:00', tr('Un día del viaje')], ['2027-01-18T12:00', tr('Al terminar')]];
-  return `<div class="demobar"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div><div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
+  return `<div class="demobar"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verán tus invitados'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div><div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
 }
 
 function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
@@ -8909,7 +8911,7 @@ const FEATURES = [
     ['checkin', '🛫', 'Check-in online', 'Aviso para hacer el check-in de los vuelos', '[data-run=checkin]'],
   ]],
   ['Durante el viaje', [
-    ['journal', '📔', 'Diario con fotos', 'Fotos y frases de cada día (la familia también las ve)', '[data-act=journal], .sec:has(#hv_jadd)'],
+    ['journal', '📔', 'Diario con fotos', 'Fotos y frases de cada día (los invitados también las ven)', '[data-act=journal], .sec:has(#hv_jadd)'],
     ['live', '📡', 'En vivo', 'Vuelo en directo y compartir ubicación entre vosotros', '[data-act=live], #hv_where, #hv_live'],
     ['phrases', '🗣️', 'Traducir y frases', 'Traductor por voz y foto, frases en chino', '[data-act=phrases], #hv_tr'],
     ['taxi', '🚕', 'Modo taxi', 'Enseñar la dirección del hotel al taxista', '#hv_taxi, [data-taxi]'],
@@ -9289,7 +9291,7 @@ function lightbox(urls, start = 0){
 async function journalSheet(){
   const sh = openSheet(`<div class="sheethead"><span></span><b>📔 ${esc(tr('Diario del viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <button class="btn block" id="jn_add" type="button" style="margin-bottom:12px">📷 ${esc(tr('Añadir fotos y una frase'))}</button>
-    <p class="small muted" style="margin:0 0 12px">${esc(tr('Lo que añadas aquí lo verá la familia en su enlace de seguimiento (si les has dejado ver el diario), traducido a su idioma.'))}</p>
+    <p class="small muted" style="margin:0 0 12px">${esc(tr('Lo que añadas aquí lo verán los invitados en su enlace de seguimiento (si les has dejado ver el diario), traducido a su idioma.'))}</p>
     <div id="jn_list"><div class="muted small">${esc(tr('Cargando…'))}</div></div>`);
   sh.querySelector('#jn_add').onclick = () => { closeSheet(); journalForm(); };
   let list = [];
@@ -9310,7 +9312,7 @@ async function journalSheet(){
     if(error) return err(error); journalSheet();
   });
   box.querySelectorAll('[data-jdel]').forEach(b => b.onclick = async () => {
-    if(!confirm(tr('¿Borrar esta entrada del diario? También desaparecerá para la familia.'))) return;
+    if(!confirm(tr('¿Borrar esta entrada del diario? También desaparecerá para los invitados.'))) return;
     const j = list.find(x => x.id === b.dataset.jdel);
     const { error } = await sb.from('trip_journal').delete().eq('id', j.id); if(error) return err(error);
     if(j.photos?.length) sb.storage.from('journal').remove(j.photos.map(p => p.path));
@@ -9717,7 +9719,7 @@ async function guestLinksBox(box, t){
     const togglesHTML = (sv, pre) => OPTS.map(([k, lbl]) => `<label class="acc${sv[k] ? ' on' : ''}" style="padding:7px 0"><span class="grow">${esc(tr(lbl))}</span><input type="checkbox" class="sw" data-${pre}="${k}" ${sv[k] ? 'checked' : ''}></label>` + (k === 'map' ? routeSel(sv, pre) : '')).join('');
     const langSel = (id, v) => `<select ${id}>${Object.entries(LANGN).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     box.classList.remove('muted');
-    box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
+    box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Los invitados pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
       ${live.map(l => `<div class="acc" style="flex-wrap:wrap"><span class="grow"><b>${esc(l.label || tr('Enlace'))}</b><br><span class="small muted">${LANGN[l.lang] || ''} · ${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</span></span>
         <span class="glbtns"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-sim="${l.token}" type="button" aria-label="${esc(tr('Simular lo que ven'))}">▶ ${esc(tr('Simular'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
         <div class="gseen" data-seen="${l.token}"></div>
