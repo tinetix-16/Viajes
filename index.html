@@ -1514,9 +1514,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.12';
+const APP_VERSION = '5.41.13';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.13', d: '2026-12-24', items: ['Sin cobertura la app abre mucho más rápido: usa la sesión y la copia guardadas en vez de esperar a la red'] },
   { v: '5.41.12', d: '2026-12-24', items: ['Sin cobertura más rápido: documentos, mapa e información de los sitios se descargan a la vez (documentos de 4 en 4, información de 2 días en 2 días)'] },
   { v: '5.41.11', d: '2026-12-24', items: ['El botón del itinerario ahora se llama «Analizar viaje»'] },
   { v: '5.41.10', d: '2026-12-24', items: ['Itinerario: hoteles, transportes, pendientes y «Analizar» en una sola fila con iconos'] },
@@ -7612,7 +7613,11 @@ sb.auth.onAuthStateChange((e, s) => {
   if(e === 'TOKEN_REFRESHED' || e === 'INITIAL_SESSION' || e === 'USER_UPDATED' || (e === 'SIGNED_IN' && prev && prev === s?.user?.id)) return;
   render();
 });
-const { data: { session: s0 } } = await sb.auth.getSession();
+// Sin cobertura, Supabase intenta renovar la sesión caducada y reintenta hasta ~30 s antes de rendirse.
+// Para no esperar: si no contesta en 1,5 s se usa la sesión guardada en el móvil (la renovación sigue sola cuando vuelva la red).
+const storedSession = () => { try{ const v = JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token') || 'null'); return v?.user ? (v.currentSession || v) : null; }catch(_){ return null; } };
+const s0 = !navigator.onLine && storedSession() ? storedSession()
+  : await Promise.race([sb.auth.getSession().then(r => r.data.session).catch(() => storedSession()), new Promise(ok => setTimeout(() => ok(storedSession()), 1500))]);
 session = s0; render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
@@ -7859,15 +7864,23 @@ function applyPerms(){
 const tAdmin = t => !!t && !!session && t.owner_id === (VIEW_AS || session.user.id);
 const tripAdm = () => tAdmin(state.trip);
 /* ---------------- Inicio ---------------- */
-async function showTrips(){
-  app.innerHTML = `<header class="top"><h1>${esc(tr('Mis viajes'))}</h1></header><div class="empty">${esc(tr('Cargando…'))}</div>`;
-  let [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }, { data: caps }] = await Promise.all([
+async function showTrips(bg){
+  app.innerHTML = bg ? app.innerHTML : `<header class="top"><h1>${esc(tr('Mis viajes'))}</h1></header><div class="empty">${esc(tr('Cargando…'))}</div>`;
+  // sin cobertura (o con una cobertura que no contesta en 3 s) se abre con la copia guardada al momento;
+  // si luego llegan los datos, se repinta solo si sigues en Inicio y sin nada abierto
+  const cached = LS.get('cache:trips'), q = Promise.all([
     sb.from('trips').select('*').order('start_date', { ascending: true }),
     sb.from('trip_days').select('id,trip_id,hotel_status,day_date,title,hotel_name,position'),
     sb.from('trip_transports').select('id,trip_id,status,kind,description,dep_time,arr_time,day_id,leave_min,checkin_done,position'),
     sb.rpc('is_admin'),
     sb.rpc('my_caps'),
   ]);
+  let res;
+  if(cached && !bg){
+    res = !navigator.onLine ? null : await Promise.race([q, new Promise(ok => setTimeout(() => ok(null), 3000))]);
+    if(!res) q.then(r => { if(r?.[0]?.error) return; const h = location.hash; if((h === '' || h === '#' || h === '#/') && !document.querySelector('.backdrop')) showTrips(true); }).catch(() => {});
+  } else res = await q;
+  let [{ data: trips, error }, { data: days }, { data: trs }, { data: admin }, { data: caps }] = res || [{ error: { message: 'network' } }, {}, {}, {}, {}];
   if(error){
     const c = LS.get('cache:trips');
     if(!c) return err(error);

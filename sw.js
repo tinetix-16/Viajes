@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-5.41.12';
+const V = 'viajes-app-5.41.13';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
@@ -21,13 +21,13 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) { e.respondWith(networkFirst(r)); return; }                 // la web: siempre la última si hay red
 });
 
-// La web: pregunta al servidor si hay versión nueva, pero si la red va lenta (más de 2,5 s) abre la copia guardada
+// La web: pregunta al servidor si hay versión nueva, pero si la red va lenta (más de 1,5 s) abre la copia guardada
 // y la versión nueva queda guardada para la próxima vez
 async function networkFirst(r) {
   const net = fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok) { const c = await caches.open(V); await c.put(r, res.clone()); } return res; });
   const cached = () => caches.match(r, { ignoreSearch: true }).then(h => h || caches.match('./index.html'));
   try {
-    const slow = new Promise(ok => setTimeout(() => cached().then(h => h && ok(h)), 2500));
+    const slow = new Promise(ok => setTimeout(() => cached().then(h => h && ok(h)), 1500));
     return await Promise.race([net, slow]);
   } catch (_) {
     return (await cached()) || Response.error();
