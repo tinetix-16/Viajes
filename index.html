@@ -1507,9 +1507,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.2';
+const APP_VERSION = '5.41.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.3', d: '2026-12-24', items: ['Enlaces para la familia: quitado el botón «Ver», ya está «Simular lo que ven»'] },
   { v: '5.41.2', d: '2026-12-24', items: ['Ruta de los enlaces de invitado: quedan dos opciones, simple o detallada por donde pasa'] },
   { v: '5.41.1', d: '2026-12-24', items: ['Durante una escala, el seguimiento de la familia muestra la ciudad de la escala y cuándo sale el siguiente vuelo', 'Botón «Salir» en la simulación de lo que ven los invitados'] },
   { v: '5.41.0', d: '2026-12-24', items: ['Botón «Simular lo que ven» en cada enlace de invitado', 'Reproductor con play, pausa, pasos y velocidad para recorrer todo el viaje tal como lo ve la familia'] },
@@ -9607,7 +9608,7 @@ async function guestLinksBox(box, t){
     box.classList.remove('muted');
     box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
       ${live.map(l => `<div class="acc" style="flex-wrap:wrap"><span class="grow"><b>${esc(l.label || tr('Enlace'))}</b><br><span class="small muted">${LANGN[l.lang] || ''} · ${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</span></span>
-        <span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-open="${l.token}" type="button">${esc(tr('Ver'))}</button><button class="btn ghost sm" data-sim="${l.token}" type="button">▶ ${esc(tr('Simular lo que ven'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-sim="${l.token}" type="button">▶ ${esc(tr('Simular lo que ven'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
         <div class="gseen" data-seen="${l.token}"></div>
         <div class="hidden" data-cfgbox="${l.token}" style="width:100%;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--bg)">
           <div class="grid2"><label class="field" style="margin:8px 0"><span>${esc(tr('Idioma'))}</span>${langSel('data-llang="' + l.token + '"', l.lang)}</label>
