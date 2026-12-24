@@ -1509,9 +1509,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.7';
+const APP_VERSION = '5.41.8';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.8', d: '2026-12-24', items: ['Trayectos con solo hora de salida: la llegada se estima por la distancia (se marca con ≈)'] },
   { v: '5.41.7', d: '2026-12-24', items: ['Seguimiento de la familia: hasta que sale el primer trayecto del día, el mapa os sitúa donde dormisteis («Ahora en Taipéi · salen a las 10:00»); al llegar, en el destino'] },
   { v: '5.41.6', d: '2026-12-24', items: ['Vuelos en curva otra vez en el mapa de la familia, y el avión avanza por esa misma curva (ida y vuelta por el mismo arco)'] },
   { v: '5.41.5', d: '2026-12-24', items: ['Ruta detallada de la familia: los vuelos van en línea recta, la misma por la que se mueve el avión, sin arcos repetidos'] },
@@ -8482,8 +8483,8 @@ function gSimSteps(){
   const at = (iso, h, m = 0) => zonedAt(iso, { h, m }, tzOn(iso)).getTime();
   T.add(at(addDays(days[0].day_date, -1), 12));
   days.forEach(d => { T.add(at(d.day_date, 8)); T.add(at(d.day_date, 13)); T.add(at(d.day_date, 21)); });
-  for(const g of G.raw?.legs || []){ const iso = ix.get(g.day_id), a = parseHM(g.dep_time), b = parseHM(g.arr_time); if(!iso || !a || !b || g.kind === 'vuelo') continue;
-    const t0 = zonedAt(iso, a, tzOn(iso)).getTime(); let t1 = zonedAt(iso, b, tzOn(iso)).getTime(); if(t1 <= t0) t1 += 86400e3;
+  for(const g of G.raw?.legs || []){ const iso = ix.get(g.day_id); if(!iso || g.kind === 'vuelo') continue; const lt = gLegTimes(g, iso, tzOn(iso)); if(!lt) continue;
+    const [t0, t1] = lt;
     [0.02, 0.25, 0.5, 0.75, 0.98].forEach(k => T.add(Math.round(t0 + (t1 - t0) * k))); }
   for(const f of G.raw?.flights_live || []){ const t0 = new Date(f.dep).getTime(), t1 = new Date(f.arr).getTime(); if(!(t1 > t0)) continue;
     [0.03, 0.2, 0.4, 0.6, 0.8, 0.97].forEach(k => T.add(Math.round(t0 + (t1 - t0) * k))); T.add(t1 + 40 * 60e3); }
@@ -9388,6 +9389,15 @@ async function gDrawMap(){
   setTimeout(() => G.map.invalidateSize(), 100);
 }
 // dónde están según la hora: hasta que sale el primer trayecto del día siguen donde durmieron; al llegar el último, ya en el destino
+// horas de un trayecto; si falta la de llegada se estima por la distancia (tren ~90 km/h, bus/coche ~45)
+function gLegTimes(g, iso, tz){
+  const a = parseHM(g.dep_time); if(!a || !iso) return null; const b = parseHM(g.arr_time);
+  const t0 = zonedAt(iso, a, tz).getTime(); let t1;
+  if(b){ t1 = zonedAt(iso, b, tz).getTime(); if(t1 <= t0) t1 += 86400e3; }
+  else { const km = g.dep_lat != null && g.arr_lat != null ? distKmF({ lat: +g.dep_lat, lng: +g.dep_lng }, { lat: +g.arr_lat, lng: +g.arr_lng }) * 1.3 : 60;
+    const v = ['tren', 'metro'].includes(g.kind) ? 90 : g.kind === 'a_pie' ? 4 : g.kind === 'bici' ? 15 : 45; t1 = t0 + Math.max(20, km / v * 60 + 10) * 60e3; }
+  return [t0, t1, !b];
+}
 function gNowLine(d){
   if(!d || G.data?.link?.show?.map === false) return '';
   const idx = state.days.indexOf(d), DS = gDayState(idx); if(!DS.before) return '';
@@ -9400,8 +9410,8 @@ function gDayState(idx){
   const d = state.days[idx], r = { before: false, arrived: true, first: null, legEnd: new Map() };
   if(!d?.day_date) return r;
   const tz = window.__tripTz || Intl.DateTimeFormat().resolvedOptions().timeZone, now = nowDate().getTime(), T = [];
-  for(const g of G.data?.legs || []){ if(g.day_id !== d.id || g.kind === 'vuelo') continue; const a = parseHM(g.dep_time), b = parseHM(g.arr_time); if(!a || !b) continue;
-    const t0 = zonedAt(d.day_date, a, tz).getTime(); let t1 = zonedAt(d.day_date, b, tz).getTime(); if(t1 <= t0) t1 += 86400e3; T.push([t0, t1]); r.legEnd.set(g, t1); }
+  for(const g of G.data?.legs || []){ if(g.day_id !== d.id || g.kind === 'vuelo') continue; const lt = gLegTimes(g, d.day_date, tz); if(!lt) continue;
+    T.push([lt[0], lt[1]]); r.legEnd.set(g, lt[1]); }
   for(const f of G.data?.flights_live || []){ const t0 = new Date(f.took_off_at || f.dep).getTime(), t1 = new Date(f.landed_at || f.arr).getTime();
     if(t0 && new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(t0)) === d.day_date) T.push([t0, t1]); }
   if(!T.length) return r;
@@ -9436,9 +9446,8 @@ function gMoving(){
   const tz = window.__tripTz || Intl.DateTimeFormat().resolvedOptions().timeZone, now = nowDate().getTime();
   const ix = new Map(state.days.map((d, i) => [d.id, i]));
   for(const g of G.data?.legs || []){
-    if(g.kind === 'vuelo') continue; const d = state.days[ix.get(g.day_id)]; const a = parseHM(g.dep_time), b = parseHM(g.arr_time);
-    if(!d?.day_date || !a || !b) continue;
-    const t0 = zonedAt(d.day_date, a, tz).getTime(); let t1 = zonedAt(d.day_date, b, tz).getTime(); if(t1 <= t0) t1 += 86400e3;
+    if(g.kind === 'vuelo') continue; const d = state.days[ix.get(g.day_id)]; const lt = gLegTimes(g, d?.day_date, tz);
+    if(!lt) continue; const [t0, t1, est] = lt;
     if(now < t0 || now > t1) continue;
     const frac = (now - t0) / (t1 - t0); let pos = null, from = '', to = '';
     if(g.dep_lat != null && g.arr_lat != null){
@@ -9449,7 +9458,7 @@ function gMoving(){
       const f = seg[i] ? k / seg[i] : 0; pos = [path[i][0] + (path[i + 1][0] - path[i][0]) * f, path[i][1] + (path[i + 1][1] - path[i][1]) * f];
       from = nearestStopName(A[0], A[1]) || ''; to = nearestStopName(B[0], B[1]) || '';
     }
-    return { kind: g.kind, t0, t1, frac, pos, from, to, tz };
+    return { kind: g.kind, t0, t1, frac, pos, from, to, tz, est };
   }
   return null;
 }
@@ -9461,8 +9470,8 @@ function gMovingHTML(){
   return `<div class="gflight gmovec" style="background:${c}"><div class="ey"><span class="gdot"></span>${esc(tr('Ahora van en'))} ${esc(name.toLowerCase())}</div>
     ${mv.from && mv.to && mv.from !== mv.to ? `<div class="rt"><div><b style="font-size:22px">${esc(mv.from)}</b></div><div class="ln"></div>${ico(mv.kind)}<div class="ln"></div><div style="text-align:right"><b style="font-size:22px">${esc(mv.to)}</b></div></div>` : ''}
     <div class="gbar"><i style="width:${p}%"></i><em style="left:${p}%;color:${c};transform:translate(-50%,-50%)">${ico(mv.kind)}</em></div>
-    <div class="gstats"><div><span>${esc(tr('Llegan en'))}</span><b>${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div>
-      <div><span>${esc(tr('Hora de llegada'))}</span><b>${hm(mv.t1, mv.tz)}</b><small>${esc(tr('hora local'))}${gTzDiff() ? ` · ${hm(mv.t1)} ${esc(tr('tu hora'))}` : ''}</small></div></div>
+    <div class="gstats"><div><span>${esc(tr('Llegan en'))}</span><b>${mv.est ? '≈ ' : ''}${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div>
+      <div><span>${esc(tr('Hora de llegada'))}</span><b>${mv.est ? '≈ ' : ''}${hm(mv.t1, mv.tz)}</b><small>${esc(tr('hora local'))}${gTzDiff() ? ` · ${hm(mv.t1)} ${esc(tr('tu hora'))}` : ''}</small></div></div>
     <div class="small" style="opacity:.85;margin-top:8px">🕒 ${esc(tr('Posición aproximada según el horario'))}</div></div>`;
 }
 function gLegend(legs){
