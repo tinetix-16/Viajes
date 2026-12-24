@@ -946,6 +946,10 @@
   .gstat5 b{display:block;font-family:var(--hfont);font-size:24px;font-weight:800}.gstat5 span{font-size:12px;opacity:.9}
   .gall{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:16px;overflow:hidden}
   .gall button{aspect-ratio:1;border:none;padding:0;background:#ddd center/cover}
+  .gplay .gpl{display:flex;align-items:center;gap:8px;margin-top:8px}.gplay button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .gplay button svg{width:18px;height:18px}.gplay .pp{width:46px;height:46px;background:#FACC15;color:#111827;font-size:16px;font-weight:800}.gplay .gsp{width:auto;padding:0 12px;border-radius:19px;font-weight:700}
+  .gplay .gpw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.gplay .gpw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gplay .gpw small{opacity:.7;font-size:11px}
+  .gplay .gpr{width:100%;margin:10px 0 2px;accent-color:#FACC15}
   .demobar{position:sticky;top:0;z-index:50;margin:0 -16px 10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;background:#111827;color:#fff;font-size:14px}
   .demoopts{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
   .demoopts button{flex:0 0 auto;border:none;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600}
@@ -1502,9 +1506,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.40.0';
+const APP_VERSION = '5.41.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.0', d: '2026-12-24', items: ['Botón «Simular lo que ven» en cada enlace de invitado', 'Reproductor con play, pausa, pasos y velocidad para recorrer todo el viaje tal como lo ve la familia'] },
   { v: '5.40.0', d: '2026-12-24', items: ['Seguimiento de invitados con la hora del lugar del viaje: el día y «allí son las…» van con la hora de allí', 'Tarjeta «Ahora van en tren/bus…» con lo que falta y la hora de llegada (también en la hora de quien mira)', 'Icono que avanza por la ruta en el mapa según el horario', 'Trenes largos: el trazado por las vías ya sigue la costa cuando toca'] },
   { v: '5.39.0', d: '2026-12-24', items: ['Enlaces de seguimiento: eliges si la ruta se ve simple (de noche a noche) o detallada, con cada trayecto en línea recta o por donde pasa', 'Leyenda de colores por tipo de transporte en el mapa de los invitados', 'Los trenes que se quedaron con el trazado por carretera se vuelven a calcular solos por las vías'] },
   { v: '5.38.0', d: '2026-12-24', items: ['Las rutas de cada trayecto se calculan al guardarlo y quedan guardadas: el mapa se abre al instante', 'Trenes y metro siguen las vías del tren', 'Botón «Recalcular» por si un trazado no convence'] },
@@ -1721,6 +1726,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Reproducir','Reprodueix','Play'],['Pausa','Pausa','Pause'],['Anterior','Anterior','Previous'],['Siguiente','Següent','Next'],['Momento del viaje','Moment del viatge','Moment of the trip'],
+['Simular lo que ven','Simula el que veuen','Simulate what they see'],
 ['allí son las','allà són les','it is'],
 ['Ahora van en','Ara van en','Now travelling by'],
 ['Llegan en','Arriben en','Arriving in'],
@@ -2890,7 +2897,7 @@ function dayQuickMenu(d){
 }
 function fmtDay(d){ if(!d) return ''; return memo('d' + d, () => { const x=parseDate(d); return x ? x.toLocaleDateString(LOCALE,{weekday:'short', day:'numeric', month:'short'}) : ''; }); }
 function fmtRange(a,b){ if(!a) return ''; return memo('r' + a + b, () => { const o={day:'numeric',month:'short',year:'numeric'}; const x=parseDate(a), y=parseDate(b); return x.toLocaleDateString(LOCALE,o)+(y?' – '+y.toLocaleDateString(LOCALE,o):''); }); }
-function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; if(window.__tripTz){ try{ return new Intl.DateTimeFormat('en-CA', { timeZone: window.__tripTz }).format(new Date()); }catch(_){} } const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+function todayISO(){ const q = new URLSearchParams(location.search); const ah = q.get('ahora'); if(ah && /^\d{4}-\d{2}-\d{2}/.test(ah)) return ah.slice(0,10); const sim = q.get('hoy'); if(sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) return sim; if(window.__tripTz){ try{ return new Intl.DateTimeFormat('en-CA', { timeZone: window.__tripTz }).format(nowDate()); }catch(_){} } const n=nowDate(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
 function addDays(iso,n){ const d=parseDate(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
 function err(e){ console.error(e); toast(e?.message || 'Error'); }
@@ -4611,6 +4618,7 @@ setTimeout(() => { updateNetBanner(); flushOutbox(); }, 1500);
 
 /* ---------- hora actual (con ?ahora=AAAA-MM-DDTHH:MM para simular) ---------- */
 function nowDate(){
+  if(window.__simNow) return new Date(window.__simNow);
   const sim = new URLSearchParams(location.search).get('ahora');
   if(sim){ const d = new Date(sim); if(!isNaN(d)) return d; }
   return new Date();
@@ -8452,7 +8460,55 @@ function demoInject(data){
   }
   return data;
 }
+// 🎬 reproductor: recorre el viaje entero, momento a momento
+function gSimSteps(){
+  const loc = Intl.DateTimeFormat().resolvedOptions().timeZone, T = new Set();
+  const days = (G.raw?.days || []).filter(d => d.day_date), ix = new Map(days.map(d => [d.id, d.day_date]));
+  if(!days.length) return [];
+  const tzOn = iso => gTripTz(G.raw, iso) || loc; // la zona horaria de cada día del viaje
+  const at = (iso, h, m = 0) => zonedAt(iso, { h, m }, tzOn(iso)).getTime();
+  T.add(at(addDays(days[0].day_date, -1), 12));
+  days.forEach(d => { T.add(at(d.day_date, 8)); T.add(at(d.day_date, 13)); T.add(at(d.day_date, 21)); });
+  for(const g of G.raw?.legs || []){ const iso = ix.get(g.day_id), a = parseHM(g.dep_time), b = parseHM(g.arr_time); if(!iso || !a || !b || g.kind === 'vuelo') continue;
+    const t0 = zonedAt(iso, a, tzOn(iso)).getTime(); let t1 = zonedAt(iso, b, tzOn(iso)).getTime(); if(t1 <= t0) t1 += 86400e3;
+    [0.02, 0.25, 0.5, 0.75, 0.98].forEach(k => T.add(Math.round(t0 + (t1 - t0) * k))); }
+  for(const f of G.raw?.flights_live || []){ const t0 = new Date(f.dep).getTime(), t1 = new Date(f.arr).getTime(); if(!(t1 > t0)) continue;
+    [0.03, 0.2, 0.4, 0.6, 0.8, 0.97].forEach(k => T.add(Math.round(t0 + (t1 - t0) * k))); T.add(t1 + 40 * 60e3); }
+  T.add(at(addDays(days.at(-1).day_date, 1), 12));
+  return [...T].sort((a, b) => a - b);
+}
+function gPlayerHTML(){
+  const S = G.sim; if(!S || !S.steps.length) return '';
+  const t = S.steps[S.i], tz = window.__tripTz;
+  const when = new Date(t).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
+  return `<div class="demobar gplay"><div><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}</div>
+    <div class="gpl"><button type="button" data-gp="prev" aria-label="${esc(tr('Anterior'))}"><span style="display:flex;transform:rotate(180deg)">${ico('chev')}</span></button><button type="button" class="pp" data-gp="pp" aria-label="${esc(tr(S.playing ? 'Pausa' : 'Reproducir'))}">${S.playing ? '❚❚' : '▶'}</button><button type="button" data-gp="next" aria-label="${esc(tr('Siguiente'))}">${ico('chev')}</button>
+      <span class="gpw"><b>${esc(when)}</b>${tz ? `<small>${esc(tr('hora local'))}</small>` : ''}</span><button type="button" class="gsp" data-gp="speed">${S.speed}×</button></div>
+    <input type="range" class="gpr" min="0" max="${S.steps.length - 1}" value="${S.i}" aria-label="${esc(tr('Momento del viaje'))}"></div>`;
+}
+function gPlayGo(i){
+  const S = G.sim; S.i = Math.max(0, Math.min(S.steps.length - 1, i)); window.__simNow = S.steps[S.i];
+  const y = window.scrollY; return showLiveGuest(G.tok, true).then(() => window.scrollTo(0, y));
+}
+function gPlayTick(){
+  const S = G.sim; clearTimeout(S.tm); if(!S.playing) return;
+  if(document.querySelector('.garr')){ S.tm = setTimeout(gPlayTick, 800); return; } // espera a que cierren la celebración de llegada
+  if(S.i >= S.steps.length - 1){ S.playing = false; gPlayGo(S.i); return; }
+  gPlayGo(S.i + 1).then(() => { S.tm = setTimeout(gPlayTick, 1600 / S.speed); });
+}
+function gPlayWire(){
+  const S = G.sim; if(!S) return;
+  app.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => {
+    const k = b.dataset.gp;
+    if(k === 'pp'){ S.playing = !S.playing; if(S.playing){ if(S.i >= S.steps.length - 1) S.i = 0; gPlayTick(); } else { clearTimeout(S.tm); gPlayGo(S.i); } }
+    else if(k === 'prev'){ S.playing = false; clearTimeout(S.tm); gPlayGo(S.i - 1); }
+    else if(k === 'next'){ S.playing = false; clearTimeout(S.tm); gPlayGo(S.i + 1); }
+    else if(k === 'speed'){ S.speed = S.speed >= 4 ? 1 : S.speed * 2; b.textContent = S.speed + '×'; }
+  });
+  const r = app.querySelector('.gpr'); if(r){ r.oninput = () => { S.playing = false; clearTimeout(S.tm); const w = app.querySelector('.gpw b'); if(w){ const tz = window.__tripTz; w.textContent = new Date(S.steps[+r.value]).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) }); } }; r.onchange = () => gPlayGo(+r.value); }
+}
 function demoBar(){
+  if(G?.sim) return gPlayerHTML();
   const q = new URLSearchParams(location.search); const cur = q.get('ahora') || '';
   const opts = [['2026-12-26T10:00', tr('Antes del viaje')], ['2026-12-31T16:00', tr('En pleno vuelo')], ['2027-01-01T08:00', tr('Al aterrizar')], ['2027-01-03T06:00', tr('Un día del viaje')], ['2027-01-18T12:00', tr('Al terminar')]];
   return `<div class="demobar"><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}<div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
@@ -9309,9 +9365,9 @@ function gLegs(todayIdx){
   });
 }
 // zona horaria del viaje: la del aeropuerto de llegada del último vuelo ya empezado
-function gTripTz(data){
+function gTripTz(data, onDay){
   const days = data.days || [], ix = new Map(days.map(d => [d.id, d.day_date]));
-  const utc = nowDate().toISOString().slice(0, 10), nearAp = (lat, lng) => { let best = null, bd = 80; for(const [c, a] of Object.entries(AIRPORTS)){ const d = distKm({ lat: a[0], lng: a[1] }, { lat, lng }); if(d < bd){ bd = d; best = a[2]; } } return best; };
+  const utc = onDay || nowDate().toISOString().slice(0, 10), nearAp = (lat, lng) => { let best = null, bd = 80; for(const [c, a] of Object.entries(AIRPORTS)){ const d = distKm({ lat: a[0], lng: a[1] }, { lat, lng }); if(d < bd){ bd = d; best = a[2]; } } return best; };
   const fl = (data.legs || []).filter(g => g.kind === 'vuelo' && g.arr_lat != null && ix.get(g.day_id) && ix.get(g.day_id) <= utc).sort((a, b) => ix.get(a.day_id) < ix.get(b.day_id) ? -1 : 1);
   for(let i = fl.length - 1; i >= 0; i--){ const tz = nearAp(+fl[i].arr_lat, +fl[i].arr_lng); if(tz) return tz; }
   return null;
@@ -9397,7 +9453,7 @@ async function showLiveGuest(tok, quiet){
   try{ localStorage.setItem('guestTok', tok); }catch(_){}
   if(!quiet){ G.map = null; app.innerHTML = `<div class="empty">${esc(tr('Cargando…'))}</div>`; }
   let data;
-  try{ data = await gFetch(tok); if(IS_DEMO()) data = demoInject(data); else LS.set('cache:guest:' + tok, data); }
+  try{ if(G.play && G.raw) data = demoInject(structuredClone(G.raw)); else { data = await gFetch(tok); if(IS_DEMO()){ G.raw = structuredClone(data); data = demoInject(data); } else LS.set('cache:guest:' + tok, data); } }
   catch(e){
     data = LS.get('cache:guest:' + tok);
     if(e.gone || !data){ clearInterval(liveGuestTimer); try{ localStorage.removeItem('guestTok'); }catch(_){} app.innerHTML = `<div class="empty">${esc(tr('Este enlace ya no está disponible.'))}</div>`; return; }
@@ -9405,6 +9461,7 @@ async function showLiveGuest(tok, quiet){
   // idioma del enlace (solo si quien mira no es un usuario de la app)
   if(!session && data.link.lang && data.link.lang !== LANG && !sessionStorage.getItem('glang')){ sessionStorage.setItem('glang', 1); localStorage.setItem('lang', data.link.lang); location.reload(); return; }
   G.tok = tok; G.data = data; window.__tripTz = gTripTz(data);
+  if(IS_DEMO() && G.raw && !G.sim){ G.play = true; const steps = gSimSteps(); if(steps.length){ const nowT = Date.now(); let i = steps.findIndex(t => t >= nowT); if(i < 0 || new URLSearchParams(location.search).get('play')) i = 0; G.sim = { steps, i, playing: false, speed: 1 }; Object.keys(localStorage).filter(k => k.startsWith('arr:' + tok)).forEach(k => localStorage.removeItem(k)); window.__simNow = steps[i]; } else G.play = false; }
   const tdays = (data.days || []).map(d => ({ ...d, title: d.title_t || d.title, activities: d.activities_t || d.activities }));
   Object.assign(state, { trip: { ...data.trip, id: null }, days: tdays, transports: (data.transports || []).map(t => ({ ...t, description: t.description_t || t.description })), readOnly: true, guest: true, atts: [], places: [], tasks: [], docs: [], guestLocs: (data.people || []).filter(p => nowDate().getTime() - new Date(p.updated_at) < 24 * 3600e3), guestMode: data.link.loc_mode });
   const SH = { flights: true, map: true, today: true, days: true, transports: false, hotels: false, ...(data.link.show || {}) };
@@ -9469,6 +9526,7 @@ async function showLiveGuest(tok, quiet){
     <p class="small muted" style="text-align:center;margin-bottom:30px">${esc(tr('Página de solo lectura. Se actualiza sola cada minuto.'))}</p>
   </div>`;
   J.forEach(j => app.querySelectorAll(`[data-gj-${j.id.slice(0, 8)}]`).forEach(b => b.onclick = () => lightbox(j.photos.map(p => p.url), +b.getAttribute('data-gj-' + j.id.slice(0, 8)))));
+  gPlayWire();
   app.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => { const q = new URLSearchParams(location.search); q.set('ahora', b.dataset.demo); q.set('demo', '1'); Object.keys(localStorage).filter(k => k.startsWith('arr:')).forEach(k => localStorage.removeItem(k)); location.href = location.pathname + '?' + q + location.hash.replace(/\/postal\/.*/, ''); });
   app.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => gReact(b.dataset.rx, { emoji: b.dataset.e }));
   app.querySelectorAll('[data-rxt]').forEach(b => b.onclick = () => gWriteSheet(b.dataset.rxt));
@@ -9476,7 +9534,7 @@ async function showLiveGuest(tok, quiet){
   const gall = J.flatMap(j => j.photos || []); app.querySelectorAll('[data-gall]').forEach(b => b.onclick = () => lightbox(gall.map(p => p.url), +b.dataset.gall));
   { const seq = buildRoute(); const me = state.guestMode !== 'off' && state.guestLocs[0];
     const st = me ? { lat: me.lat, lng: me.lng, name: nearestStopName(me.lat, me.lng) || '' } : P.phase === 'during' ? dayStopIdx(seq, P.idx) : null;
-    if(st && !F.air && P.phase === 'during') gWeather(st.lat, st.lng, st.name || heroTitle); }
+    if(st && !F.air && P.phase === 'during' && !G.play) gWeather(st.lat, st.lng, st.name || heroTitle); }
   clearInterval(G.cdT); if(P.phase === 'before'){ gCountdown(); G.cdT = setInterval(gCountdown, 30000); }
   gArrival();
   { const pm = location.hash.match(/\/postal\/([0-9a-f-]{36})/); if(pm && G.pcFor !== pm[1]){ G.pcFor = pm[1]; gOpenPostcard(pm[1]); } }
@@ -9502,7 +9560,7 @@ async function showLiveGuest(tok, quiet){
   if(!localStorage.getItem('guestName') && !session) guestWelcome(tok); else if(!quiet) gHello(tok);
   clearInterval(liveGuestTimer);
   liveGuestTimer = setInterval(async () => {
-    if(!location.hash.includes(tok) || document.visibilityState !== 'visible') return;
+    if(!location.hash.includes(tok) || document.visibilityState !== 'visible' || G.play) return;
     if(G.follow){ try{ G.data = await gFetch(tok); }catch(_){ return; } gDrawMap(); gFollowBar(); return; }
     if(!document.querySelector('.backdrop, .lbox, .pcfull, .garr')){ const y = window.scrollY; showLiveGuest(tok, true).then(() => window.scrollTo(0, y)); }
   }, 60000);
@@ -9526,7 +9584,7 @@ async function guestLinksBox(box, t){
     box.classList.remove('muted');
     box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Familia y amigos pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
       ${live.map(l => `<div class="acc" style="flex-wrap:wrap"><span class="grow"><b>${esc(l.label || tr('Enlace'))}</b><br><span class="small muted">${LANGN[l.lang] || ''} · ${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</span></span>
-        <span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-open="${l.token}" type="button">${esc(tr('Ver'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-open="${l.token}" type="button">${esc(tr('Ver'))}</button><button class="btn ghost sm" data-sim="${l.token}" type="button">▶ ${esc(tr('Simular lo que ven'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
         <div class="gseen" data-seen="${l.token}"></div>
         <div class="hidden" data-cfgbox="${l.token}" style="width:100%;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--bg)">
           <div class="grid2"><label class="field" style="margin:8px 0"><span>${esc(tr('Idioma'))}</span>${langSel('data-llang="' + l.token + '"', l.lang)}</label>
@@ -9550,6 +9608,7 @@ async function guestLinksBox(box, t){
       live.forEach(l => { const v = (vs || []).filter(x => x.token === l.token), el = box.querySelector(`[data-seen="${l.token}"]`); if(!el) return;
         el.innerHTML = v.length ? `${ico('eye')}<span>${esc(tr('Lo han abierto'))}: ${v.map(x => `<b>${esc(x.name)}</b> <i>${esc(agoShort(x.last_seen))}</i>`).join(', ')}</span>` : `${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span>`; }); }catch(_){} }
     box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(base + b.dataset.open, '_blank'));
+    box.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => window.open(location.origin + location.pathname + '?demo=1&play=1#/vivo/' + b.dataset.sim, '_blank'));
     box.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => box.querySelector(`[data-cfgbox="${b.dataset.cfg}"]`).classList.toggle('hidden'));
     box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => { c.closest('.acc').classList.toggle('on', c.checked); if(c.dataset.new === 'map') box.querySelector('[data-rtbox-new]').classList.toggle('hidden', !c.checked); });
     live.forEach(l => {
