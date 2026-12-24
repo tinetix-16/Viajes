@@ -1514,11 +1514,15 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 // cronómetro del arranque (se ve en Ajustes › Acerca de): cuánto tarda cada parte al abrir la app
-const BOOT = { js: Math.round(performance.now()), off: !navigator.onLine };
+const BOOT = { js: Math.round(performance.now()), off: !navigator.onLine, path: [] };
+const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l + ' ' + Math.round(performance.now())); };
+window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
+window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.41.16';
+const APP_VERSION = '5.41.17';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.17', d: '2026-12-24', items: ['Cronómetro del arranque: apunta también cada paso y si algo falla'] },
   { v: '5.41.16', d: '2026-12-24', items: ['Cronómetro del arranque: se ve también el arranque actual y cuánto ocupan los datos guardados', 'Tras actualizar, la próxima vez la app ya abre directamente la versión nueva'] },
   { v: '5.41.15', d: '2026-12-24', items: ['Más › Novedades y versión: cronómetro de los últimos arranques (para ver qué parte tarda al abrir la app)'] },
   { v: '5.41.14', d: '2026-12-24', items: ['La app abre al momento con la copia guardada y se pone al día por detrás (también con poca cobertura)'] },
@@ -3164,6 +3168,7 @@ $('#authForm').onsubmit = async (ev) => {
 
 
 async function render(){
+  bootStep('render ' + (location.hash || '#').slice(0, 9));
   const sh = location.hash.match(/^#\/compartido\/([0-9a-f-]{36})/);
   if(sh){ state.readOnly = true; drawTabbar(); return showShared(sh[1]); }
   const lv = location.hash.match(/^#\/vivo\/([0-9a-f-]{36})/);
@@ -4498,7 +4503,7 @@ async function aboutSheet(){
       ${(() => { let l = []; try{ l = JSON.parse(localStorage.getItem('bootlog') || '[]'); }catch(_){}
         if(BOOT.ui && !l.some(x => x.ui === BOOT.ui && x.js === BOOT.js)) l.unshift({ ...BOOT, at: Date.now() - (performance.now() - BOOT.ui) });
         let kb = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); kb += (k.length + (localStorage.getItem(k) || '').length) * 2 / 1024; } }catch(_){}
-        return `<div class="small muted" style="margin:0 0 8px"><b>${esc(tr('Últimos arranques'))}</b><br>${l.length ? l.map(bootTxt).join('<br>') : esc(tr('Todavía no hay datos'))}<br>${esc(tr('Datos guardados en el móvil'))}: ${(kb / 1024).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} MB${BOOT.err ? ' · ⚠️ ' + esc(BOOT.err) : ''}</div>`; })()}
+        return `<div class="small muted" style="margin:0 0 8px"><b>${esc(tr('Últimos arranques'))}</b><br>${l.length ? l.map(bootTxt).join('<br>') : esc(tr('Todavía no hay datos'))}${BOOT.path.length ? `<br><span style="font-size:11px;opacity:.8">${esc(BOOT.path.join(' › '))}</span>` : ''}<br>${esc(tr('Datos guardados en el móvil'))}: ${(kb / 1024).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} MB${BOOT.err ? ' · ⚠️ ' + esc(BOOT.err) : ''}</div>`; })()}
       <div class="muted">Versión <b style="color:var(--ink)">${APP_VERSION}</b> · ${esc(new Date(APP_DATE+'T12:00:00').toLocaleDateString(LOCALE,{day:'numeric',month:'long',year:'numeric'}))}</div>
       <div id="ab_status" class="small" style="margin:14px 0 10px">Buscando actualizaciones…</div>
       <button class="btn block" id="ab_btn" type="button">Buscar actualizaciones</button>
@@ -7635,7 +7640,7 @@ sb.auth.onAuthStateChange((e, s) => {
 const storedSession = () => { try{ const v = JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token') || 'null'); return v?.user ? (v.currentSession || v) : null; }catch(_){ return null; } };
 const s0 = !navigator.onLine && storedSession() ? storedSession()
   : await Promise.race([sb.auth.getSession().then(r => r.data.session).catch(() => storedSession()), new Promise(ok => setTimeout(() => ok(storedSession()), 800))]);
-session = s0; BOOT.ses = Math.round(performance.now()); render();
+session = s0; BOOT.ses = Math.round(performance.now()); bootStep(s0 ? 'sesion' : 'sin-sesion'); render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
   chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
@@ -7882,6 +7887,7 @@ const tAdmin = t => !!t && !!session && t.owner_id === (VIEW_AS || session.user.
 const tripAdm = () => tAdmin(state.trip);
 /* ---------------- Inicio ---------------- */
 async function showTrips(bg){
+  bootStep('inicio');
   app.innerHTML = bg ? app.innerHTML : `<header class="top"><h1>${esc(tr('Mis viajes'))}</h1></header><div class="empty">${esc(tr('Cargando…'))}</div>`;
   // sin cobertura (o con una cobertura que no contesta en 3 s) se abre con la copia guardada al momento;
   // si luego llegan los datos, se repinta solo si sigues en Inicio y sin nada abierto
@@ -8010,6 +8016,7 @@ async function showTrips(bg){
 
 /* ---------------- Itinerario ---------------- */
 function drawTrip(){
+  setTimeout(() => bootDone('viaje'), 0);
   if(state.view === 'hoy') return drawHoyView();
   const { trip, days, transports, filter } = state;
   const today = todayISO();
