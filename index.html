@@ -895,6 +895,7 @@
   .gnext{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-bottom:16px}
   .gmap{isolation:isolate;border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
   #g_mapbox{height:340px;background:#e5e7eb}
+  .gnow{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;opacity:.95}.gnow svg{width:16px;height:16px}
   .glegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 4px 0;font-size:13px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:6px}.glegend i{width:18px;height:4px;border-radius:2px;display:inline-block}
   .gpin{width:100%;height:100%;border-radius:50%;background:#94A3B8;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .gpin.done{background:#0D9488}.gpin.now{background:#F25C3B;font-size:14px;box-shadow:0 0 0 6px rgba(242,92,59,.25)}
@@ -1508,9 +1509,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.6';
+const APP_VERSION = '5.41.7';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.7', d: '2026-12-24', items: ['Seguimiento de la familia: hasta que sale el primer trayecto del día, el mapa os sitúa donde dormisteis («Ahora en Taipéi · salen a las 10:00»); al llegar, en el destino'] },
   { v: '5.41.6', d: '2026-12-24', items: ['Vuelos en curva otra vez en el mapa de la familia, y el avión avanza por esa misma curva (ida y vuelta por el mismo arco)'] },
   { v: '5.41.5', d: '2026-12-24', items: ['Ruta detallada de la familia: los vuelos van en línea recta, la misma por la que se mueve el avión, sin arcos repetidos'] },
   { v: '5.41.4', d: '2026-12-24', items: ['Botones de cada enlace para la familia en una sola fila'] },
@@ -1734,6 +1736,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ahora en','Ara a','Now in'],['salen a las','surten a les','leaving at'],
 ['Simular','Simula','Simulate'],
 ['En escala','En escala','Layover'],['En escala en','En escala a','Layover in'],['Sale en','Surt en','Leaves in'],
 ['Reproducir','Reprodueix','Play'],['Pausa','Pausa','Pause'],['Anterior','Anterior','Previous'],['Siguiente','Següent','Next'],['Momento del viaje','Moment del viatge','Moment of the trip'],
@@ -9348,10 +9351,15 @@ async function gDrawMap(){
     L.polyline(g.path, { color: TR_COLOR[g.kind] || TR_COLOR.otro, weight: g.done ? 4 : 3, opacity: g.done ? 1 : .55, dashArray: g.kind === 'vuelo' ? '6 7' : null }).addTo(G.layers)
       .bindPopup(`${esc(tr(KIND_LABEL[g.kind]?.split(' / ')[0] || 'Trayecto'))}${g.day >= 0 ? ' · ' + esc(tr('Día')) + ' ' + (g.day + 1) : ''}`); });
   if(legs.length) gLegend(legs);
+  // la parada «ahora»: la de esta noche, o la de anoche si todavía no han salido / siguen de camino
+  const DS = todayIdx >= 0 && todayIdx < 1e9 ? gDayState(todayIdx) : { arrived: true };
+  let nowI = seq.findIndex(s => s.days.includes(todayIdx));
+  if(nowI > 0 && !DS.arrived && Math.min(...seq[nowI].days) === todayIdx) nowI = nowI - 1;
+  G.nowStop = nowI >= 0 ? seq[nowI] : null; G.dayState = DS;
   for(let i = 0; i < seq.length; i++){
     const s = seq[i]; pts.push([s.lat, s.lng]);
-    const done = Math.max(...s.days) < todayIdx, now = s.days.includes(todayIdx);
-    if(i > 0 && !legs.length){ const pd = Math.max(...seq[i-1].days) < todayIdx && Math.min(...s.days) <= todayIdx;
+    const now = i === nowI, done = !now && (Math.max(...s.days) < todayIdx || (nowI >= 0 && i < nowI));
+    if(i > 0 && !legs.length){ const pd = nowI >= 0 ? i <= nowI : Math.max(...seq[i-1].days) < todayIdx && Math.min(...s.days) <= todayIdx;
       L.polyline([[seq[i-1].lat, seq[i-1].lng], [s.lat, s.lng]], { color: pd ? '#0D9488' : '#94A3B8', weight: pd ? 4 : 3, dashArray: pd ? null : '6 7', opacity: .9 }).addTo(G.layers); }
     L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}">${i + 1}</div>`, iconSize: [now ? 34 : 26, now ? 34 : 26], iconAnchor: [now ? 17 : 13, now ? 17 : 13] }), zIndexOffset: now ? 1000 : 0 })
       .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${s.days.map(x => x + 1).join(', ')}`);
@@ -9373,11 +9381,32 @@ async function gDrawMap(){
     L.marker([a[0], a[1]], { icon: L.divIcon({ className: '', html: `<div class="gmove" style="--kc:#4F46E5">${ico('vuelo')}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 4500 }).addTo(G.layers).bindPopup(`${esc(tr('En escala en'))} ${esc(LO.name)}`);
     if(!G.fitted){ G.map.setView([a[0], a[1]], 8); G.fitted = true; } }
   if(!G.fitted){
-    const P2 = tripPhase(); const cur = P2.phase === 'during' ? seq.find(s => s.days.includes(P2.idx)) : null;
+    const P2 = tripPhase(); const cur = P2.phase === 'during' ? (G.nowStop || seq.find(s => s.days.includes(P2.idx))) : null;
     if(cur) G.map.setView([cur.lat, cur.lng], 9); else if(pts.length) G.map.fitBounds(pts, { padding: [24, 24] });
     G.fitted = true;
   }
   setTimeout(() => G.map.invalidateSize(), 100);
+}
+// dónde están según la hora: hasta que sale el primer trayecto del día siguen donde durmieron; al llegar el último, ya en el destino
+function gNowLine(d){
+  if(!d || G.data?.link?.show?.map === false) return '';
+  const idx = state.days.indexOf(d), DS = gDayState(idx); if(!DS.before) return '';
+  const seq = buildRoute(), here = seq.filter(s => Math.min(...s.days) < idx).at(-1), there = seq.find(s => s.days.includes(idx));
+  if(!here || !there || here === there) return '';
+  const tz = window.__tripTz;
+  return `<div class="gnow">${ico('pin')} ${esc(tr('Ahora en'))} ${esc(here.name)} · ${esc(tr('salen a las'))} ${new Date(DS.first).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) })}</div>`;
+}
+function gDayState(idx){
+  const d = state.days[idx], r = { before: false, arrived: true, first: null, legEnd: new Map() };
+  if(!d?.day_date) return r;
+  const tz = window.__tripTz || Intl.DateTimeFormat().resolvedOptions().timeZone, now = nowDate().getTime(), T = [];
+  for(const g of G.data?.legs || []){ if(g.day_id !== d.id || g.kind === 'vuelo') continue; const a = parseHM(g.dep_time), b = parseHM(g.arr_time); if(!a || !b) continue;
+    const t0 = zonedAt(d.day_date, a, tz).getTime(); let t1 = zonedAt(d.day_date, b, tz).getTime(); if(t1 <= t0) t1 += 86400e3; T.push([t0, t1]); r.legEnd.set(g, t1); }
+  for(const f of G.data?.flights_live || []){ const t0 = new Date(f.took_off_at || f.dep).getTime(), t1 = new Date(f.landed_at || f.arr).getTime();
+    if(t0 && new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(t0)) === d.day_date) T.push([t0, t1]); }
+  if(!T.length) return r;
+  r.first = Math.min(...T.map(x => x[0])); const last = Math.max(...T.map(x => x[1]));
+  r.before = now < r.first; r.arrived = now >= last; return r;
 }
 // ruta detallada del enlace de invitado: un tramo por trayecto (recto o por donde pasa)
 function gLegs(todayIdx){
@@ -9389,7 +9418,8 @@ function gLegs(todayIdx){
     // vuelos: la misma línea por la que se mueve el avión (ida y vuelta coinciden)
     if(g.kind === 'vuelo') path = flightArc(A, B);
     else if(mode === 'precise' && g.geom){ const p = decodePoly(g.geom); if(p.length > 1) path = p; }
-    return { kind: g.kind, day, done: day >= 0 && day < todayIdx, path };
+    const DS = day === todayIdx ? gDayState(todayIdx) : null, end = DS?.legEnd.get(g);
+    return { kind: g.kind, day, done: day >= 0 && (day < todayIdx || (day === todayIdx && (end ? nowDate().getTime() >= end : DS.arrived))), path };
   });
 }
 // zona horaria del viaje: la del aeropuerto de llegada del último vuelo ya empezado
@@ -9541,7 +9571,7 @@ async function showLiveGuest(tok, quiet){
     <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}${gTzDiff() ? ` · ${esc(tr('allí son las'))} ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: window.__tripTz })}` : ''}</div>
       <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div>
       ${localStorage.getItem('guestName') ? `<button type="button" class="gme" id="g_me">${ico('user')}<span>${esc(tr('Hola'))}, <b>${esc(localStorage.getItem('guestName'))}</b></span><u>${esc(tr('Cambiar'))}</u></button>` : ''}</div>
-    ${P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
+    ${P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${gNowLine(d)}${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
       ${P.phase !== 'before' ? `<div class="tk" style="margin-top:14px"><i style="width:${pct}%;background:#FACC15"></i></div><div class="sub" style="margin-top:6px;font-size:12px">${pct}% ${esc(tr('del viaje'))}</div>` : ''}${P.phase === 'before' ? '<div class="gcd" id="g_cd"></div>' : ''}</div>`}
     ${flight}${F.air ? '' : gMovingHTML()}
     ${SH.map ? `<div class="gmap"><div id="g_mapbox"></div></div>` : ''}
