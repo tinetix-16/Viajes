@@ -1513,10 +1513,13 @@
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// cronómetro del arranque (se ve en Ajustes › Acerca de): cuánto tarda cada parte al abrir la app
+const BOOT = { js: Math.round(performance.now()), off: !navigator.onLine };
 
-const APP_VERSION = '5.41.14';
+const APP_VERSION = '5.41.15';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.15', d: '2026-12-24', items: ['Ajustes › Acerca de: cronómetro de los últimos arranques (para ver qué parte tarda al abrir la app)'] },
   { v: '5.41.14', d: '2026-12-24', items: ['La app abre al momento con la copia guardada y se pone al día por detrás (también con poca cobertura)'] },
   { v: '5.41.13', d: '2026-12-24', items: ['Sin cobertura la app abre mucho más rápido: usa la sesión y la copia guardadas en vez de esperar a la red'] },
   { v: '5.41.12', d: '2026-12-24', items: ['Sin cobertura más rápido: documentos, mapa e información de los sitios se descargan a la vez (documentos de 4 en 4, información de 2 días en 2 días)'] },
@@ -1748,6 +1751,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Últimos arranques','Últimes arrencades','Last start-ups'],['código','codi','code'],['sesión','sessió','session'],['pantalla','pantalla','screen'],['total','total','total'],
 ['Analizar viaje','Analitza el viatge','Check trip'],
 ['Analizar','Analitza','Check'],
 ['Crear otro enlace','Crea un altre enllaç','Create another link'],['Crear un enlace','Crea un enllaç','Create a link'],['Para otra persona o grupo, con sus propias opciones','Per a una altra persona o grup, amb les seves opcions','For another person or group, with its own options'],
@@ -3244,7 +3248,7 @@ async function showTrip(id, keepScroll=false){
     const nm = m => m.name || (m.email || '').split('@')[0], me = state.members.find(m => m.user_id === session.user.id);
     state.myName = state.viewAs ? state.viewAs.name : me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
     state.names = [...new Set([...state.members.filter(m => !m.pending).map(nm), ...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)].filter(n => n && n !== 'En común'))];
-    state.loadedAt = c.at || Date.now(); drawTrip(); window.scrollTo(0, 0); early = true;
+    state.loadedAt = c.at || Date.now(); drawTrip(); window.scrollTo(0, 0); early = true; bootDone('copia');
   }catch(_){ early = false; } }
   const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
   try{ await loadTrip(id); }catch(e){ if(early) return; app.innerHTML = `<button class="back" onclick="location.hash=''">‹ Viajes</button><div class="empty">No se ha encontrado el viaje.</div>`; return; }
@@ -4477,12 +4481,19 @@ function newsHTML(){
   return gs.slice(0, 1).map(g => grp(g, true)).join('') + gs.slice(1).map(g => grp(g, false)).join('')
     + (old.length ? `<details class="nwg"><summary><b>${esc(tr('Primeras versiones'))}</b><span>${old.length}</span>${ico('chev')}</summary><ul>${old.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '');
 }
+function bootDone(src){
+  if(BOOT.ui) return; BOOT.ui = Math.round(performance.now()); BOOT.src = src;
+  try{ const l = JSON.parse(localStorage.getItem('bootlog') || '[]'); l.unshift({ ...BOOT, at: Date.now() }); localStorage.setItem('bootlog', JSON.stringify(l.slice(0, 5))); }catch(_){}
+}
+const bootTxt = b => { const s = ms => (ms / 1000).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' s';
+  return `${new Date(b.at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })} · ${b.off ? '📴' : '📶'} ${tr('código')} ${s(b.js)} · ${tr('sesión')} ${s((b.ses || b.js) - b.js)} · ${tr('pantalla')} ${s(b.ui - (b.ses || b.js))} · ${tr('total')} <b>${s(b.ui)}</b>`; };
 async function aboutSheet(){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>Acerca de</b><button class="link" data-close>Cerrar</button></div>
     <div class="box" style="text-align:center">
       <div style="font-size:40px">✈️</div>
       <h2 style="margin:4px 0 2px">Mis viajes</h2>
+      ${(() => { try{ const l = JSON.parse(localStorage.getItem('bootlog') || '[]'); return l.length ? `<div class="small muted" style="margin:0 0 8px"><b>${esc(tr('Últimos arranques'))}</b><br>${l.map(bootTxt).join('<br>')}</div>` : ''; }catch(_){ return ''; } })()}
       <div class="muted">Versión <b style="color:var(--ink)">${APP_VERSION}</b> · ${esc(new Date(APP_DATE+'T12:00:00').toLocaleDateString(LOCALE,{day:'numeric',month:'long',year:'numeric'}))}</div>
       <div id="ab_status" class="small" style="margin:14px 0 10px">Buscando actualizaciones…</div>
       <button class="btn block" id="ab_btn" type="button">Buscar actualizaciones</button>
@@ -7619,7 +7630,7 @@ sb.auth.onAuthStateChange((e, s) => {
 const storedSession = () => { try{ const v = JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token') || 'null'); return v?.user ? (v.currentSession || v) : null; }catch(_){ return null; } };
 const s0 = !navigator.onLine && storedSession() ? storedSession()
   : await Promise.race([sb.auth.getSession().then(r => r.data.session).catch(() => storedSession()), new Promise(ok => setTimeout(() => ok(storedSession()), 800))]);
-session = s0; render();
+session = s0; BOOT.ses = Math.round(performance.now()); render();
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
   chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
@@ -7887,7 +7898,7 @@ async function showTrips(bg){
     if(!c) return err(error);
     ({ trips, days, trs, admin, caps } = c);
   } else LS.set('cache:trips', { trips, days, trs, admin, caps, at: Date.now() });
-  state.caps = caps || {}; applyPerms();
+  state.caps = caps || {}; applyPerms(); bootDone(res ? 'red' : 'copia');
   if(state.viewAs){ const ok = new Set(state.viewAs.trips || []); trips = (trips || []).filter(t => ok.has(t.id)); }
   days ||= []; trs ||= [];
   const trash = (trips || []).filter(t => t.deleted_at); trips = (trips || []).filter(t => !t.deleted_at);
