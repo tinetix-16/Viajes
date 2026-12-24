@@ -7796,7 +7796,7 @@ function moreSheet(){
   const T = ([k, icon, label, cls, badge, kw]) => `<button type="button" class="${cls}" data-act="${k}" data-kw="${esc((tr(label) + ' ' + kw).toLowerCase())}">${ico(icon)}<span>${esc(tr(label))}</span>${badge}</button>`;
   const M = (mid, icon, cls, label, sub, kw = '') => `<button type="button" class="lrow" id="${mid}" data-kw="${esc((tr(label) + ' ' + tr(sub) + ' ' + kw).toLowerCase())}"><span class="ic s ${cls}">${ico(icon)}</span><span class="grow"><span class="t">${esc(tr(label))}</span><br><span class="s">${esc(tr(sub))}</span></span>${ico('chev', 'i ch')}</button>`;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${id && tname ? esc(tname) : esc(tr('Más'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    <label class="mosearch">${ico('review')}<input id="mo_q" type="search" placeholder="${esc(tr('Buscar una función… (gastos, PIN, idioma)'))}" autocomplete="off"></label>
+    <label class="mosearch">${ico('search')}<input id="mo_q" type="search" placeholder="${esc(tr('Buscar una función… (gastos, PIN, idioma)'))}" autocomplete="off"></label>
     <div id="mo_res" class="card" hidden></div>
     <div id="mo_all" data-notr>
     ${groups.map(([g, list]) => list.length ? `<div class="hdate mogh">${esc(tr(g))}</div><div class="moregrid mg4">${list.map(T).join('')}</div>` : '').join('')}
