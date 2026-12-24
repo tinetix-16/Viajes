@@ -946,6 +946,7 @@
   .gstat5 b{display:block;font-family:var(--hfont);font-size:24px;font-weight:800}.gstat5 span{font-size:12px;opacity:.9}
   .gall{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:16px;overflow:hidden}
   .gall button{aspect-ratio:1;border:none;padding:0;background:#ddd center/cover}
+  .demobar .gph{display:flex;align-items:center;gap:10px}.demobar .gph span{flex:1;min-width:0}.demobar .gpx{width:auto!important;height:auto!important;border:0;border-radius:11px;padding:7px 12px;font:inherit;font-weight:700;background:rgba(255,255,255,.18);color:#fff}
   .gplay .gpl{display:flex;align-items:center;gap:8px;margin-top:8px}.gplay button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
   .gplay button svg{width:18px;height:18px}.gplay .pp{width:46px;height:46px;background:#FACC15;color:#111827;font-size:16px;font-weight:800}.gplay .gsp{width:auto;padding:0 12px;border-radius:19px;font-weight:700}
   .gplay .gpw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.gplay .gpw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gplay .gpw small{opacity:.7;font-size:11px}
@@ -1506,9 +1507,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.0';
+const APP_VERSION = '5.41.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.1', d: '2026-12-24', items: ['Durante una escala, el seguimiento de la familia muestra la ciudad de la escala y cuándo sale el siguiente vuelo', 'Botón «Salir» en la simulación de lo que ven los invitados'] },
   { v: '5.41.0', d: '2026-12-24', items: ['Botón «Simular lo que ven» en cada enlace de invitado', 'Reproductor con play, pausa, pasos y velocidad para recorrer todo el viaje tal como lo ve la familia'] },
   { v: '5.40.0', d: '2026-12-24', items: ['Seguimiento de invitados con la hora del lugar del viaje: el día y «allí son las…» van con la hora de allí', 'Tarjeta «Ahora van en tren/bus…» con lo que falta y la hora de llegada (también en la hora de quien mira)', 'Icono que avanza por la ruta en el mapa según el horario', 'Trenes largos: el trazado por las vías ya sigue la costa cuando toca'] },
   { v: '5.39.0', d: '2026-12-24', items: ['Enlaces de seguimiento: eliges si la ruta se ve simple (de noche a noche) o detallada, con cada trayecto en línea recta o por donde pasa', 'Leyenda de colores por tipo de transporte en el mapa de los invitados', 'Los trenes que se quedaron con el trazado por carretera se vuelven a calcular solos por las vías'] },
@@ -1726,6 +1728,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['En escala','En escala','Layover'],['En escala en','En escala a','Layover in'],['Sale en','Surt en','Leaves in'],
 ['Reproducir','Reprodueix','Play'],['Pausa','Pausa','Pause'],['Anterior','Anterior','Previous'],['Siguiente','Següent','Next'],['Momento del viaje','Moment del viatge','Moment of the trip'],
 ['Simular lo que ven','Simula el que veuen','Simulate what they see'],
 ['allí son las','allà són les','it is'],
@@ -8481,7 +8484,7 @@ function gPlayerHTML(){
   const S = G.sim; if(!S || !S.steps.length) return '';
   const t = S.steps[S.i], tz = window.__tripTz;
   const when = new Date(t).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
-  return `<div class="demobar gplay"><div><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}</div>
+  return `<div class="demobar gplay"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div>
     <div class="gpl"><button type="button" data-gp="prev" aria-label="${esc(tr('Anterior'))}"><span style="display:flex;transform:rotate(180deg)">${ico('chev')}</span></button><button type="button" class="pp" data-gp="pp" aria-label="${esc(tr(S.playing ? 'Pausa' : 'Reproducir'))}">${S.playing ? '❚❚' : '▶'}</button><button type="button" data-gp="next" aria-label="${esc(tr('Siguiente'))}">${ico('chev')}</button>
       <span class="gpw"><b>${esc(when)}</b>${tz ? `<small>${esc(tr('hora local'))}</small>` : ''}</span><button type="button" class="gsp" data-gp="speed">${S.speed}×</button></div>
     <input type="range" class="gpr" min="0" max="${S.steps.length - 1}" value="${S.i}" aria-label="${esc(tr('Momento del viaje'))}"></div>`;
@@ -8511,7 +8514,7 @@ function demoBar(){
   if(G?.sim) return gPlayerHTML();
   const q = new URLSearchParams(location.search); const cur = q.get('ahora') || '';
   const opts = [['2026-12-26T10:00', tr('Antes del viaje')], ['2026-12-31T16:00', tr('En pleno vuelo')], ['2027-01-01T08:00', tr('Al aterrizar')], ['2027-01-03T06:00', tr('Un día del viaje')], ['2027-01-18T12:00', tr('Al terminar')]];
-  return `<div class="demobar"><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}<div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
+  return `<div class="demobar"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verá la familia'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div><div class="demoopts">${opts.map(([v, l]) => `<button type="button" data-demo="${v}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
 }
 
 function grpOpen(key, def){ const m = LS.get('dgOpen') || {}; return key in m ? m[key] : def; }
@@ -9301,6 +9304,14 @@ function gFlightNow(){
   const next = fl.find(f => f.depT > now && !f.took_off_at);
   return { air, landed: air ? null : landed, next };
 }
+// escala: ya han aterrizado y el siguiente vuelo sale del mismo aeropuerto en menos de 24 h
+function gLayover(){
+  const now = nowDate().getTime();
+  const fl = (G.data?.flights_live || []).map(f => ({ ...f, depT: new Date(f.took_off_at || f.dep).getTime(), arrT: new Date(f.landed_at || f.arr).getTime() })).sort((a, b) => a.depT - b.depT);
+  for(let i = 0; i < fl.length - 1; i++){ const a = fl[i], b = fl[i + 1];
+    if(now >= a.arrT && now < b.depT && a.to === b.from && b.depT - a.arrT < 24 * 3600e3 && AIRPORTS[a.to]) return { at: a.to, name: a.toName || AIRPORTS[a.to][3], prev: a, next: b }; }
+  return null;
+}
 function gPlanePos(f){
   const a = AIRPORTS[f.from], b = AIRPORTS[f.to];
   if(f.lat != null && f.seen_at && nowDate().getTime() - new Date(f.seen_at) < 20 * 60e3) return { lat: f.lat, lng: f.lng, real: true, heading: f.heading };
@@ -9345,6 +9356,10 @@ async function gDrawMap(){
     if(pp){ L.marker([pp.lat, pp.lng], { icon: L.divIcon({ className: '', html: GPLANE(pp.heading), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 5000 }).addTo(G.layers);
       if(!G.fitted || G.follow){ G.map.setView([pp.lat, pp.lng], G.follow ? Math.max(G.map.getZoom() || 6, 6) : 5, { animate: !!G.fitted }); G.fitted = true; } }
   }
+  const LO = F.air ? null : gLayover();
+  if(LO){ const a = AIRPORTS[LO.at];
+    L.marker([a[0], a[1]], { icon: L.divIcon({ className: '', html: `<div class="gmove" style="--kc:#4F46E5">${ico('vuelo')}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 4500 }).addTo(G.layers).bindPopup(`${esc(tr('En escala en'))} ${esc(LO.name)}`);
+    if(!G.fitted){ G.map.setView([a[0], a[1]], 8); G.fitted = true; } }
   if(!G.fitted){
     const P2 = tripPhase(); const cur = P2.phase === 'during' ? seq.find(s => s.days.includes(P2.idx)) : null;
     if(cur) G.map.setView([cur.lat, cur.lng], 9); else if(pts.length) G.map.fitBounds(pts, { padding: [24, 24] });
@@ -9483,11 +9498,15 @@ async function showLiveGuest(tok, quiet){
         ${f.alt ? `<div><span>${esc(tr('Altitud'))}</span><b>${Math.round(f.alt).toLocaleString(LOCALE)} m</b></div>` : ''}${f.speed ? `<div><span>${esc(tr('Velocidad'))}</span><b>${f.speed} km/h</b></div>` : ''}</div>
       <div class="small" style="opacity:.85;margin-top:8px">${f.seen_at && now - new Date(f.seen_at) < 20 * 60e3 ? '📡 ' + esc(tr('Posición real del avión')) : '🕒 ' + esc(tr('Posición estimada según el horario (sobre el mar no siempre hay señal)'))}</div>
       ${SH.map ? `<button class="gfollow" id="g_follow" type="button">${ico('map')} ${esc(tr('Seguir el avión en el mapa'))}</button>` : ''}</div>`;
+  } else if(SH.flights && gLayover()){
+    const LO = gLayover(), wait = LO.next.depT - now;
+    flight = `<div class="gflight landed" style="background:#4F46E5"><div class="ey">${ico('vuelo')} ${esc(tr('En escala'))}</div><div style="font-family:var(--hfont);font-size:26px;font-weight:800;margin-top:6px">${esc(LO.name)}</div>
+      <div class="gstats"><div><span>${esc(tr('Próximo vuelo'))}</span><b>${esc(LO.next.no || '')} → ${esc(LO.next.to)}</b><small>${esc(LO.next.toName || '')}</small></div><div><span>${esc(tr('Sale en'))}</span><b>${fmtDur(wait)}</b><small>${hm(LO.next.dep, tzOf(LO.next.from))} ${esc(tr('hora local'))}</small></div></div></div>`;
   } else if(SH.flights && F.landed){
     const f = F.landed;
     flight = `<div class="gflight landed"><div class="ey">🛬 ${esc(tr('Han aterrizado'))}</div><div style="font-family:var(--hfont);font-size:26px;font-weight:800;margin-top:6px">${esc(f.toName)}</div><div class="small" style="opacity:.9">${esc(f.no || '')} · ${hm(f.landed_at || f.arr, tzOf(f.to))} ${esc(tr('hora local'))}</div></div>`;
   }
-  if(SH.flights && !F.air && F.next){
+  if(SH.flights && !F.air && F.next && !gLayover()){
     const f = F.next;
     flight += `<div class="card gnext">${kTile('vuelo')}<div class="grow"><div class="hdate">${esc(tr('Próximo vuelo'))}</div><b>${esc(f.no || '')} · ${esc(f.fromName)} → ${esc(f.toName)}</b>
       <div class="muted small">${new Date(f.dep).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tzOf(f.from) })} · ${hm(f.dep, tzOf(f.from))} (${esc(tr('hora local'))}) · ${esc(tr('sale en'))} ${fmtDur(f.depT - now)}</div></div></div>`;
@@ -9495,7 +9514,8 @@ async function showLiveGuest(tok, quiet){
   const ago = iso => { const m = Math.max(0, Math.round((nowDate().getTime() - new Date(iso)) / 60000)); return m < 1 ? tr('ahora mismo') : m < 60 ? tr('hace') + ' ' + m + ' min' : tr('hace') + ' ' + Math.round(m / 60) + ' h'; };
   const people = state.guestMode !== 'off' && state.guestLocs.length ? `<div class="card" style="margin-bottom:14px">${state.guestLocs.map(p => { const near = nearestStopName(p.lat, p.lng); return `<div class="lrow"><span class="ic s c-coral">${ico('pin')}</span><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s">${near ? (state.guestMode === 'exact' ? esc(tr('En')) : esc(tr('Por la zona de'))) + ' ' + esc(near) + ' · ' : ''}${esc(ago(p.updated_at))}</span></span></div>`; }).join('')}</div>` : '';
   const head = P.phase === 'before' ? `${esc(tr('Faltan'))} ${daysBetween(todayISO(), P.first)} ${esc(tr('días para el viaje'))}` : P.phase === 'during' ? `${esc(tr('Día'))} ${P.idx + 1} ${esc(tr('de'))} ${nDays}` : esc(tr('El viaje ha terminado'));
-  const heroTitle = (d ? d.title : P.phase === 'before' ? state.days.find(x => x.day_date === P.first)?.title : '') || state.trip.destination || state.trip.name || '';
+  const LOh = !F.air && gLayover();
+  const heroTitle = LOh ? `${tr('En escala en')} ${LOh.name}` : (d ? d.title : P.phase === 'before' ? state.days.find(x => x.day_date === P.first)?.title : '') || state.trip.destination || state.trip.name || '';
   const upcoming = SH.days ? state.days.filter(x => x.day_date && x.day_date > todayISO()).slice(0, 4) : [];
   const todayTr = SH.transports && d ? state.transports.filter(x => x.day_id === d.id && x.kind !== 'vuelo') : [];
   const tonight = SH.hotels && d && d.hotel_name && d.hotel_status !== 'no_necesario' ? d.hotel_name : '';
@@ -9527,6 +9547,8 @@ async function showLiveGuest(tok, quiet){
   </div>`;
   J.forEach(j => app.querySelectorAll(`[data-gj-${j.id.slice(0, 8)}]`).forEach(b => b.onclick = () => lightbox(j.photos.map(p => p.url), +b.getAttribute('data-gj-' + j.id.slice(0, 8)))));
   gPlayWire();
+  app.querySelectorAll('[data-gpexit]').forEach(b => b.onclick = () => { if(G.sim){ G.sim.playing = false; clearTimeout(G.sim.tm); } window.__simNow = null; G.play = false; G.sim = null;
+    try{ window.close(); }catch(_){} setTimeout(() => location.replace(location.pathname + (session ? '#/' : location.hash)), 150); });
   app.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => { const q = new URLSearchParams(location.search); q.set('ahora', b.dataset.demo); q.set('demo', '1'); Object.keys(localStorage).filter(k => k.startsWith('arr:')).forEach(k => localStorage.removeItem(k)); location.href = location.pathname + '?' + q + location.hash.replace(/\/postal\/.*/, ''); });
   app.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => gReact(b.dataset.rx, { emoji: b.dataset.e }));
   app.querySelectorAll('[data-rxt]').forEach(b => b.onclick = () => gWriteSheet(b.dataset.rxt));
