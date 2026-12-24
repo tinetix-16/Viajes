@@ -590,6 +590,7 @@
   .titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 0 14px}
   .titlerow h1{margin:2px 0 0;font-size:30px;font-weight:800}
   .statrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .statrow.one{flex-wrap:nowrap;align-items:center;gap:6px}.statrow.one span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}.statrow.one span svg{width:15px;height:15px}.statrow.one .anbtn{margin-left:auto;white-space:nowrap;flex:none}
   .statrow span{font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;background:var(--card)}
   .hoylink{display:flex;align-items:center;gap:10px;width:100%;border:none;background:#0B5C5C;color:#fff;border-radius:16px;padding:12px 14px;margin:0 0 14px;text-align:left;font-weight:600}
   .day{border-radius:22px;padding:0 0 12px;overflow:visible}
@@ -1512,9 +1513,10 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const APP_VERSION = '5.41.9';
+const APP_VERSION = '5.41.10';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.41.10', d: '2026-12-24', items: ['Itinerario: hoteles, transportes, pendientes y «Analizar» en una sola fila con iconos'] },
   { v: '5.41.9', d: '2026-12-24', items: ['Enlaces para la familia: «Crear otro enlace» va plegado en su propia tarjeta, separado de los enlaces que ya tienes'] },
   { v: '5.41.8', d: '2026-12-24', items: ['Trayectos con solo hora de salida: la llegada se estima por la distancia (se marca con ≈)'] },
   { v: '5.41.7', d: '2026-12-24', items: ['Seguimiento de la familia: hasta que sale el primer trayecto del día, el mapa os sitúa donde dormisteis («Ahora en Taipéi · salen a las 10:00»); al llegar, en el destino'] },
@@ -1741,6 +1743,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Analizar','Analitza','Check'],
 ['Crear otro enlace','Crea un altre enllaç','Create another link'],['Crear un enlace','Crea un enllaç','Create a link'],['Para otra persona o grupo, con sus propias opciones','Per a una altra persona o grup, amb les seves opcions','For another person or group, with its own options'],
 ['Ahora en','Ara a','Now in'],['salen a las','surten a les','leaving at'],
 ['Simular','Simula','Simulate'],
@@ -8038,7 +8041,7 @@ function drawTrip(){
       <button class="btn sm" id="openImport" style="flex:none">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button></div>
     ${curDay ? `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc(tr('Día'))} ${P.idx + 1} · ${esc(curDay.title || '')}</span>${ico('chev')}</button>` : ''}
     ${(() => { const r = reviewTrip().filter(x => x.lvl === 'err'); return r.length ? `<button class="revbanner" id="revBanner">⛔ <b>${r.length === 1 ? '1 problema' : r.length + ' problemas'}</b> <span>en el itinerario</span>: ${esc(tr(r[0].title).toLowerCase())}… <u>Revisar</u></button>` : ''; })()}
-    <div class="statrow"><span style="color:var(--ok)">${esc(tr('Hoteles'))} ${hOk}/${hotels.length}</span><span style="color:var(--ok)">${esc(tr('Transportes'))} ${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}">${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}</span><button type="button" class="anbtn" id="tripAudit">${ico('spark', 'si')} ${esc(tr('Analizar ruta'))}</button></div>
+    <div class="statrow one"><span style="color:var(--ok)" title="${esc(tr('Hoteles'))}" aria-label="${esc(tr('Hoteles'))} ${hOk}/${hotels.length}">${ico('hotel')}${hOk}/${hotels.length}</span><span style="color:var(--ok)" title="${esc(tr('Transportes'))}" aria-label="${esc(tr('Transportes'))} ${tOk}/${trs.length}">${ico('tren')}${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}" aria-label="${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}">${ico(pend ? 'alert' : 'check')}${pend}</span><button type="button" class="anbtn" id="tripAudit">${ico('spark', 'si')} ${esc(tr('Analizar'))}</button></div>
     ${trip.notes ? `<div class="tripnotes">${esc(trip.notes)}</div>` : ''}
     <div class="dgall"><button class="link small" id="grpOpenAll" type="button">${esc(tr('Desplegar todo'))}</button><button class="link small" id="grpCloseAll" type="button">${esc(tr('Plegar todo'))}</button></div>
     <div class="tabs">
