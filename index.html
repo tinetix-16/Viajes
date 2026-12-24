@@ -1516,10 +1516,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // cronómetro del arranque (se ve en Ajustes › Acerca de): cuánto tarda cada parte al abrir la app
 const BOOT = { js: Math.round(performance.now()), off: !navigator.onLine };
 
-const APP_VERSION = '5.41.15';
+const APP_VERSION = '5.41.16';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
-  { v: '5.41.15', d: '2026-12-24', items: ['Ajustes › Acerca de: cronómetro de los últimos arranques (para ver qué parte tarda al abrir la app)'] },
+  { v: '5.41.16', d: '2026-12-24', items: ['Cronómetro del arranque: se ve también el arranque actual y cuánto ocupan los datos guardados', 'Tras actualizar, la próxima vez la app ya abre directamente la versión nueva'] },
+  { v: '5.41.15', d: '2026-12-24', items: ['Más › Novedades y versión: cronómetro de los últimos arranques (para ver qué parte tarda al abrir la app)'] },
   { v: '5.41.14', d: '2026-12-24', items: ['La app abre al momento con la copia guardada y se pone al día por detrás (también con poca cobertura)'] },
   { v: '5.41.13', d: '2026-12-24', items: ['Sin cobertura la app abre mucho más rápido: usa la sesión y la copia guardadas en vez de esperar a la red'] },
   { v: '5.41.12', d: '2026-12-24', items: ['Sin cobertura más rápido: documentos, mapa e información de los sitios se descargan a la vez (documentos de 4 en 4, información de 2 días en 2 días)'] },
@@ -1751,6 +1752,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Todavía no hay datos','Encara no hi ha dades','No data yet'],['Datos guardados en el móvil','Dades desades al mòbil','Data saved on the phone'],
 ['Últimos arranques','Últimes arrencades','Last start-ups'],['código','codi','code'],['sesión','sessió','session'],['pantalla','pantalla','screen'],['total','total','total'],
 ['Analizar viaje','Analitza el viatge','Check trip'],
 ['Analizar','Analitza','Check'],
@@ -4483,7 +4485,7 @@ function newsHTML(){
 }
 function bootDone(src){
   if(BOOT.ui) return; BOOT.ui = Math.round(performance.now()); BOOT.src = src;
-  try{ const l = JSON.parse(localStorage.getItem('bootlog') || '[]'); l.unshift({ ...BOOT, at: Date.now() }); localStorage.setItem('bootlog', JSON.stringify(l.slice(0, 5))); }catch(_){}
+  try{ const l = JSON.parse(localStorage.getItem('bootlog') || '[]'); l.unshift({ ...BOOT, at: Date.now() }); localStorage.setItem('bootlog', JSON.stringify(l.slice(0, 5))); }catch(e){ BOOT.err = String(e?.name || e).slice(0, 60); }
 }
 const bootTxt = b => { const s = ms => (ms / 1000).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' s';
   return `${new Date(b.at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })} · ${b.off ? '📴' : '📶'} ${tr('código')} ${s(b.js)} · ${tr('sesión')} ${s((b.ses || b.js) - b.js)} · ${tr('pantalla')} ${s(b.ui - (b.ses || b.js))} · ${tr('total')} <b>${s(b.ui)}</b>`; };
@@ -4493,7 +4495,10 @@ async function aboutSheet(){
     <div class="box" style="text-align:center">
       <div style="font-size:40px">✈️</div>
       <h2 style="margin:4px 0 2px">Mis viajes</h2>
-      ${(() => { try{ const l = JSON.parse(localStorage.getItem('bootlog') || '[]'); return l.length ? `<div class="small muted" style="margin:0 0 8px"><b>${esc(tr('Últimos arranques'))}</b><br>${l.map(bootTxt).join('<br>')}</div>` : ''; }catch(_){ return ''; } })()}
+      ${(() => { let l = []; try{ l = JSON.parse(localStorage.getItem('bootlog') || '[]'); }catch(_){}
+        if(BOOT.ui && !l.some(x => x.ui === BOOT.ui && x.js === BOOT.js)) l.unshift({ ...BOOT, at: Date.now() - (performance.now() - BOOT.ui) });
+        let kb = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); kb += (k.length + (localStorage.getItem(k) || '').length) * 2 / 1024; } }catch(_){}
+        return `<div class="small muted" style="margin:0 0 8px"><b>${esc(tr('Últimos arranques'))}</b><br>${l.length ? l.map(bootTxt).join('<br>') : esc(tr('Todavía no hay datos'))}<br>${esc(tr('Datos guardados en el móvil'))}: ${(kb / 1024).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} MB${BOOT.err ? ' · ⚠️ ' + esc(BOOT.err) : ''}</div>`; })()}
       <div class="muted">Versión <b style="color:var(--ink)">${APP_VERSION}</b> · ${esc(new Date(APP_DATE+'T12:00:00').toLocaleDateString(LOCALE,{day:'numeric',month:'long',year:'numeric'}))}</div>
       <div id="ab_status" class="small" style="margin:14px 0 10px">Buscando actualizaciones…</div>
       <button class="btn block" id="ab_btn" type="button">Buscar actualizaciones</button>

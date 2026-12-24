@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-5.41.15';
+const V = 'viajes-app-5.41.16';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
@@ -26,7 +26,9 @@ self.addEventListener('fetch', e => {
 // La web: pregunta al servidor si hay versión nueva, pero si la red va lenta (más de 1,5 s) abre la copia guardada
 // y la versión nueva queda guardada para la próxima vez
 async function networkFirst(r) {
-  const net = fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok) { const c = await caches.open(V); await c.put(r, res.clone()); } return res; });
+  const net = fetch(r, { cache: 'no-cache' }).then(async res => { if (res.ok) { const c = await caches.open(V); await c.put(r, res.clone());
+    // tras actualizar (?v=…) la página nueva sustituye también a la normal, para que la próxima vez se abra ya la nueva
+    const u = new URL(r.url); if (u.searchParams.has('v')) { await c.put(new Request(u.origin + u.pathname), res.clone()); for (const k of await c.keys()) { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search && ku.href !== u.href) await c.delete(k); } } } return res; });
   const cached = () => caches.match(r, { ignoreSearch: true }).then(h => h || caches.match('./index.html'));
   try {
     const slow = new Promise(ok => setTimeout(() => cached().then(h => h && ok(h)), 1500));
