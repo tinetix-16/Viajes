@@ -1314,7 +1314,7 @@
   .gme u{color:var(--accent);text-decoration:none;font-weight:600;margin-left:4px}
   .gseen{width:100%;display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
   .gseen:empty{display:none}
-  .gwho{width:100%;display:grid;gap:6px;margin-top:8px}.gwr{display:flex;align-items:center;gap:8px;font-size:14px}.gwr .muted{font-size:12px;margin-left:auto}#ta_live .gwr b{color:var(--ink);opacity:1}#ta_live .acc > .grow > b{color:var(--ink);opacity:1;font-size:15px}
+  .gwho{width:100%;display:grid;gap:6px;margin-top:8px}.gwr{display:flex;align-items:center;gap:8px;font-size:14px;width:100%;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}.gwr .muted{font-size:12px;margin-left:auto}.gsim{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--accent);flex:none}.gsim svg{width:16px;height:16px}#ta_live .gwr b{color:var(--ink);opacity:1}#ta_live .acc > .grow > b{color:var(--ink);opacity:1;font-size:15px}
   .gav{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
   .gseen svg{width:15px;height:15px;flex:none;margin-top:1px}
   .gseen b{color:var(--ink);font-weight:600}.gseen i{font-style:normal}
@@ -1600,9 +1600,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.50.0';
+const APP_VERSION = '5.50.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.50.1', d: '2026-12-25', items: ['Invitados: se guarda el idioma que elige cada persona y aparece junto a su nombre', 'Tocando a una persona se simula lo que ve ella, en su idioma; «Simular» usa el idioma del enlace y no cambia el de tu app'] },
   { v: '5.50.0', d: '2026-12-25', items: ['Enlaces de invitados: en cada enlace se ve el nombre de quien lo ha abierto, cuándo entró y cuántas veces', 'Los enlaces se pueden renombrar en «Qué ven»; sin nombre, toman el de quien los abre', 'Página del invitado: selector de idioma (Castellano, Català, English)'] },
   { v: '5.49.2', d: '2026-12-24', items: ['Invitados: el campo del nombre dice «Escribe tu nombre»'] },
   { v: '5.49.1', d: '2026-12-24', items: ['Al cerrar sesión ya no se abre la página de invitado («¿quién eres?»): sale la pantalla de entrar'] },
@@ -1851,7 +1852,9 @@ const app = $('#appView');
    ===================================================================== */
 const LANGS = { ca: 'Català', es: 'Castellano', en: 'English' };
 const LOCALES = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' };
+const SIM_Q = new URLSearchParams(location.search), SIM_LANG = SIM_Q.get('demo') && LANGS[SIM_Q.get('glang')] ? SIM_Q.get('glang') : null, SIM_NAME = SIM_Q.get('demo') ? (SIM_Q.get('gname') || '').slice(0, 40) : '';
 let LANG = (() => {
+  if(SIM_LANG) return SIM_LANG;
   const s = localStorage.getItem('lang'); if(s && LANGS[s]) return s;
   const n = (navigator.language || 'es').slice(0,2).toLowerCase();
   return n === 'ca' ? 'ca' : n === 'es' ? 'es' : n === 'en' ? 'en' : 'es';
@@ -1861,6 +1864,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Toca a una persona para ver lo que ve ella, en su idioma','Toca una persona per veure el que veu ella, en el seu idioma','Tap a person to see what they see, in their language'],
 ['visitas','visites','visits'],['Enlace sin abrir','Enllaç sense obrir','Link not opened yet'],['Nombre del enlace','Nom de l\'enllaç','Link name'],
 ['Continuar con Google','Continua amb Google','Continue with Google'],['o con tu correo','o amb el teu correu','or with your email'],['¡Hola, {n}!','Hola, {n}!','Hi, {n}!'],['Esta app es solo con invitación. Pon el código que te han pasado para empezar.','Aquesta app és només amb invitació. Posa el codi que t\'han passat per començar.','This app is invitation-only. Enter the code you were given to start.'],['Usar otra cuenta','Fes servir un altre compte','Use another account'],['El código no es correcto o ya se ha usado.','El codi no és correcte o ja s\'ha fet servir.','The code is wrong or already used.'],['¡Bienvenido!','Benvingut!','Welcome!'],
 ['Espera un momento: se está preparando un viaje para sin conexión','Espera un moment: s\'està preparant un viatge per a sense connexió','Wait a moment: a trip is being prepared for offline use'],['Sin conexión','Sense connexió','Offline'],['Qué viajes llevas en el móvil para usarlos sin cobertura','Quins viatges portes al mòbil per fer-los servir sense cobertura','Which trips you keep on your phone for offline use'],['Elige qué viajes quieres llevar en el móvil para usarlos sin cobertura: días, reservas, billetes, documentos, frases y mapas de tus paradas.','Tria quins viatges vols portar al mòbil per fer-los servir sense cobertura: dies, reserves, bitllets, documents, frases i mapes de les parades.','Choose which trips to keep on your phone for offline use: days, bookings, tickets, documents, phrases and maps of your stops.'],['Listo','Llest','Ready'],['No está en el móvil','No és al mòbil','Not on this phone'],['Actualizar los marcados','Actualitza els marcats','Update the ticked ones'],['Al desmarcar un viaje se borra del móvil y liberas espacio. Los marcados se ponen al día solos cuando abres el viaje con wifi.','En desmarcar un viatge s\'esborra del mòbil i alliberes espai. Els marcats es posen al dia sols quan obres el viatge amb wifi.','Unticking a trip removes it from your phone and frees space. Ticked trips update themselves when you open them on wifi.'],['Espacio usado por la app en el móvil:','Espai que fa servir l\'app al mòbil:','Space used by the app on this phone:'],['¿Quitar «{n}» del móvil? Necesitarás conexión para verlo.','Treure «{n}» del mòbil? Necessitaràs connexió per veure\'l.','Remove «{n}» from this phone? You will need a connection to see it.'],['Quitado del móvil','Tret del mòbil','Removed from this phone'],['Espera a que acabe la descarga que está en marcha','Espera que acabi la baixada en marxa','Wait for the current download to finish'],['Descargando…','Baixant…','Downloading…'],
@@ -9121,7 +9125,7 @@ function rxHTML(list, jid, guest){
 // La familia se presenta al entrar: así los viajeros ven quién ha abierto el enlace y quién reacciona
 function gHello(tok){
   const n = localStorage.getItem('guestName'); if(!n || IS_DEMO() || session) return;
-  fetch(`${SUPABASE_URL}/functions/v1/live`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ t: tok, action: 'hello', name: n }) }).catch(() => {});
+  fetch(`${SUPABASE_URL}/functions/v1/live`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ t: tok, action: 'hello', name: n, lang: LANG }) }).catch(() => {});
 }
 function guestWelcome(tok, edit){
   if(document.querySelector('.gwel')) return;
@@ -10391,8 +10395,8 @@ function drawGuestPeople(L, layer){
   }
 }
 async function gFetch(tok){
-  const pk = localStorage.getItem('gLangPick');
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/live?t=${encodeURIComponent(tok)}${pk && !session ? '&l=' + pk : ''}`, { headers: { apikey: SUPABASE_KEY } , cache: 'no-store' });
+  const pk = SIM_LANG || (!session && localStorage.getItem('gLangPick'));
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/live?t=${encodeURIComponent(tok)}${pk ? '&l=' + pk : ''}`, { headers: { apikey: SUPABASE_KEY } , cache: 'no-store' });
   const j = await r.json().catch(() => null);
   if(!r.ok || !j || j.error) throw Object.assign(new Error(j?.error || 'error'), { gone: r.status === 404 });
   return j;
@@ -10496,7 +10500,7 @@ async function showLiveGuest(tok, quiet){
   app.innerHTML = `${IS_DEMO() ? demoBar() : ''}<div id="guestRoot" class="gv">
     <div class="gtop"><div class="hdate"><span class="gdot"></span> ${esc(tr('En directo'))} · ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}${gTzDiff() ? ` · ${esc(tr('allí son las'))} ${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: window.__tripTz })}` : ''}</div>
       <h1>${esc(state.trip.name)}</h1><div class="muted small">${esc(fmtRange(state.trip.start_date, state.trip.end_date))}</div><div id="g_wx" class="gchips"></div>
-      <div class="gmerow">${localStorage.getItem('guestName') ? `<button type="button" class="gme" id="g_me">${ico('user')}<span>${esc(tr('Hola'))}, <b>${esc(localStorage.getItem('guestName'))}</b></span><u>${esc(tr('Cambiar'))}</u></button>` : ''}${session ? '' : `<label class="gme glang">${ico('translate')}<span>${esc(LANGS[LANG] || LANG)}</span><select id="g_lang" aria-label="${esc(tr('Idioma'))}">${Object.keys(LANGS).map(k => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>`}</div></div>
+      <div class="gmerow">${(SIM_NAME || localStorage.getItem('guestName')) ? `<button type="button" class="gme" id="g_me">${ico('user')}<span>${esc(tr('Hola'))}, <b>${esc(SIM_NAME || localStorage.getItem('guestName'))}</b></span><u>${esc(tr('Cambiar'))}</u></button>` : ''}${session && !SIM_LANG ? '' : `<label class="gme glang">${ico('translate')}<span>${esc(LANGS[LANG] || LANG)}</span><select id="g_lang" aria-label="${esc(tr('Idioma'))}">${Object.keys(LANGS).map(k => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>`}</div></div>
     ${P.phase === 'during' && SH.b_now && !LOh ? gNowHTML(d, P, nDays, pct) : P.phase === 'after' ? gSummaryHTML(J) : `<div class="hero gh"><div class="ey">${head}</div><h2>${esc(heroTitle)}</h2>${gNowLine(d)}${SH.today && d?.activities ? `<div class="sub" style="margin-top:6px">${esc(d.activities)}</div>` : ''}
       ${P.phase !== 'before' ? `<div class="tk" style="margin-top:14px"><i style="width:${pct}%;background:#FACC15"></i></div><div class="sub" style="margin-top:6px;font-size:12px">${pct}% ${esc(tr('del viaje'))}</div>` : ''}${P.phase === 'before' ? '<div class="gcd" id="g_cd"></div>' : ''}</div>`}
     ${flight}${F.air ? '' : gMovingHTML()}
@@ -10552,7 +10556,7 @@ async function showLiveGuest(tok, quiet){
   if(SH.map) gDrawMap();
   $('#g_follow') && ($('#g_follow').onclick = () => gFollow(true));
   $('#g_me') && ($('#g_me').onclick = () => guestWelcome(tok, true));
-  $('#g_lang') && ($('#g_lang').onchange = e => { localStorage.setItem('gLangPick', e.target.value); setLang(e.target.value); });
+  $('#g_lang') && ($('#g_lang').onchange = e => { if(SIM_LANG){ const u = new URL(location.href); u.searchParams.set('glang', e.target.value); location.replace(u); return; } localStorage.setItem('gLangPick', e.target.value); setLang(e.target.value); });
   if(!localStorage.getItem('guestName') && !session) guestWelcome(tok); else if(!quiet) gHello(tok);
   clearInterval(liveGuestTimer);
   liveGuestTimer = setInterval(async () => {
@@ -10571,10 +10575,10 @@ async function guestLinksBox(box, t){
     const base = location.origin + location.pathname + '#/vivo/';
     const modeTxt = { exact: tr('Ubicación exacta'), city: tr('Solo la zona'), off: tr('Sin ubicación') };
     const live = (data || []).filter(l => new Date(l.expires_at) > new Date());
-    let VS = []; if(live.length){ try{ const r = await sb.from('trip_live_visitors').select('token,name,first_seen,last_seen,visits').eq('trip_id', t.id).order('last_seen', { ascending: false }); VS = r.data || []; }catch(_){} }
+    let VS = []; if(live.length){ try{ const r = await sb.from('trip_live_visitors').select('token,name,first_seen,last_seen,visits,lang').eq('trip_id', t.id).order('last_seen', { ascending: false }); VS = r.data || []; }catch(_){} }
     const whoOf = tok => VS.filter(x => x.token === tok && x.name);
     const titleOf = l => l.label || whoOf(l.token).map(x => x.name).join(', ') || tr('Enlace sin abrir');
-    const whoHTML = l => { const v = whoOf(l.token); return v.length ? `<div class="gwho">${v.map(x => `<div class="gwr"><span class="gav">${esc(x.name.trim()[0].toUpperCase())}</span><b>${esc(x.name)}</b><span class="muted">${esc(agoShort(x.last_seen))}${x.visits > 1 ? ' · ' + x.visits + ' ' + esc(tr('visitas')) : ''}</span></div>`).join('')}</div>` : `<div class="gseen">${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span></div>`; };
+    const whoHTML = l => { const v = whoOf(l.token); return v.length ? `<div class="gwho"><span class="small muted">${esc(tr('Toca a una persona para ver lo que ve ella, en su idioma'))}</span>${v.map(x => `<button type="button" class="gwr" data-simp="${l.token}" data-sn="${esc(x.name)}" data-sl="${x.lang || l.lang || 'es'}"><span class="gav">${esc(x.name.trim()[0].toUpperCase())}</span><b>${esc(x.name)}</b><span class="muted">${esc(LANGN[x.lang || l.lang] || '')} · ${esc(agoShort(x.last_seen))}${x.visits > 1 ? ' · ' + x.visits + ' ' + esc(tr('visitas')) : ''}</span><span class="gsim">${ico('eye')}</span></button>`).join('')}</div>` : `<div class="gseen">${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span></div>`; };
     const OPTS = [['b_now', 'Ahora mismo: ciudad, hora y qué estarán haciendo'], ['b_track', 'El viaje, parada a parada'], ['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['b_stats', 'Contador del viaje'], ['b_tomorrow', 'Mañana'], ['journal', 'Diario con fotos'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['b_home', 'Cuenta atrás para volver'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
     const DEF = { b_now: true, b_track: true, b_stats: true, b_tomorrow: true, b_home: true, flights: true, map: true, journal: true, today: true, days: true, transports: false, hotels: false };
     const RT = [['simple', 'Simple: de noche a noche'], ['precise', 'Detallada: por donde pasa (vías y carreteras)']];
@@ -10606,7 +10610,9 @@ async function guestLinksBox(box, t){
     };
     box.querySelectorAll('[data-share]').forEach(b => b.onclick = () => share(b.dataset.share));
     box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(base + b.dataset.open, '_blank'));
-    box.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => window.open(location.origin + location.pathname + '?demo=1&play=1#/vivo/' + b.dataset.sim, '_blank'));
+    const simURL = (tok, lang, name) => location.origin + location.pathname + '?demo=1&play=1&glang=' + (lang || 'es') + (name ? '&gname=' + encodeURIComponent(name) : '') + '#/vivo/' + tok;
+    box.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => window.open(simURL(b.dataset.sim, live.find(l => l.token === b.dataset.sim)?.lang), '_blank'));
+    box.querySelectorAll('[data-simp]').forEach(b => b.onclick = () => window.open(simURL(b.dataset.simp, b.dataset.sl, b.dataset.sn), '_blank'));
     box.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => box.querySelector(`[data-cfgbox="${b.dataset.cfg}"]`).classList.toggle('hidden'));
     box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => { c.closest('.acc').classList.toggle('on', c.checked); if(c.dataset.new === 'map') box.querySelector('[data-rtbox-new]').classList.toggle('hidden', !c.checked); });
     live.forEach(l => {
