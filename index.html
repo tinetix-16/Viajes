@@ -1315,6 +1315,10 @@
   .gseen{width:100%;display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
   .gseen:empty{display:none}
   .cbh{margin:14px 0 4px;font-size:14px}.mrole{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.mname{color:var(--ink)}.ccode{letter-spacing:.08em;color:var(--ink)}.ccode.big{font-size:28px;font-weight:800;letter-spacing:.15em}.cbmore{margin-top:12px;font-size:14px}.cbmore summary{color:var(--accent);cursor:pointer}
+  .glk{border-top:1px solid var(--line)}.glk>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}.glk>summary::-webkit-details-marker{display:none}
+  .glk>summary .grow{min-width:0}.glk>summary b{display:block;color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glk>summary small{display:block;color:var(--muted);font-size:12px}
+  .glk>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.glk[open]>summary .ch{transform:rotate(90deg)}.glbody{padding:0 0 12px;display:grid;gap:8px}.glbody > .small{padding-left:44px}.glbody .glbtns{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.glbody .glbtns .btn{padding:0 4px;justify-content:center;min-width:0;white-space:nowrap}.glbody .gwho{margin-top:2px}
+  .gavs{display:flex;flex:none}.gavs .gav+.gav{margin-left:-8px;box-shadow:0 0 0 2px var(--card)}.gav.more{background:var(--muted)}.gav.none{background:var(--bg);color:var(--muted)}.gav.none svg{width:14px;height:14px}
   .gwho{width:100%;display:grid;gap:6px;margin-top:8px}.gwr{display:flex;align-items:center;gap:8px;font-size:14px;width:100%;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}.gwr .muted{font-size:12px;margin-left:auto}.gsim{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--accent);flex:none}.gsim svg{width:16px;height:16px}#ta_live .gwr b{color:var(--ink);opacity:1}#ta_live .acc > .grow > b{color:var(--ink);opacity:1;font-size:15px}
   .gav{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
   .gseen svg{width:15px;height:15px;flex:none;margin-top:1px}
@@ -1601,9 +1605,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.51.1';
+const APP_VERSION = '5.51.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.51.2', d: '2026-12-26', items: ['Invitados: lista plegada, una línea por enlace con quién lo abrió, cuándo y cuántas visitas; al tocarla salen los botones'] },
   { v: '5.51.1', d: '2026-12-26', items: ['Se quita la lista de todas las cuentas en los ajustes del viaje: a un viaje solo se entra con invitación', 'Personas del viaje: el gestor puede quitar colaboradores y anular invitaciones'] },
   { v: '5.51.0', d: '2026-12-26', items: ['Niveles: administrador (crea gestores), gestor de viajes, colaborador e invitados', 'El gestor crea códigos de colaborador para su viaje (un uso, 14 días) desde Personas del viaje', 'Los colaboradores también pueden crear y gestionar los enlaces de invitados'] },
   { v: '5.50.1', d: '2026-12-25', items: ['Invitados: se guarda el idioma que elige cada persona y aparece junto a su nombre', 'Tocando a una persona se simula lo que ve ella, en su idioma; «Simular» usa el idioma del enlace y no cambia el de tu app'] },
@@ -1867,6 +1872,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Enlace nuevo','Enllaç nou','New link'],
+['Sin abrir todavía','Encara sense obrir','Not opened yet'],['visita','visita','visit'],
 ['Quitar','Treure','Remove'],['¿Quitar a','Treure','Remove'],['de este viaje? Dejará de verlo.',"d'aquest viatge? Deixarà de veure'l.",'from this trip? They will no longer see it.'],['Quitado del viaje','Tret del viatge','Removed from the trip'],
 ['te ha invitado a colaborar en el viaje',"t'ha convidat a col·laborar en el viatge",'has invited you to collaborate on the trip'],
 ['en «Mis viajes»: podrás ver y editar todo el viaje.','a «Mis viajes»: podràs veure i editar tot el viatge.','in «Mis viajes»: you will be able to see and edit the whole trip.'],
@@ -10600,8 +10607,9 @@ async function guestLinksBox(box, t){
     const live = (data || []).filter(l => new Date(l.expires_at) > new Date());
     let VS = []; if(live.length){ try{ const r = await sb.from('trip_live_visitors').select('token,name,first_seen,last_seen,visits,lang').eq('trip_id', t.id).order('last_seen', { ascending: false }); VS = r.data || []; }catch(_){} }
     const whoOf = tok => VS.filter(x => x.token === tok && x.name);
-    const titleOf = l => l.label || whoOf(l.token).map(x => x.name).join(', ') || tr('Enlace sin abrir');
-    const whoHTML = l => { const v = whoOf(l.token); return v.length ? `<div class="gwho"><span class="small muted">${esc(tr('Toca a una persona para ver lo que ve ella, en su idioma'))}</span>${v.map(x => `<button type="button" class="gwr" data-simp="${l.token}" data-sn="${esc(x.name)}" data-sl="${x.lang || l.lang || 'es'}"><span class="gav">${esc(x.name.trim()[0].toUpperCase())}</span><b>${esc(x.name)}</b><span class="muted">${esc(LANGN[x.lang || l.lang] || '')} · ${esc(agoShort(x.last_seen))}${x.visits > 1 ? ' · ' + x.visits + ' ' + esc(tr('visitas')) : ''}</span><span class="gsim">${ico('eye')}</span></button>`).join('')}</div>` : `<div class="gseen">${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span></div>`; };
+    const titleOf = l => l.label || whoOf(l.token).map(x => x.name).join(', ') || tr('Enlace nuevo');
+    const glAv = v => v.length ? `<span class="gavs">${v.slice(0, 3).map(x => `<span class="gav">${esc(x.name.trim()[0].toUpperCase())}</span>`).join('')}${v.length > 3 ? `<span class="gav more">+${v.length - 3}</span>` : ''}</span>` : `<span class="gav none">${ico('link')}</span>`;
+    const whoHTML = l => { const v = whoOf(l.token); return v.length ? `<div class="gwho">${v.map(x => `<button type="button" class="gwr" data-simp="${l.token}" data-sn="${esc(x.name)}" data-sl="${x.lang || l.lang || 'es'}"><span class="gav">${esc(x.name.trim()[0].toUpperCase())}</span><b>${esc(x.name)}</b><span class="muted">${esc(LANGN[x.lang || l.lang] || '')} · ${esc(agoShort(x.last_seen))}${x.visits > 1 ? ' · ' + x.visits + ' ' + esc(tr('visitas')) : ''}</span><span class="gsim">${ico('eye')}</span></button>`).join('')}</div>` : `<div class="gseen">${ico('eye')}<span>${esc(tr('Nadie lo ha abierto todavía'))}</span></div>`; };
     const OPTS = [['b_now', 'Ahora mismo: ciudad, hora y qué estarán haciendo'], ['b_track', 'El viaje, parada a parada'], ['flights', 'Vuelos en vivo'], ['map', 'Ruta en el mapa'], ['b_stats', 'Contador del viaje'], ['b_tomorrow', 'Mañana'], ['journal', 'Diario con fotos'], ['today', 'Plan de hoy'], ['days', 'Próximos días'], ['b_home', 'Cuenta atrás para volver'], ['transports', 'Trenes, buses y otros trayectos'], ['hotels', 'Nombre de los hoteles']];
     const DEF = { b_now: true, b_track: true, b_stats: true, b_tomorrow: true, b_home: true, flights: true, map: true, journal: true, today: true, days: true, transports: false, hotels: false };
     const RT = [['simple', 'Simple: de noche a noche'], ['precise', 'Detallada: por donde pasa (vías y carreteras)']];
@@ -10610,14 +10618,16 @@ async function guestLinksBox(box, t){
     const langSel = (id, v) => `<select ${id}>${Object.entries(LANGN).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     box.classList.remove('muted');
     box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${esc(tr('Los invitados pueden seguir el viaje sin cuenta. Nunca ven localizadores, precios ni documentos; el resto lo eliges tú en cada enlace.'))}</p>
-      ${live.map(l => `<div class="acc" style="flex-wrap:wrap"><span class="grow"><b>${esc(titleOf(l))}</b><br><span class="small muted">${LANGN[l.lang] || ''} · ${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</span></span>
+      ${live.map(l => { const v = whoOf(l.token), last = v[0]?.last_seen, tot = v.reduce((n, x) => n + (x.visits || 1), 0);
+        return `<details class="glk" data-glk="${l.token}"><summary>${glAv(v)}<span class="grow"><b class="gltitle">${esc(titleOf(l))}</b><small>${v.length ? esc(agoShort(last)) + ' · ' + tot + ' ' + esc(tr(tot === 1 ? 'visita' : 'visitas')) : esc(tr('Sin abrir todavía'))}</small></span>${ico('chev', 'i ch')}</summary>
+        <div class="glbody"><div class="small muted">${LANGN[l.lang] || ''} · ${esc(modeTxt[l.loc_mode])} · ${esc(tr('caduca el'))} ${esc(fmtDay(l.expires_at.slice(0, 10)))}</div>
         <span class="glbtns"><button class="btn ghost sm" data-share="${l.token}" type="button">${esc(tr('Enviar'))}</button><button class="btn ghost sm" data-sim="${l.token}" type="button" aria-label="${esc(tr('Simular lo que ven'))}">▶ ${esc(tr('Simular'))}</button><button class="btn ghost sm" data-cfg="${l.token}" type="button">${esc(tr('Qué ven'))}</button><button class="btn ghost sm" data-revoke="${l.token}" type="button" style="color:var(--danger)">${esc(tr('Anular'))}</button></span>
-        ${whoHTML(l)}
+        ${v.length > 1 ? whoHTML(l) : ''}
         <div class="hidden" data-cfgbox="${l.token}" style="width:100%;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--bg)">
           <label class="field" style="margin:8px 0"><span>${esc(tr('Nombre del enlace'))}</span><input data-llabel="${l.token}" value="${esc(l.label || '')}" placeholder="${esc(tr('Para quién (p. ej. Familia)'))}" maxlength="40"></label>
           <div class="grid2"><label class="field" style="margin:8px 0"><span>${esc(tr('Idioma'))}</span>${langSel('data-llang="' + l.token + '"', l.lang)}</label>
           <label class="field" style="margin:8px 0"><span>${esc(tr('Ubicación'))}</span><select data-lmode="${l.token}"><option value="city" ${l.loc_mode === 'city' ? 'selected' : ''}>${esc(tr('Solo la zona'))}</option><option value="exact" ${l.loc_mode === 'exact' ? 'selected' : ''}>${esc(tr('Exacta'))}</option><option value="off" ${l.loc_mode === 'off' ? 'selected' : ''}>${esc(tr('Sin ubicación'))}</option></select></label></div>
-          ${togglesHTML({ ...DEF, ...(l.show || {}) }, 'v-' + l.token.slice(0, 8))}</div></div>`).join('')}
+          ${togglesHTML({ ...DEF, ...(l.show || {}) }, 'v-' + l.token.slice(0, 8))}</div></div></details>`; }).join('')}
       <details class="glnew"${live.length ? '' : ' open'}><summary><span class="ic s c-teal">${ico('plus')}</span><span class="grow"><b>${esc(tr(live.length ? 'Crear otro enlace' : 'Crear un enlace'))}</b><small>${esc(tr('Para otra persona o grupo, con sus propias opciones'))}</small></span>${ico('chev')}</summary>
       <div style="display:grid;gap:8px;margin-top:10px">
         <input id="gl_label" placeholder="${esc(tr('Para quién (p. ej. Familia)'))}" style="height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px">
@@ -10634,7 +10644,7 @@ async function guestLinksBox(box, t){
     box.querySelectorAll('[data-share]').forEach(b => b.onclick = () => share(b.dataset.share));
     box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => window.open(base + b.dataset.open, '_blank'));
     const simURL = (tok, lang, name) => location.origin + location.pathname + '?demo=1&play=1&glang=' + (lang || 'es') + (name ? '&gname=' + encodeURIComponent(name) : '') + '#/vivo/' + tok;
-    box.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => window.open(simURL(b.dataset.sim, live.find(l => l.token === b.dataset.sim)?.lang), '_blank'));
+    box.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => { const l = live.find(x => x.token === b.dataset.sim), v = whoOf(b.dataset.sim); window.open(v.length === 1 ? simURL(l.token, v[0].lang || l.lang, v[0].name) : simURL(l.token, l?.lang), '_blank'); });
     box.querySelectorAll('[data-simp]').forEach(b => b.onclick = () => window.open(simURL(b.dataset.simp, b.dataset.sl, b.dataset.sn), '_blank'));
     box.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => box.querySelector(`[data-cfgbox="${b.dataset.cfg}"]`).classList.toggle('hidden'));
     box.querySelectorAll('[data-new]').forEach(c => c.onchange = () => { c.closest('.acc').classList.toggle('on', c.checked); if(c.dataset.new === 'map') box.querySelector('[data-rtbox-new]').classList.toggle('hidden', !c.checked); });
@@ -10648,7 +10658,7 @@ async function guestLinksBox(box, t){
         cb.querySelectorAll('.acc').forEach(a => a.classList.toggle('on', a.querySelector('input').checked));
         const { error } = await sb.from('trip_live_links').update({ show, label: cb.querySelector('[data-llabel]').value.trim() || null, loc_mode: cb.querySelector('[data-lmode]').value, lang: cb.querySelector('[data-llang]').value }).eq('token', l.token);
         if(error) return err(error); toast(tr('Guardado'));
-        l.label = cb.querySelector('[data-llabel]').value.trim() || null; const hb = cb.closest('.acc')?.querySelector('.grow > b'); if(hb) hb.textContent = titleOf(l);
+        l.label = cb.querySelector('[data-llabel]').value.trim() || null; const hb = cb.closest('.glk')?.querySelector('.gltitle'); if(hb) hb.textContent = titleOf(l);
       };
       cb.querySelectorAll('input, select').forEach(i => i.onchange = save);
     });
