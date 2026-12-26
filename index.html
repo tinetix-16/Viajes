@@ -1314,6 +1314,7 @@
   .gme u{color:var(--accent);text-decoration:none;font-weight:600;margin-left:4px}
   .gseen{width:100%;display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
   .gseen:empty{display:none}
+  .cbh{margin:14px 0 4px;font-size:14px}.ccode{letter-spacing:.08em;color:var(--ink)}.ccode.big{font-size:28px;font-weight:800;letter-spacing:.15em}.cbmore{margin-top:12px;font-size:14px}.cbmore summary{color:var(--accent);cursor:pointer}
   .gwho{width:100%;display:grid;gap:6px;margin-top:8px}.gwr{display:flex;align-items:center;gap:8px;font-size:14px;width:100%;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}.gwr .muted{font-size:12px;margin-left:auto}.gsim{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--accent);flex:none}.gsim svg{width:16px;height:16px}#ta_live .gwr b{color:var(--ink);opacity:1}#ta_live .acc > .grow > b{color:var(--ink);opacity:1;font-size:15px}
   .gav{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
   .gseen svg{width:15px;height:15px;flex:none;margin-top:1px}
@@ -1600,9 +1601,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.50.1';
+const APP_VERSION = '5.51.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.51.0', d: '2026-12-26', items: ['Niveles: administrador (crea gestores), gestor de viajes, colaborador e invitados', 'El gestor crea códigos de colaborador para su viaje (un uso, 14 días) desde Personas del viaje', 'Los colaboradores también pueden crear y gestionar los enlaces de invitados'] },
   { v: '5.50.1', d: '2026-12-25', items: ['Invitados: se guarda el idioma que elige cada persona y aparece junto a su nombre', 'Tocando a una persona se simula lo que ve ella, en su idioma; «Simular» usa el idioma del enlace y no cambia el de tu app'] },
   { v: '5.50.0', d: '2026-12-25', items: ['Enlaces de invitados: en cada enlace se ve el nombre de quien lo ha abierto, cuándo entró y cuántas veces', 'Los enlaces se pueden renombrar en «Qué ven»; sin nombre, toman el de quien los abre', 'Página del invitado: selector de idioma (Castellano, Català, English)'] },
   { v: '5.49.2', d: '2026-12-24', items: ['Invitados: el campo del nombre dice «Escribe tu nombre»'] },
@@ -1864,6 +1866,18 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['te ha invitado a colaborar en el viaje',"t'ha convidat a col·laborar en el viatge",'has invited you to collaborate on the trip'],
+['en «Mis viajes»: podrás ver y editar todo el viaje.','a «Mis viajes»: podràs veure i editar tot el viatge.','in «Mis viajes»: you will be able to see and edit the whole trip.'],
+['Entra en','Entra a','Go to'],['pulsa «Crear una» (o entra con Google) y usa este código:','prem «Crear una» (o entra amb Google) i fes servir aquest codi:','tap «Crear una» (or sign in with Google) and use this code:'],
+['Vale 14 días.','Val 14 dies.','Valid for 14 days.'],
+['Los códigos son para gestores de viajes: podrán crear sus viajes e invitar a sus colaboradores.','Els codis són per a gestors de viatges: podran crear els seus viatges i convidar-hi col·laboradors.','Codes are for trip managers: they can create their trips and invite collaborators.'],
+['Colaborador','Col·laborador','Collaborator'],['Gestor del viaje','Gestor del viatge','Trip manager'],['Pendiente de crear su cuenta','Pendent de crear el compte','Waiting to create an account'],
+['Añadir un colaborador','Afegir un col·laborador','Add a collaborator'],
+['Podrá ver y editar todo este viaje, pero no crear viajes ni invitar a nadie a la app.','Podrà veure i editar tot aquest viatge, però no crear viatges ni convidar ningú a l\'app.','They can see and edit this whole trip, but cannot create trips or invite anyone to the app.'],
+['Crear código','Crear codi','Create code'],['¿Ya tiene cuenta? Añádelo por su email','Ja té compte? Afegeix-lo pel seu correu','Already has an account? Add them by email'],
+['Códigos sin usar','Codis sense fer servir','Unused codes'],['Caduca el','Caduca el','Expires on'],['¿Anular el código','Anul·lar el codi','Cancel code'],['Código anulado','Codi anul·lat','Code cancelled'],
+['Pásaselo a tu colaborador. Sirve una vez y caduca en 14 días.',"Passa-li al teu col·laborador. Serveix una vegada i caduca en 14 dies.",'Send it to your collaborator. Single use, expires in 14 days.'],
+['Ves todas las opciones porque eres el gestor de este viaje. Los colaboradores ven los datos, las personas y los invitados.','Veus totes les opcions perquè ets el gestor d\'aquest viatge. Els col·laboradors veuen les dades, les persones i els convidats.','You see every option because you manage this trip. Collaborators see the details, the people and the guests.'],
 ['Toca a una persona para ver lo que ve ella, en su idioma','Toca una persona per veure el que veu ella, en el seu idioma','Tap a person to see what they see, in their language'],
 ['visitas','visites','visits'],['Enlace sin abrir','Enllaç sense obrir','Link not opened yet'],['Nombre del enlace','Nom de l\'enllaç','Link name'],
 ['Continuar con Google','Continua amb Google','Continue with Google'],['o con tu correo','o amb el teu correu','or with your email'],['¡Hola, {n}!','Hola, {n}!','Hi, {n}!'],['Esta app es solo con invitación. Pon el código que te han pasado para empezar.','Aquesta app és només amb invitació. Posa el codi que t\'han passat per començar.','This app is invitation-only. Enter the code you were given to start.'],['Usar otra cuenta','Fes servir un altre compte','Use another account'],['El código no es correcto o ya se ha usado.','El codi no és correcte o ja s\'ha fet servir.','The code is wrong or already used.'],['¡Bienvenido!','Benvingut!','Welcome!'],
@@ -4760,14 +4774,28 @@ async function aboutSheet(){
 }
 
 /* --- códigos de invitación (solo administrador) --- */
+const invText = (code, role, tname) => { const url = location.origin + location.pathname, who = (state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0];
+    if(role === 'colaborador') return `${who} ${tr('te ha invitado a colaborar en el viaje')} «${tname || ''}» ${tr('en «Mis viajes»: podrás ver y editar todo el viaje.')}\n${tr('Entra en')} ${url}, ${tr('pulsa «Crear una» (o entra con Google) y usa este código:')} ${code}\n${tr('Vale 14 días.')}`;
+    return role === 'gestor'
+      ? `${who} te ha invitado a «Mis viajes» como gestor de viajes: podrás crear y organizar tus propios viajes.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`
+      : `${who} te ha invitado a «Mis viajes» para compartir sus viajes contigo.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`; };
+const shareBtns = (code, role, big, tname) => `<div class="invsh${big ? ' big' : ''}" data-code="${esc(code)}" data-role="${esc(role || '')}" data-tname="${esc(tname || '')}">
+      <button class="btn${big ? '' : ' ghost'} sm" type="button" data-sh="share">${ico('share')} ${esc(tr('Compartir'))}</button>
+      <button class="btn ghost sm" type="button" data-sh="copy">${ico('copy')} ${esc(tr('Copiar'))}</button>
+      <button class="btn ghost sm" type="button" data-sh="mail">${ico('mail')} ${esc(tr('Correo'))}</button></div>`;
+const wireShare = root => root.querySelectorAll('.invsh [data-sh]').forEach(b => b.onclick = async () => {
+    const box = b.closest('.invsh'), text = invText(box.dataset.code, box.dataset.role, box.dataset.tname), how = b.dataset.sh;
+    if(how === 'share' && navigator.share){ try{ await navigator.share({ text }); }catch(_){} return; }
+    if(how === 'mail'){ location.href = 'mailto:?subject=' + encodeURIComponent(tr('Invitación a «Mis viajes»')) + '&body=' + encodeURIComponent(text); return; }
+    try{ await navigator.clipboard.writeText(text); toast(tr('Copiado: ya lo puedes pegar')); }catch(_){ prompt(tr('Copia este texto'), text); }
+  });
 async function invitesSheet(){
   const sh = openSheet(`
     <div class="sheethead"><button class="link" id="i_back" type="button">‹ Volver</button><b>Invitaciones y contraseñas</b><button class="link" data-close>Cerrar</button></div>
     <div class="box">
       <h4>Nuevo código</h4>
       <p class="muted small" style="margin:0 0 10px">Cada código sirve para crear una sola cuenta. Pásaselo a quien quieras que entre.</p>
-      <div class="seg" id="i_role" data-val="viajero" style="margin-bottom:8px"><button type="button" class="on" data-v="viajero">${esc(tr('Viajero'))}</button><button type="button" data-v="gestor">${esc(tr('Gestor de viajes'))}</button></div>
-      <p class="small muted" id="i_rhelp" style="margin:0 2px 8px">${esc(tr('Solo usa los viajes que le compartan.'))}</p>
+      <p class="small muted" style="margin:0 2px 8px">${esc(tr('Los códigos son para gestores de viajes: podrán crear sus viajes e invitar a sus colaboradores.'))}</p>
       <div class="inrow"><input id="i_note" placeholder="Para quién (opcional)"><button class="btn" id="i_new" type="button">Generar</button></div>
       <div id="i_result"></div>
     </div>
@@ -4794,25 +4822,11 @@ async function invitesSheet(){
       else { await navigator.clipboard.writeText(text); toast('Copiado'); }
     };
   };
-  const invText = (code, role) => { const url = location.origin + location.pathname, who = (state.myName || session?.user?.user_metadata?.name || tr('Alguien')).split(' ')[0];
-    return role === 'gestor'
-      ? `${who} te ha invitado a «Mis viajes» como gestor de viajes: podrás crear y organizar tus propios viajes.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`
-      : `${who} te ha invitado a «Mis viajes» para compartir sus viajes contigo.\nEntra en ${url}, pulsa «Crear una» y usa este código: ${code}`; };
-  const shareBtns = (code, role, big) => `<div class="invsh${big ? ' big' : ''}" data-code="${esc(code)}" data-role="${esc(role || '')}">
-      <button class="btn${big ? '' : ' ghost'} sm" type="button" data-sh="share">${ico('share')} ${esc(tr('Compartir'))}</button>
-      <button class="btn ghost sm" type="button" data-sh="copy">${ico('copy')} ${esc(tr('Copiar'))}</button>
-      <button class="btn ghost sm" type="button" data-sh="mail">${ico('mail')} ${esc(tr('Correo'))}</button></div>`;
-  const wireShare = root => root.querySelectorAll('.invsh [data-sh]').forEach(b => b.onclick = async () => {
-    const box = b.closest('.invsh'), text = invText(box.dataset.code, box.dataset.role), how = b.dataset.sh;
-    if(how === 'share' && navigator.share){ try{ await navigator.share({ text }); }catch(_){} return; }
-    if(how === 'mail'){ location.href = 'mailto:?subject=' + encodeURIComponent(tr('Invitación a «Mis viajes»')) + '&body=' + encodeURIComponent(text); return; }
-    try{ await navigator.clipboard.writeText(text); toast(tr('Copiado: ya lo puedes pegar')); }catch(_){ prompt(tr('Copia este texto'), text); }
-  });
   const load = async () => {
-    const { data, error } = await sb.from('invite_codes').select('*').order('created_at', { ascending:false });
+    const { data, error } = await sb.from('invite_codes').select('*').is('trip_id', null).order('created_at', { ascending:false });
     if(error) return sh.querySelector('#i_list').textContent = error.message;
     sh.querySelector('#i_list').innerHTML = data.length ? data.map(c => `<div class="member" style="align-items:center">
-        <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''} · ${esc(tr(c.role === 'gestor' ? 'Gestor de viajes' : 'Viajero'))}<br>
+        <span><b style="letter-spacing:.08em;color:var(--ink)">${esc(c.code)}</b>${c.note?' · '+esc(c.note):''} · ${esc(tr(c.role === 'gestor' ? 'Gestor de viajes' : 'Colaborador'))}<br>
         <span class="muted">${c.used_by?'Usado por '+esc(c.used_email)+' el '+new Date(c.used_at).toLocaleDateString(LOCALE):'Sin usar'}</span></span>
         ${c.used_by?'':`<button class="link" style="color:var(--danger)" data-del="${esc(c.code)}">Anular</button>`}
       </div>${c.used_by ? '' : shareBtns(c.code, c.role)}`).join('') : 'Todavía no hay códigos.';
@@ -4824,11 +4838,8 @@ async function invitesSheet(){
     });
   };
   load();
-  const roleSeg = sh.querySelector('#i_role');
-  roleSeg.querySelectorAll('button').forEach(b => b.onclick = () => { roleSeg.dataset.val = b.dataset.v; roleSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    sh.querySelector('#i_rhelp').textContent = tr(b.dataset.v === 'gestor' ? 'Puede crear y organizar sus propios viajes (con los límites que pongas).' : 'Solo usa los viajes que le compartan.'); });
   sh.querySelector('#i_new').onclick = async () => {
-    const role = roleSeg.dataset.val;
+    const role = 'gestor';
     const { data: code, error } = await sb.rpc('create_invite', { note: sh.querySelector('#i_note').value, inv_role: role });
     if(error) return err(error);
     sh.querySelector('#i_note').value = '';
@@ -7914,9 +7925,15 @@ async function adminSheet(){
   };
   drawGm();
 }
+function guestsSheet(t, back){
+  const sh = openSheet(`<div class="sheethead"><button class="link" id="gs_back" data-back type="button">‹ ${esc(tr('Volver'))}</button><b>${esc(tr('Invitados'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="box"><h4>${ico('live')} ${esc(tr('Seguimiento en vivo para invitados'))}</h4><div id="ta_live" class="small muted">${esc(tr('Cargando…'))}</div></div>`);
+  sh.querySelector('#gs_back').onclick = () => { closeSheet(); back?.(); };
+  guestLinksBox(sh.querySelector('#ta_live'), t);
+}
 async function tripAdminSheet(t, back){
   const sh = openSheet(`
-    <div class="sheethead"><button class="link" id="ta_back" type="button">‹ Volver</button><b>${esc(t.name)}</b><button class="link" data-close>Cerrar</button></div>
+    <div class="sheethead"><button class="link" id="ta_back" data-back type="button">‹ Volver</button><b>${esc(t.name)}</b><button class="link" data-close>Cerrar</button></div>
     <div class="box"><h4>💶 Gastos compartidos</h4>
       <label class="acc${t.expenses_enabled?' on':''}" id="ta_expl"><span class="grow">Activar los gastos en este viaje<br><span class="small muted">Si están activados, todos los del viaje pueden apuntar gastos.</span></span><input type="checkbox" class="sw" id="ta_exp" ${t.expenses_enabled?'checked':''}></label>
     </div>
@@ -7998,17 +8015,21 @@ async function tripSheet(t){
       <div class="small muted" id="t_langh" style="margin:-4px 0 10px"></div>
       ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
     </div>
-    ${isNew?'':`<div class="box"><h4>👥 Compartido con</h4><div id="members" class="small muted">Cargando…</div>
+    ${isNew?'':`<div class="box"><h4>👥 ${esc(tr('Personas del viaje'))}</h4><div id="members" class="small muted">Cargando…</div>
       ${tAdmin(t) ? '<button class="btn ghost block" id="t_adm" type="button" style="margin-top:10px">🛡️ Accesos y gastos (administrador)</button>' : ''}
-      ${isOwner?`<div class="inrow" style="margin-top:10px"><input id="m_email" type="email" placeholder="email de la otra persona"><button class="btn" id="m_add" type="button">Añadir</button></div>
-      <p class="muted small" style="margin:6px 0 0">Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.</p>`:''}</div>
+      ${isOwner?`<h5 class="cbh">${esc(tr('Añadir un colaborador'))}</h5>
+      <p class="muted small" style="margin:0 0 8px">${esc(tr('Podrá ver y editar todo este viaje, pero no crear viajes ni invitar a nadie a la app.'))}</p>
+      <div class="inrow"><input id="m_note" placeholder="${esc(tr('Para quién (opcional)'))}" maxlength="40"><button class="btn" id="m_code" type="button">${esc(tr('Crear código'))}</button></div>
+      <div id="m_result"></div><div id="m_codes"></div>
+      <details class="cbmore"><summary>${esc(tr('¿Ya tiene cuenta? Añádelo por su email'))}</summary>
+      <div class="inrow" style="margin-top:8px"><input id="m_email" type="email" placeholder="${esc(tr('email de la otra persona'))}"><button class="btn ghost" id="m_add" type="button">${esc(tr('Añadir'))}</button></div></details>`:''}</div>
       ${isOwner && !isNew ? `<button class="btn danger block" id="delTrip">${ico('trash')} ${esc(tr('Eliminar viaje'))}</button>` : ''}`}
   `);
   if(!isNew){
     const loadMembers = async () => {
       const { data, error } = await sb.rpc('trip_member_list', { tid: t.id });
       if(error) return sh.querySelector('#members').textContent = error.message;
-      sh.querySelector('#members').innerHTML = data.map(m=>`<div class="member"><span>${esc(m.email)}</span><span class="muted">${m.is_owner?'Propietario':m.pending?'Invitado (sin cuenta aún)':'Puede editar'}</span></div>`).join('');
+      sh.querySelector('#members').innerHTML = data.map(m=>`<div class="member"><span>${esc(m.email)}</span><span class="muted">${esc(tr(m.is_owner ? 'Gestor del viaje' : m.pending ? 'Pendiente de crear su cuenta' : 'Colaborador'))}</span></div>`).join('');
     };
     sh.querySelector('#t_adm') && (sh.querySelector('#t_adm').onclick = () => { closeSheet(); tripAdminSheet(t, () => tripSheet(state.trip?.id === t.id ? state.trip : t)); });
     loadMembers();
@@ -8020,6 +8041,26 @@ async function tripSheet(t){
         sh.querySelector('#m_email').value=''; toast(res==='invitado'?'Invitación guardada':'Viaje compartido'); loadMembers();
       };
       sh.querySelector('#delTrip').onclick = () => deleteTripSheet(t);
+      const loadCodes = async () => {
+        const { data } = await sb.from('invite_codes').select('code,note,created_at,expires_at').eq('trip_id', t.id).is('used_by', null).order('created_at', { ascending: false });
+        const act = (data || []).filter(c => !c.expires_at || new Date(c.expires_at) > new Date());
+        const box = sh.querySelector('#m_codes');
+        box.innerHTML = act.length ? `<div class="small muted" style="margin:12px 0 4px">${esc(tr('Códigos sin usar'))}</div>` + act.map(c => `<div class="member" style="align-items:center"><span><b class="ccode">${esc(c.code)}</b>${c.note ? ' · ' + esc(c.note) : ''}<br><span class="muted">${esc(tr('Caduca el'))} ${new Date(c.expires_at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}</span></span><button class="link" style="color:var(--danger)" data-mdel="${esc(c.code)}">${esc(tr('Anular'))}</button></div>${shareBtns(c.code, 'colaborador', false, t.name)}`).join('') : '';
+        wireShare(box);
+        box.querySelectorAll('[data-mdel]').forEach(b => b.onclick = async () => {
+          if(!confirm(tr('¿Anular el código') + ' ' + b.dataset.mdel + '?')) return;
+          const { error } = await sb.from('invite_codes').delete().eq('code', b.dataset.mdel); if(error) return err(error); toast(tr('Código anulado')); loadCodes();
+        });
+      };
+      sh.querySelector('#m_code').onclick = async () => {
+        const { data: code, error } = await sb.rpc('create_trip_invite', { tid: t.id, note: sh.querySelector('#m_note').value });
+        if(error) return toast(error.message);
+        sh.querySelector('#m_note').value = '';
+        sh.querySelector('#m_result').innerHTML = `<div style="margin-top:12px;text-align:center"><div class="ccode big">${esc(code)}</div>
+          <div class="small muted" style="margin:2px 0 10px">${esc(tr('Pásaselo a tu colaborador. Sirve una vez y caduca en 14 días.'))}</div>${shareBtns(code, 'colaborador', true, t.name)}</div>`;
+        wireShare(sh.querySelector('#m_result')); loadCodes();
+      };
+      loadCodes();
     }
   }
   sh.querySelector('#t_import') && (sh.querySelector('#t_import').onclick = () => { closeSheet(true); planImportSheet(null); });
@@ -8557,6 +8598,7 @@ function regroupSettings(focus){
 // Ajustes de un viaje en una sola lista
 function tripHub(t, open = ''){
   if(!t) return;
+  if(open === 'live' && !tAdmin(t)) return guestsSheet(t, () => tripHub(t));
   if(open === 'people' || open === 'live' || open === 'exp' || open === 'pin'){ return tAdmin(t) && (open === 'people' ? tripSheet(t) : tripAdminSheet(t, () => tripHub(t))); }
   const adm = tAdmin(t), loaded = state.trip?.id === t.id;
   const mem = loaded ? (state.members || []).filter(m => !m.pending) : [];
@@ -8568,16 +8610,16 @@ function tripHub(t, open = ''){
     <div class="card">
       ${R('data', 'cal', 'c-sky', 'Nombre, fechas y destino', [t.name, fmtR].filter(Boolean).join(' · '))}
       ${R('people', 'user', 'c-teal', 'Personas del viaje', mem.length ? mem.map(m => m.name || m.email).slice(0, 4).join(' · ') : tr('Quién lo comparte contigo'))}
-      ${adm ? R('live', 'live', 'c-indigo', 'Invitados', tr('Seguimiento en vivo para invitados')) : ''}
+      ${R('live', 'live', 'c-indigo', 'Invitados', tr('Seguimiento en vivo para invitados'))}
       ${adm ? R('feat', 'sliders', 'c-violet', 'Funciones del viaje', offN ? offN + ' ' + tr(offN === 1 ? 'apagada' : 'apagadas') : tr('Todas activadas')) : ''}
       ${adm ? R('exp', 'wallet', 'c-green', 'Gastos compartidos', t.expenses_enabled ? tr('Activados') : tr('Desactivados')) : ''}
       ${adm ? R('pin', 'shield', 'c-coral', 'PIN de los pasaportes', tr('Lo único que va cifrado')) : ''}
       ${R('offline', 'offline', 'c-gray', 'Mapas y datos sin conexión', off?.at ? tr('Descargados') + ' ' + apAgo(new Date(off.at).toISOString()) : tr('Para usar la app sin cobertura'))}
     </div>
     ${adm ? `<div class="card" style="margin-top:12px">${R('del', 'trash', 'c-coral', 'Eliminar viaje', tr('Va a la papelera 30 días; se puede restaurar'))}</div>
-      <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque administras este viaje. Los demás miembros solo ven los datos y las personas.'))}</p>` : ''}`);
+      <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque eres el gestor de este viaje. Los colaboradores ven los datos, las personas y los invitados.'))}</p>` : ''}`);
   sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
-  const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => tripAdminSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
+  const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => adm ? tripAdminSheet(t, () => tripHub(t)) : guestsSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
     pin: () => tripAdminSheet(t, () => tripHub(t)), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
   const myBack = $('#sheetRoot')._back;   // si vienes de Ajustes, al cerrar este menú vuelves allí
   sh.querySelectorAll('[data-h]').forEach(b => b.onclick = () => b.dataset.h === 'offline' ? (closeSheet(true), A.offline()) : openFromMenu(() => { nextBack = myBack; tripHub(t); }, () => A[b.dataset.h]?.()));
