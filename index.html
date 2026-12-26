@@ -1605,9 +1605,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.51.2';
+const APP_VERSION = '5.52.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.52.0', d: '2026-12-26', items: ['Cada opción de los menús abre solo su sección, con su título: personas, invitados, gastos, PIN, nombre y fechas', 'Administración: Resumen, Cuentas, Invitar y Límites por separado; Gmail con opción propia', 'Cuentas: «Viajero» pasa a llamarse «Colaborador»'] },
   { v: '5.51.2', d: '2026-12-26', items: ['Invitados: lista plegada, una línea por enlace con quién lo abrió, cuándo y cuántas visitas; al tocarla salen los botones'] },
   { v: '5.51.1', d: '2026-12-26', items: ['Se quita la lista de todas las cuentas en los ajustes del viaje: a un viaje solo se entra con invitación', 'Personas del viaje: el gestor puede quitar colaboradores y anular invitaciones'] },
   { v: '5.51.0', d: '2026-12-26', items: ['Niveles: administrador (crea gestores), gestor de viajes, colaborador e invitados', 'El gestor crea códigos de colaborador para su viaje (un uso, 14 días) desde Personas del viaje', 'Los colaboradores también pueden crear y gestionar los enlaces de invitados'] },
@@ -1872,6 +1873,11 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Resumen y consumo','Resum i consum','Summary and usage'],['Cuentas y permisos','Comptes i permisos','Accounts and permissions'],['Invitar a alguien','Convidar algú','Invite someone'],['Límites y alarmas','Límits i alarmes','Limits and alerts'],
+['Conectar Gmail para importar reservas','Connectar Gmail per importar reserves','Connect Gmail to import bookings'],['Colaboradores','Col·laboradors','Collaborators'],
+['Crea un código para un gestor de viajes y envíaselo. El mensaje lleva tu nombre.','Crea un codi per a un gestor de viatges i envia-l\'hi. El missatge porta el teu nom.','Create a code for a trip manager and send it. The message carries your name.'],
+['Gestor o colaborador, permisos y «Ver como»','Gestor o col·laborador, permisos i «Veure com»','Manager or collaborator, permissions and «View as»'],
+['Nombre, fechas y destino','Nom, dates i destinació','Name, dates and destination'],
 ['Enlace nuevo','Enllaç nou','New link'],
 ['Sin abrir todavía','Encara sense obrir','Not opened yet'],['visita','visita','visit'],
 ['Quitar','Treure','Remove'],['¿Quitar a','Treure','Remove'],['de este viaje? Dejará de verlo.',"d'aquest viatge? Deixarà de veure'l.",'from this trip? They will no longer see it.'],['Quitado del viaje','Tret del viatge','Removed from the trip'],
@@ -7737,10 +7743,11 @@ function deleteTripSheet(t){
     closeSheet(true); location.hash = ''; toast(tr('Viaje en la papelera: puedes restaurarlo durante 30 días'), 3500);
   };
 }
-async function adminPanel(tab = 'res'){
+async function adminPanel(tab = 'res', solo = false){
   if(!state.admin) return;
-  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr('Administración de la app'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
-    <div class="seg apseg ap4" id="ap_tabs"><button type="button" data-t="res">${esc(tr('Resumen'))}</button><button type="button" data-t="acc">${esc(tr('Cuentas'))}</button><button type="button" data-t="inv">${esc(tr('Invitar'))}</button><button type="button" data-t="cfg">${esc(tr('Límites'))}</button></div>
+  const APT = { res: 'Resumen y consumo', acc: 'Cuentas y permisos', inv: 'Invitar a alguien', cfg: 'Límites y alarmas' };
+  const sh = openSheet(`<div class="sheethead"><button class="link" data-back>‹ ${esc(tr('Más'))}</button><b>${esc(tr(solo ? APT[tab] : 'Administración de la app'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="seg apseg ap4${solo ? ' hidden' : ''}" id="ap_tabs"><button type="button" data-t="res">${esc(tr('Resumen'))}</button><button type="button" data-t="acc">${esc(tr('Cuentas'))}</button><button type="button" data-t="inv">${esc(tr('Invitar'))}</button><button type="button" data-t="cfg">${esc(tr('Límites'))}</button></div>
     <div id="ap_body"><div class="box muted small">${esc(tr('Cargando…'))}</div></div>`);
   const body = sh.querySelector('#ap_body');
   let st = null;
@@ -7774,13 +7781,13 @@ async function adminPanel(tab = 'res'){
       const users = [...(st.users || [])].sort((a, b) => (b.admin - a.admin) || String(b.last_seen || '').localeCompare(String(a.last_seen || '')));
       const lim = u => u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily);
       body.innerHTML = `<label class="mosearch apq">${ico('search')}<input id="ap_q" type="search" placeholder="${esc(tr('Buscar por nombre o correo'))}" autocomplete="off"></label>
-        <div class="seg apflt" id="ap_flt">${[['all', tr('Todas') + ' ' + users.length], ['ges', tr('Gestores')], ['via', tr('Viajeros')], ['blk', tr('Bloqueadas')]].map(([k, v], i) => `<button type="button" data-f="${k}"${i ? '' : ' class="on"'}>${esc(v)}</button>`).join('')}</div>
+        <div class="seg apflt" id="ap_flt">${[['all', tr('Todas') + ' ' + users.length], ['ges', tr('Gestores')], ['via', tr('Colaboradores')], ['blk', tr('Bloqueadas')]].map(([k, v], i) => `<button type="button" data-f="${k}"${i ? '' : ' class="on"'}>${esc(v)}</button>`).join('')}</div>
         ${users.map(u => `<div class="box apacc${u.blocked ? ' blk' : ''}" data-u="${u.id}" data-f="${u.blocked ? 'blk' : u.admin || u.can_create ? 'ges' : 'via'}" data-q="${esc((u.name || '') + ' ' + (u.email || ''))}">
           <div class="apuh" role="button" tabindex="0"><div class="apav">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</div><div class="grow"><b>${esc(u.name || u.email || '')}</b>
             <span class="apsum">${ico('clock')}${esc(apAgo(u.last_seen))}<i></i>${ico('map')}${u.trips_owned}·${u.trips_member}<i></i>${ico('aidoc')}${u.ai_today}/${lim(u)}${!u.admin && u.ai_today >= lim(u) ? ' <b class="apfull">●</b>' : ''}</span></div>
-            <span class="apdot ${u.admin ? 'adm' : u.blocked ? 'blk' : u.can_create ? 'ges' : 'via'}" title="${esc(tr(u.admin ? 'Administrador' : u.blocked ? 'Bloqueada' : u.can_create ? 'Gestor de viajes' : 'Viajero'))}">${esc(tr(u.admin ? 'Admin' : u.blocked ? 'Bloqueada' : u.can_create ? 'Gestor' : 'Viajero'))}</span>${ico('chev', 'apch')}</div>
+            <span class="apdot ${u.admin ? 'adm' : u.blocked ? 'blk' : u.can_create ? 'ges' : 'via'}" title="${esc(tr(u.admin ? 'Administrador' : u.blocked ? 'Bloqueada' : u.can_create ? 'Gestor de viajes' : 'Colaborador'))}">${esc(tr(u.admin ? 'Admin' : u.blocked ? 'Bloqueada' : u.can_create ? 'Gestor' : 'Viajero'))}</span>${ico('chev', 'apch')}</div>
           <div class="apdet"><div class="small muted apmail">${esc(u.email || '')}</div>
-          ${u.admin ? '' : `<div class="approf"><span>${esc(tr('Perfil'))}</span><div class="seg approfseg" data-prof><button type="button" data-v="0"${u.can_create ? '' : ' class="on"'}>${esc(tr('Viajero'))}</button><button type="button" data-v="1"${u.can_create ? ' class="on"' : ''}>${esc(tr('Gestor de viajes'))}</button></div>
+          ${u.admin ? '' : `<div class="approf"><span>${esc(tr('Perfil'))}</span><div class="seg approfseg" data-prof><button type="button" data-v="0"${u.can_create ? '' : ' class="on"'}>${esc(tr('Colaborador'))}</button><button type="button" data-v="1"${u.can_create ? ' class="on"' : ''}>${esc(tr('Gestor de viajes'))}</button></div>
             <small>${esc(tr(u.can_create ? 'Puede crear y administrar sus propios viajes' : 'Solo usa los viajes que le compartan'))}</small></div>`}
           <div class="apst"><div><b>${esc(apAgo(u.last_seen))}</b><span>${esc(tr('último uso'))}</span></div><div><b>${u.trips_owned} · ${u.trips_member}</b><span>${esc(tr('suyos · compartidos'))}</span></div><div><b>${fmtMB(+u.storage_bytes)}</b><span>${esc(tr('espacio'))}</span></div><div><b>${u.ai_today}<small> / ${u.admin ? '∞' : (u.ai_limit ?? L.ai_user_daily)}</small></b><span>${esc(tr('IA hoy'))} · ${u.ai_7d} ${esc(tr('en 7 días'))}</span></div></div>
           ${u.admin ? '' : `<button class="btn ghost block apva" type="button" data-va="${u.id}">${ico('eye')} ${esc(tr('Ver como'))} ${esc(u.name || u.email)}</button>`}
@@ -7838,15 +7845,12 @@ async function adminPanel(tab = 'res'){
       body.querySelectorAll('[data-va]').forEach(b => b.onclick = () => openViewAs(st.users.find(x => x.id === b.dataset.va)));
     }
     if(tab === 'inv'){
-      body.innerHTML = `<div class="box"><h4>${ico('plus', 'si')} ${esc(tr('Invitar a alguien nuevo'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Crea un código como viajero o como gestor de viajes y envíaselo. El mensaje lleva tu nombre.'))}</p>
+      body.innerHTML = `<div class="box"><h4>${ico('plus', 'si')} ${esc(tr('Invitar a alguien nuevo'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Crea un código para un gestor de viajes y envíaselo. El mensaje lleva tu nombre.'))}</p>
           <button class="btn block" type="button" id="ap_inv2">${esc(tr('Crear invitación'))}</button></div>
         <div class="box"><h4>${ico('shield', 'si')} ${esc(tr('Recuperar una contraseña'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Genera un código para alguien que la haya olvidado. Vale 24 horas.'))}</p>
-          <button class="btn ghost block" type="button" id="ap_rec">${esc(tr('Crear código de recuperación'))}</button></div>
-        <div class="box"><h4>${ico('download', 'si')} ${esc(tr('Conexiones'))}</h4><p class="small muted" style="margin:0 0 10px">${esc(tr('Gmail para importar reservas desde tu correo.'))}</p>
-          <button class="btn ghost block" type="button" id="ap_gm">${esc(tr('Gmail'))}</button></div>`;
+          <button class="btn ghost block" type="button" id="ap_rec">${esc(tr('Crear código de recuperación'))}</button></div>`;
       body.querySelector('#ap_inv2').onclick = () => { closeSheet(); invitesSheet(); };
       body.querySelector('#ap_rec').onclick = () => { closeSheet(); invitesSheet(); setTimeout(() => [...document.querySelectorAll('.sheet')].pop()?.querySelector('#r_email')?.scrollIntoView({ block: 'center' }), 400); };
-      body.querySelector('#ap_gm').onclick = () => { closeSheet(); adminSheet(); };
     }
     if(tab === 'cfg'){
       const n = (k, min, max, unit) => `<input class="apnum" type="number" min="${min}" max="${max}" inputmode="numeric" data-c="${k}" value="${L[k]}">${unit ? `<em>${unit}</em>` : ''}`;
@@ -7895,22 +7899,25 @@ async function adminAlertBanner(){
   el.innerHTML = `<button class="apbanner ${al.some(a => a[0] === 'crit') ? 'crit' : 'warn'}" type="button">${ico('alert')}<span><b>${esc(tr('Panel de administrador'))}</b>${esc(al[0][1])}${al.length > 1 ? ' · +' + (al.length - 1) : ''}</span></button>`;
   el.querySelector('.apbanner').onclick = () => adminPanel('res');
 }
-async function adminSheet(){
-  const sh = openSheet(`
+async function adminSheet(only){
+  const sh = only === 'gmail' ? openSheet(`<div class="sheethead"><span></span><b>Gmail</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="box"><h4>📧 Gmail</h4><div id="ad_gm" class="small muted">Comprobando…</div></div>`) : openSheet(`
     <div class="sheethead"><span></span><b>🛡️ Ajustes de administrador</b><button class="link" data-close>Cerrar</button></div>
     <div class="box" style="padding:4px 12px">
       <button class="stop" id="ad_inv"><span style="font-size:20px">🎟️</span><span><b>Invitaciones y contraseñas</b><br><span class="muted small">Códigos para crear cuentas y para recuperar contraseñas</span></span></button>
     </div>
     <div class="box"><h4>👥 Gastos y PIN por viaje</h4><p class="muted small" style="margin:0 0 6px">Elige un viaje para sus gastos compartidos y el PIN. Las personas de cada viaje las añade su gestor con invitación.</p><div id="ad_trips" class="small muted">Cargando…</div></div>
     <div class="box"><h4>📧 Gmail</h4><div id="ad_gm" class="small muted">Comprobando…</div></div>`);
-  sh.querySelector('#ad_inv').onclick = () => { closeSheet(); invitesSheet(); };
-  const { data: trips, error } = await sb.from('trips').select('id,name,start_date,end_date,expenses_enabled,owner_id').order('start_date', { ascending: false, nullsFirst: false });
+  sh.querySelector('#ad_inv') && (sh.querySelector('#ad_inv').onclick = () => { closeSheet(); invitesSheet(); });
   const tb = sh.querySelector('#ad_trips');
+  if(tb){
+  const { data: trips, error } = await sb.from('trips').select('id,name,start_date,end_date,expenses_enabled,owner_id').order('start_date', { ascending: false, nullsFirst: false });
   if(error) tb.textContent = error.message;
   else {
     tb.classList.remove('muted');
     tb.innerHTML = trips.length ? trips.map(t => `<button class="stop" data-tid="${t.id}"><span style="font-size:20px">🧳</span><span class="grow"><b>${esc(t.name)}</b><br><span class="muted small">${t.start_date ? esc(fmtRange(t.start_date, t.end_date)) + ' · ' : ''}${t.expenses_enabled ? '💶 ' + esc(tr('Gastos activados')) : esc(tr('Sin gastos'))}</span></span><span class="muted">›</span></button>`).join('') : tr('Todavía no hay viajes.');
     tb.querySelectorAll('[data-tid]').forEach(b => b.onclick = () => { closeSheet(); tripAdminSheet(trips.find(t => t.id === b.dataset.tid), adminSheet); });
+  }
   }
   const gm = sh.querySelector('#ad_gm');
   const drawGm = async () => {
@@ -7940,17 +7947,18 @@ function guestsSheet(t, back){
   sh.querySelector('#gs_back').onclick = () => { closeSheet(); back?.(); };
   guestLinksBox(sh.querySelector('#ta_live'), t);
 }
-async function tripAdminSheet(t, back){
+async function tripAdminSheet(t, back, only){
+  const SEC = { exp: 'Gastos compartidos', live: 'Invitados', pin: 'PIN de los pasaportes' }, sec = k => !only || only === k;
   const sh = openSheet(`
-    <div class="sheethead"><button class="link" id="ta_back" data-back type="button">‹ Volver</button><b>${esc(t.name)}</b><button class="link" data-close>Cerrar</button></div>
-    <div class="box"><h4>💶 Gastos compartidos</h4>
+    <div class="sheethead"><button class="link" id="ta_back" data-back type="button">‹ Volver</button><b>${esc(only ? tr(SEC[only]) : t.name)}</b><button class="link" data-close>Cerrar</button></div>
+    ${sec('exp') ? `<div class="box"><h4>💶 Gastos compartidos</h4>
       <label class="acc${t.expenses_enabled?' on':''}" id="ta_expl"><span class="grow">Activar los gastos en este viaje<br><span class="small muted">Si están activados, todos los del viaje pueden apuntar gastos.</span></span><input type="checkbox" class="sw" id="ta_exp" ${t.expenses_enabled?'checked':''}></label>
-    </div>
-    <div class="box"><h4>📡 Seguimiento en vivo para invitados</h4><div id="ta_live" class="small muted">Cargando…</div></div>
-    <div class="box"><h4>🔐 PIN de documentos</h4><div id="ta_vault" class="small muted">Cargando…</div></div></div>`);
+    </div>` : ''}
+    ${sec('live') ? `<div class="box"><h4>📡 Seguimiento en vivo para invitados</h4><div id="ta_live" class="small muted">Cargando…</div></div>` : ''}
+    ${sec('pin') ? `<div class="box"><h4>🔐 PIN de documentos</h4><div id="ta_vault" class="small muted">Cargando…</div></div>` : ''}</div>`);
   sh.querySelector('#ta_back').onclick = () => { closeSheet(); back?.(); };
   const ex = sh.querySelector('#ta_exp');
-  ex.onchange = async () => {
+  if(ex) ex.onchange = async () => {
     const on = ex.checked; ex.disabled = true;
     const { error } = await sb.from('trips').update({ expenses_enabled: on }).eq('id', t.id);
     ex.disabled = false;
@@ -7959,7 +7967,7 @@ async function tripAdminSheet(t, back){
     if(state.trip?.id === t.id){ state.trip.expenses_enabled = on; showTrip(t.id, true).catch(()=>{}); }
     toast(on ? tr('Gastos activados') : tr('Gastos desactivados'));
   };
-  guestLinksBox(sh.querySelector('#ta_live'), t);
+  sh.querySelector('#ta_live') && guestLinksBox(sh.querySelector('#ta_live'), t);
   const vb = sh.querySelector('#ta_vault');
   const drawVault = async () => {
     const [v, { data: devs }, { data: who }] = await Promise.all([getVault(t.id), sb.from('vault_devices').select('*').eq('trip_id', t.id).order('created_at'), sb.rpc('admin_trip_access', { tid: t.id })]);
@@ -7974,41 +7982,22 @@ async function tripAdminSheet(t, back){
       const { error } = await sb.from('vault_devices').delete().eq('id', bt.dataset.deldev); if(error) return err(error); drawVault();
     });
   };
-  drawVault().catch(e => vb.textContent = e.message);
+  if(vb) drawVault().catch(e => vb.textContent = e.message);
 }
 
 /* --- crear / editar viaje --- */
-async function tripSheet(t){
-  const isNew = !t; t = t || {};
-  const isOwner = isNew || t.owner_id === session.user.id;
-  const sh = openSheet(`
-    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${isNew?'Nuevo viaje':'Ajustes del viaje'}</b><button class="link" id="save">Guardar</button></div>
-    ${isNew ? `<button type="button" class="card lrow pimp" id="t_import"><span class="ic s c-teal">${ico('aidoc')}</span><span class="grow"><span class="t">${esc(tr('Importar mi planning'))}</span><br><span class="s">${esc(tr('¿Ya lo tienes en un Excel, Word o PDF? La IA crea los días, hoteles y trayectos.'))}</span></span>${ico('chev', 'i ch')}</button>
-      <div class="hdate mogh">${esc(tr('O empieza de cero'))}</div>` : ''}
-    <div class="box">
-      <label class="field"><span>Nombre</span><input id="t_name" value="${esc(t.name)}" placeholder="Japón 2027"></label>
-      <label class="field"><span>Destino</span><input id="t_dest" value="${esc(t.destination)}"></label>
-      <div class="grid2">
-        <label class="field"><span>Desde</span><input type="date" id="t_start" value="${esc(t.start_date)}"></label>
-        <label class="field"><span>Hasta</span><input type="date" id="t_end" value="${esc(t.end_date)}"></label>
-      </div>
-      <label class="field"><span>Notas generales</span><textarea id="t_notes">${esc(t.notes)}</textarea></label>
-      <label class="field"><span>Moneda local (código de 3 letras)</span><input id="t_cur" value="${esc(t.currency)}" placeholder="TWD, JPY, USD…" maxlength="3" style="text-transform:uppercase"></label>
-      <label class="field"><span>${esc(tr('Idioma del destino (para traducir y las frases)'))}</span><select id="t_lang"><option value="">${esc(tr('Automático, según el destino'))}</option>${Object.entries(LANG_NAMES).map(([k, v]) => `<option value="${k}" ${t.local_lang === k ? 'selected' : ''}>${esc(tr(v))}</option>`).join('')}</select></label>
-      <div class="small muted" id="t_langh" style="margin:-4px 0 10px"></div>
-      ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
-    </div>
-    ${isNew?'':`<div class="box"><h4>👥 ${esc(tr('Personas del viaje'))}</h4><div id="members" class="small muted">Cargando…</div>
-      ${tAdmin(t) ? '<button class="btn ghost block" id="t_adm" type="button" style="margin-top:10px">🛡️ Gastos y PIN del viaje</button>' : ''}
+function peopleSheet(t, back){
+  const isOwner = t.owner_id === session.user.id;
+  const sh = openSheet(`<div class="sheethead"><button class="link" id="pp_back" data-back type="button">‹ ${esc(tr('Volver'))}</button><b>${esc(tr('Personas del viaje'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="box"><h4>👥 ${esc(tr('Personas del viaje'))}</h4><div id="members" class="small muted">Cargando…</div>
       ${isOwner?`<h5 class="cbh">${esc(tr('Añadir un colaborador'))}</h5>
       <p class="muted small" style="margin:0 0 8px">${esc(tr('Podrá ver y editar todo este viaje, pero no crear viajes ni invitar a nadie a la app.'))}</p>
       <div class="inrow"><input id="m_note" placeholder="${esc(tr('Para quién (opcional)'))}" maxlength="40"><button class="btn" id="m_code" type="button">${esc(tr('Crear código'))}</button></div>
       <div id="m_result"></div><div id="m_codes"></div>
       <details class="cbmore"><summary>${esc(tr('¿Ya tiene cuenta? Añádelo por su email'))}</summary>
-      <div class="inrow" style="margin-top:8px"><input id="m_email" type="email" placeholder="${esc(tr('email de la otra persona'))}"><button class="btn ghost" id="m_add" type="button">${esc(tr('Añadir'))}</button></div></details>`:''}</div>
-      ${isOwner && !isNew ? `<button class="btn danger block" id="delTrip">${ico('trash')} ${esc(tr('Eliminar viaje'))}</button>` : ''}`}
-  `);
-  if(!isNew){
+      <div class="inrow" style="margin-top:8px"><input id="m_email" type="email" placeholder="${esc(tr('email de la otra persona'))}"><button class="btn ghost" id="m_add" type="button">${esc(tr('Añadir'))}</button></div></details>`:''}</div>`);
+  sh.querySelector('#pp_back').onclick = () => { closeSheet(); back?.(); };
+
     const loadMembers = async () => {
       const { data, error } = await sb.rpc('trip_member_list', { tid: t.id });
       if(error) return sh.querySelector('#members').textContent = error.message;
@@ -8019,7 +8008,6 @@ async function tripSheet(t){
       });
       sh.querySelectorAll('[data-mrminv]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('remove_trip_invite', { tid: t.id, member_email: b.dataset.mrminv }); if(error) return err(error); loadMembers(); });
     };
-    sh.querySelector('#t_adm') && (sh.querySelector('#t_adm').onclick = () => { closeSheet(); tripAdminSheet(t, () => tripSheet(state.trip?.id === t.id ? state.trip : t)); });
     loadMembers();
     if(isOwner){
       sh.querySelector('#m_add').onclick = async () => {
@@ -8028,7 +8016,6 @@ async function tripSheet(t){
         if(error) return toast(error.message);
         sh.querySelector('#m_email').value=''; toast(res==='invitado'?'Invitación guardada':'Viaje compartido'); loadMembers();
       };
-      sh.querySelector('#delTrip').onclick = () => deleteTripSheet(t);
       const loadCodes = async () => {
         const { data } = await sb.from('invite_codes').select('code,note,created_at,expires_at').eq('trip_id', t.id).is('used_by', null).order('created_at', { ascending: false });
         const act = (data || []).filter(c => !c.expires_at || new Date(c.expires_at) > new Date());
@@ -8050,7 +8037,31 @@ async function tripSheet(t){
       };
       loadCodes();
     }
-  }
+  
+}
+async function tripSheet(t){
+  const isNew = !t; t = t || {};
+  const isOwner = isNew || t.owner_id === session.user.id;
+  const sh = openSheet(`
+    <div class="sheethead"><button class="link" data-close>Cancelar</button><b>${esc(tr(isNew ? 'Nuevo viaje' : 'Nombre, fechas y destino'))}</b><button class="link" id="save">Guardar</button></div>
+    ${isNew ? `<button type="button" class="card lrow pimp" id="t_import"><span class="ic s c-teal">${ico('aidoc')}</span><span class="grow"><span class="t">${esc(tr('Importar mi planning'))}</span><br><span class="s">${esc(tr('¿Ya lo tienes en un Excel, Word o PDF? La IA crea los días, hoteles y trayectos.'))}</span></span>${ico('chev', 'i ch')}</button>
+      <div class="hdate mogh">${esc(tr('O empieza de cero'))}</div>` : ''}
+    <div class="box">
+      <label class="field"><span>Nombre</span><input id="t_name" value="${esc(t.name)}" placeholder="Japón 2027"></label>
+      <label class="field"><span>Destino</span><input id="t_dest" value="${esc(t.destination)}"></label>
+      <div class="grid2">
+        <label class="field"><span>Desde</span><input type="date" id="t_start" value="${esc(t.start_date)}"></label>
+        <label class="field"><span>Hasta</span><input type="date" id="t_end" value="${esc(t.end_date)}"></label>
+      </div>
+      <label class="field"><span>Notas generales</span><textarea id="t_notes">${esc(t.notes)}</textarea></label>
+      <label class="field"><span>Moneda local (código de 3 letras)</span><input id="t_cur" value="${esc(t.currency)}" placeholder="TWD, JPY, USD…" maxlength="3" style="text-transform:uppercase"></label>
+      <label class="field"><span>${esc(tr('Idioma del destino (para traducir y las frases)'))}</span><select id="t_lang"><option value="">${esc(tr('Automático, según el destino'))}</option>${Object.entries(LANG_NAMES).map(([k, v]) => `<option value="${k}" ${t.local_lang === k ? 'selected' : ''}>${esc(tr(v))}</option>`).join('')}</select></label>
+      <div class="small muted" id="t_langh" style="margin:-4px 0 10px"></div>
+      ${isNew?'<p class="muted small" style="margin:0">Se crearán automáticamente los días entre las dos fechas, listos para rellenar.</p>':''}
+    </div>
+
+  `);
+
   sh.querySelector('#t_import') && (sh.querySelector('#t_import').onclick = () => { closeSheet(true); planImportSheet(null); });
   // al escribir el destino se propone la moneda y se ve qué idioma se usará
   const curI = sh.querySelector('#t_cur'), destI = sh.querySelector('#t_dest'), langS = sh.querySelector('#t_lang'), langH = sh.querySelector('#t_langh');
@@ -8472,7 +8483,7 @@ function moreSheet(){
     ...(!id ? [
     ['Idioma', 'idioma català english', () => settingsSheet('Pantalla')], ['Aspecto (claro u oscuro)', 'oscuro claro tema', () => settingsSheet('Pantalla')], ['Tamaño del texto', 'letra grande', () => settingsSheet('Pantalla')],
     ['Avisos', 'notificaciones sal ya check-in', () => settingsSheet('Avisos y tiempo')], ['Contraseña', 'cambiar contraseña', () => settingsSheet('Cuenta')], ['Orden de las IA', 'gemini groq ia', () => settingsSheet('Inteligencia artificial')]] : []),
-    ...(state.admin && !id ? [['Cuentas y permisos', 'usuarios perfil viajero gestor permisos ver como', () => adminPanel('acc')], ['Invitar a alguien', 'invitacion codigo recuperar contraseña', () => adminPanel('inv')], ['Límites y alarmas', 'limite espacio ia alarmas gmail', () => adminPanel('cfg')]] : [])];
+    ...(state.admin && !id ? [['Cuentas y permisos', 'usuarios perfil viajero gestor permisos ver como', () => adminPanel('acc', true)], ['Invitar a alguien', 'invitacion codigo recuperar contraseña', () => adminPanel('inv', true)], ['Límites y alarmas', 'limite espacio ia alarmas', () => adminPanel('cfg', true)]] : [])];
   const q = sh.querySelector('#mo_q'), res = sh.querySelector('#mo_res'), all = sh.querySelector('#mo_all');
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   q.addEventListener('input', () => {
@@ -8506,11 +8517,12 @@ function cfgHub(isRoot = false){
       ['sec', 'shield', 'c-coral', 'Seguridad de este móvil', tr('Face ID o huella para los documentos'), 'face id huella seguridad documentos movil', () => settingsSheet('Seguridad de este móvil')]]]] : []),
     // la administración es de toda la app: solo en Ajustes desde el inicio, no dentro de un viaje
     ...(state.admin && isRoot ? [[tr('Administración de la app'), [
-      ['ares', 'chart', 'c-indigo', 'Resumen y consumo', tr('Uso de la IA, espacio y accesos'), 'estadisticas uso consumo espacio base de datos accesos resumen', () => adminPanel('res')],
-      ['aacc', 'user', 'c-indigo', 'Cuentas y permisos', tr('Viajero o gestor, permisos y «Ver como»'), 'cuentas usuarios perfil viajero gestor permisos ver como bloquear', () => adminPanel('acc')],
-      ['ainv', 'send', 'c-indigo', 'Invitar a alguien', tr('Códigos de invitación'), 'invitacion codigo nueva cuenta recuperar', () => adminPanel('inv')],
+      ['ares', 'chart', 'c-indigo', 'Resumen y consumo', tr('Uso de la IA, espacio y accesos'), 'estadisticas uso consumo espacio base de datos accesos resumen', () => adminPanel('res', true)],
+      ['aacc', 'user', 'c-indigo', 'Cuentas y permisos', tr('Gestor o colaborador, permisos y «Ver como»'), 'cuentas usuarios perfil viajero gestor permisos ver como bloquear', () => adminPanel('acc', true)],
+      ['ainv', 'send', 'c-indigo', 'Invitar a alguien', tr('Códigos de invitación'), 'invitacion codigo nueva cuenta recuperar', () => adminPanel('inv', true)],
       ['aai', 'bell', 'c-indigo', 'Peticiones de IA', tr('Quién ha llegado hoy a su límite de IA'), 'peticiones ia limite ampliar consultas aviso', () => aiLimitSheet()],
-      ['acfg', 'alert', 'c-indigo', 'Límites y alarmas', tr('Topes de IA y espacio, y avisos'), 'limite espacio ia alarmas gmail', () => adminPanel('cfg')]]]] : []),
+      ['agm', 'mail', 'c-indigo', 'Gmail', tr('Conectar Gmail para importar reservas'), 'gmail correo reservas conectar google', () => adminSheet('gmail')],
+      ['acfg', 'alert', 'c-indigo', 'Límites y alarmas', tr('Topes de IA y espacio, y avisos'), 'limite espacio ia alarmas', () => adminPanel('cfg', true)]]]] : []),
     ...(isRoot ? [[tr('La app'), [
       ['sync', 'sync', 'c-teal', 'Sincronizar ahora', tr('Sube tus cambios pendientes y descarga lo último'), 'sincronizar actualizar subir bajar', () => syncNow()],
       ['offl', 'offline', 'c-gray', 'Sin conexión', tr('Qué viajes llevas en el móvil para usarlos sin cobertura'), 'sin conexion offline cobertura descargar viajes espacio', () => offlineTripsSheet()],
@@ -8586,8 +8598,9 @@ function regroupSettings(focus){
 // Ajustes de un viaje en una sola lista
 function tripHub(t, open = ''){
   if(!t) return;
-  if(open === 'live' && !tAdmin(t)) return guestsSheet(t, () => tripHub(t));
-  if(open === 'people' || open === 'live' || open === 'exp' || open === 'pin'){ return tAdmin(t) && (open === 'people' ? tripSheet(t) : tripAdminSheet(t, () => tripHub(t))); }
+  if(open === 'live') return guestsSheet(t, () => tripHub(t));
+  if(open === 'people') return peopleSheet(t, () => tripHub(t));
+  if(open === 'exp' || open === 'pin'){ return tAdmin(t) && tripAdminSheet(t, () => tripHub(t), open); }
   const adm = tAdmin(t), loaded = state.trip?.id === t.id;
   const mem = loaded ? (state.members || []).filter(m => !m.pending) : [];
   const fm = t.features || {}, offN = Object.values(fm).filter(v => v === false).length;
@@ -8607,8 +8620,8 @@ function tripHub(t, open = ''){
     ${adm ? `<div class="card" style="margin-top:12px">${R('del', 'trash', 'c-coral', 'Eliminar viaje', tr('Va a la papelera 30 días; se puede restaurar'))}</div>
       <p class="small muted" style="margin:10px 4px">${esc(tr('Ves todas las opciones porque eres el gestor de este viaje. Los colaboradores ven los datos, las personas y los invitados.'))}</p>` : ''}`);
   sh.querySelector('[data-back]').onclick = () => navMode && navStack.length ? closeSheet() : (closeSheet(true), moreSheet());
-  const A = { data: () => tripSheet(t), people: () => tripSheet(t), live: () => adm ? tripAdminSheet(t, () => tripHub(t)) : guestsSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t)),
-    pin: () => tripAdminSheet(t, () => tripHub(t)), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
+  const A = { data: () => tripSheet(t), people: () => peopleSheet(t, () => tripHub(t)), live: () => guestsSheet(t, () => tripHub(t)), feat: () => featuresSheet(), exp: () => tripAdminSheet(t, () => tripHub(t), 'exp'),
+    pin: () => tripAdminSheet(t, () => tripHub(t), 'pin'), offline: () => runOnTrip('offline'), del: () => deleteTripSheet(t) };
   const myBack = $('#sheetRoot')._back;   // si vienes de Ajustes, al cerrar este menú vuelves allí
   sh.querySelectorAll('[data-h]').forEach(b => b.onclick = () => b.dataset.h === 'offline' ? (closeSheet(true), A.offline()) : openFromMenu(() => { nextBack = myBack; tripHub(t); }, () => A[b.dataset.h]?.()));
 }
