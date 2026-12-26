@@ -1605,9 +1605,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.52.0';
+const APP_VERSION = '5.52.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.52.1', d: '2026-12-26', items: ['Personas del viaje: quien sale en «Reservado por» con su nombre de pila se junta con su cuenta (ya no sale «David» y «David H.»)'] },
   { v: '5.52.0', d: '2026-12-26', items: ['Cada opción de los menús abre solo su sección, con su título: personas, invitados, gastos, PIN, nombre y fechas', 'Administración: Resumen, Cuentas, Invitar y Límites por separado; Gmail con opción propia', 'Cuentas: «Viajero» pasa a llamarse «Colaborador»'] },
   { v: '5.51.2', d: '2026-12-26', items: ['Invitados: lista plegada, una línea por enlace con quién lo abrió, cuándo y cuántas visitas; al tocarla salen los botones'] },
   { v: '5.51.1', d: '2026-12-26', items: ['Se quita la lista de todas las cuentas en los ajustes del viaje: a un viaje solo se entra con invitación', 'Personas del viaje: el gestor puede quitar colaboradores y anular invitaciones'] },
@@ -3415,6 +3416,12 @@ async function render(){
 async function logout(){ try{ localStorage.removeItem('guestTok'); }catch(_){} await sb.auth.signOut(); location.hash=''; }
 
 /* ---------- vista de un viaje ---------- */
+// personas del viaje: las cuentas y quien sale en "Reservado por"; «David» se junta con la cuenta «David H.»
+function tripNames(acc, other){
+  const A = [...new Set(acc.filter(Boolean))], low = x => String(x).trim().toLowerCase();
+  const map = n => { if(A.some(a => low(a) === low(n))) return A.find(a => low(a) === low(n)); const m = A.filter(a => low(a).split(/\s+/)[0] === low(n).split(/\s+/)[0]); return m.length === 1 ? m[0] : n; };
+  return [...new Set([...A, ...other.filter(n => n && n !== 'En común').map(map)])];
+}
 async function loadTrip(id){
   const [{ data: trip, error }, { data: days }, { data: trs }, { data: atts }, { data: tasks }, { data: admin }, { data: places }, { data: docs }, { data: members0 }] = await Promise.all([
     sb.from('trips').select('*').eq('id', id).single(),
@@ -3448,7 +3455,7 @@ async function loadTrip(id){
   const nm = m => m.name || (m.email||'').split('@')[0];
   const me = (members||[]).find(m => m.user_id === session.user.id);
   state.myName = state.viewAs ? state.viewAs.name : me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
-  state.names = [...new Set([...(members||[]).filter(m=>!m.pending).map(nm), ...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)].filter(n => n && n !== 'En común'))];
+  state.names = tripNames((members||[]).filter(m=>!m.pending).map(nm), [...state.days.map(d=>d.hotel_booked_by), ...state.transports.map(t=>t.booked_by)]);
   if(!state.offline){ cacheTrip(); setTimeout(prefetchDocs, 2500); }
 }
 async function showTrip(id, keepScroll=false){
@@ -3463,7 +3470,7 @@ async function showTrip(id, keepScroll=false){
     Object.assign(state, { trip: c.trip, days: c.days, transports: c.transports || [], atts: c.atts || [], tasks: c.tasks || [], admin: c.admin, places: c.places || [], docs: c.docs || [], members: c.members || [], offline: false });
     const nm = m => m.name || (m.email || '').split('@')[0], me = state.members.find(m => m.user_id === session.user.id);
     state.myName = state.viewAs ? state.viewAs.name : me ? nm(me) : (session.user.user_metadata?.name || session.user.email.split('@')[0]);
-    state.names = [...new Set([...state.members.filter(m => !m.pending).map(nm), ...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)].filter(n => n && n !== 'En común'))];
+    state.names = tripNames(state.members.filter(m => !m.pending).map(nm), [...state.days.map(d => d.hotel_booked_by), ...state.transports.map(t => t.booked_by)]);
     state.loadedAt = c.at || Date.now(); drawTrip(); window.scrollTo(0, 0); early = true; bootDone('copia');
   }catch(_){ early = false; } }
   const snap = early ? JSON.stringify([c.trip, c.days, c.transports, c.places, c.atts, c.tasks, c.docs]) : '';
