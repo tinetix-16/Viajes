@@ -1314,7 +1314,14 @@
   .gme u{color:var(--accent);text-decoration:none;font-weight:600;margin-left:4px}
   .gseen{width:100%;display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
   .gseen:empty{display:none}
-  .cbh{margin:14px 0 4px;font-size:14px}.mrole{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.mname{color:var(--ink)}.ccode{letter-spacing:.08em;color:var(--ink)}.ccode.big{font-size:28px;font-weight:800;letter-spacing:.15em}.cbmore{margin-top:12px;font-size:14px}.cbmore summary{color:var(--accent);cursor:pointer}
+  .cbh{margin:14px 0 4px;font-size:14px}
+  .uc{border-top:1px solid var(--line)}.uc>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}.uc>summary::-webkit-details-marker{display:none}
+  .uc>summary .grow{min-width:0;display:grid;gap:3px}.uc>summary b{color:var(--ink);font-size:15px}.uc>summary small{color:var(--muted);font-size:12px}.ucr{font-weight:500;margin-left:4px}
+  .uc>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.uc[open]>summary .ch{transform:rotate(90deg)}.ucbody{padding:0 0 12px;display:grid;gap:8px}
+  .ucbars{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ucb{display:block;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}.ucb>i{display:block;height:100%;border-radius:3px}
+  .ucleg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:-2px 0 6px}.ucleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  .uch{margin-top:4px;font-weight:600}.uctrip{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:13px}.uctrip b{color:var(--ink)}.uctrip span{color:var(--muted);display:flex;align-items:center;gap:6px}.uctrip .ei,.uctrip svg{width:13px;height:13px}
+  .uctb{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto;align-items:center;gap:8px;font-size:13px;padding:4px 0}.uctb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrole{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.mname{color:var(--ink)}.ccode{letter-spacing:.08em;color:var(--ink)}.ccode.big{font-size:28px;font-weight:800;letter-spacing:.15em}.cbmore{margin-top:12px;font-size:14px}.cbmore summary{color:var(--accent);cursor:pointer}
   .glk{border-top:1px solid var(--line)}.glk>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}.glk>summary::-webkit-details-marker{display:none}
   .glk>summary .grow{min-width:0}.glk>summary b{display:block;color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glk>summary small{display:block;color:var(--muted);font-size:12px}
   .glk>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.glk[open]>summary .ch{transform:rotate(90deg)}.glbody{padding:0 0 12px;display:grid;gap:8px}.glbody > .small{padding-left:44px}.glbody .glbtns{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.glbody .glbtns .btn{padding:0 4px;justify-content:center;min-width:0;white-space:nowrap}.glbody .gwho{margin-top:2px}
@@ -1605,9 +1612,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.52.1';
+const APP_VERSION = '5.53.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.53.0', d: '2026-12-27', items: ['Resumen y consumo: quién consume más (IA, archivos y datos), con el detalle de cada persona y sus viajes', 'Base de datos por tablas e IA por modelo en los últimos 30 días'] },
   { v: '5.52.1', d: '2026-12-26', items: ['Personas del viaje: quien sale en «Reservado por» con su nombre de pila se junta con su cuenta (ya no sale «David» y «David H.»)'] },
   { v: '5.52.0', d: '2026-12-26', items: ['Cada opción de los menús abre solo su sección, con su título: personas, invitados, gastos, PIN, nombre y fechas', 'Administración: Resumen, Cuentas, Invitar y Límites por separado; Gmail con opción propia', 'Cuentas: «Viajero» pasa a llamarse «Colaborador»'] },
   { v: '5.51.2', d: '2026-12-26', items: ['Invitados: lista plegada, una línea por enlace con quién lo abrió, cuándo y cuántas visitas; al tocarla salen los botones'] },
@@ -1874,6 +1882,11 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Cargando el detalle…','Carregant el detall…','Loading details…'],['Quién consume más','Qui consumeix més','Top consumers'],['IA (30 días)','IA (30 dies)','AI (30 days)'],['Archivos','Fitxers','Files'],['Datos','Dades','Data'],
+['IA 30 días','IA 30 dies','AI 30 days'],['IA 7 días','IA 7 dies','AI 7 days'],['fallos y frenadas','errors i frenades','failed and throttled'],['tiempo medio','temps mitjà','average time'],
+['Sus viajes','Els seus viatges','Their trips'],['No ha creado viajes','No ha creat viatges','Has not created trips'],['Colabora en','Col·labora a','Collaborates on'],['registros','registres','records'],['archivos','fitxers','files'],
+['colaborador','col·laborador','collaborator'],['colaboradores','col·laboradors','collaborators'],['invitado','convidat','guest'],['invitados','convidats','guests'],['enlace','enllaç','link'],['enlaces','enllaços','links'],
+['en la papelera','a la paperera','in the bin'],['Sin fechas','Sense dates','No dates'],['Base de datos por tablas','Base de dades per taules','Database by table'],['IA por modelo · 30 días','IA per model · 30 dies','AI by model · 30 days'],['Sin uso','Sense ús','No usage'],
 ['Resumen y consumo','Resum i consum','Summary and usage'],['Cuentas y permisos','Comptes i permisos','Accounts and permissions'],['Invitar a alguien','Convidar algú','Invite someone'],['Límites y alarmas','Límits i alarmes','Limits and alerts'],
 ['Conectar Gmail para importar reservas','Connectar Gmail per importar reserves','Connect Gmail to import bookings'],['Colaboradores','Col·laboradors','Collaborators'],
 ['Crea un código para un gestor de viajes y envíaselo. El mensaje lleva tu nombre.','Crea un codi per a un gestor de viatges i envia-l\'hi. El missatge porta el teu nom.','Create a code for a trip manager and send it. The message carries your name.'],
@@ -7750,6 +7763,42 @@ function deleteTripSheet(t){
     closeSheet(true); location.hash = ''; toast(tr('Viaje en la papelera: puedes restaurarlo durante 30 días'), 3500);
   };
 }
+// detalle de consumo para el administrador: quién consume más, sus viajes, tablas y modelos de IA
+const fmtB = b => { b = +b || 0; return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toLocaleString(LOCALE, { maximumFractionDigits: 0 }) + ' kB' : (b / 1048576).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' MB'; };
+async function usageDetail(el){
+  const { data: d, error } = await sb.rpc('admin_usage_detail');
+  if(error){ el.innerHTML = `<div class="box small">${esc(error.message)}</div>`; return; }
+  const us = (d.users || []).filter(u => u.ai_30d || +u.db_bytes || +u.storage_bytes || (u.trips || []).length || (u.member_of || []).length);
+  const mxAi = Math.max(1, ...us.map(u => u.ai_30d)), mxSt = Math.max(1, ...us.map(u => +u.storage_bytes)), mxDb = Math.max(1, ...us.map(u => +u.db_bytes));
+  const ROLE = { admin: 'Admin', gestor: 'Gestor', colaborador: 'Colaborador' };
+  const mini = (v, mx, c) => `<i class="ucb"><i style="width:${Math.max(v ? 4 : 0, Math.round(v / mx * 100))}%;background:${c}"></i></i>`;
+  const range = t => t.start ? `${fmtDay(t.start)}${t.end ? ' – ' + fmtDay(t.end) : ''}` : tr('Sin fechas');
+  const tripRow = t => `<div class="uctrip"><b>${esc(t.name)}${t.deleted ? ` <span class="muted">(${esc(tr('en la papelera'))})</span>` : ''}</b>
+      <span>${esc(range(t))} · ${t.days} ${esc(tr('días'))}</span>
+      <span>${ico('chart')} ${t.rows} ${esc(tr('registros'))} · ${fmtB(t.db_bytes)}</span>
+      <span>${ico('file')} ${t.files} ${esc(tr('archivos'))} · ${fmtB(t.storage_bytes)}</span>
+      <span>${ico('user')} ${t.members} ${esc(tr(t.members === 1 ? 'colaborador' : 'colaboradores'))} · ${t.guests} ${esc(tr(t.guests === 1 ? 'invitado' : 'invitados'))} · ${t.links} ${esc(tr(t.links === 1 ? 'enlace' : 'enlaces'))}</span></div>`;
+  const mxT = Math.max(1, ...(d.tables || []).map(x => +x.b));
+  el.innerHTML = `<div class="box"><h4>${esc(tr('Quién consume más'))}</h4>
+      <div class="ucleg"><span><i style="background:var(--accent)"></i>${esc(tr('IA (30 días)'))}</span><span><i style="background:#F59E0B"></i>${esc(tr('Archivos'))}</span><span><i style="background:#6366F1"></i>${esc(tr('Datos'))}</span></div>
+      ${us.map(u => `<details class="uc"><summary><span class="gav">${esc((u.name || '?').trim()[0].toUpperCase())}</span><span class="grow"><b>${esc(u.name)} <small class="ucr">${esc(tr(ROLE[u.role]))}</small></b>
+        <span class="ucbars">${mini(u.ai_30d, mxAi, 'var(--accent)')}${mini(+u.storage_bytes, mxSt, '#F59E0B')}${mini(+u.db_bytes, mxDb, '#6366F1')}</span>
+        <small>${u.ai_30d} IA · ${fmtB(u.storage_bytes)} · ${fmtB(u.db_bytes)}</small></span>${ico('chev', 'i ch')}</summary>
+        <div class="ucbody">
+          <div class="apst"><div><b>${u.ai_30d}</b><span>${esc(tr('IA 30 días'))}</span></div><div><b>${u.ai_7d}</b><span>${esc(tr('IA 7 días'))}</span></div><div><b>${u.ai_fail + u.ai_blocked}</b><span>${esc(tr('fallos y frenadas'))}</span></div><div><b>${u.ai_ms ? (u.ai_ms / 1000).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' s' : '—'}</b><span>${esc(tr('tiempo medio'))}</span></div></div>
+          ${(u.ai_modes || []).length ? `<div class="apmodes">${u.ai_modes.slice(0, 5).map(m => `<div><span>${esc(AP_MODE[m.mode] || m.mode)}</span><b>${m.n}</b></div>`).join('')}</div>` : ''}
+          <div class="small muted uch">${esc(tr('Sus viajes'))} (${(u.trips || []).length})</div>
+          ${(u.trips || []).map(tripRow).join('') || `<div class="small muted">${esc(tr('No ha creado viajes'))}</div>`}
+          ${(u.member_of || []).length ? `<div class="small muted uch">${esc(tr('Colabora en'))}</div><div class="small">${u.member_of.map(t => esc(t.name)).join(', ')}</div>` : ''}
+          <div class="small muted" style="margin-top:6px">${esc(apAgo(u.last_seen))} · ${esc(u.email || '')}</div>
+        </div></details>`).join('')}
+    </div>
+    <div class="box"><h4>${esc(tr('Base de datos por tablas'))}</h4><p class="small muted" style="margin:0 0 8px">${esc(tr('Total'))}: ${fmtB(d.db_bytes)} · ${esc(tr('archivos'))}: ${d.storage_files} · ${fmtB(d.storage_bytes)}</p>
+      ${(d.tables || []).map(x => `<div class="uctb"><span>${esc(x.t)}</span><i class="ucb"><i style="width:${Math.round(x.b / mxT * 100)}%;background:#6366F1"></i></i><b>${fmtB(x.b)}</b></div>`).join('')}</div>
+    <div class="box"><h4>${esc(tr('IA por modelo · 30 días'))}</h4>
+      ${(d.ai_models || []).map(m => `<div class="uctb"><span>${esc(m.model || m.provider)}</span><small class="muted">${esc(m.provider)}</small><b>${m.n}${m.fail ? ` <small style="color:var(--danger)">· ${m.fail} ${esc(tr('fallos'))}</small>` : ''}</b></div>`).join('') || `<div class="small muted">${esc(tr('Sin uso'))}</div>`}
+      ${d.ai_anon_30d ? `<p class="small muted" style="margin:6px 0 0">${esc(tr('Sin cuenta'))}: ${d.ai_anon_30d}</p>` : ''}</div>`;
+}
 async function adminPanel(tab = 'res', solo = false){
   if(!state.admin) return;
   const APT = { res: 'Resumen y consumo', acc: 'Cuentas y permisos', inv: 'Invitar a alguien', cfg: 'Límites y alarmas' };
@@ -7781,7 +7830,9 @@ async function adminPanel(tab = 'res', solo = false){
           <div class="apchart">${d14.map(d => { const t = d.gemini + d.groq + d.fail + d.blocked; return `<div class="apcol" title="${d.day}: ${t}"><div class="apstk" style="height:${Math.round(t / mx * 100)}%">${d.blocked ? `<i class="bl" style="flex:${d.blocked}"></i>` : ''}${d.fail ? `<i class="fa" style="flex:${d.fail}"></i>` : ''}${d.groq ? `<i class="gq" style="flex:${d.groq}"></i>` : ''}${d.gemini ? `<i class="gm" style="flex:${d.gemini}"></i>` : ''}</div><span>${+d.day.slice(8)}</span></div>`; }).join('')}</div>
           <div class="aplegend"><span><i class="gm"></i>Gemini</span><span><i class="gq"></i>Groq</span><span><i class="fa"></i>${esc(tr('Fallos'))}</span><span><i class="bl"></i>${esc(tr('Frenadas'))}</span></div>
           ${(st.ai_modes || []).length ? `<div class="apmodes">${st.ai_modes.slice(0, 6).map(m => `<div><span>${esc(AP_MODE[m.mode] || AP_MODE[m.fn] || m.mode || m.fn)}</span><b>${m.n}</b></div>`).join('')}</div><p class="small muted" style="margin:6px 0 0">${esc(tr('Últimos 30 días'))}</p>` : ''}</div>
+        <div id="ap_det"><div class="box small muted">${esc(tr('Cargando el detalle…'))}</div></div>
         <p class="small muted" style="margin:4px 4px 16px">${esc(tr('Plan gratuito de Supabase: si el proyecto pasa 7 días sin usarse se pausa. La IA usa las cuotas gratuitas de Gemini y Groq.'))}</p>`;
+      usageDetail(body.querySelector('#ap_det'));
     }
     if(tab === 'acc'){
       // lista compacta (una línea por persona, con buscador); al tocar a alguien se abre su detalle
