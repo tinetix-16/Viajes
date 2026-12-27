@@ -1318,6 +1318,8 @@
   .uc{border-top:1px solid var(--line)}.uc>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}.uc>summary::-webkit-details-marker{display:none}
   .uc>summary .grow{min-width:0;display:grid;gap:3px}.uc>summary b{color:var(--ink);font-size:15px}.uc>summary small{color:var(--muted);font-size:12px}.ucr{font-weight:500;margin-left:4px}
   .uc>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.uc[open]>summary .ch{transform:rotate(90deg)}.ucbody{padding:0 0 12px;display:grid;gap:8px}
+  .ucdays{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end}.ucd{display:grid;gap:2px;text-align:center;font-size:10px;color:var(--muted)}
+  .ucdb{height:44px;display:flex;align-items:flex-end;justify-content:center;gap:1px;background:var(--bg);border-radius:4px;padding:2px 1px}.ucdb i{display:block;width:45%;border-radius:2px;min-height:0}.ucdb i.o{background:#0EA5E9}.ucdb i.a{background:var(--accent)}
   .ucbars{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ucb{display:block;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}.ucb>i{display:block;height:100%;border-radius:3px}
   .ucleg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:-2px 0 6px}.ucleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
   .uch{margin-top:4px;font-weight:600}.uctrip{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:13px}.uctrip b{color:var(--ink)}.uctrip span{color:var(--muted);display:flex;align-items:center;gap:6px}.uctrip .ei,.uctrip svg{width:13px;height:13px}
@@ -1612,9 +1614,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.53.0';
+const APP_VERSION = '5.53.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.53.1', d: '2026-12-27', items: ['Consumo por persona: último acceso, días con uso, aperturas y gráfico de 14 días con aperturas e IA, dispositivo y versión'] },
   { v: '5.53.0', d: '2026-12-27', items: ['Resumen y consumo: quién consume más (IA, archivos y datos), con el detalle de cada persona y sus viajes', 'Base de datos por tablas e IA por modelo en los últimos 30 días'] },
   { v: '5.52.1', d: '2026-12-26', items: ['Personas del viaje: quien sale en «Reservado por» con su nombre de pila se junta con su cuenta (ya no sale «David» y «David H.»)'] },
   { v: '5.52.0', d: '2026-12-26', items: ['Cada opción de los menús abre solo su sección, con su título: personas, invitados, gastos, PIN, nombre y fechas', 'Administración: Resumen, Cuentas, Invitar y Límites por separado; Gmail con opción propia', 'Cuentas: «Viajero» pasa a llamarse «Colaborador»'] },
@@ -1882,6 +1885,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Accesos','Accessos','Access'],['último acceso','últim accés','last access'],['días con uso (30)','dies amb ús (30)','days active (30)'],['aperturas (30 días)','obertures (30 dies)','opens (30 days)'],['por día con uso','per dia amb ús','per active day'],
+['cuenta desde','compte des de','account since'],['aperturas','obertures','opens'],['Aperturas','Obertures','Opens'],['Últimos 14 días','Últims 14 dies','Last 14 days'],['Último día con uso','Últim dia amb ús','Last active day'],
 ['Cargando el detalle…','Carregant el detall…','Loading details…'],['Quién consume más','Qui consumeix més','Top consumers'],['IA (30 días)','IA (30 dies)','AI (30 days)'],['Archivos','Fitxers','Files'],['Datos','Dades','Data'],
 ['IA 30 días','IA 30 dies','AI 30 days'],['IA 7 días','IA 7 dies','AI 7 days'],['fallos y frenadas','errors i frenades','failed and throttled'],['tiempo medio','temps mitjà','average time'],
 ['Sus viajes','Els seus viatges','Their trips'],['No ha creado viajes','No ha creat viatges','Has not created trips'],['Colabora en','Col·labora a','Collaborates on'],['registros','registres','records'],['archivos','fitxers','files'],
@@ -7705,6 +7710,11 @@ async function autoUpdate(){
 setTimeout(autoUpdate, 1500);
 updFinish();
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') autoUpdate(); });
+// registro de accesos (uno cada 5 minutos como mucho), para la estadística del administrador
+let lastAccessLog = 0;
+const accessDevice = () => { const u = navigator.userAgent; return (/iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Otro') + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' · app' : ' · web'); };
+function logAccess(){ if(!session || IS_DEMO || Date.now() - lastAccessLog < 5 * 60e3) return; lastAccessLog = Date.now(); sb.rpc('log_access', { ver: APP_VERSION, dev: accessDevice() }).then(() => {}, () => {}); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') logAccess(); });
 try{ navigator.serviceWorker?.getRegistration().then(r => r?.update()); }catch(_){}
 
 /* --- 🛡️ Ajustes de administrador --- */
@@ -7764,6 +7774,10 @@ function deleteTripSheet(t){
   };
 }
 // detalle de consumo para el administrador: quién consume más, sus viajes, tablas y modelos de IA
+const ucDays = days => { if(!days.length) return ''; const mx = Math.max(1, ...days.map(x => Math.max(x.o, x.a)));
+  return `<div class="ucdays">${days.map(x => `<div class="ucd" title="${esc(x.d)}: ${x.o} ${esc(tr('aperturas'))}, ${x.a} IA${x.f ? ' · ' + x.f + '–' + x.l : ''}"><div class="ucdb"><i class="o" style="height:${Math.round(x.o / mx * 100)}%"></i><i class="a" style="height:${Math.round(x.a / mx * 100)}%"></i></div><span>${new Date(x.d + 'T12:00').getDate()}</span></div>`).join('')}</div>
+    <div class="ucleg"><span><i style="background:#0EA5E9"></i>${esc(tr('Aperturas'))}</span><span><i style="background:var(--accent)"></i>IA</span><span>${esc(tr('Últimos 14 días'))}</span></div>
+    ${(() => { const t = [...days].reverse().find(x => x.o); return t && t.f ? `<div class="small muted">${esc(tr('Último día con uso'))}: ${esc(fmtDay(t.d))}, ${esc(tr('de'))} ${t.f} ${esc(tr('a'))} ${t.l}</div>` : ''; })()}`; };
 const fmtB = b => { b = +b || 0; return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toLocaleString(LOCALE, { maximumFractionDigits: 0 }) + ' kB' : (b / 1048576).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' MB'; };
 async function usageDetail(el){
   const { data: d, error } = await sb.rpc('admin_usage_detail');
@@ -7785,6 +7799,11 @@ async function usageDetail(el){
         <span class="ucbars">${mini(u.ai_30d, mxAi, 'var(--accent)')}${mini(+u.storage_bytes, mxSt, '#F59E0B')}${mini(+u.db_bytes, mxDb, '#6366F1')}</span>
         <small>${u.ai_30d} IA · ${fmtB(u.storage_bytes)} · ${fmtB(u.db_bytes)}</small></span>${ico('chev', 'i ch')}</summary>
         <div class="ucbody">
+          <div class="small muted uch">${esc(tr('Accesos'))}</div>
+          <div class="apst"><div><b>${esc(u.last_access ? apAgo(u.last_access) : apAgo(u.last_seen))}</b><span>${esc(tr('último acceso'))}</span></div><div><b>${u.active_30d}</b><span>${esc(tr('días con uso (30)'))}</span></div><div><b>${u.opens_30d}</b><span>${esc(tr('aperturas (30 días)'))}</span></div><div><b>${u.active_30d ? (u.opens_30d / u.active_30d).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) : '—'}</b><span>${esc(tr('por día con uso'))}</span></div></div>
+          ${ucDays(u.days || [])}
+          ${u.device ? `<div class="small muted">${esc(u.device)}${u.ver ? ' · v' + esc(u.ver) : ''} · ${esc(tr('cuenta desde'))} ${esc(fmtDay(String(u.created || '').slice(0, 10)))}</div>` : ''}
+          <div class="small muted uch">${esc(tr('Inteligencia artificial'))}</div>
           <div class="apst"><div><b>${u.ai_30d}</b><span>${esc(tr('IA 30 días'))}</span></div><div><b>${u.ai_7d}</b><span>${esc(tr('IA 7 días'))}</span></div><div><b>${u.ai_fail + u.ai_blocked}</b><span>${esc(tr('fallos y frenadas'))}</span></div><div><b>${u.ai_ms ? (u.ai_ms / 1000).toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + ' s' : '—'}</b><span>${esc(tr('tiempo medio'))}</span></div></div>
           ${(u.ai_modes || []).length ? `<div class="apmodes">${u.ai_modes.slice(0, 5).map(m => `<div><span>${esc(AP_MODE[m.mode] || m.mode)}</span><b>${m.n}</b></div>`).join('')}</div>` : ''}
           <div class="small muted uch">${esc(tr('Sus viajes'))} (${(u.trips || []).length})</div>
@@ -8726,7 +8745,7 @@ async function showTrips(bg){
   if(state.viewAs){ const ok = new Set(state.viewAs.trips || []); trips = (trips || []).filter(t => ok.has(t.id)); }
   days ||= []; trs ||= [];
   const trash = (trips || []).filter(t => t.deleted_at); trips = (trips || []).filter(t => !t.deleted_at);
-  state.trips = trips; state.admin = !!admin;
+  state.trips = trips; state.admin = !!admin; logAccess();
   const today = todayISO();
   const stats = id => {
     const h = days.filter(d => d.trip_id === id && d.hotel_status !== 'no_necesario');
