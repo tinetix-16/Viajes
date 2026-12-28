@@ -1647,9 +1647,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.58.1';
+const APP_VERSION = '5.58.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.58.2', d: '2026-12-28', items: ['Vuelos: las horas siguen la hora que tenga el móvil en cada momento (Barcelona, Shanghái, Taipéi…) e indican de qué ciudad es'] },
   { v: '5.58.1', d: '2026-12-28', items: ['Animar el vuelo empieza siempre en la salida; se puede pausar y seguir', 'Sin conexión, la posición del avión se estima desde la hora real de despegue (con retrasos incluidos)', 'Las horas «de casa» van con la ciudad de salida aunque el móvil cambie de zona horaria'] },
   { v: '5.58.0', d: '2026-12-28', items: ['Cada vuelo se abre a pantalla completa: mapa grande, filtros arriba y un panel abajo que se arrastra', 'La pestaña Vuelos ya está disponible para todos los viajeros'] },
   { v: '5.57.1', d: '2026-12-28', items: ['Los mapas ya no se quedan flotando encima de los menús al abrir otra opción'] },
@@ -1928,6 +1929,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['hora del móvil','hora del mòbil','phone time'],
 ['Despegó a las','Ha enlairat a les','Took off at'],['posición estimada desde el despegue real','posició estimada des de l\'enlairament real','position estimated from the actual takeoff'],['sin conexión: posición estimada desde el despegue real','sense connexió: posició estimada des de l\'enlairament real','offline: position estimated from the actual takeoff'],['llegada prevista','arribada prevista','expected arrival'],
 ['Seguir','Continua','Resume'],['Animar desde aquí','Anima des d\'aquí','Animate from here'],
 ['Altura','Altura','Altitude'],['Previsión para el paso del avión','Previsió per al pas de l\'avió','Forecast as the plane passes'],['Animar el vuelo','Animar el vol','Animate the flight'],['Pausar','Pausa','Pause'],
@@ -4709,12 +4711,16 @@ async function flightsSheet(){
     } finally { rb.disabled = false; rb.classList.remove('busy'); rb.querySelector('span').textContent = tr('Actualizar todo'); }
   };
 }
+// hora del móvil: se lee la zona horaria que tenga el móvil en cada momento (cambia sola al aterrizar o en la escala)
+const tzOff = (tz, d) => { try{ const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(d).reduce((o, x) => (o[x.type] = x.value, o), {}); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(+d / 60e3) * 60e3) / 60e3); }catch(_){ return 0; } };
+const phoneTz = () => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(_){ return 'UTC'; } };
+const phoneZoneName = (d, places) => { const tz = phoneTz(), o = tzOff(tz, d), P = (places || []).filter(a => a && a.tz), m = P.find(a => a.tz === tz) || P.find(a => tzOff(a.tz, d) === o); if(m) return m.name; const h = o / 60; return 'GMT' + (h >= 0 ? '+' : '') + String(h).replace('.5', ':30'); };
 async function flightPage(i){
   const fs = allFlights(), f = fs[i];
   if(!f){ location.replace('#/viaje/' + state.trip.id + '/vuelos'); return; }
   const FLK = 'flReal:' + state.trip.id; let flReal = LS.get(FLK) || [];
   let ly = LS.get('flLayer') || 'turb', fc = null, zn = null, tSel = null, anim = null, map = null, layer = null, Lf = null, snap = 0, timer = null, paused = false;
-  const s0 = flSt(f, flReal), dur = f.arrAt - f.depAt, HOME = fs[0].from, home = HOME.tz;
+  const s0 = flSt(f, flReal), dur = f.arrAt - f.depAt, PLACES = fs.flatMap(x => [x.from, x.to]);
   const plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
   const dd = Math.ceil((f.depAt - nowDate()) / 864e5);
   window.scrollTo(0, 0); document.body.classList.add('fpmode');
@@ -4730,7 +4736,10 @@ async function flightPage(i){
   const root = app.querySelector('.fpage'), sheet = root.querySelector('#fp_sheet'), bodyEl = root.querySelector('#fp_body'), side = root.querySelector('#fp_side');
   const H = () => window.innerHeight, SNAP = () => [Math.round(H() * .3), Math.round(H() * .55), Math.round(H() * .9)];
   const setSnap = (k, anim2 = true) => { snap = Math.max(0, Math.min(2, k)); const h = SNAP()[snap]; sheet.style.transition = anim2 ? 'height .25s ease' : 'none'; sheet.style.height = h + 'px'; side.style.bottom = (h + 12) + 'px'; root.classList.toggle('full', snap === 2); };
-  const leave = () => { stop(); clearInterval(timer); document.body.classList.remove('fpmode'); window.removeEventListener('hashchange', leave); };
+  let tz0 = phoneTz();
+  const tzCheck = () => { if(document.visibilityState === 'visible' && phoneTz() !== tz0){ tz0 = phoneTz(); drawBody(); } };
+  document.addEventListener('visibilitychange', tzCheck);
+  const leave = () => { stop(); clearInterval(timer); document.body.classList.remove('fpmode'); window.removeEventListener('hashchange', leave); document.removeEventListener('visibilitychange', tzCheck); };
   window.addEventListener('hashchange', leave);
   root.querySelector('#fp_back').onclick = () => { if(sessionStorage.getItem('flFromList') === String(i)){ sessionStorage.removeItem('flFromList'); history.back(); } else location.hash = '#/viaje/' + state.trip.id + '/vuelos'; };
   // arrastrar el panel
@@ -4742,7 +4751,7 @@ async function flightPage(i){
     g.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   }
   const defT = () => { const now = nowDate(); return now >= f.depAt && now <= f.arrAt ? +now : +f.depAt; };
-  const tLabel = t => { const m = Math.round((t - f.depAt) / 60e3); return `${FL_DUR(Math.max(0, m))} ${tr('de vuelo')} · ${new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: home })} ${tr('en')} ${HOME.name}`; };
+  const tLabel = t => { const m = Math.round((t - f.depAt) / 60e3), d = new Date(t); return `${FL_DUR(Math.max(0, m))} ${tr('de vuelo')} · ${d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: phoneTz() })} ${tr('hora del móvil')} (${phoneZoneName(d, PLACES)})`; };
   const legFor = v => (v === 'turb' || v === 'alt' ? TB_LV.map(([n, c]) => [tr(n), c]) : v === 'wind' ? [['< 90 km/h', TB_WIND(0)], ['90–180', TB_WIND(100)], ['180–270', TB_WIND(200)], ['> 270', TB_WIND(300)]] : [[tr('Posibles'), TB_CAPE(200)], [tr('Probables'), TB_CAPE(700)], [tr('Fuertes'), TB_CAPE(2000)]]).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')
     + `<span>· ${esc(tr(v === 'turb' ? 'zona coloreada y tu ruta encima' : v === 'wind' ? 'las flechas indican hacia dónde sopla' : v === 'storm' ? 'nubes de tormenta y rayos' : 'la línea blanca es la altura del avión'))}</span>`;
   const drawMap = () => {
@@ -4784,8 +4793,8 @@ async function flightPage(i){
       ${s !== 'done' && ly !== 'alt' && ly !== 'turb' ? `<div class="tbleg">${legFor(ly)}</div>` : ''}
       ${tp}
       <div class="fldet">
-        <div><span>${esc(tr('Salida'))}</span><b>${esc(f.from.name)} (${esc(f.from.code)})</b><small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} ${esc(tr('hora local'))}${f.from.tz !== home ? ` · ${FL_HM(f.depAt, home)} ${esc(tr('en'))} ${esc(HOME.name)}` : ''}</small></div>
-        <div><span>${esc(tr('Llegada'))}</span><b>${esc(f.to.name)} (${esc(f.to.code)})</b><small>${esc(FL_DAY(f.arrAt, f.to.tz))} · ${FL_HM(f.arrAt, f.to.tz)} ${esc(tr('hora local'))}${f.to.tz !== home ? ` · ${FL_HM(f.arrAt, home)} ${esc(tr('en'))} ${esc(HOME.name)}` : ''}</small></div>
+        <div><span>${esc(tr('Salida'))}</span><b>${esc(f.from.name)} (${esc(f.from.code)})</b><small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} ${esc(tr('hora local'))}${tzOff(f.from.tz, f.depAt) !== tzOff(phoneTz(), f.depAt) ? ` · ${FL_HM(f.depAt, phoneTz())} ${esc(tr('hora del móvil'))} (${esc(phoneZoneName(f.depAt, PLACES))})` : ''}</small></div>
+        <div><span>${esc(tr('Llegada'))}</span><b>${esc(f.to.name)} (${esc(f.to.code)})</b><small>${esc(FL_DAY(f.arrAt, f.to.tz))} · ${FL_HM(f.arrAt, f.to.tz)} ${esc(tr('hora local'))}${tzOff(f.to.tz, f.arrAt) !== tzOff(phoneTz(), f.arrAt) ? ` · ${FL_HM(f.arrAt, phoneTz())} ${esc(tr('hora del móvil'))} (${esc(phoneZoneName(f.arrAt, PLACES))})` : ''}</small></div>
         <div class="half"><span>${esc(tr('Duración'))}</span><b>${FL_DUR(dur / 60e3)}</b></div>
         <div class="half"><span>${esc(tr('Distancia'))}</span><b>${km.toLocaleString(LOCALE)} km</b></div>
         ${tzd ? `<div class="half"><span>${esc(tr('Diferencia horaria'))}</span><b>${tzd > 0 ? '+' : ''}${String(tzd).replace('.', ',')} h</b></div>` : ''}
