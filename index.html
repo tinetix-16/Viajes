@@ -453,7 +453,7 @@
   .inrow{display:flex;gap:8px;align-items:stretch}
   .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
   .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
-  .flrow.sel{outline:2px solid #6366F1;outline-offset:-2px;border-radius:12px}.flseg{margin-bottom:8px}.flrefs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.flref{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flofl{margin:6px 2px 8px;text-align:center}.flofl:empty{display:none}.flseg button.on{background:#6366F1;color:#fff}.flref.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.box.tbbox h4{margin-bottom:8px;justify-content:flex-start!important;gap:8px}.tbhead{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px}.tbchip{color:#fff;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;flex:none}
+  .flrow.sel{outline:2px solid #6366F1;outline-offset:-2px;border-radius:12px}.flseg{margin-bottom:8px}.flupd{display:grid;gap:3px;margin-top:5px;font-size:12px;color:var(--muted)}.flupd:empty{display:none}.flupd>span{display:inline-flex;align-items:center;gap:4px}.flupd .i{width:13px;height:13px}.flupd .ok .i{color:var(--ok)}.flupd .no{opacity:.75}.flrefs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.flref{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flofl{margin:6px 2px 8px;text-align:center}.flofl:empty{display:none}.flseg button.on{background:#6366F1;color:#fff}.flref.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.box.tbbox h4{margin-bottom:8px;justify-content:flex-start!important;gap:8px}.tbhead{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px}.tbchip{color:#fff;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;flex:none}
   .tbstrip{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:1px}.tbstrip i{display:block}.tbticks{position:relative;height:16px;font-size:10px;color:var(--muted);margin:2px 0 6px}.tbticks span{position:absolute;transform:translateX(-50%)}.tbticks span:first-child{transform:none}
   .tbleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}.tbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .pagev .pvbody>.sheethead{display:none!important}.pagev .pvbody{margin-top:10px}.pagev .mapbox{height:62vh}.pagev .flcb .flmap{height:300px}
@@ -1656,9 +1656,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.60.1';
+const APP_VERSION = '5.60.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.60.2', d: '2026-12-28', items: ['Vuelos: cada vuelo de la lista muestra la fecha de la última actualización, si está descargado para usar sin conexión (y cuándo) y si tiene informe de IA'] },
   { v: '5.60.1', d: '2026-12-28', items: ['Vuelos: dos botones en la lista, «Actualizar todo» (datos y previsión) y «Modo sin conexión» (además descarga mapa, billetes y países de los vuelos que quedan), con el estado de la descarga debajo'] },
   { v: '5.60.0', d: '2026-12-28', items: ['Vuelos: botón «Analizar el vuelo con IA» con un mini informe de turbulencias, momentos clave y consejos (se guarda para verlo sin conexión)', '«Actualizar todo» en la lista de vuelos ahora también deja preparados sin conexión todos los vuelos que quedan', 'En cada vuelo, los botones de IA y de preparar sin conexión pasan al final'] },
   { v: '5.59.2', d: '2026-12-28', items: ['Vuelos: en «Qué sobrevoláis» un mismo país ya no sale repetido en dos líneas seguidas'] },
@@ -1943,6 +1944,11 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+  ['Actualizado','Actualitzat','Updated'],
+  ['Sin actualizar','Sense actualitzar','Not updated'],
+  ['Sin conexión: descargado','Sense connexió: descarregat','Offline: downloaded'],
+  ['Sin conexión: no descargado','Sense connexió: no descarregat','Offline: not downloaded'],
+  ['Informe IA','Informe IA','AI report'],
   ['Modo sin conexión','Mode sense connexió','Offline mode'],
   ['Sin conexión: listo','Sense connexió: a punt','Offline: ready'],
   ['trayectos preparados','trajectes preparats','journeys ready'],
@@ -4835,19 +4841,25 @@ async function flightsSheet(){
   const chip = i => { const f = fs[i], s = flSt(f), now = nowDate(), E = flEff(f, LS.get('flReal:' + state.trip.id)), pr = Math.round(Math.min(1, Math.max(0, (now - E.dep) / (E.arr - E.dep))) * 100), dd = Math.ceil((f.depAt - now) / 864e5);
     return s === 'air' ? `<span class="flst air">${esc(tr('En el aire'))} · ${pr}%</span>` : s === 'done' ? `<span class="flst done">${esc(tr('Aterrizado'))}</span>` : `<span class="flst">${dd <= 1 ? esc(tr('Hoy o mañana')) : esc(tr('Faltan')) + ' ' + dd + ' ' + esc(tr('días'))}</span>`; };
   const tchip = i => { const fc = FC[i]; if(!fc || flSt(fs[i]) === 'done') return ''; const mx = Math.max(...fc.pts.map(x => x.lv)); return `<span class="tbmini"><i style="background:${TB_LV[mx][1]}"></i>${esc(tr(TB_LV[mx][0]))}</span>`; };
+  const upd = i => { const f = fs[i]; if(flSt(f) === 'done') return '';
+    const ago = t => { const d = new Date(t); return d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) + ', ' + FL_HM(d, phoneTz()); }, ch = flChain(fs, i), pp = LS.get('flprep:' + state.trip.id + ':' + ch[0].t.id), fc = FC[i] || LS.get(tbKey(f)), ai = LS.get('flai:' + state.trip.id + ':' + f.t.id);
+    const early = !fc && (f.depAt - Date.now()) > 15.5 * 864e5, from = new Date(+f.depAt - 15 * 864e5);
+    return `<span class="${fc ? 'ok' : 'no'}">${ico('sync')}${esc(fc ? tr('Actualizado') + ' ' + ago(fc.at) : early ? tr('Previsión desde el') + ' ' + FL_DAY(from, f.from.tz) : tr('Sin actualizar'))}</span>`
+      + `<span class="${pp ? 'ok' : 'no'}">${ico('offline')}${esc(pp ? tr('Sin conexión: descargado') + ' ' + ago(pp.at) : tr('Sin conexión: no descargado'))}</span>`
+      + (ai?.at ? `<span class="ok">${ico('aidoc')}${esc(tr('Informe IA') + ' ' + ago(ai.at))}</span>` : ''); };
   const card = i => { const f = fs[i], s = flSt(f), plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
     return `<button type="button" class="flc ${s}" data-go="${i}"><span class="lico ${s === 'done' ? 'c-green' : 'c-indigo'}">${ico('vuelo')}</span><span class="grow"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b>
-      <small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} → ${FL_HM(f.arrAt, f.to.tz)}${plus} · ${FL_DUR((f.arrAt - f.depAt) / 60e3)}</small><span class="flchips" data-ch="${i}">${chip(i)}${tchip(i)}</span></span>${ico('chev', 'i ch')}</button>`; };
+      <small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} → ${FL_HM(f.arrAt, f.to.tz)}${plus} · ${FL_DUR((f.arrAt - f.depAt) / 60e3)}</small><span class="flchips" data-ch="${i}">${chip(i)}${tchip(i)}</span><span class="flupd" data-up="${i}">${upd(i)}</span></span>${ico('chev', 'i ch')}</button>`; };
   const drawList = () => {
     body.innerHTML = (next.length ? `<h5 class="flh">${esc(tr('Próximos vuelos'))}</h5>${next.map(card).join('')}` : '') + (past.length ? `<h5 class="flh">${esc(tr('Históricos'))}</h5>${past.map(card).join('')}` : '');
     body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sessionStorage.setItem('flFromList', b.dataset.go); if(state.view === 'fly') location.hash = '#/viaje/' + state.trip.id + '/vuelos/' + b.dataset.go; else { closeSheet(); location.hash = '#/viaje/' + state.trip.id + '/vuelos/' + b.dataset.go; } });
   };
-  const loadFc = async force => { for(const i of next){ const fc = await turbFetch(fs[i], force); if(fc){ FC[i] = fc; if(!document.body.contains(sh)) return; const ch = body.querySelector(`[data-ch="${i}"]`); if(ch) ch.innerHTML = chip(i) + tchip(i); } } };
+  const loadFc = async force => { for(const i of next){ const fc = await turbFetch(fs[i], force); if(fc){ FC[i] = fc; if(!document.body.contains(sh)) return; const ch = body.querySelector(`[data-ch="${i}"]`); if(ch) ch.innerHTML = chip(i) + tchip(i); const u = body.querySelector(`[data-up="${i}"]`); if(u) u.innerHTML = upd(i); } } };
   drawList(); loadFc(false);
   // «Actualizar todo»: datos y previsión de todos los vuelos · «Modo sin conexión»: lo mismo y además descarga mapa, billetes y países de los vuelos que quedan
   const rb = sh.querySelector('#fl_ref'), db = sh.querySelector('#fl_dl'), ofl = sh.querySelector('#fl_ofl');
   const seen = new Set(), chains = fs.map((_, k) => flChain(fs, k)).filter(ch => +ch[ch.length - 1].arrAt > Date.now() && !seen.has(ch[0].t.id) && seen.add(ch[0].t.id));
-  const oflTxt = () => { const L = chains.map(ch => LS.get('flprep:' + state.trip.id + ':' + ch[0].t.id)).filter(Boolean); if(!chains.length){ ofl.textContent = ''; return; } ofl.textContent = L.length === chains.length ? `${tr('Sin conexión: listo')} · ${apAgo(new Date(Math.min(...L.map(x => x.at))).toISOString())}` : L.length ? `${tr('Sin conexión')}: ${L.length}/${chains.length} ${tr('trayectos preparados')}` : tr('Sin conexión: aún no descargado'); };
+  const oflTxt = () => { const L = chains.map(ch => LS.get('flprep:' + state.trip.id + ':' + ch[0].t.id)).filter(Boolean); if(!chains.length){ ofl.textContent = ''; return; } ofl.textContent = L.length === chains.length ? `${tr('Sin conexión: descargado')} ${(d => d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) + ', ' + FL_HM(d, phoneTz()))(new Date(Math.min(...L.map(x => x.at))))}` : L.length ? `${tr('Sin conexión')}: ${L.length}/${chains.length} ${tr('trayectos preparados')}` : tr('Sin conexión: aún no descargado'); };
   oflTxt();
   const run = async (btn, prep) => {
     if(!navigator.onLine) return toast(tr('Sin conexión: se muestra la última información guardada'));
