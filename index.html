@@ -456,6 +456,7 @@
   .flrow.sel{outline:2px solid #6366F1;outline-offset:-2px;border-radius:12px}.flseg{margin-bottom:8px}.flref{margin-bottom:8px}.flseg button.on{background:#6366F1;color:#fff}.flref.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.box.tbbox h4{margin-bottom:8px;justify-content:flex-start!important;gap:8px}.tbhead{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px}.tbchip{color:#fff;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;flex:none}
   .tbstrip{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:1px}.tbstrip i{display:block}.tbticks{position:relative;height:16px;font-size:10px;color:var(--muted);margin:2px 0 6px}.tbticks span{position:absolute;transform:translateX(-50%)}.tbticks span:first-child{transform:none}
   .tbleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}.tbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .pagev .pvbody>.sheethead{display:none!important}.pagev .pvbody{margin-top:10px}.pagev .mapbox{height:62vh}.pagev .flcb .flmap{height:300px}
   .flh{margin:14px 2px 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .flc{background:var(--card);border-radius:16px;margin-bottom:8px;overflow:hidden}.flc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}.flc>summary::-webkit-details-marker{display:none}
   .flc>summary .grow{min-width:0;display:grid;gap:2px}.flc>summary b{color:var(--ink);font-size:15px}.flc>summary small{color:var(--muted);font-size:12px}.flc>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.flc[open]>summary .ch{transform:rotate(90deg)}
@@ -1630,9 +1631,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.55.0';
+const APP_VERSION = '5.56.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.56.0', d: '2026-12-28', items: ['Mapa y Vuelos se abren a pantalla completa, como Itinerario y Hoy', 'Mapa: los números que se tocan se apartan para que se vean todos'] },
   { v: '5.55.0', d: '2026-12-28', items: ['Vuelos: lista de próximos vuelos al entrar y los pasados al final como históricos', 'Cada vuelo se despliega con su mapa, capas, salida y llegada, duración, distancia y pronóstico', 'La barra de abajo cabe en una sola línea con el icono de Vuelos'] },
   { v: '5.54.1', d: '2026-12-28', items: ['Vuelos: botón «Actualizar todo» para refrescar a mano la posición de los aviones y la previsión', 'Vuelos: se marca la capa elegida (turbulencias, viento o tormentas)'] },
   { v: '5.54.0', d: '2026-12-28', items: ['Nueva pestaña Vuelos (solo administrador): ruta real de cada vuelo y avión en directo, también sin conexión', 'Mapa de turbulencias, viento en crucero y tormentas por tramos de la ruta', 'Pronóstico de cada vuelo: resumen, barra del vuelo, viento a favor o en contra, temperatura y tormentas'] },
@@ -3456,8 +3458,8 @@ async function render(){
     if(pick){ location.replace('#/viaje/' + pick.id); return; }
     location.replace('#'); return;
   }
-  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)(\/hoy)?/);
-  state.view = m && m[2] ? 'hoy' : 'itin';
+  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)(\/hoy|\/mapa|\/vuelos)?/);
+  state.view = !m || !m[2] ? 'itin' : m[2] === '/hoy' ? 'hoy' : m[2] === '/mapa' ? 'map' : 'fly';
   if(!m && firstRender){
     firstRender = false;
     const c = LS.get('cache:trips'); const t = todayISO();
@@ -4578,7 +4580,7 @@ function turbPanel(f, fc){
 // Vuelos (solo administrador): próximos vuelos primero y los pasados al final; cada tarjeta se despliega con su mapa, pronóstico y datos
 async function flightsSheet(){
   if(!state.admin) return;
-  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Vuelos'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+  const sh = (state.view === 'fly' ? pageHost('Vuelos') : openSheet)(`<div class="sheethead"><span></span><b>${esc(tr('Vuelos'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <button type="button" class="btn ghost block flref" id="fl_ref">${ico('sync')} <span>${esc(tr('Actualizar todo'))}</span></button>
     <div id="fl_body"></div>`);
   const fs = allFlights(), body = sh.querySelector('#fl_body');
@@ -4671,8 +4673,16 @@ async function flightsSheet(){
     } finally { rb.disabled = false; rb.classList.remove('busy'); rb.querySelector('span').textContent = tr('Actualizar todo'); }
   };
 }
+// pinta el contenido de una hoja como pantalla completa (Mapa y Vuelos), con la cabecera de Hoy
+function pageHost(title){
+  return html => {
+    window.scrollTo(0, 0);
+    app.innerHTML = `<div id="tripRoot" class="pagev"><div style="padding-top:8px"><div class="hdate">${esc(state.trip?.name || '')}</div><h1>${esc(tr(title))}</h1></div><div class="pvbody">${html}</div></div>`;
+    const b = app.querySelector('.pvbody'); const hd = b.querySelector(':scope > .sheethead'); if(hd) hd.style.display = 'none'; return b;
+  };
+}
 async function mapSheet(){
-  const sh = openSheet(`
+  const sh = (state.view === 'map' ? pageHost('Mapa') : openSheet)(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
     <div class="mapbox" id="map"></div>
     ${state.admin && !state.readOnly && state.days.some(d=>d.day_date) ? `<div class="box simbox" id="m_sim">
@@ -4691,9 +4701,21 @@ async function mapSheet(){
   const map = L.map(sh.querySelector('#map'), { zoomControl: true, attributionControl: true });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.setView([20, 0], 2);
-  let gpsMarker = null;
+  let gpsMarker = null, MK = [];
+  // números que se tocan en pantalla: se apartan un poco (el de «hoy» no se mueve)
+  const mDecl = () => {
+    if(!map._loaded) return;
+    const OFF = [[0, 0], [24, 0], [-24, 0], [0, -24], [0, 24], [18, -18], [-18, -18], [18, 18], [-18, 18], [44, 0], [-44, 0]], placed = [];
+    [...MK].sort((a, b) => b.here - a.here).forEach(p => {
+      const c = map.latLngToLayerPoint(p.ll), w = p.here ? 34 : 26;
+      const o = p.here ? [0, 0] : OFF.find(([dx, dy]) => placed.every(q => Math.hypot(c.x + dx - q.x, c.y + dy - q.y) >= (w + q.w) / 2 + 2)) || [0, 0];
+      placed.push({ x: c.x + o[0], y: c.y + o[1], w });
+      if(!p.here) p.m.setIcon(L.divIcon({ ...p.o, iconAnchor: [p.o.iconAnchor[0] - o[0], p.o.iconAnchor[1] - o[1]] }));
+    });
+  };
+  map.on('zoomend', mDecl);
   const draw = (simDay) => {
-    const seq = buildRoute();
+    const seq = buildRoute(); MK = [];
     map.eachLayer(l => { if(!(l instanceof L.TileLayer) && l !== gpsMarker) map.removeLayer(l); });
     if(!seq.length){ sh.querySelector('#m_list').innerHTML = '<div class="muted small" style="padding:8px 0">Todavía no hay lugares que mostrar.</div>'; return []; }
     // ¿en qué punto del viaje estamos? (o el día simulado)
@@ -4729,7 +4751,8 @@ async function mapSheet(){
       const icon = isHere
         ? L.divIcon({ className:'', html:`<div class="here2"><div class="pulse"></div><div class="duo">${DUO_SVG}</div><div class="tag">HOY</div></div>`, iconSize:[60,60], iconAnchor:[30,54] })
         : L.divIcon({ className:'', html:`<div class="mk ${st==='past'?'done':(hotel && hotel.hotel_status==='pendiente'?'pend':'')}">${st==='past'?'✓':k+1}</div>`, iconSize:[26,26], iconAnchor:[13,13] });
-      return L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).bindPopup(html);
+      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).bindPopup(html);
+      MK.push({ m: mk, ll: [s.lat, s.lng], o: icon.options, here: isHere }); return mk;
     });
     // vista: durante el viaje, centrado en hoy; si no, todo el recorrido
     const pts = seq.map(s => [s.lat, s.lng]);
@@ -4737,6 +4760,7 @@ async function mapSheet(){
       const near = seq.slice(Math.max(0,curK-1), curK+2).map(s=>[s.lat,s.lng]);
       map.fitBounds(L.latLngBounds(near).pad(0.6), { maxZoom: 10, animate: !!simDay });
     } else map.fitBounds(L.latLngBounds(pts).pad(0.15));
+    setTimeout(mDecl, 0);
     // leyenda y estado
     sh.querySelector('#m_legend').innerHTML = state.guest && phase!=='during' ? '' : phase==='during'
       ? `<span><i style="border-color:#1f7a3f"></i>Hecho</span><span><i style="border-color:#e8611e"></i>Hoy</span><span><i style="border-color:#0f6e6e;border-top-style:dashed"></i>Por hacer</span><span style="display:inline-flex;align-items:center;gap:4px">${duoBadge(18)} Dónde estáis</span>`
@@ -4794,6 +4818,7 @@ async function mapSheet(){
     off.onclick = () => { stop(); sl.value = 0; draw(); off.classList.add('hidden'); lbl.textContent = 'Mueve la barra o pulsa ▶︎ para ver cómo se verá el mapa cada día del viaje.'; };
     sh.querySelector('[data-close]').addEventListener('click', stop);
     sh.closest('.backdrop')?.addEventListener('click', e => { if(e.target.classList.contains('backdrop')) stop(); });
+    if(!sh.closest('.backdrop')) window.addEventListener('hashchange', stop, { once: true });
   }
   const pending = !state.readOnly && navigator.onLine && state.days.some(d => { const q = derivePlaces(d); return q && (!d.map_stops || d.map_stops.q !== q); });
   if(pending){
@@ -8685,7 +8710,7 @@ function drawTabbar(){
   if(!tb){ tb = document.createElement('nav'); tb.id = 'tabbar'; tb.setAttribute('aria-label', 'Secciones'); document.body.appendChild(tb); }
   const tid = ctxTripId();
   const h = location.hash;
-  const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : 'itin';
+  const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : /\/mapa$/.test(h) ? 'map' : /\/vuelos$/.test(h) ? 'fly' : 'itin';
   const loaded = state.trip?.id && state.trip.id === tid;
   let badge = 0, bErr = false;
   if(loaded){ try{ const r = reviewBadge(); badge = (featOn('review') ? r.n : 0) + (featOn('tasks') ? (state.tasks || []).filter(t => !t.done).length : 0) + (featOn('cancel') ? cancelBadge() : 0); bErr = r.err && featOn('review'); }catch(_){} }
@@ -8697,13 +8722,13 @@ function drawTabbar(){
     if(k === 'home') location.hash = '';
     else if(k === 'itin'){ if(id) location.hash = '#/viaje/' + id; }
     else if(k === 'hoy'){ if(id) location.hash = '#/viaje/' + id + '/hoy'; }
-    else if(k === 'map') runOnTrip('map');
-    else if(k === 'fly') runOnTrip('fly');
+    else if(k === 'map'){ if(id) location.hash = '#/viaje/' + id + '/mapa'; }
+    else if(k === 'fly'){ if(id) location.hash = '#/viaje/' + id + '/vuelos'; }
     else if(k === 'more') moreSheet();
   });
 }
 const TRIP_ACTIONS = {
-  map: () => mapSheet(), fly: () => flightsSheet(), import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
+  map: () => { location.hash = '#/viaje/' + state.trip.id + '/mapa'; }, fly: () => { location.hash = '#/viaje/' + state.trip.id + '/vuelos'; }, import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
   pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
   settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(), planimp: () => planImportSheet(state.trip),
@@ -9062,6 +9087,8 @@ async function showTrips(bg){
 function drawTrip(){
   setTimeout(() => bootDone('viaje'), 0);
   if(state.view === 'hoy') return drawHoyView();
+  if(state.view === 'map'){ drawTabbar(); return mapSheet(); }
+  if(state.view === 'fly'){ if(!state.admin){ location.replace('#/viaje/' + state.trip.id); return; } drawTabbar(); return flightsSheet(); }
   const { trip, days, transports, filter } = state;
   const today = todayISO();
   const hotels = days.filter(d => d.hotel_status !== 'no_necesario');
