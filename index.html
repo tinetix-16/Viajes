@@ -927,6 +927,7 @@
   .gtom{display:flex;gap:12px;align-items:center;margin-bottom:16px}.gtom .e{font-size:30px}.gtom b{font-size:16px;display:block}.gtom small{color:var(--muted);display:block;margin-top:2px}
   .ghome{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0D9488,#0EA5E9)!important;color:#fff;margin-bottom:16px}.ghome b{font-size:26px;font-family:var(--hfont)}.ghome .e{font-size:40px}
   .glegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 4px 0;font-size:13px;color:var(--muted)}.glegend span{display:inline-flex;align-items:center;gap:6px}.glegend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+  .gpin.wide{border-radius:14px;font-size:11px}
   .gpin{width:100%;height:100%;border-radius:50%;background:#94A3B8;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .gpin.done{background:#0D9488}.gpin.now{background:#F25C3B;font-size:14px;box-shadow:0 0 0 6px rgba(242,92,59,.25)}
   .gpush{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px}
@@ -1614,9 +1615,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.53.1';
+const APP_VERSION = '5.53.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.53.2', d: '2026-12-28', items: ['Mapa de invitados: las líneas siguen el recorrido real de trenes y buses también en modo simple', 'Mapa de invitados: si el viaje empieza y acaba en la misma ciudad, sale un solo marcador con los dos números (1·9)'] },
   { v: '5.53.1', d: '2026-12-27', items: ['Consumo por persona: último acceso, días con uso, aperturas y gráfico de 14 días con aperturas e IA, dispositivo y versión'] },
   { v: '5.53.0', d: '2026-12-27', items: ['Resumen y consumo: quién consume más (IA, archivos y datos), con el detalle de cada persona y sus viajes', 'Base de datos por tablas e IA por modelo en los últimos 30 días'] },
   { v: '5.52.1', d: '2026-12-26', items: ['Personas del viaje: quien sale en «Reservado por» con su nombre de pila se junta con su cuenta (ya no sale «David» y «David H.»)'] },
@@ -10376,21 +10378,26 @@ async function gDrawMap(){
   const pts = [], legs = gLegs(todayIdx);
   legs.forEach(g => { pts.push(...[g.path[0], g.path[g.path.length - 1]]);
     L.polyline(g.path, { color: '#fff', weight: g.done ? 7 : 5, opacity: .85 }).addTo(G.layers);
-    L.polyline(g.path, { color: TR_COLOR[g.kind] || TR_COLOR.otro, weight: g.done ? 4 : 3, opacity: g.done ? 1 : .55, dashArray: g.kind === 'vuelo' ? '6 7' : null }).addTo(G.layers)
+    L.polyline(g.path, { color: g.simple ? (g.done ? '#0D9488' : '#94A3B8') : TR_COLOR[g.kind] || TR_COLOR.otro, weight: g.done ? 4 : 3, opacity: g.done ? 1 : g.simple ? .9 : .55, dashArray: g.kind === 'vuelo' || (g.simple && !g.done) ? '6 7' : null }).addTo(G.layers)
       .bindPopup(`${esc(tr(KIND_LABEL[g.kind]?.split(' / ')[0] || 'Trayecto'))}${g.day >= 0 ? ' · ' + esc(tr('Día')) + ' ' + (g.day + 1) : ''}`); });
-  if(legs.length) gLegend(legs);
+  if(legs.length && !legs[0].simple) gLegend(legs);
   // la parada «ahora»: la de esta noche, o la de anoche si todavía no han salido / siguen de camino
   const DS = todayIdx >= 0 && todayIdx < 1e9 ? gDayState(todayIdx) : { arrived: true };
   let nowI = seq.findIndex(s => s.days.includes(todayIdx));
   if(nowI > 0 && !DS.arrived && Math.min(...seq[nowI].days) === todayIdx) nowI = nowI - 1;
   G.nowStop = nowI >= 0 ? seq[nowI] : null; G.dayState = DS;
+  const same = (a, b) => Math.abs(a.lat - b.lat) < .02 && Math.abs(a.lng - b.lng) < .02;
   for(let i = 0; i < seq.length; i++){
     const s = seq[i]; pts.push([s.lat, s.lng]);
+    const twin = seq.findIndex((x, j) => j !== i && same(x, s)), lab = twin >= 0 ? (twin < i ? `${twin + 1}·${i + 1}` : `${i + 1}·${twin + 1}`) : String(i + 1);
+    const skipPin = twin >= 0 && twin < i && twin !== nowI && i !== nowI;
     const now = i === nowI, done = !now && (Math.max(...s.days) < todayIdx || (nowI >= 0 && i < nowI));
     if(i > 0 && !legs.length){ const pd = nowI >= 0 ? i <= nowI : Math.max(...seq[i-1].days) < todayIdx && Math.min(...s.days) <= todayIdx;
       L.polyline([[seq[i-1].lat, seq[i-1].lng], [s.lat, s.lng]], { color: pd ? '#0D9488' : '#94A3B8', weight: pd ? 4 : 3, dashArray: pd ? null : '6 7', opacity: .9 }).addTo(G.layers); }
-    L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}">${i + 1}</div>`, iconSize: [now ? 34 : 26, now ? 34 : 26], iconAnchor: [now ? 17 : 13, now ? 17 : 13] }), zIndexOffset: now ? 1000 : 0 })
-      .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${s.days.map(x => x + 1).join(', ')}`);
+    if(skipPin) continue;
+    const wide = lab.length > 2, w = (now ? 34 : 26) + (wide ? 16 : 0);
+    L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}${wide ? ' wide' : ''}">${lab}</div>`, iconSize: [w, now ? 34 : 26], iconAnchor: [w / 2, now ? 17 : 13] }), zIndexOffset: now ? 1000 : 0 })
+      .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${[...s.days, ...(twin >= 0 ? seq[twin].days : [])].sort((a, b) => a - b).map(x => x + 1).join(', ')}`);
   }
   drawGuestPeople(L, G.layers);
   { const mv = gMoving(); if(mv && mv.pos){ const c = TR_COLOR[mv.kind] || TR_COLOR.otro;
@@ -10447,16 +10454,17 @@ function gDayState(idx){
 }
 // ruta detallada del enlace de invitado: un tramo por trayecto (recto o por donde pasa)
 function gLegs(todayIdx){
-  const mode = G.data?.link?.show?.route === 'detail' ? 'precise' : G.data?.link?.show?.route; if(mode !== 'precise') return [];
+  const mode = G.data?.link?.show?.route === 'detail' ? 'precise' : G.data?.link?.show?.route;
+  if(mode !== 'precise' && !(G.data?.legs || []).some(g => g.geom)) return [];
   const ix = new Map(state.days.map((d, i) => [d.id, i]));
   return (G.data.legs || []).filter(g => g.dep_lat != null && g.arr_lat != null).map(g => {
     const A = [+g.dep_lat, +g.dep_lng], B = [+g.arr_lat, +g.arr_lng], day = ix.has(g.day_id) ? ix.get(g.day_id) : -1;
     let path = [A, B];
     // vuelos: la misma línea por la que se mueve el avión (ida y vuelta coinciden)
     if(g.kind === 'vuelo') path = flightArc(A, B);
-    else if(mode === 'precise' && g.geom){ const p = decodePoly(g.geom); if(p.length > 1) path = p; }
+    else if(g.geom){ const p = decodePoly(g.geom); if(p.length > 1) path = p; }
     const DS = day === todayIdx ? gDayState(todayIdx) : null, end = DS?.legEnd.get(g);
-    return { kind: g.kind, day, done: day >= 0 && (day < todayIdx || (day === todayIdx && (end ? nowDate().getTime() >= end : DS.arrived))), path };
+    return { kind: g.kind, simple: mode !== 'precise', day, done: day >= 0 && (day < todayIdx || (day === todayIdx && (end ? nowDate().getTime() >= end : DS.arrived))), path };
   });
 }
 // zona horaria del viaje: la del aeropuerto de llegada del último vuelo ya empezado
