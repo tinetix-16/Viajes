@@ -464,7 +464,7 @@
   .fptop{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:linear-gradient(color-mix(in srgb,var(--bg) 92%,transparent),transparent)}
   .fprow{display:flex;align-items:center;gap:8px}.fpbtn{width:42px;height:42px;border-radius:50%;border:none;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 10px #0006;flex:none;font-size:20px}.fpbtn svg{width:20px;height:20px}.fpbtn .flip{transform:rotate(180deg)}.fpbtn.busy svg{animation:spin 1s linear infinite}
   .fpchip{flex:1;min-width:0;background:var(--card);border-radius:21px;padding:7px 14px;box-shadow:0 2px 10px #0006}.fpchip b{display:block;font-size:15px;color:var(--ink)}.fpchip small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fppills{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.fppills::-webkit-scrollbar{display:none}.fppills button{border:none;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px #0005}.fppills button.on{background:#6366F1;color:#fff}
+  .fppills{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.fpview{display:inline-flex;margin-top:8px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.18)}.fpview button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px}.fpview button .i{width:14px;height:14px}.fpview button.on{background:var(--ink);color:var(--bg)}.fpglobe{position:absolute;inset:0;width:100%;height:100%;z-index:0;touch-action:none;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--card) 80%,#1a2633),var(--bg) 72%)}.fppills::-webkit-scrollbar{display:none}.fppills button{border:none;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px #0005}.fppills button.on{background:#6366F1;color:#fff}
   .fpside{position:absolute;right:12px;z-index:2;display:grid;gap:8px;transition:bottom .25s ease}.fpside .fpbtn{border-radius:12px;width:42px;height:42px}
   .fpsheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0008;display:flex;flex-direction:column}
   .fpgrab{padding:10px 0 8px;cursor:grab;touch-action:none;flex:none}.fpgrab i{display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
@@ -1667,9 +1667,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.61.2';
+const APP_VERSION = '5.62.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.62.0', d: '2026-12-28', items: ['Vuelos: interruptor Plano / Globo en el mapa del vuelo. El globo muestra la Tierra sin deformar, se gira con el dedo y lleva la ruta, las capas y el avión; funciona sin conexión'] },
   { v: '5.61.2', d: '2026-12-28', items: ['Vuelos: la ruta del MU250 pasa a ser la más repetida en invierno (por Suecia y Estonia) y la app avisa de que la del día puede variar según el viento'] },
   { v: '5.61.1', d: '2026-12-28', items: ['Optimización: el tiempo de todas las ciudades del viaje se pide de una vez (antes, una petición por ciudad)', 'Limpieza: textos repetidos y código sin uso'] },
   { v: '5.61.0', d: '2026-12-28', items: ['Vuelos: ruta real habitual de cada vuelo (MU250 y MU249); la previsión, los países, el sol y el año nuevo se calculan sobre ella', 'Check-in con hora de apertura y cierre, enlace a la aerolínea y aviso al móvil cuando abre; equipaje facturado de cada vuelo', 'Al llegar a Taipéi: pasos al aterrizar, cómo ir al centro y al hotel de esa noche', 'Aviso la víspera (o antes de salir de casa) para descargar el modo sin conexión', 'Nueva pantalla de actualización con sellos de pasaporte, al azar', 'Sobre el mar cerca de la costa, la hora en tierra usa el país más cercano'] },
@@ -1959,6 +1960,10 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+  ['Plano','Pla','Flat'],
+  ['Globo','Globus','Globe'],
+  ['Cargando el mapa del mundo…','Carregant el mapa del món…','Loading the world map…'],
+  ['Sin conexión: abre la app una vez con conexión','Sense connexió: obre l’app una vegada amb connexió','Offline: open the app once with a connection'],
   ['Ruta habitual de este vuelo (la más repetida en sus últimos vuelos reales). La del día puede variar según el viento.','Ruta habitual d’aquest vol (la més repetida en els seus últims vols reals). La del dia pot variar segons el vent.','Usual route of this flight (the most repeated in its latest real flights). On the day it may vary with the wind.'],
   ['antes de salir.','abans de sortir.','before departure.'],
   ['Cómo llegar al hotel','Com arribar a l\'hotel','How to get to the hotel'],
@@ -5310,17 +5315,17 @@ async function flightPage(i){
   const dd = Math.ceil((f.depAt - nowDate()) / 864e5);
   window.scrollTo(0, 0); document.body.classList.add('fpmode');
   app.innerHTML = `<div class="fpage" data-pv="flyd:${state.trip.id}:${i}">
-    <div class="fpmap" id="fp_map"></div>
+    <div class="fpmap" id="fp_map"></div><canvas class="fpglobe" id="fp_globe" hidden></canvas>
     <div class="fptop"><div class="fprow"><button type="button" class="fpbtn" id="fp_back" aria-label="${esc(tr('Volver'))}">${ico('chev', 'i flip')}</button>
       <div class="fpchip"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b><small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} → ${FL_HM(f.arrAt, f.to.tz)}${plus} · ${s0 === 'air' ? esc(tr('En el aire')) : s0 === 'done' ? esc(tr('Aterrizado')) : dd <= 1 ? esc(tr('Hoy o mañana')) : esc(tr('Faltan')) + ' ' + dd + ' ' + esc(tr('días'))}</small></div>
       <button type="button" class="fpbtn" id="fp_ref" aria-label="${esc(tr('Actualizar todo'))}">${ico('sync')}</button></div>
-      ${s0 !== 'done' ? `<div class="fppills">${[['turb', 'Turbulencias'], ['wind', 'Viento'], ['storm', 'Tormentas'], ['alt', 'Altura']].map(([k, v]) => `<button type="button" data-ly="${k}" class="${ly === k ? 'on' : ''}">${esc(tr(v))}</button>`).join('')}</div>` : ''}</div>
+      ${s0 !== 'done' ? `<div class="fppills">${[['turb', 'Turbulencias'], ['wind', 'Viento'], ['storm', 'Tormentas'], ['alt', 'Altura']].map(([k, v]) => `<button type="button" data-ly="${k}" class="${ly === k ? 'on' : ''}">${esc(tr(v))}</button>`).join('')}</div>` : ''}<div class="fpview"><button type="button" data-view="flat">${ico('map')} ${esc(tr('Plano'))}</button><button type="button" data-view="globe">${ico('globe')} ${esc(tr('Globo'))}</button></div></div>
     <div class="fpside" id="fp_side"><button type="button" class="fpbtn" id="fp_zi">＋</button><button type="button" class="fpbtn" id="fp_zo">−</button><button type="button" class="fpbtn" id="fp_fit">${ico('compass')}</button></div>
     <div class="fpsheet" id="fp_sheet"><div class="fpgrab" id="fp_grab"><i></i></div><div class="fpbody" id="fp_body"></div></div>
   </div>`;
   const root = app.querySelector('.fpage'), sheet = root.querySelector('#fp_sheet'), bodyEl = root.querySelector('#fp_body'), side = root.querySelector('#fp_side');
   const H = () => window.innerHeight, SNAP = () => [Math.round(H() * .3), Math.round(H() * .55), Math.round(H() * .9)];
-  const setSnap = (k, anim2 = true) => { snap = Math.max(0, Math.min(2, k)); const h = SNAP()[snap]; sheet.style.transition = anim2 ? 'height .25s ease' : 'none'; sheet.style.height = h + 'px'; side.style.bottom = (h + 12) + 'px'; root.classList.toggle('full', snap === 2); };
+  const setSnap = (k, anim2 = true) => { snap = Math.max(0, Math.min(2, k)); const h = SNAP()[snap]; sheet.style.transition = anim2 ? 'height .25s ease' : 'none'; sheet.style.height = h + 'px'; side.style.bottom = (h + 12) + 'px'; root.classList.toggle('full', snap === 2); try{ if(view === 'globe') setTimeout(drawGlobe, anim2 ? 260 : 0); }catch(_){ } };
   let tz0 = phoneTz();
   const tzCheck = () => { if(document.visibilityState === 'visible' && phoneTz() !== tz0){ tz0 = phoneTz(); drawBody(); } };
   document.addEventListener('visibilitychange', tzCheck);
@@ -5340,6 +5345,7 @@ async function flightPage(i){
   const legFor = v => (v === 'turb' || v === 'alt' ? TB_LV.map(([n, c]) => [tr(n), c]) : v === 'wind' ? [['< 90 km/h', TB_WIND(0)], ['90–180', TB_WIND(100)], ['180–270', TB_WIND(200)], ['> 270', TB_WIND(300)]] : [[tr('Posibles'), TB_CAPE(200)], [tr('Probables'), TB_CAPE(700)], [tr('Fuertes'), TB_CAPE(2000)]]).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')
     + `<span>· ${esc(tr(v === 'turb' ? 'zona coloreada y tu ruta encima' : v === 'wind' ? 'las flechas indican hacia dónde sopla' : v === 'storm' ? 'nubes de tormenta y rayos' : 'la línea blanca es la altura del avión'))}</span>`;
   const drawMap = () => {
+    if(view === 'globe') return drawGlobe();
     if(!map || !layer) return; layer.clearLayers();
     const now = nowDate(), s = flSt(f, flReal), path = flPathLL(f), t = tSel ?? +now, lyM = ly === 'alt' ? 'none' : ly, E = flEff(f, flReal), live = s === 'air' && (tSel == null || Math.abs(tSel - now) < 120e3);
     const frac = Math.min(1, Math.max(0, live ? (now - E.dep) / (E.arr - E.dep) : (t - f.depAt) / dur));
@@ -5365,6 +5371,91 @@ async function flightPage(i){
       Lf.marker(pos, { icon: Lf.divIcon({ className: '', html: PLANE_SVG(r && r.heading != null ? r.heading : bearing(pos, ahead)), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 1000 }).addTo(layer);
     }
   };
+  // 🌍 vista de globo: la Tierra como esfera, sin deformar (dibujada a mano con el mapa del mundo que ya se usa, así funciona sin conexión)
+  const GL = { lam: null, phi: null, k: 1 }, gcv = root.querySelector('#fp_globe');
+  const glTop = () => (root.querySelector('.fptop')?.getBoundingClientRect().bottom || 150);
+  const glGeom = () => { const w = gcv.clientWidth, h = gcv.clientHeight, top = glTop(), bot = h - (SNAP()[snap] || 0); return { w, h, cx: w / 2, cy: (top + bot) / 2, R: Math.max(60, Math.min(w * .46, (bot - top) * .48)) * GL.k }; };
+  const glCenter = () => { const t = tSel ?? +nowDate(), fr = Math.min(1, Math.max(0, (t - f.depAt) / dur)), m = flPt(f, .5), p = flPt(f, fr); GL.lam = (m[1] * .6 + p[1] * .4); GL.phi = Math.max(-60, Math.min(60, m[0] * .6 + p[0] * .4)); GL.k = 1; };
+  const glProj = (g, lat, lng) => {
+    const r = Math.PI / 180, ph = lat * r, dl = (lng - GL.lam) * r, p0 = GL.phi * r, cp = Math.cos(ph);
+    const x = g.R * cp * Math.sin(dl), y = g.R * (Math.cos(p0) * Math.sin(ph) - Math.sin(p0) * cp * Math.cos(dl)), vis = Math.sin(p0) * Math.sin(ph) + Math.cos(p0) * cp * Math.cos(dl) > 0;
+    if(vis) return [g.cx + x, g.cy - y, true];
+    const d = Math.hypot(x, y) || 1; return [g.cx + x / d * g.R, g.cy - y / d * g.R, false];
+  };
+  const drawGlobe = () => {
+    if(!gcv || gcv.hidden) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), g = glGeom();
+    if(gcv.width !== Math.round(g.w * dpr) || gcv.height !== Math.round(g.h * dpr)){ gcv.width = Math.round(g.w * dpr); gcv.height = Math.round(g.h * dpr); }
+    if(GL.lam == null) glCenter();
+    const c = gcv.getContext('2d'), bgc = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [0, 0, 0]).map(Number), dark = bgc[0] * .3 + bgc[1] * .59 + bgc[2] * .11 < 128;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, g.w, g.h);
+    const oc = c.createRadialGradient(g.cx - g.R * .35, g.cy - g.R * .4, g.R * .1, g.cx, g.cy, g.R);
+    oc.addColorStop(0, dark ? '#1d3346' : '#cfe6f3'); oc.addColorStop(1, dark ? '#0e1a26' : '#9ec9e2');
+    c.beginPath(); c.arc(g.cx, g.cy, g.R + 6, 0, 7); c.fillStyle = 'rgba(99,102,241,.10)'; c.fill();
+    c.beginPath(); c.arc(g.cx, g.cy, g.R, 0, 7); c.fillStyle = oc; c.fill();
+    c.save(); c.beginPath(); c.arc(g.cx, g.cy, g.R, 0, 7); c.clip();
+    const line = (pts, close) => { let any = false; c.beginPath(); pts.forEach(([la, lo], q) => { const p = glProj(g, la, lo); if(p[2]) any = true; q ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); if(close) c.closePath(); return any; };
+    // retícula cada 30°
+    c.strokeStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; c.lineWidth = .7;
+    for(let lo = -180; lo < 180; lo += 30){ if(line([...Array(37)].map((_, q) => [-90 + q * 5, lo]))) c.stroke(); }
+    for(let la = -60; la <= 60; la += 30){ if(line([...Array(73)].map((_, q) => [la, -180 + q * 5]))) c.stroke(); }
+    // tierra y fronteras
+    if(WORLD){
+      c.fillStyle = dark ? '#2a323c' : '#e9e4d8'; c.strokeStyle = dark ? '#3d4753' : '#c9c1b0'; c.lineWidth = .6;
+      for(const ct of WORLD) for(const pl of ct.P){ const ring = pl[0].map(([x, y]) => [y, x]); if(line(ring, true)){ c.fill(); c.stroke(); } }
+    }
+    // zonas de la capa elegida
+    const t = tSel ?? +nowDate(), s = flSt(f, flReal), lyM = ly === 'alt' ? 'none' : ly;
+    if(zn && s !== 'done' && lyM !== 'none'){
+      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
+      zn.cells.forEach(cl => { let col = null, a = 0;
+        if(lyM === 'turb'){ const l = cl.lv[hi]; if(l){ col = TB_LV[l][1]; a = .2 + .14 * l; } }
+        else if(lyM === 'wind'){ const w = cl.ws[hi]; col = TB_WIND(w); a = Math.min(.55, w / 600); }
+        else { const cp = cl.cp[hi]; if(cp >= 100){ col = TB_CAPE(cp); a = .45; } }
+        if(!col) return; if(line([[cl.la - st2, cl.lo - st2], [cl.la - st2, cl.lo + st2], [cl.la + st2, cl.lo + st2], [cl.la + st2, cl.lo - st2]], true)){ c.globalAlpha = a; c.fillStyle = col; c.fill(); c.globalAlpha = 1; } });
+    }
+    // ruta (con el color de la turbulencia de cada tramo si hay previsión)
+    const seg = (a, b) => [...Array(13)].map((_, q) => flPt(f, a + (b - a) * q / 12));
+    c.lineCap = 'round';
+    if(fc && s !== 'done' && (lyM === 'turb' || ly === 'alt')){
+      const P = fc.pts;
+      for(let q = 0; q < P.length - 1; q++){ const pts = seg(P[q].frac, P[q + 1].frac); if(line(pts)){ c.strokeStyle = '#fff'; c.lineWidth = 7; c.stroke(); c.strokeStyle = TB_LV[P[q].lv][1]; c.lineWidth = 4.2; c.stroke(); } }
+    } else { if(line([...Array(97)].map((_, q) => flPt(f, q / 96)))){ c.setLineDash(s === 'done' ? [] : [6, 6]); c.strokeStyle = s === 'done' ? '#1f7a3f' : '#fff'; c.lineWidth = 3; c.stroke(); c.setLineDash([]); } }
+    c.restore();
+    // borde del globo
+    c.beginPath(); c.arc(g.cx, g.cy, g.R, 0, 7); c.strokeStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'; c.lineWidth = 1; c.stroke();
+    // aeropuertos
+    c.font = '800 12px -apple-system, system-ui, sans-serif'; c.textBaseline = 'middle';
+    [f.from, f.to].forEach(a => { const p = glProj(g, a.lat, a.lng); if(!p[2]) return; c.beginPath(); c.arc(p[0], p[1], 5.5, 0, 7); c.fillStyle = '#6366F1'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+      const w = c.measureText(a.code).width + 12; c.fillStyle = 'rgba(242,243,245,.95)'; c.beginPath(); c.roundRect?.(p[0] - w / 2, p[1] - 30, w, 20, 5); if(!c.roundRect) c.rect(p[0] - w / 2, p[1] - 30, w, 20); c.fill(); c.fillStyle = '#111'; c.textAlign = 'center'; c.fillText(a.code, p[0], p[1] - 20); });
+    // avión
+    if(s !== 'done'){
+      const now = nowDate(), E = flEff(f, flReal), live = s === 'air' && (tSel == null || Math.abs(tSel - now) < 120e3), r = live ? flRealOf(f, flReal) : null;
+      const fr = Math.min(1, Math.max(0, live ? (now - E.dep) / (E.arr - E.dep) : (t - f.depAt) / dur)), pos = r ? [r.lat, r.lng] : flPt(f, fr), ah = flPt(f, Math.min(1, fr + .01));
+      const p = glProj(g, pos[0], pos[1]), q = glProj(g, ah[0], ah[1]);
+      if(p[2]){ c.save(); c.translate(p[0], p[1]); c.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2); c.scale(1.25, 1.25);
+        c.beginPath(); c.moveTo(0, -11); [[3, -2], [11, 3], [11, 5], [3, 3], [2, 9], [5, 11], [5, 12], [0, 11], [-5, 12], [-5, 11], [-2, 9], [-3, 3], [-11, 5], [-11, 3], [-3, -2]].forEach(([x, y]) => c.lineTo(x, y)); c.closePath();
+        c.fillStyle = '#e8611e'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#fff'; c.stroke(); c.restore(); }
+    }
+    if(!WORLD){ c.font = '600 13px -apple-system, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = dark ? '#c9ced6' : '#333'; c.fillText(tr(navigator.onLine ? 'Cargando el mapa del mundo…' : 'Sin conexión: abre la app una vez con conexión'), g.cx, g.cy); }
+  };
+  // girar con el dedo, pellizcar para acercar
+  { const P = new Map(); let d0 = 0, k0 = 1;
+    gcv.addEventListener('pointerdown', e => { gcv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if(P.size === 2){ const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); k0 = GL.k; } });
+    gcv.addEventListener('pointermove', e => { if(!P.has(e.pointerId)) return; const old = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+      if(P.size === 2){ const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(d0) GL.k = Math.max(.6, Math.min(4, k0 * d / d0)); }
+      else { const g = glGeom(), sc = 180 / Math.PI / g.R; GL.lam -= (e.clientX - old[0]) * sc / Math.max(.25, Math.cos(GL.phi * Math.PI / 180)) * .9; GL.phi = Math.max(-85, Math.min(85, GL.phi + (e.clientY - old[1]) * sc)); }
+      drawGlobe(); });
+    const end = e => { P.delete(e.pointerId); if(P.size < 2) d0 = 0; };
+    gcv.addEventListener('pointerup', end); gcv.addEventListener('pointercancel', end);
+    gcv.addEventListener('wheel', e => { e.preventDefault(); GL.k = Math.max(.6, Math.min(4, GL.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); drawGlobe(); }, { passive: false });
+  }
+  let view = LS.get('flView') === 'globe' ? 'globe' : 'flat';
+  const setView = v => { view = v; LS.set('flView', v); root.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+    root.querySelector('#fp_map').style.visibility = v === 'globe' ? 'hidden' : ''; gcv.hidden = v !== 'globe';
+    if(v === 'globe'){ glCenter(); drawGlobe(); if(!WORLD) worldLoad().then(() => drawGlobe()); } else { try{ map?.invalidateSize(); }catch(_){ } drawMap(); } };
+  root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+  window.addEventListener('resize', () => { if(view === 'globe') drawGlobe(); });
   const fit = () => { try{ map.invalidateSize(); map.fitBounds(Lf.latLngBounds(flPathLL(f)), { paddingTopLeft: [24, 150], paddingBottomRight: [24, SNAP()[snap] + 24] }); }catch(_){ } };
   const drawBody = () => {
     const openX = new Set([...bodyEl.querySelectorAll('details.flx[open]')].map(d => d.dataset.x)), st0 = bodyEl.scrollTop;
@@ -5410,8 +5501,11 @@ async function flightPage(i){
     map = Lf.map(root.querySelector('#fp_map'), { zoomControl: false, worldCopyJump: true, attributionControl: true });
     Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
     layer = Lf.layerGroup().addTo(map); fit(); drawMap();
-    root.querySelector('#fp_zi').onclick = () => map.zoomIn(); root.querySelector('#fp_zo').onclick = () => map.zoomOut(); root.querySelector('#fp_fit').onclick = fit;
   } else root.querySelector('#fp_map').innerHTML = `<div class="empty" style="padding-top:40vh">${esc(tr('Sin conexión'))}</div>`;
+  root.querySelector('#fp_zi').onclick = () => view === 'globe' ? (GL.k = Math.min(4, GL.k * 1.4), drawGlobe()) : map?.zoomIn();
+  root.querySelector('#fp_zo').onclick = () => view === 'globe' ? (GL.k = Math.max(.6, GL.k / 1.4), drawGlobe()) : map?.zoomOut();
+  root.querySelector('#fp_fit').onclick = () => view === 'globe' ? (glCenter(), drawGlobe()) : map && fit();
+  setView(view);
   const loadAll = async force => {
     const a = await turbFetch(f, force); if(a){ fc = a; if(document.body.contains(root)){ tSel = force ? tSel : null; drawBody(); } }
     const z = await zoneFetch(f, force); if(z){ zn = z; if(document.body.contains(root)) drawMap(); }
