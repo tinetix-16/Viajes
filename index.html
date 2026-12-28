@@ -469,6 +469,7 @@
   .fldet{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fldet>div{grid-column:1/-1;background:var(--bg);border-radius:12px;padding:8px 10px;display:grid;gap:1px}.fldet>div.half{grid-column:auto}.fldet span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.fldet b{color:var(--ink);font-size:14px}.fldet small{color:var(--muted);font-size:12px}
   .fltt{background:none;border:none;box-shadow:none;color:var(--ink);font-weight:700;font-size:11px;padding:0}.fltt::before{display:none}
   .flrow small{display:block}.flst{display:block;font-size:12px;color:var(--muted);margin-top:2px}.flst.air{color:#6366F1}.flst.done{color:#1f7a3f}.flrow.on{background:color-mix(in srgb,#6366F1 8%,transparent)}.fllive{margin:4px 0 10px}.flmap{height:46vh}
+  .leaflet-container{z-index:0;isolation:isolate}.mapbox{position:relative;z-index:0;isolation:isolate}
   .mapbox{height:58vh;min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:#e8e6e1}
   .mk{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/26px -apple-system,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .mk.pend{background:#c47a12}
@@ -1633,9 +1634,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.57.0';
+const APP_VERSION = '5.57.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.57.1', d: '2026-12-28', items: ['Los mapas ya no se quedan flotando encima de los menús al abrir otra opción'] },
   { v: '5.57.0', d: '2026-12-28', items: ['Vuelos: mapa completo de turbulencias, viento y tormentas alrededor de la ruta', 'Nueva vista Altura: el vuelo visto de lado con la turbulencia a tres alturas', 'Barra de tiempo y «Animar el vuelo» para ver la previsión en cada momento del vuelo'] },
   { v: '5.56.0', d: '2026-12-28', items: ['Mapa y Vuelos se abren a pantalla completa, como Itinerario y Hoy', 'Mapa: los números que se tocan se apartan para que se vean todos'] },
   { v: '5.55.0', d: '2026-12-28', items: ['Vuelos: lista de próximos vuelos al entrar y los pasados al final como históricos', 'Cada vuelo se despliega con su mapa, capas, salida y llegada, duración, distancia y pronóstico', 'La barra de abajo cabe en una sola línea con el icono de Vuelos'] },
