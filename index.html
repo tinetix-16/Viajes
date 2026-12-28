@@ -1667,9 +1667,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.61.0';
+const APP_VERSION = '5.61.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.61.1', d: '2026-12-28', items: ['Optimización: el tiempo de todas las ciudades del viaje se pide de una vez (antes, una petición por ciudad)', 'Limpieza: textos repetidos y código sin uso'] },
   { v: '5.61.0', d: '2026-12-28', items: ['Vuelos: ruta real habitual de cada vuelo (MU250 y MU249); la previsión, los países, el sol y el año nuevo se calculan sobre ella', 'Check-in con hora de apertura y cierre, enlace a la aerolínea y aviso al móvil cuando abre; equipaje facturado de cada vuelo', 'Al llegar a Taipéi: pasos al aterrizar, cómo ir al centro y al hotel de esa noche', 'Aviso la víspera (o antes de salir de casa) para descargar el modo sin conexión', 'Nueva pantalla de actualización con sellos de pasaporte, al azar', 'Sobre el mar cerca de la costa, la hora en tierra usa el país más cercano'] },
   { v: '5.60.3', d: '2026-12-28', items: ['Vuelos: al mover la barra de tiempo, una cajita dice cómo está el aire en ese punto, cuánto dura ese tramo y por qué'] },
   { v: '5.60.2', d: '2026-12-28', items: ['Vuelos: cada vuelo de la lista muestra la fecha de la última actualización, si está descargado para usar sin conexión (y cuándo) y si tiene informe de IA'] },
@@ -2144,13 +2145,13 @@ const I18N_ROWS = [
   ['y comed y dormid según esa hora.','i mengeu i dormiu segons aquesta hora.','and eat and sleep by that time.'],
 ['hora del móvil','hora del mòbil','phone time'],
 ['Despegó a las','Ha enlairat a les','Took off at'],['posición estimada desde el despegue real','posició estimada des de l\'enlairament real','position estimated from the actual takeoff'],['sin conexión: posición estimada desde el despegue real','sense connexió: posició estimada des de l\'enlairament real','offline: position estimated from the actual takeoff'],['llegada prevista','arribada prevista','expected arrival'],
-['Seguir','Continua','Resume'],['Animar desde aquí','Anima des d\'aquí','Animate from here'],
+['Animar desde aquí','Anima des d\'aquí','Animate from here'],
 ['Altura','Altura','Altitude'],['Previsión para el paso del avión','Previsió per al pas de l\'avió','Forecast as the plane passes'],['Animar el vuelo','Animar el vol','Animate the flight'],['Pausar','Pausa','Pause'],
 ['zona coloreada y tu ruta encima','zona acolorida i la teva ruta a sobre','coloured area with your route on top'],['las flechas indican hacia dónde sopla','les fletxes indiquen cap on bufa','arrows show where it blows'],['nubes de tormenta y rayos','núvols de tempesta i llamps','storm clouds and lightning'],['la línea blanca es la altura del avión','la línia blanca és l\'alçada de l\'avió','the white line is the plane\'s altitude'],
-['Próximos vuelos','Propers vols','Upcoming flights'],['Históricos','Històrics','Past flights'],['Salida','Sortida','Departure'],['Llegada','Arribada','Arrival'],['hora local','hora local','local time'],['en España','a Espanya','in Spain'],
-['Duración','Durada','Duration'],['Distancia','Distància','Distance'],['Diferencia horaria','Diferència horària','Time difference'],
+['Próximos vuelos','Propers vols','Upcoming flights'],['Históricos','Històrics','Past flights'],['en España','a Espanya','in Spain'],
+['Duración','Durada','Duration'],['Diferencia horaria','Diferència horària','Time difference'],
 ['Actualizar todo','Actualitza-ho tot','Refresh all'],['Actualizando…','Actualitzant…','Refreshing…'],['Vuelos y previsión actualizados','Vols i previsió actualitzats','Flights and forecast updated'],['Sin conexión: se muestra la última información guardada','Sense connexió: es mostra l\'última informació desada','Offline: showing the last saved information'],
-['Sí','Sí','Yes'],['No','No','No'],['Calma','Calma','Calm'],['Ligeras','Lleus','Light'],['Moderadas','Moderades','Moderate'],['Fuertes','Fortes','Severe'],['Turbulencias','Turbulències','Turbulence'],['Viento','Vent','Wind'],['Tormentas','Tempestes','Storms'],
+['Sí','Sí','Yes'],['No','No','No'],['Calma','Calma','Calm'],['Ligeras','Lleus','Light'],['Moderadas','Moderades','Moderate'],['Fuertes','Fortes','Severe'],['Turbulencias','Turbulències','Turbulence'],['Tormentas','Tempestes','Storms'],
 ['Pronóstico del vuelo','Pronòstic del vol','Flight forecast'],['Este vuelo ya ha terminado.','Aquest vol ja ha acabat.','This flight has ended.'],
 ['La previsión de turbulencias estará disponible unos 15 días antes del vuelo, a partir del','La previsió de turbulències estarà disponible uns 15 dies abans del vol, a partir del','The turbulence forecast will be available about 15 days before the flight, from'],
 ['No se ha podido obtener la previsión ahora. Prueba más tarde.','No s\'ha pogut obtenir la previsió ara. Prova-ho més tard.','Could not get the forecast now. Try later.'],['Sin conexión y sin previsión guardada para este vuelo.','Sense connexió i sense previsió desada per a aquest vol.','Offline and no saved forecast for this flight.'],
@@ -2162,7 +2163,7 @@ const I18N_ROWS = [
 ['Actualizada','Actualitzada','Updated'],['a favor','a favor','tailwind'],['en contra','en contra','headwind'],['Sin tormentas','Sense tempestes','No storms'],['Posibles','Possibles','Possible'],['Probables','Probables','Likely'],['Sin previsión todavía','Sense previsió encara','No forecast yet'],
 ['Vuelos','Vols','Flights'],['Posición real','Posició real','Real position'],['Posición estimada según el horario','Posició estimada segons l\'horari','Position estimated from the schedule'],['Sin conexión: posición estimada según el horario','Sense connexió: posició estimada segons l\'horari','Offline: position estimated from the schedule'],
 ['Este viaje no tiene vuelos con aeropuertos y horas. Añádelos en el itinerario (por ejemplo «MU250 BCN → PVG») y aparecerán aquí.','Aquest viatge no té vols amb aeroports i hores. Afegeix-los a l\'itinerari (per exemple «MU250 BCN → PVG») i apareixeran aquí.','This trip has no flights with airports and times. Add them to the itinerary (e.g. «MU250 BCN → PVG») and they will show here.'],
-['Aterrizado','Aterrat','Landed'],['Hoy o mañana','Avui o demà','Today or tomorrow'],['Faltan','Falten','In'],
+['Hoy o mañana','Avui o demà','Today or tomorrow'],
 ['Se actualiza cada minuto con la posición real del avión cuando hay señal.','S\'actualitza cada minut amb la posició real de l\'avió quan hi ha senyal.','Updates every minute with the real position when there is signal.'],
 ['Sin conexión: el avión se sitúa según el horario.','Sense connexió: l\'avió se situa segons l\'horari.','Offline: the plane is placed by the schedule.'],['Toca un vuelo para verlo en el mapa.','Toca un vol per veure\'l al mapa.','Tap a flight to see it on the map.'],
 ['Accesos','Accessos','Access'],['último acceso','últim accés','last access'],['días con uso (30)','dies amb ús (30)','days active (30)'],['aperturas (30 días)','obertures (30 dies)','opens (30 days)'],['por día con uso','per dia amb ús','per active day'],
@@ -2172,14 +2173,14 @@ const I18N_ROWS = [
 ['Sus viajes','Els seus viatges','Their trips'],['No ha creado viajes','No ha creat viatges','Has not created trips'],['Colabora en','Col·labora a','Collaborates on'],['registros','registres','records'],['archivos','fitxers','files'],
 ['colaborador','col·laborador','collaborator'],['colaboradores','col·laboradors','collaborators'],['invitado','convidat','guest'],['invitados','convidats','guests'],['enlace','enllaç','link'],['enlaces','enllaços','links'],
 ['en la papelera','a la paperera','in the bin'],['Sin fechas','Sense dates','No dates'],['Base de datos por tablas','Base de dades per taules','Database by table'],['IA por modelo · 30 días','IA per model · 30 dies','AI by model · 30 days'],['Sin uso','Sense ús','No usage'],
-['Resumen y consumo','Resum i consum','Summary and usage'],['Cuentas y permisos','Comptes i permisos','Accounts and permissions'],['Invitar a alguien','Convidar algú','Invite someone'],['Límites y alarmas','Límits i alarmes','Limits and alerts'],
+['Cuentas y permisos','Comptes i permisos','Accounts and permissions'],['Invitar a alguien','Convidar algú','Invite someone'],['Límites y alarmas','Límits i alarmes','Limits and alerts'],
 ['Conectar Gmail para importar reservas','Connectar Gmail per importar reserves','Connect Gmail to import bookings'],['Colaboradores','Col·laboradors','Collaborators'],
 ['Crea un código para un gestor de viajes y envíaselo. El mensaje lleva tu nombre.','Crea un codi per a un gestor de viatges i envia-l\'hi. El missatge porta el teu nom.','Create a code for a trip manager and send it. The message carries your name.'],
 ['Gestor o colaborador, permisos y «Ver como»','Gestor o col·laborador, permisos i «Veure com»','Manager or collaborator, permissions and «View as»'],
 ['Nombre, fechas y destino','Nom, dates i destinació','Name, dates and destination'],
 ['Enlace nuevo','Enllaç nou','New link'],
 ['Sin abrir todavía','Encara sense obrir','Not opened yet'],['visita','visita','visit'],
-['Quitar','Treure','Remove'],['¿Quitar a','Treure','Remove'],['de este viaje? Dejará de verlo.',"d'aquest viatge? Deixarà de veure'l.",'from this trip? They will no longer see it.'],['Quitado del viaje','Tret del viatge','Removed from the trip'],
+['¿Quitar a','Treure','Remove'],['de este viaje? Dejará de verlo.',"d'aquest viatge? Deixarà de veure'l.",'from this trip? They will no longer see it.'],['Quitado del viaje','Tret del viatge','Removed from the trip'],
 ['te ha invitado a colaborar en el viaje',"t'ha convidat a col·laborar en el viatge",'has invited you to collaborate on the trip'],
 ['en «Mis viajes»: podrás ver y editar todo el viaje.','a «Mis viajes»: podràs veure i editar tot el viatge.','in «Mis viajes»: you will be able to see and edit the whole trip.'],
 ['Entra en','Entra a','Go to'],['pulsa «Crear una» (o entra con Google) y usa este código:','prem «Crear una» (o entra amb Google) i fes servir aquest codi:','tap «Crear una» (or sign in with Google) and use this code:'],
@@ -2189,14 +2190,14 @@ const I18N_ROWS = [
 ['Añadir un colaborador','Afegir un col·laborador','Add a collaborator'],
 ['Podrá ver y editar todo este viaje, pero no crear viajes ni invitar a nadie a la app.','Podrà veure i editar tot aquest viatge, però no crear viatges ni convidar ningú a l\'app.','They can see and edit this whole trip, but cannot create trips or invite anyone to the app.'],
 ['Crear código','Crear codi','Create code'],['¿Ya tiene cuenta? Añádelo por su email','Ja té compte? Afegeix-lo pel seu correu','Already has an account? Add them by email'],
-['Códigos sin usar','Codis sense fer servir','Unused codes'],['Caduca el','Caduca el','Expires on'],['¿Anular el código','Anul·lar el codi','Cancel code'],['Código anulado','Codi anul·lat','Code cancelled'],
+['Códigos sin usar','Codis sense fer servir','Unused codes'],['¿Anular el código','Anul·lar el codi','Cancel code'],
 ['Pásaselo a tu colaborador. Sirve una vez y caduca en 14 días.',"Passa-li al teu col·laborador. Serveix una vegada i caduca en 14 dies.",'Send it to your collaborator. Single use, expires in 14 days.'],
 ['Ves todas las opciones porque eres el gestor de este viaje. Los colaboradores ven los datos, las personas y los invitados.','Veus totes les opcions perquè ets el gestor d\'aquest viatge. Els col·laboradors veuen les dades, les persones i els convidats.','You see every option because you manage this trip. Collaborators see the details, the people and the guests.'],
 ['Toca a una persona para ver lo que ve ella, en su idioma','Toca una persona per veure el que veu ella, en el seu idioma','Tap a person to see what they see, in their language'],
 ['visitas','visites','visits'],['Enlace sin abrir','Enllaç sense obrir','Link not opened yet'],['Nombre del enlace','Nom de l\'enllaç','Link name'],
 ['Continuar con Google','Continua amb Google','Continue with Google'],['o con tu correo','o amb el teu correu','or with your email'],['¡Hola, {n}!','Hola, {n}!','Hi, {n}!'],['Esta app es solo con invitación. Pon el código que te han pasado para empezar.','Aquesta app és només amb invitació. Posa el codi que t\'han passat per començar.','This app is invitation-only. Enter the code you were given to start.'],['Usar otra cuenta','Fes servir un altre compte','Use another account'],['El código no es correcto o ya se ha usado.','El codi no és correcte o ja s\'ha fet servir.','The code is wrong or already used.'],['¡Bienvenido!','Benvingut!','Welcome!'],
-['Espera un momento: se está preparando un viaje para sin conexión','Espera un moment: s\'està preparant un viatge per a sense connexió','Wait a moment: a trip is being prepared for offline use'],['Sin conexión','Sense connexió','Offline'],['Qué viajes llevas en el móvil para usarlos sin cobertura','Quins viatges portes al mòbil per fer-los servir sense cobertura','Which trips you keep on your phone for offline use'],['Elige qué viajes quieres llevar en el móvil para usarlos sin cobertura: días, reservas, billetes, documentos, frases y mapas de tus paradas.','Tria quins viatges vols portar al mòbil per fer-los servir sense cobertura: dies, reserves, bitllets, documents, frases i mapes de les parades.','Choose which trips to keep on your phone for offline use: days, bookings, tickets, documents, phrases and maps of your stops.'],['Listo','Llest','Ready'],['No está en el móvil','No és al mòbil','Not on this phone'],['Actualizar los marcados','Actualitza els marcats','Update the ticked ones'],['Al desmarcar un viaje se borra del móvil y liberas espacio. Los marcados se ponen al día solos cuando abres el viaje con wifi.','En desmarcar un viatge s\'esborra del mòbil i alliberes espai. Els marcats es posen al dia sols quan obres el viatge amb wifi.','Unticking a trip removes it from your phone and frees space. Ticked trips update themselves when you open them on wifi.'],['Espacio usado por la app en el móvil:','Espai que fa servir l\'app al mòbil:','Space used by the app on this phone:'],['¿Quitar «{n}» del móvil? Necesitarás conexión para verlo.','Treure «{n}» del mòbil? Necessitaràs connexió per veure\'l.','Remove «{n}» from this phone? You will need a connection to see it.'],['Quitado del móvil','Tret del mòbil','Removed from this phone'],['Espera a que acabe la descarga que está en marcha','Espera que acabi la baixada en marxa','Wait for the current download to finish'],['Descargando…','Baixant…','Downloading…'],
-['Ajustes del viaje','Ajustos del viatge','Trip settings'],['datos, personas, invitados y funciones','dades, persones, convidats i funcions','details, people, guests and features'],
+['Espera un momento: se está preparando un viaje para sin conexión','Espera un moment: s\'està preparant un viatge per a sense connexió','Wait a moment: a trip is being prepared for offline use'],['Qué viajes llevas en el móvil para usarlos sin cobertura','Quins viatges portes al mòbil per fer-los servir sense cobertura','Which trips you keep on your phone for offline use'],['Elige qué viajes quieres llevar en el móvil para usarlos sin cobertura: días, reservas, billetes, documentos, frases y mapas de tus paradas.','Tria quins viatges vols portar al mòbil per fer-los servir sense cobertura: dies, reserves, bitllets, documents, frases i mapes de les parades.','Choose which trips to keep on your phone for offline use: days, bookings, tickets, documents, phrases and maps of your stops.'],['No está en el móvil','No és al mòbil','Not on this phone'],['Actualizar los marcados','Actualitza els marcats','Update the ticked ones'],['Al desmarcar un viaje se borra del móvil y liberas espacio. Los marcados se ponen al día solos cuando abres el viaje con wifi.','En desmarcar un viatge s\'esborra del mòbil i alliberes espai. Els marcats es posen al dia sols quan obres el viatge amb wifi.','Unticking a trip removes it from your phone and frees space. Ticked trips update themselves when you open them on wifi.'],['Espacio usado por la app en el móvil:','Espai que fa servir l\'app al mòbil:','Space used by the app on this phone:'],['¿Quitar «{n}» del móvil? Necesitarás conexión para verlo.','Treure «{n}» del mòbil? Necessitaràs connexió per veure\'l.','Remove «{n}» from this phone? You will need a connection to see it.'],['Quitado del móvil','Tret del mòbil','Removed from this phone'],['Espera a que acabe la descarga que está en marcha','Espera que acabi la baixada en marxa','Wait for the current download to finish'],['Descargando…','Baixant…','Downloading…'],
+['datos, personas, invitados y funciones','dades, persones, convidats i funcions','details, people, guests and features'],
 ['Tu cuenta, el idioma, los avisos y la administración están en Ajustes desde el Inicio.',"El teu compte, l'idioma, els avisos i l'administració són a Ajustos des de l'Inici.",'Your account, language, notifications and admin are in Settings from Home.'],
 ['No hay nadie con ese nombre','No hi ha ningú amb aquest nom','Nobody with that name'],
 ['Buscar por nombre o correo','Cerca per nom o correu','Search by name or email'],['Todas','Totes','All'],['Gestores','Gestors','Managers'],['Viajeros','Viatgers','Travellers'],['Bloqueadas','Bloquejades','Blocked'],['Admin','Admin','Admin'],['Gestor','Gestor','Manager'],
@@ -2209,16 +2210,16 @@ const I18N_ROWS = [
 ['Invitación a «Mis viajes»','Invitació a «Mis viajes»','Invitation to «Mis viajes»'],['Copiado: ya lo puedes pegar','Copiat: ja ho pots enganxar','Copied: you can paste it now'],['Copia este texto','Copia aquest text','Copy this text'],['Pásaselo a quien quieras invitar:','Passa-ho a qui vulguis convidar:','Send it to the person you want to invite:'],
 ['Ahorro de batería','Estalvi de bateria','Battery saver'],['Ahorro de batería activado','Estalvi de bateria activat','Battery saver on'],['Automático','Automàtic','Automatic'],['Siempre','Sempre','Always'],['Nunca','Mai','Never'],['Activado ahora','Activat ara','On now'],['Desactivado ahora','Desactivat ara','Off now'],['siempre activado','sempre activat','always on'],['desactivado','desactivat','off'],['batería baja','bateria baixa','low battery'],['batería','bateria','battery'],['modo de bajo consumo del móvil','mode de baix consum del mòbil','phone low power mode'],['Gasta menos: la ubicación y el mapa se actualizan cada pocos minutos en vez de cada pocos segundos. En automático se activa con la batería por debajo del 20 % o cuando el móvil está en modo de bajo consumo.','Gasta menys: la ubicació i el mapa s\'actualitzen cada pocs minuts en lloc de cada pocs segons. En automàtic s\'activa amb la bateria per sota del 20 % o quan el mòbil és en mode de baix consum.','Uses less: location and map update every few minutes instead of every few seconds. Automatic turns on below 20 % battery or when the phone is in low power mode.'],
 ['Pantalla Hoy','Pantalla Avui','Today screen'],['Mostrar «Siguiente sitio»','Mostrar «Següent lloc»','Show «Next place»'],['Durante el viaje, en Hoy verás el próximo sitio del día que aún no has visitado, cuánto se tarda y un botón para ir.','Durant el viatge, a Avui veuràs el proper lloc del dia que encara no has visitat, quant es triga i un botó per anar-hi.','During the trip, Today shows the next place of the day you haven\'t visited yet, how long it takes and a button to go there.'],
-['Ahora mismo: ciudad, hora y qué estarán haciendo','Ara mateix: ciutat, hora i què deuen estar fent','Right now: city, time and what they\'re up to'],['El viaje, parada a parada','El viatge, parada a parada','The trip, stop by stop'],['Contador del viaje','Comptador del viatge','Trip counter'],['Mañana','Demà','Tomorrow'],['Cuenta atrás para volver','Compte enrere per tornar','Countdown to coming home'],
+['Ahora mismo: ciudad, hora y qué estarán haciendo','Ara mateix: ciutat, hora i què deuen estar fent','Right now: city, time and what they\'re up to'],['El viaje, parada a parada','El viatge, parada a parada','The trip, stop by stop'],['Contador del viaje','Comptador del viatge','Trip counter'],['Cuenta atrás para volver','Compte enrere per tornar','Countdown to coming home'],
 ['la ciudad','la ciutat','the city'],['Allí es de noche: están durmiendo (o deberían).','Allà és de nit: estan dormint (o haurien).','It\'s night there: they\'re sleeping (or should be).'],['Empieza el día allí: desayuno y a por todas.','Comença el dia allà: esmorzar i som-hi.','The day is starting there: breakfast and off they go.'],
 ['Media mañana: seguramente están explorando','Mig matí: segurament estan explorant','Mid-morning: they\'re probably exploring'],['Hora de comer allí. ¿Qué estarán probando?','Hora de dinar allà. Què deuen tastar?','Lunchtime there. What are they trying?'],['Tarde de paseo y fotos por','Tarda de passeig i fotos per','Afternoon of walks and photos around'],
 ['Cae la noche: toca cenar y dar una vuelta.','Cau la nit: toca sopar i fer un tomb.','Night falls: dinner and a stroll.'],['Última hora del día allí: a descansar.','Última hora del dia allà: a descansar.','Late there: time to rest.'],['Ahora mismo','Ara mateix','Right now'],['hacia','cap a','to'],
 ['Hoy cambian de ciudad: salen hacia','Avui canvien de ciutat: surten cap a','Moving city today: leaving for'],['a las','a les','at'],['hora allí','hora allà','time there'],['más que aquí','més que aquí','ahead of here'],['menos que aquí','menys que aquí','behind here'],
-['Casa','Casa','Home'],['Vuelta a casa','Tornada a casa','Back home'],['noche','nit','night'],['noches','nits','nights'],['ciudad','ciutat','city'],['ciudades','ciutats','cities'],['tren','tren','train'],['trenes','trens','trains'],['fotos','fotos','photos'],
+['Vuelta a casa','Tornada a casa','Back home'],['ciudad','ciutat','city'],['ciudades','ciutats','cities'],['tren','tren','train'],['trenes','trens','trains'],
 ['Ya llevan el','Ja porten el','They\'ve already done'],['de una vuelta al mundo.','d\'una volta al món.','of a trip around the world.'],['Es como ir de Barcelona a Madrid','És com anar de Barcelona a Madrid','It\'s like going from Barcelona to Madrid'],['vez','vegada','time'],['veces','vegades','times'],['Lo que serían unas','El que serien unes','That would be about'],['horas andando.','hores caminant.','hours on foot.'],
-['aquí','aquí','here'],['Hoy vuelven a casa','Avui tornen a casa','They\'re coming home today'],['Vuelven a casa en','Tornen a casa d\'aquí a','Coming home in'],['día','dia','day'],['días','dies','days'],
+['aquí','aquí','here'],['Hoy vuelven a casa','Avui tornen a casa','They\'re coming home today'],['Vuelven a casa en','Tornen a casa d\'aquí a','Coming home in'],
 ['Atrás','Enrere','Back'],
-['Ajustes','Ajustos','Settings'],['tu cuenta','el teu compte','your account'],['administración','administració','admin'],['versión','versió','version'],['Este viaje','Aquest viatge','This trip'],['Tu cuenta','El teu compte','Your account'],
+['tu cuenta','el teu compte','your account'],['administración','administració','admin'],['versión','versió','version'],['Tu cuenta','El teu compte','Your account'],
 ['Perfil y contraseña','Perfil i contrasenya','Profile and password'],['Idioma y aspecto','Idioma i aspecte','Language and look'],['Idioma, claro u oscuro y tamaño del texto','Idioma, clar o fosc i mida del text','Language, light or dark and text size'],
 ['Notificaciones, «sal ya», check-in y tiempo','Notificacions, «surt ja», check-in i temps','Notifications, «leave now», check-in and weather'],['Qué IA se usa y en qué orden','Quina IA es fa servir i en quin ordre','Which AI is used and in what order'],
 ['Face ID o huella para los documentos','Face ID o empremta per als documents','Face ID or fingerprint for documents'],['Resumen y consumo','Resum i consum','Overview and usage'],['Uso de la IA, espacio y accesos','Ús de la IA, espai i accessos','AI use, storage and logins'],
@@ -2245,24 +2246,23 @@ const I18N_ROWS = [
 ['Detallada: cada trayecto en línea recta','Detallada: cada trajecte en línia recta','Detailed: each journey as a straight line'],
 ['Detallada: por donde pasa (vías y carreteras)','Detallada: per on passa (vies i carreteres)','Detailed: the actual way (rails and roads)'],
 ['Recalcular','Recalcula','Recalculate'],['Calculando la ruta… vuelve en un momento','Calculant la ruta… torna d\'aquí a un moment','Working out the route… check back shortly'],
-['Ruta en el mapa','Ruta al mapa','Route on the map'],
 ['Cómo se dibuja la ruta','Com es dibuixa la ruta','How the route is drawn'],['Simple (recta)','Simple (recta)','Simple (straight)'],['Preciso (carretera)','Precís (carretera)','Precise (roads)'],['Trazado aproximado por carretera','Traçat aproximat per carretera','Approximate road route'],
-['Ver la ruta','Veure la ruta','Show route'],['Ocultar la ruta','Amaga la ruta','Hide route'],['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],['Mapa de cada trayecto','Mapa de cada trajecte','Map for each journey'],
-['Añadir reservas','Afegir reserves','Add bookings'],['Preparar el viaje','Preparar el viatge','Before the trip'],['Durante el viaje','Durant el viatge','During the trip'],['Dinero','Diners','Money'],['Compartir y exportar','Compartir i exportar','Share and export'],['Configuración','Configuració','Settings'],['Ajustes de este viaje','Ajustos d\'aquest viatge','This trip\'s settings'],['Mi cuenta','El meu compte','My account'],['Administración de la app','Administració de l\'app','App administration'],['Novedades y versión','Novetats i versió','What\'s new and version'],['Buscar una función… (gastos, PIN, idioma)','Busca una funció… (despeses, PIN, idioma)','Search a feature… (expenses, PIN, language)'],['No hay nada con ese nombre','No hi ha res amb aquest nom','Nothing with that name'],['Invitar','Convida','Invite'],['Límites','Límits','Limits'],
+['Ver la ruta','Veure la ruta','Show route'],['Ocultar la ruta','Amaga la ruta','Hide route'],['Mapa de cada trayecto','Mapa de cada trajecte','Map for each journey'],
+['Añadir reservas','Afegir reserves','Add bookings'],['Preparar el viaje','Preparar el viatge','Before the trip'],['Dinero','Diners','Money'],['Compartir y exportar','Compartir i exportar','Share and export'],['Configuración','Configuració','Settings'],['Ajustes de este viaje','Ajustos d\'aquest viatge','This trip\'s settings'],['Mi cuenta','El meu compte','My account'],['Administración de la app','Administració de l\'app','App administration'],['Novedades y versión','Novetats i versió','What\'s new and version'],['Buscar una función… (gastos, PIN, idioma)','Busca una funció… (despeses, PIN, idioma)','Search a feature… (expenses, PIN, language)'],['No hay nada con ese nombre','No hi ha res amb aquest nom','Nothing with that name'],['Invitar','Convida','Invite'],['Límites','Límits','Limits'],
 ['te ha compartido el viaje','t\'ha compartit el viatge','has shared the trip'],['para que lo sigas en directo como invitado','perquè el segueixis en directe com a convidat','so you can follow it live as a guest'],['Viajero','Viatger','Traveller'],['Gestor de viajes','Gestor de viatges','Trip manager'],
 ['Ver como','Veure com','View as'],['Viendo como','Veient com','Viewing as'],['Modo prueba · no se guarda nada','Mode prova · no es desa res','Test mode · nothing is saved'],['Salir','Surt','Exit'],
 ['Sale de','Surt de','Departs from'],['Llega a','Arriba a','Arrives at'],['Estación, parada o aeropuerto','Estació, parada o aeroport','Station, stop or airport'],
-['Actualizando la app…','Actualitzant l\'app…','Updating the app…'],['Instalando la versión','Instal·lant la versió','Installing version'],['App actualizada','App actualitzada','App updated'],['Versión','Versió','Version'],
-['Pregúntale a la IA','Pregunta-li a la IA','Ask the AI'],['¿Qué debería reservar primero?','Què hauria de reservar primer?','What should I book first?'],['¿Cómo arreglo el descuadre más grave?','Com arreglo el problema més greu?','How do I fix the most serious issue?'],['¿Hay algún día demasiado cargado?','Hi ha algun dia massa carregat?','Is any day too packed?'],['¿Encajan bien los trenes con los hoteles?','Encaixen bé els trens amb els hotels?','Do the trains fit the hotels?'],['Pregunta o corrige algo…','Pregunta o corregeix alguna cosa…','Ask or correct something…'],['Enviar','Envia','Send'],['La IA no ha respondido','La IA no ha respost','The AI did not answer'],
+['Actualizando la app…','Actualitzant l\'app…','Updating the app…'],['Instalando la versión','Instal·lant la versió','Installing version'],['App actualizada','App actualitzada','App updated'],
+['Pregúntale a la IA','Pregunta-li a la IA','Ask the AI'],['¿Qué debería reservar primero?','Què hauria de reservar primer?','What should I book first?'],['¿Cómo arreglo el descuadre más grave?','Com arreglo el problema més greu?','How do I fix the most serious issue?'],['¿Hay algún día demasiado cargado?','Hi ha algun dia massa carregat?','Is any day too packed?'],['¿Encajan bien los trenes con los hoteles?','Encaixen bé els trens amb els hotels?','Do the trains fit the hotels?'],['Pregunta o corrige algo…','Pregunta o corregeix alguna cosa…','Ask or correct something…'],['La IA no ha respondido','La IA no ha respost','The AI did not answer'],
 ['Analizar ruta','Analitza la ruta','Check route'],['Análisis de la ruta','Anàlisi de la ruta','Route check'],['Analizado','Analitzat','Checked'],['Volver a analizar','Torna a analitzar','Check again'],['críticos','crítics','critical'],['importantes','importants','important'],['cuadran','quadren','fine'],['Lo que descuadra','El que no quadra','What does not fit'],['Pendiente y a tener en cuenta','Pendent i a tenir en compte','To do and to keep in mind'],['Lo que cuadra','El que quadra','What fits'],
 ['Crítico','Crític','Critical'],['Importante','Important','Important'],['A tener en cuenta','A tenir en compte','Keep in mind'],['Alta','Alta','High'],['Media','Mitjana','Medium'],['Baja','Baixa','Low'],
 ['Lo revisa la IA con los datos que hay en la app: compruébalo antes de reservar o cambiar nada.','Ho revisa la IA amb les dades de l\'app: comprova-ho abans de reservar o canviar res.','Checked by AI with the data in the app: verify before booking or changing anything.'],
 ['La IA está revisando el viaje…','La IA està revisant el viatge…','The AI is checking the trip…'],['Vuelos, noches de hotel, trayectos y el planning de cada día. Puede tardar hasta un minuto.','Vols, nits d\'hotel, trajectes i el planning de cada dia. Pot trigar fins a un minut.','Flights, hotel nights, transport and each day\'s plan. It can take up to a minute.'],
-['La IA no ha devuelto el informe','La IA no ha retornat l\'informe','The AI returned no report'],['No se ha podido analizar','No s\'ha pogut analitzar','Could not check'],['Reintentar','Torna-ho a provar','Retry'],
+['La IA no ha devuelto el informe','La IA no ha retornat l\'informe','The AI returned no report'],['No se ha podido analizar','No s\'ha pogut analitzar','Could not check'],
 ['Abrir en Google Maps','Obre a Google Maps','Open in Google Maps'],
 ['¿Tienes la app de Agoda? Mantén pulsado el botón y elige «Abrir en Agoda».','Tens l\'app d\'Agoda? Mantén premut el botó i tria «Obrir a Agoda».','Have the Agoda app? Press and hold the button and choose “Open in Agoda”.'],
-['Sincronizar ahora','Sincronitza ara','Sync now'],['Sube tus cambios pendientes y descarga lo último','Puja els canvis pendents i baixa el més recent','Upload pending changes and get the latest'],['Sincronizando…','Sincronitzant…','Syncing…'],['Sincronizado','Sincronitzat','Synced'],['cambios subidos','canvis pujats','changes uploaded'],['pendientes','pendents','pending'],['sin cobertura al día','sense cobertura al dia','offline copy up to date'],['No se ha podido sincronizar','No s\'ha pogut sincronitzar','Could not sync'],['Sin conexión: se sincronizará solo cuando vuelva','Sense connexió: se sincronitzarà sol quan torni','Offline: it will sync by itself when you are back online'],
-['Sin cobertura actualizado con lo nuevo','Sense cobertura actualitzat amb el que és nou','Offline copy updated with the new items'],['documentos','documents','documents'],
+['Sincronizar ahora','Sincronitza ara','Sync now'],['Sube tus cambios pendientes y descarga lo último','Puja els canvis pendents i baixa el més recent','Upload pending changes and get the latest'],['Sincronizando…','Sincronitzant…','Syncing…'],['Sincronizado','Sincronitzat','Synced'],['cambios subidos','canvis pujats','changes uploaded'],['sin cobertura al día','sense cobertura al dia','offline copy up to date'],['No se ha podido sincronizar','No s\'ha pogut sincronitzar','Could not sync'],['Sin conexión: se sincronizará solo cuando vuelva','Sense connexió: se sincronitzarà sol quan torni','Offline: it will sync by itself when you are back online'],
+['Sin cobertura actualizado con lo nuevo','Sense cobertura actualitzat amb el que és nou','Offline copy updated with the new items'],
 ['Pagado en común','Pagat en comú','Paid from the shared pot'],
 ['En común','En comú','Shared'],
 ['Inteligencia artificial','Intel·ligència artificial','Artificial intelligence'],['Gemini primero','Gemini primer','Gemini first'],['Groq primero','Groq primer','Groq first'],['IA principal','IA principal','Main AI'],
@@ -2324,12 +2324,10 @@ const I18N_ROWS = [
 ['Viajes pasados','Viatges passats','Past trips'],
 ['En curso','En curs','In progress'],
 ['🏨 Hoteles','🏨 Hotels','🏨 Hotels'],
-
 ['Cargando…','Carregant…','Loading…'],
 ['Menú','Menú','Menu'],
 ['Ajustes','Configuració','Settings'],
 ['Tu nombre y contraseña','El teu nom i contrasenya','Your name and password'],
-
 ['Códigos para crear cuentas y recuperar contraseñas','Codis per crear comptes i recuperar contrasenyes','Codes to create accounts and recover passwords'],
 ['En vivo','En directe','Live'],
 ['📡 En vivo','📡 En directe','📡 Live'],
@@ -2356,10 +2354,8 @@ const I18N_ROWS = [
 ['Tu nombre (así sales en "Reservado por")','El teu nom (així surts a "Reservat per")','Your name (shown in "Booked by")'],
 ['Guardar nombre','Desa el nom','Save name'],
 ['Nombre guardado','Nom desat','Name saved'],
-['Escribe tu nombre','Escriu el teu nom','Type your name'],
 ['🔒 Cambiar contraseña','🔒 Canvia la contrasenya','🔒 Change password'],
 ['🔔 Avisos','🔔 Avisos','🔔 Notifications'],
-
 ['🔔 Activar avisos','🔔 Activa els avisos','🔔 Turn on notifications'],
 ['Enviar aviso de prueba',"Envia un avís de prova",'Send a test notification'],
 ['Desactivar','Desactiva','Turn off'],
@@ -2467,7 +2463,6 @@ const I18N_ROWS = [
 ['Reservado por','Reservat per','Booked by'],
 ['Quién lo reservó','Qui ho va reservar','Who booked it'],
 ['Nº de reserva','Núm. de reserva','Booking no.'],
-
 ['Precio (€)','Preu (€)','Price (€)'],
 ['Precio total (€)','Preu total (€)','Total price (€)'],
 ['Dirección (en el idioma del país, para el taxi)','Adreça (en la llengua del país, per al taxi)',"Address (in the local language, for the taxi)"],
@@ -2485,7 +2480,6 @@ const I18N_ROWS = [
 ['Para adjuntar el billete, guarda primero el trayecto.','Per adjuntar el bitllet, primer desa el trajecte.','To attach the ticket, save the trip leg first.'],
 ['Quitar este transporte','Treu aquest transport','Remove this transport'],
 ['Ej. Shifen, Jiufen, Taipéi','Ex. Shifen, Jiufen, Taipei','E.g. Shifen, Jiufen, Taipei'],
-
 ['Pega primero el enlace',"Primer enganxa l'enllaç",'Paste the link first'],
 ['Eso no parece un enlace','Això no sembla un enllaç',"That doesn't look like a link"],
 ['No he podido sacar el nombre de este enlace; escríbelo tú.',"No he pogut treure el nom d'aquest enllaç; escriu-lo tu.","I couldn't get the name from this link; type it yourself."],
@@ -2618,7 +2612,6 @@ const I18N_ROWS = [
 ['Cualquiera con el enlace verá el itinerario y el mapa, sin poder cambiar nada. No muestra localizadores, precios ni documentos.',"Qualsevol amb l'enllaç veurà l'itinerari i el mapa, sense poder canviar res. No mostra localitzadors, preus ni documents.",'Anyone with the link will see the itinerary and map without being able to change anything. It hides booking refs, prices and documents.'],
 ['Crear enlace','Crea l’enllaç','Create link'],
 ['Desactivar el enlace',"Desactiva l'enllaç",'Turn off the link'],
-
 ['Copia el enlace:',"Copia l'enllaç:",'Copy the link:'],
 ['Quien tenga el enlace dejará de ver el viaje. ¿Desactivar?',"Qui tingui l'enllaç deixarà de veure el viatge. Vols desactivar-lo?",'Whoever has the link will no longer see the trip. Turn it off?'],
 ['👀 Solo lectura','👀 Només lectura','👀 Read only'],
@@ -2632,14 +2625,11 @@ const I18N_ROWS = [
 ['Notas generales','Notes generals','General notes'],
 ['Moneda local (código de 3 letras)','Moneda local (codi de 3 lletres)','Local currency (3-letter code)'],
 ['Se crearán automáticamente los días entre las dos fechas, listos para rellenar.',"Es crearan automàticament els dies entre les dues dates, a punt per omplir.",'The days between both dates will be created automatically, ready to fill in.'],
-
 ['Solo tú (administrador) puedes activarlos o quitarlos. Si están activados, todos los del viaje pueden apuntar gastos.',"Només tu (administrador) els pots activar o treure. Si estan activats, tothom del viatge pot apuntar despeses.",'Only you (administrator) can turn them on or off. When on, everyone on the trip can log expenses.'],
 ['👥 Compartido con','👥 Compartit amb','👥 Shared with'],
 ['email de la otra persona',"correu de l'altra persona","the other person's email"],
 ['Si aún no tiene cuenta, el viaje le aparecerá en cuanto se registre con ese email.',"Si encara no té compte, el viatge li apareixerà quan es registri amb aquest correu.",'If they have no account yet, the trip will appear once they sign up with that email.'],
-
 ['Puede editar','Pot editar','Can edit'],
-
 ['Eliminar viaje','Elimina el viatge','Delete trip'],
 ['Viaje eliminado','Viatge eliminat','Trip deleted'],
 ['Viaje compartido','Viatge compartit','Trip shared'],
@@ -2654,12 +2644,10 @@ const I18N_ROWS = [
 ['Abrir','Obre','Open'],
 ['Compartir / Guardar','Comparteix / Desa','Share / Save'],
 ['Vista previa no disponible.','Previsualització no disponible.','Preview not available.'],
-
 ['Necesitas conexión para subir documentos','Necessites connexió per pujar documents','You need a connection to upload documents'],
 ['Este documento aún no está guardado en el móvil. Ábrelo una vez con conexión.',"Aquest document encara no està desat al mòbil. Obre'l un cop amb connexió.",'This document is not saved on the phone yet. Open it once while online.'],
 // --- sin conexión
 ['✓ Cambios hechos sin conexión subidos','✓ Canvis fets sense connexió pujats','✓ Offline changes uploaded'],
-
 // --- novedades (Acerca de)
 ['• App instalable en el iPhone y funciona sin conexión',"• App instal·lable a l'iPhone i funciona sense connexió",'• Installable on iPhone and works offline'],
 ['• Avisos en el iPhone',"• Avisos a l'iPhone",'• iPhone notifications'],
@@ -2724,7 +2712,6 @@ const I18N_ROWS = [
 ['Solo máxima','Només màxima','High only'],
 ['Ocultar','Amaga','Hide'],
 ['Tiempo habitual esas fechas','Temps habitual en aquestes dates','Typical weather for those dates'],
-
 ['Con «≈» es el tiempo habitual de esas fechas (cuando aún faltan más de 16 días).','Amb «≈» és el temps habitual d\'aquestes dates (quan encara falten més de 16 dies).','“≈” means typical weather for those dates (when it\'s more than 16 days away).'],
 ['Leyendo el archivo…','Llegint el fitxer…','Reading the file…'],
 ['Importar de Google Maps','Importar de Google Maps','Import from Google Maps'],
@@ -2824,7 +2811,6 @@ const I18N_ROWS = [
 ['Añadir un sitio (p. ej. Templo Longshan)','Afegeix un lloc (p. ex. Temple Longshan)','Add a place (e.g. Longshan Temple)'],
 ['Andando','A peu','Walking'],
 ['Transporte','Transport','Transit'],
-
 ['Salir desde el hotel','Sortir de l\'hotel','Start from the hotel'],
 ['sitios','llocs','places'],
 ['sitio','lloc','place'],
@@ -2916,7 +2902,6 @@ const I18N_ROWS = [
 ['Hoy hemos subido a Elephant Mountain al atardecer…','Avui hem pujat a Elephant Mountain a la posta de sol…','Today we climbed Elephant Mountain at sunset…'],
 ['Fotos (hasta 6)','Fotos (fins a 6)','Photos (up to 6)'],
 ['Elegir fotos','Tria fotos','Choose photos'],
-
 ['No se ha podido leer una foto','No s\'ha pogut llegir una foto','A photo couldn\'t be read'],
 ['Escribe algo o añade una foto','Escriu alguna cosa o afegeix una foto','Write something or add a photo'],
 ['Subiendo…','Pujant…','Uploading…'],
@@ -2949,7 +2934,6 @@ const I18N_ROWS = [
 ['Buscar hotel','Cerca hotel','Find a hotel'],
 ['Sin ciudad','Sense ciutat','No city'],
 
-
 ['Este día no tiene fecha','Aquest dia no té data','This day has no date'],
 ['persona','persona','person'],
 ['personas','persones','people'],
@@ -2980,9 +2964,7 @@ const I18N_ROWS = [
 ['Exacta','Exacta','Exact'],
 ['En el aire','A l\'aire','In the air'],
 ['Han aterrizado','Han aterrat','They\'ve landed'],
-
 ['ahora mismo','ara mateix','just now'],
-
 ['Dónde están','On són','Where they are'],
 ['En','A','In'],
 ['Por la zona de','Per la zona de','Around'],
@@ -3008,34 +2990,27 @@ const I18N_ROWS = [
 ['¿Anular este enlace? Quien lo tenga dejará de ver el viaje.','Anul·lar aquest enllaç? Qui el tingui deixarà de veure el viatge.','Revoke this link? Whoever has it will stop seeing the trip.'],
 ['Enlace anulado','Enllaç anul·lat','Link revoked'],
 ['📡 Seguimiento en vivo para invitados','📡 Seguiment en directe per a convidats','📡 Live tracking for guests'],
-
 ['A mano','A mà','Handy'],
 ['Actualizar','Actualitza','Update'],
 ['Antes de salir','Abans de sortir','Before you go'],
 ['Aviso el','Avís el','Reminder on'],
 ['Añadir día','Afegeix un dia','Add day'],
 
-
-
 ['Check-in','Check-in','Check-in'],
 ['Cuenta y ajustes','Compte i configuració','Account and settings'],
 ['Cuenta, ajustes y ayuda','Compte, configuració i ajuda','Account, settings and help'],
 ['Cómo llegar','Com arribar-hi','Directions'],
-
 ['DÍA','DIA','DAY'],
 ['Día','Dia','Day'],
 ['Dónde está','On és','Where is'],
 ['El viaje ha terminado','El viatge ha acabat','The trip is over'],
 ['Enseñar al taxista','Ensenya-ho al taxista','Show the taxi driver'],
-
 ['Esta noche','Aquesta nit','Tonight'],
 ['Este viaje no tiene fechas.','Aquest viatge no té dates.','This trip has no dates.'],
-
 ['Falta el hotel','Falta l\'hotel','Hotel missing'],
 ['Falta reservar','Falta reservar','Still to book'],
 ['Faltan','Falten','Left'],
 ['Faltan pasaportes','Falten passaports','Passports missing'],
-
 ['Hay una versión nueva','Hi ha una versió nova','A new version is available'],
 ['Hotel en','Hotel a','Hotel in'],
 ['Hoteles','Hotels','Hotels'],
@@ -3047,30 +3022,21 @@ const I18N_ROWS = [
 ['Leer reserva del hotel','Llegeix la reserva de l\'hotel','Read hotel booking'],
 ['Llamar','Truca','Call'],
 ['Lo próximo','El proper','Up next'],
-
 ['Mapa del día','Mapa del dia','Day map'],
-
 ['Otros viajes','Altres viatges','Other trips'],
 ['Plan de hoy','Pla d\'avui','Today\'s plan'],
 ['Plan del primer día','Pla del primer dia','First day\'s plan'],
-
 ['Primer día','Primer dia','First day'],
 ['Próximo viaje','Proper viatge','Next trip'],
-
-
 
 ['Seguir el vuelo','Segueix el vol','Track flight'],
 ['Sin conexión','Sense connexió','Offline'],
 ['Sin empezar','Sense començar','Not started'],
-
 ['Sin reservar','Sense reservar','Not booked'],
 ['Sin vuelos','Sense vols','No flights'],
-
 ['Taxi','Taxi','Taxi'],
 ['Todo listo','Tot a punt','All set'],
-
 ['Transportes','Transports','Transport'],
-
 ['Ver detalles','Veure detalls','Details'],
 ['Ver reserva','Veure reserva','View booking'],
 ['Ver todo','Veure-ho tot','See all'],
@@ -3079,7 +3045,6 @@ const I18N_ROWS = [
 ['aterriza en','aterra en','lands in'],
 ['de','de','of'],
 ['día','dia','day'],
-
 ['días para el viaje','dies per al viatge','days to go'],
 ['guardados','desats','saved'],
 ['llega en','arriba en','arrives in'],
@@ -6092,7 +6057,6 @@ function gcPoint(a, b, f){
   return [Math.atan2(z, Math.hypot(x,y))/r, Math.atan2(y,x)/r];
 }
 function gcPathPart(f, a, b){ const n = Math.max(2, Math.round((b - a) * 64)), out = []; for(let i = 0; i <= n; i++) out.push(flPt(f, a + (b - a) * i / n)); for(let i = 1; i < out.length; i++){ while(out[i][1] - out[i-1][1] > 180) out[i][1] -= 360; while(out[i][1] - out[i-1][1] < -180) out[i][1] += 360; } return out; }
-function gcPath(a, b, n=64){ const pts = []; for(let i=0;i<=n;i++) pts.push(gcPoint(a,b,i/n)); for(let i=1;i<pts.length;i++){ while(pts[i][1]-pts[i-1][1] > 180) pts[i][1] -= 360; while(pts[i][1]-pts[i-1][1] < -180) pts[i][1] += 360; } return pts; }
 function bearing(p, q){ const r = Math.PI/180; const y = Math.sin((q[1]-p[1])*r)*Math.cos(q[0]*r), x = Math.cos(p[0]*r)*Math.sin(q[0]*r) - Math.sin(p[0]*r)*Math.cos(q[0]*r)*Math.cos((q[1]-p[1])*r); return (Math.atan2(y,x)/r + 360) % 360; }
 function distKm(a, b){ const r = Math.PI/180, d = Math.acos(Math.min(1, Math.sin(a.lat*r)*Math.sin(b.lat*r)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r))); return Math.round(d*6371); }
 const PLANE_SVG = rot => `<div class="plane" style="transform:rotate(${rot}deg)"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#e8611e" stroke="#fff" stroke-width="1.2" d="M12 1.5c.9 0 1.4 1.1 1.4 2.4v5.2l8.1 4.6v2.2l-8.1-2.4v4.6l2.4 1.8v1.9l-3.8-1.1-3.8 1.1v-1.9l2.4-1.8v-4.6l-8.1 2.4v-2.2l8.1-4.6V3.9c0-1.3.5-2.4 1.4-2.4z"/></svg></div>`;
@@ -6128,6 +6092,11 @@ async function loadWeather(){
     try{ const r = await fetch(url); const j = await r.json(); if(j.daily){ LS.set(key, { at: Date.now(), j }); return j; } }catch(_){}
     return c?.j || null;
   };
+  const need = Object.entries(groups).filter(([k, g]) => { const c = g.fc.length && LS.get('wx3:' + k); return g.fc.length && !(c && Date.now() - c.at < 3*3600e3); });
+  if(need.length > 1 && navigator.onLine){ try{
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${need.map(([, g]) => g.lat).join(',')}&longitude=${need.map(([, g]) => g.lng).join(',')}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto&forecast_days=16`);
+    const j = await r.json(), arr = Array.isArray(j) ? j : [j]; arr.forEach((x, n) => { if(x?.daily && need[n]) LS.set('wx3:' + need[n][0], { at: Date.now(), j: x }); });
+  }catch(_){ } }
   await Promise.all(Object.entries(groups).map(async ([k, g]) => {
     // previsión real (hasta 16 días)
     if(g.fc.length){
@@ -8723,35 +8692,6 @@ function cacheTrip(){
 }
 
 /* ---------- instalar en el iPhone ---------- */
-function installSheet(){
-  const sh = openSheet(`<div class="sheethead"><span></span><b>📲 Instalar la app</b><button class="link" data-close>Cerrar</button></div>
-    <div class="box">${isStandalone() ? '✓ Ya la estás usando como app instalada.' : IS_ANDROID ? `
-      ${installEvt ? '<button class="btn block" id="in_go" type="button" style="margin-bottom:10px">📲 Instalar ahora</button>' : ''}
-      <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
-        <li>Abre esta web en <b>Chrome</b>.</li>
-        <li>Pulsa el menú <b>⋮</b> (arriba a la derecha).</li>
-        <li>Elige <b>Instalar aplicación</b> (o <b>Añadir a pantalla de inicio</b>).</li>
-        <li>Ábrela siempre desde el icono ✈️: funciona sin conexión y puede enviarte avisos.</li>
-      </ol>` : `
-      <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
-        <li>Abre esta web en <b>Safari</b>.</li>
-        <li>Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha ↑).</li>
-        <li>Elige <b>Añadir a pantalla de inicio</b> y pulsa <b>Añadir</b>.</li>
-        <li>Ábrela siempre desde el icono ✈️: funciona sin conexión y puede enviarte avisos.</li>
-      </ol>`}</div>
-    ${IS_ANDROID ? `<div class="box"><h4>📤 Compartir → Viajes</h4>
-      <p class="small" style="margin:0">Con la app instalada, desde Gmail, Chrome, Agoda o Booking pulsa <b>Compartir</b> y elige <b>Viajes</b>: la reserva se abre directamente para que la IA la lea.</p></div>`
-    : `<div class="box"><h4>📤 Atajo "Compartir → Mis viajes"</h4>
-      <p class="small" style="margin:0 0 8px">Para enviar un email o una reserva de Agoda/Booking directamente a la app:</p>
-      <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
-        <li>Abre la app <b>Atajos</b> del iPhone y crea un atajo nuevo.</li>
-        <li>En sus ajustes (ⓘ) activa <b>Mostrar en hoja de compartir</b> (tipos: texto y URL).</li>
-        <li>Añade la acción <b>Codificar URL</b> con la <b>Entrada del atajo</b>.</li>
-        <li>Añade <b>Abrir URL</b> con: <span class="sharelink" style="display:block;margin-top:4px" data-notr>${esc(location.origin + location.pathname)}#/importar?texto=</span> seguido de la variable <b>Texto codificado en URL</b>.</li>
-        <li>Llámalo <b>Mis viajes</b>. Desde Mail, Agoda o Booking: Compartir → Mis viajes.</li>
-      </ol></div>`}`);
-  sh.querySelector('#in_go')?.addEventListener('click', async () => { installEvt.prompt(); const r = await installEvt.userChoice.catch(()=>null); if(r?.outcome === 'accepted'){ installEvt = null; closeSheet(); toast('App instalada'); } });
-}
 // Android: lo compartido a la app llega como ?texto=…&url=… (share_target del manifest)
 (() => { const q = new URLSearchParams(location.search); const t = [q.get('title'), q.get('texto'), q.get('url')].filter(Boolean).join(' ').trim();
   if(t){ history.replaceState(null, '', location.pathname + '#/importar?texto=' + encodeURIComponent(t)); } })();
