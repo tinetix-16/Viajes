@@ -453,6 +453,10 @@
   .inrow{display:flex;gap:8px;align-items:stretch}
   .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
   .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
+  .flrow.sel{outline:2px solid #6366F1;outline-offset:-2px;border-radius:12px}.flseg{margin-bottom:8px}.box.tbbox h4{margin-bottom:8px;justify-content:flex-start!important;gap:8px}.tbhead{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px}.tbchip{color:#fff;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;flex:none}
+  .tbstrip{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:1px}.tbstrip i{display:block}.tbticks{position:relative;height:16px;font-size:10px;color:var(--muted);margin:2px 0 6px}.tbticks span{position:absolute;transform:translateX(-50%)}.tbticks span:first-child{transform:none}
+  .tbleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}.tbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .flrow small{display:block}.flst{display:block;font-size:12px;color:var(--muted);margin-top:2px}.flst.air{color:#6366F1}.flst.done{color:#1f7a3f}.flrow.on{background:color-mix(in srgb,#6366F1 8%,transparent)}.fllive{margin:4px 0 10px}.flmap{height:46vh}
   .mapbox{height:58vh;min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:#e8e6e1}
   .mk{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/26px -apple-system,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .mk.pend{background:#c47a12}
@@ -1615,9 +1619,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.53.3';
+const APP_VERSION = '5.54.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.54.0', d: '2026-12-28', items: ['Nueva pestaña Vuelos (solo administrador): ruta real de cada vuelo y avión en directo, también sin conexión', 'Mapa de turbulencias, viento en crucero y tormentas por tramos de la ruta', 'Pronóstico de cada vuelo: resumen, barra del vuelo, viento a favor o en contra, temperatura y tormentas'] },
   { v: '5.53.3', d: '2026-12-28', items: ['Mapa de invitados: en otros idiomas ya no se pierden paradas (Taipéi en catalán)', 'Mapa de invitados: los números que se tocan se apartan para que se vean todos (el 1 y el 9 por separado)'] },
   { v: '5.53.2', d: '2026-12-28', items: ['Mapa de invitados: las líneas siguen el recorrido real de trenes y buses también en modo simple', 'Mapa de invitados: si el viaje empieza y acaba en la misma ciudad, sale un solo marcador con los dos números (1·9)'] },
   { v: '5.53.1', d: '2026-12-27', items: ['Consumo por persona: último acceso, días con uso, aperturas y gráfico de 14 días con aperturas e IA, dispositivo y versión'] },
@@ -1888,6 +1893,21 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Sí','Sí','Yes'],['No','No','No'],['Calma','Calma','Calm'],['Ligeras','Lleus','Light'],['Moderadas','Moderades','Moderate'],['Fuertes','Fortes','Severe'],['Turbulencias','Turbulències','Turbulence'],['Viento','Vent','Wind'],['Tormentas','Tempestes','Storms'],
+['Pronóstico del vuelo','Pronòstic del vol','Flight forecast'],['Este vuelo ya ha terminado.','Aquest vol ja ha acabat.','This flight has ended.'],
+['La previsión de turbulencias estará disponible unos 15 días antes del vuelo, a partir del','La previsió de turbulències estarà disponible uns 15 dies abans del vol, a partir del','The turbulence forecast will be available about 15 days before the flight, from'],
+['No se ha podido obtener la previsión ahora. Prueba más tarde.','No s\'ha pogut obtenir la previsió ara. Prova-ho més tard.','Could not get the forecast now. Try later.'],['Sin conexión y sin previsión guardada para este vuelo.','Sense connexió i sense previsió desada per a aquest vol.','Offline and no saved forecast for this flight.'],
+['Vuelo tranquilo: no se esperan turbulencias destacables.','Vol tranquil: no s\'esperen turbulències destacables.','Smooth flight: no notable turbulence expected.'],['Casi todo el vuelo será tranquilo, con algún tramo de turbulencias ligeras.','Gairebé tot el vol serà tranquil, amb algun tram de turbulències lleus.','Mostly smooth, with some light turbulence.'],
+['entre las','entre les','between'],['y las','i les','and'],['de vuelo','de vol','into the flight'],['Algún momento breve de turbulencias','Algun moment breu de turbulències','A brief spell of turbulence'],
+['del vuelo en calma','del vol en calma','of the flight calm'],['viento máximo en crucero','vent màxim en creuer','max wind at cruise'],['viento a favor (media)','vent a favor (mitjana)','tailwind (average)'],['viento en contra (media)','vent en contra (mitjana)','headwind (average)'],
+['puede llegar antes','pot arribar abans','may arrive early'],['puede llegar más tarde','pot arribar més tard','may arrive late'],['fuera, a unos 10.000 m','a fora, a uns 10.000 m','outside, at about 10,000 m'],['tormentas en la ruta','tempestes a la ruta','storms on the route'],['Aisladas','Aïllades','Isolated'],
+['Previsión orientativa de Open-Meteo calculada para la hora de paso por cada punto de la ruta, no es un aviso oficial de aviación.','Previsió orientativa d\'Open-Meteo calculada per a l\'hora de pas per cada punt de la ruta, no és un avís oficial d\'aviació.','Indicative Open-Meteo forecast for the time the plane passes each point; not an official aviation warning.'],
+['Actualizada','Actualitzada','Updated'],['a favor','a favor','tailwind'],['en contra','en contra','headwind'],['Sin tormentas','Sense tempestes','No storms'],['Posibles','Possibles','Possible'],['Probables','Probables','Likely'],['Sin previsión todavía','Sense previsió encara','No forecast yet'],
+['Vuelos','Vols','Flights'],['Posición real','Posició real','Real position'],['Posición estimada según el horario','Posició estimada segons l\'horari','Position estimated from the schedule'],['Sin conexión: posición estimada según el horario','Sense connexió: posició estimada segons l\'horari','Offline: position estimated from the schedule'],
+['Este viaje no tiene vuelos con aeropuertos y horas. Añádelos en el itinerario (por ejemplo «MU250 BCN → PVG») y aparecerán aquí.','Aquest viatge no té vols amb aeroports i hores. Afegeix-los a l\'itinerari (per exemple «MU250 BCN → PVG») i apareixeran aquí.','This trip has no flights with airports and times. Add them to the itinerary (e.g. «MU250 BCN → PVG») and they will show here.'],
+['Aterrizado','Aterrat','Landed'],['Hoy o mañana','Avui o demà','Today or tomorrow'],['Faltan','Falten','In'],
+['Se actualiza cada minuto con la posición real del avión cuando hay señal.','S\'actualitza cada minut amb la posició real de l\'avió quan hi ha senyal.','Updates every minute with the real position when there is signal.'],
+['Sin conexión: el avión se sitúa según el horario.','Sense connexió: l\'avió se situa segons l\'horari.','Offline: the plane is placed by the schedule.'],['Toca un vuelo para verlo en el mapa.','Toca un vol per veure\'l al mapa.','Tap a flight to see it on the map.'],
 ['Accesos','Accessos','Access'],['último acceso','últim accés','last access'],['días con uso (30)','dies amb ús (30)','days active (30)'],['aperturas (30 días)','obertures (30 dies)','opens (30 days)'],['por día con uso','per dia amb ús','per active day'],
 ['cuenta desde','compte des de','account since'],['aperturas','obertures','opens'],['Aperturas','Obertures','Opens'],['Últimos 14 días','Últims 14 dies','Last 14 days'],['Último día con uso','Últim dia amb ús','Last active day'],
 ['Cargando el detalle…','Carregant el detall…','Loading details…'],['Quién consume más','Qui consumeix més','Top consumers'],['IA (30 días)','IA (30 dies)','AI (30 days)'],['Archivos','Fitxers','Files'],['Datos','Dades','Data'],
@@ -4473,6 +4493,141 @@ function buildRoute(){
   });
   return seq;
 }
+// pronóstico de turbulencias en crucero (Open-Meteo): cizalladura del viento entre 300 y 200 hPa, corriente en chorro y tormentas
+const TB_LV = [['Calma', '#22C55E'], ['Ligeras', '#EAB308'], ['Moderadas', '#F97316'], ['Fuertes', '#DC2626']];
+const TB_WIND = w => w < 90 ? '#38BDF8' : w < 180 ? '#3B82F6' : w < 270 ? '#7C3AED' : '#C026D3';
+const TB_CAPE = c => c < 100 ? '#94A3B8' : c < 500 ? '#EAB308' : c < 1500 ? '#F97316' : '#DC2626';
+const tbKey = f => `tb:${f.no || ''}:${f.from.code}${f.to.code}:${f.depAt.toISOString().slice(0, 13)}`;
+async function turbFetch(f, force){
+  const k = tbKey(f), c = LS.get(k);
+  if(c && !force && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
+  if(!navigator.onLine) return c || null;
+  const days = (f.depAt - Date.now()) / 864e5; if(days > 15.5 || f.arrAt < Date.now() - 3600e3) return c || null;
+  const km = distKm(f.from, f.to), n = Math.max(6, Math.min(60, Math.round(km / 200)));
+  const P = [...Array(n + 1)].map((_, i) => { const [lat, lng] = gcPoint(f.from, f.to, i / n); return { lat: +lat.toFixed(2), lng: +((lng + 540) % 360 - 180).toFixed(2), frac: i / n, t: +f.depAt + (f.arrAt - f.depAt) * i / n }; });
+  const d0 = new Date(+f.depAt - 3600e3).toISOString().slice(0, 10), d1 = new Date(+f.arrAt + 3600e3).toISOString().slice(0, 10);
+  const V = ['wind_speed_200hPa', 'wind_direction_200hPa', 'wind_speed_250hPa', 'wind_direction_250hPa', 'wind_speed_300hPa', 'wind_direction_300hPa', 'geopotential_height_200hPa', 'geopotential_height_300hPa', 'temperature_250hPa', 'cape'];
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${P.map(x => x.lat).join(',')}&longitude=${P.map(x => x.lng).join(',')}&hourly=${V.join(',')}&wind_speed_unit=kn&timezone=GMT&start_date=${d0}&end_date=${d1}`;
+  let j; try{ const r = await fetch(url); if(!r.ok) throw new Error(r.status); j = await r.json(); }catch(_){ return c || null; }
+  const arr = Array.isArray(j) ? j : [j];
+  const uv = (s, d) => { const a = (d || 0) * Math.PI / 180; return [-s * Math.sin(a), -s * Math.cos(a)]; };
+  const pts = P.map((x, i) => {
+    const h = arr[i]?.hourly; if(!h) return null;
+    const hh = new Date(Math.round(x.t / 3600e3) * 3600e3).toISOString().slice(0, 13) + ':00', k2 = h.time.indexOf(hh); if(k2 < 0) return null;
+    const g = v => h[v]?.[k2];
+    const a = uv(g('wind_speed_200hPa'), g('wind_direction_200hPa')), b = uv(g('wind_speed_300hPa'), g('wind_direction_300hPa'));
+    const dz = Math.max(1000, (g('geopotential_height_200hPa') - g('geopotential_height_300hPa')) || 2600) * 3.281 / 1000;
+    const vws = Math.hypot(a[0] - b[0], a[1] - b[1]) / dz;   // nudos por 1000 pies
+    const ws = (g('wind_speed_250hPa') || 0) * 1.852, wd = g('wind_direction_250hPa') || 0, cape = g('cape') || 0;
+    const nx = gcPoint(f.from, f.to, Math.min(1, x.frac + .01)), brg = bearing([x.lat, x.lng], nx);
+    const tail = ws * Math.cos((wd + 180 - brg) * Math.PI / 180);
+    let lv = vws < 4 ? 0 : vws < 6 ? 1 : vws < 9 ? 2 : 3;
+    if(lv && ws >= 220 && lv < 3) lv++;
+    const lc = cape < 500 ? 0 : cape < 1000 ? 1 : cape < 2500 ? 2 : 3;
+    return { ...x, vws: +vws.toFixed(1), ws: Math.round(ws), wd, tail: Math.round(tail), tc: g('temperature_250hPa'), cape: Math.round(cape), lv: Math.max(lv, lc) };
+  });
+  if(pts.filter(Boolean).length < 3) return c || null;
+  const out = { at: Date.now(), pts: pts.filter(Boolean) };
+  LS.set(k, out); return out;
+}
+function turbPanel(f, fc){
+  const dur = (f.arrAt - f.depAt) / 60e3, fmtD = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+  const days = (f.depAt - Date.now()) / 864e5;
+  if(!fc) return `<div class="box tbbox"><h4>${ico('vuelo')} ${esc(tr('Pronóstico del vuelo'))} ${esc(f.no || '')}</h4><p class="small muted" style="margin:0">${esc(f.arrAt < Date.now() ? tr('Este vuelo ya ha terminado.') : days > 15.5 ? tr('La previsión de turbulencias estará disponible unos 15 días antes del vuelo, a partir del') + ' ' + fmtDay(new Date(+f.depAt - 15 * 864e5).toISOString().slice(0, 10)) + '.' : navigator.onLine ? tr('No se ha podido obtener la previsión ahora. Prueba más tarde.') : tr('Sin conexión y sin previsión guardada para este vuelo.'))}</p></div>`;
+  const P = fc.pts, mx = Math.max(...P.map(x => x.lv)), seg = [];
+  for(let i = 0; i < P.length; i++){ const a = P[i], m = (P[i + 1] ? P[i + 1].frac - a.frac : 0) * dur; if(seg.length && seg.at(-1).lv === a.lv) seg.at(-1).m += m; else seg.push({ lv: a.lv, m, from: a.frac * dur }); }
+  const per = [0, 1, 2, 3].map(l => seg.filter(x => x.lv === l).reduce((n, x) => n + x.m, 0));
+  const bad = []; seg.forEach(x => { if(x.lv < 2) return; const l = bad.at(-1); if(l && Math.abs(l.from + l.m - x.from) < 1) { l.m += x.m; l.lv = Math.max(l.lv, x.lv); } else bad.push({ ...x }); });
+  for(let i = bad.length - 1; i >= 0; i--) if(bad[i].m < 5) bad.splice(i, 1);
+  const avgTail = Math.round(P.reduce((n, x) => n + x.tail, 0) / P.length), wmax = P.reduce((a, b) => b.ws > a.ws ? b : a, P[0]);
+  const gain = Math.round(dur - dur * 850 / Math.max(400, 850 + avgTail));
+  const cape = Math.max(...P.map(x => x.cape)), tc = Math.round(P.reduce((n, x) => n + (x.tc ?? -55), 0) / P.length);
+  const head = mx === 0 ? tr('Vuelo tranquilo: no se esperan turbulencias destacables.') : mx === 1 ? tr('Casi todo el vuelo será tranquilo, con algún tramo de turbulencias ligeras.') : bad.length ? tr('Turbulencias') + ' ' + tr(TB_LV[mx][0]).toLowerCase() + ' ' + bad.map(x => `${tr('entre las')} ${fmtD(x.from)} ${tr('y las')} ${fmtD(x.from + x.m)}`).join(', ') + ' ' + tr('de vuelo') + '.' : tr('Algún momento breve de turbulencias') + ' ' + tr(TB_LV[mx][0]).toLowerCase() + '.';
+  const ticks = [...Array(Math.floor(dur / 60) + 1)].map((_, h) => h % (dur > 600 ? 2 : 1) || h * 60 > dur * .8 ? '' : `<span style="left:${h * 60 / dur * 100}%">${h} h</span>`).join('');
+  return `<div class="box tbbox"><h4>${ico('vuelo')} ${esc(tr('Pronóstico del vuelo'))} ${esc(f.no || '')}</h4>
+    <div class="tbhead"><span class="tbchip" style="background:${TB_LV[mx][1]}">${esc(tr(TB_LV[mx][0]))}</span><span>${esc(head)}</span></div>
+    <div class="tbstrip">${seg.map(x => `<i style="flex:${Math.max(.5, x.m)};background:${TB_LV[x.lv][1]}" title="${esc(tr(TB_LV[x.lv][0]))} · ${fmtD(x.m)}"></i>`).join('')}</div>
+    <div class="tbticks">${ticks}<span style="right:0;left:auto">${fmtD(dur)}</span></div>
+    <div class="tbleg">${TB_LV.map(([n, c], l) => `<span><i style="background:${c}"></i>${esc(tr(n))} · ${Math.round(per[l] / dur * 100)}%</span>`).join('')}</div>
+    <div class="apst">
+      <div><b>${Math.round(per[0] / dur * 100)}%</b><span>${esc(tr('del vuelo en calma'))}</span></div>
+      <div><b>${wmax.ws} km/h</b><span>${esc(tr('viento máximo en crucero'))}</span></div>
+      <div><b>${avgTail >= 0 ? '+' : ''}${avgTail} km/h</b><span>${esc(tr(avgTail >= 0 ? 'viento a favor (media)' : 'viento en contra (media)'))}</span></div>
+      <div><b>${gain > 0 ? '−' + fmtD(gain) : gain < 0 ? '+' + fmtD(-gain) : '±0'}</b><span>${esc(tr(gain >= 0 ? 'puede llegar antes' : 'puede llegar más tarde'))}</span></div>
+      <div><b>${tc} °C</b><span>${esc(tr('fuera, a unos 10.000 m'))}</span></div>
+      <div><b>${esc(tr(cape >= 1000 ? 'Sí' : cape >= 500 ? 'Aisladas' : 'No'))}</b><span>${esc(tr('tormentas en la ruta'))}</span></div>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">${esc(tr('Previsión orientativa de Open-Meteo calculada para la hora de paso por cada punto de la ruta, no es un aviso oficial de aviación.'))} ${esc(tr('Actualizada'))} ${esc(apAgo(new Date(fc.at).toISOString()))}.</p></div>`;
+}
+// Vuelos (solo administrador): rutas reales de cada vuelo, avión en directo y lista. Sin conexión, posición estimada por el horario
+async function flightsSheet(){
+  if(!state.admin) return;
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Vuelos'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="seg flseg" id="fl_layer">${[['turb', 'Turbulencias'], ['wind', 'Viento'], ['storm', 'Tormentas']].map(([k, v]) => `<button type="button" data-ly="${k}">${esc(tr(v))}</button>`).join('')}</div>
+    <div class="mapbox flmap" id="fl_map"></div><div id="fl_mleg" class="tbleg" style="margin:-4px 2px 6px"></div><div id="fl_note" class="small muted" style="margin:0 2px 10px"></div><div id="fl_fc"></div><div id="fl_list"></div>`);
+  const fs = allFlights(), list = sh.querySelector('#fl_list'), note = sh.querySelector('#fl_note');
+  if(!fs.length){ list.innerHTML = `<div class="box small muted">${esc(tr('Este viaje no tiene vuelos con aeropuertos y horas. Añádelos en el itinerario (por ejemplo «MU250 BCN → PVG») y aparecerán aquí.'))}</div>`; sh.querySelector('#fl_map').remove(); return; }
+  const L = await loadLeaflet().catch(() => null);
+  const FLK = 'flReal:' + state.trip.id; let flReal = LS.get(FLK) || [], map = null, layer = null, marks = [], fitted = false, timer = null;
+  let ly = LS.get('flLayer') || 'turb', sel = null; const FC = {};
+  const segB = sh.querySelector('#fl_layer'), setLy = v => { ly = v; LS.set('flLayer', v); segB.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.ly === v)); };
+  setLy(ly); segB.querySelectorAll('button').forEach(b => b.onclick = () => { setLy(b.dataset.ly); paint(); });
+  if(L){
+    map = L.map(sh.querySelector('#fl_map'), { zoomControl: true, worldCopyJump: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  } else sh.querySelector('#fl_map').innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`;
+  const hm = (d, tz) => d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  const dayOf = (d, tz) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
+  const realOf = f => { const r = flReal.find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3); return r && r.lat != null && r.seen_at && Date.now() - new Date(r.seen_at) < 20 * 60e3 && !r.landed_at ? r : null; };
+  const paint = () => {
+    const now = nowDate(); marks = [];
+    if(layer) layer.clearLayers();
+    const bounds = [];
+    let active = -1;
+    fs.forEach((f, i) => {
+      const air = now >= f.depAt && now <= f.arrAt, done = now > f.arrAt, path = gcPath(f.from, f.to);
+      if(air) active = i;
+      if(!layer) return;
+      bounds.push(...path);
+      const fc = FC[i];
+      if(fc && !done){
+        const P = fc.pts;
+        for(let q = 0; q < P.length - 1; q++){ const a = P[q], col = ly === 'turb' ? TB_LV[a.lv][1] : ly === 'wind' ? TB_WIND(a.ws) : TB_CAPE(a.cape);
+          L.polyline(gcPathPart(f, a.frac, P[q + 1].frac), { color: col, weight: 6, opacity: .95, lineCap: 'butt' }).addTo(layer)
+            .bindTooltip(ly === 'turb' ? `${tr(TB_LV[a.lv][0])} · ${a.vws} kt/1000 ft` : ly === 'wind' ? `${a.ws} km/h · ${a.tail >= 0 ? tr('a favor') : tr('en contra')} ${Math.abs(a.tail)} km/h` : `CAPE ${a.cape} J/kg`, { sticky: true }); }
+      } else L.polyline(path, { color: done ? '#1f7a3f' : '#6366F1', weight: air ? 4 : 3, opacity: air ? .95 : .6, dashArray: done ? null : '6 7', interactive: false }).addTo(layer);
+      [f.from, f.to].forEach(a => L.circleMarker([a.lat, a.lng], { radius: 4, color: '#fff', weight: 2, fillColor: '#6366F1', fillOpacity: 1 }).addTo(layer).bindTooltip(a.code, { direction: 'top', offset: [0, -4] }));
+      const pr = Math.min(1, Math.max(0, (now - f.depAt) / (f.arrAt - f.depAt))), r = air ? realOf(f) : null;
+      const pos = r ? [r.lat, r.lng] : gcPoint(f.from, f.to, done ? 1 : pr), ahead = gcPoint(f.from, f.to, Math.min(1, pr + .01));
+      const src = !air ? '' : r ? `${tr('Posición real')} · ${apAgo(r.seen_at)}${r.alt ? ' · ' + Math.round(r.alt).toLocaleString(LOCALE) + ' m' : ''}` : navigator.onLine ? tr('Posición estimada según el horario') : tr('Sin conexión: posición estimada según el horario');
+      const m = air ? L.marker(pos, { icon: L.divIcon({ className: '', html: PLANE_SVG(r && r.heading != null ? r.heading : bearing(pos, ahead)), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 1000 }).addTo(layer)
+        .bindPopup(`<b>${esc(f.no || tr('Vuelo'))}</b> · ${esc(f.from.code)} → ${esc(f.to.code)}<br>${hm(f.depAt, f.from.tz)} → ${hm(f.arrAt, f.to.tz)} · ${Math.round(pr * 100)}%<br><small>${esc(src)}</small>`) : null;
+      marks[i] = { m, path };
+    });
+    list.innerHTML = fs.map((f, i) => { const air = now >= f.depAt && now <= f.arrAt, done = now > f.arrAt, pr = Math.round(Math.min(1, Math.max(0, (now - f.depAt) / (f.arrAt - f.depAt))) * 100);
+      const dd = Math.ceil((f.depAt - now) / 864e5), plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
+      const st = air ? `<b class="flst air">${esc(tr('En el aire'))} · ${pr}%</b>` : done ? `<span class="flst done">${esc(tr('Aterrizado'))}</span>` : `<span class="flst">${dd <= 1 ? esc(tr('Hoy o mañana')) : esc(tr('Faltan')) + ' ' + dd + ' ' + esc(tr('días'))}</span>`;
+      return `<button type="button" class="lrow flrow${air ? ' on' : ''}" data-fl="${i}"><span class="lico c-indigo">${ico('vuelo')}</span><span class="grow"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b><small>${esc(dayOf(f.depAt, f.from.tz))} · ${hm(f.depAt, f.from.tz)} → ${hm(f.arrAt, f.to.tz)}${plus} · ${esc(f.from.name)} → ${esc(f.to.name)}</small>${st}</span>${ico('chev', 'i ch')}</button>${air ? `<button type="button" class="btn ghost block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}`; }).join('');
+    if(sel == null){ const nw = nowDate(); sel = Math.max(0, fs.findIndex(f => f.arrAt >= nw)); if(fs.findIndex(f => f.arrAt >= nw) < 0) sel = fs.length - 1; }
+    list.querySelectorAll('[data-fl]').forEach(b => b.classList.toggle('sel', +b.dataset.fl === sel));
+    sh.querySelector('#fl_fc').innerHTML = turbPanel(fs[sel], FC[sel]);
+    sh.querySelector('#fl_mleg').innerHTML = (ly === 'turb' ? TB_LV.map(([n, c]) => [tr(n), c]) : ly === 'wind' ? [['< 90 km/h', TB_WIND(0)], ['90–180', TB_WIND(100)], ['180–270', TB_WIND(200)], ['> 270', TB_WIND(300)]] : [[tr('Sin tormentas'), TB_CAPE(0)], [tr('Posibles'), TB_CAPE(200)], [tr('Probables'), TB_CAPE(700)], [tr('Fuertes'), TB_CAPE(2000)]]).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('') + (Object.keys(FC).length ? '' : `<span class="muted">· ${esc(tr('Sin previsión todavía'))}</span>`);
+    list.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { sel = +b.dataset.fl; list.querySelectorAll('[data-fl]').forEach(x => x.classList.toggle('sel', +x.dataset.fl === sel)); sh.querySelector('#fl_fc').innerHTML = turbPanel(fs[sel], FC[sel]); const k = marks[+b.dataset.fl]; if(!map || !k) return; map.fitBounds(L.latLngBounds(k.path), { padding: [24, 24] }); k.m?.openPopup(); sh.scrollTo({ top: 0, behavior: 'smooth' }); });
+    list.querySelector('[data-live]') && (list.querySelector('[data-live]').onclick = () => { closeSheet(); liveSheet(); });
+    if(map && !fitted){ fitted = true; const fi = active >= 0 ? active : (sel ?? Math.max(0, fs.findIndex(f => f.arrAt >= now))); setTimeout(() => { try{ map.invalidateSize(); map.fitBounds(L.latLngBounds(marks[fi]?.path || bounds), { padding: [20, 20] }); }catch(_){ } }, 60); }
+    note.textContent = active >= 0 ? (navigator.onLine ? tr('Se actualiza cada minuto con la posición real del avión cuando hay señal.') : tr('Sin conexión: el avión se sitúa según el horario.')) : tr('Toca un vuelo para verlo en el mapa.');
+  };
+  const pull = async () => {
+    if(!document.body.contains(sh)){ clearInterval(timer); return; }
+    if(!navigator.onLine) return paint();
+    const now = nowDate(); if(!fs.some(f => now >= new Date(f.depAt - 3600e3) && now <= new Date(+f.arrAt + 3600e3))) return;
+    try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = j.flights_live || []; LS.set(FLK, flReal); }catch(_){ }
+    paint();
+  };
+  paint(); pull(); timer = setInterval(pull, 60e3);
+  (async () => { for(let i = 0; i < fs.length; i++){ const fc = await turbFetch(fs[i]); if(fc){ FC[i] = fc; if(document.body.contains(sh)) paint(); } } })();
+}
 async function mapSheet(){
   const sh = openSheet(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
@@ -5036,6 +5191,7 @@ function gcPoint(a, b, f){
   const x = s1*A[0]+s2*B[0], y = s1*A[1]+s2*B[1], z = s1*A[2]+s2*B[2];
   return [Math.atan2(z, Math.hypot(x,y))/r, Math.atan2(y,x)/r];
 }
+function gcPathPart(f, a, b){ const n = Math.max(2, Math.round((b - a) * 64)), out = []; for(let i = 0; i <= n; i++) out.push(gcPoint(f.from, f.to, a + (b - a) * i / n)); for(let i = 1; i < out.length; i++){ while(out[i][1] - out[i-1][1] > 180) out[i][1] -= 360; while(out[i][1] - out[i-1][1] < -180) out[i][1] += 360; } return out; }
 function gcPath(a, b, n=64){ const pts = []; for(let i=0;i<=n;i++) pts.push(gcPoint(a,b,i/n)); for(let i=1;i<pts.length;i++){ while(pts[i][1]-pts[i-1][1] > 180) pts[i][1] -= 360; while(pts[i][1]-pts[i-1][1] < -180) pts[i][1] += 360; } return pts; }
 function bearing(p, q){ const r = Math.PI/180; const y = Math.sin((q[1]-p[1])*r)*Math.cos(q[0]*r), x = Math.cos(p[0]*r)*Math.sin(q[0]*r) - Math.sin(p[0]*r)*Math.cos(q[0]*r)*Math.cos((q[1]-p[1])*r); return (Math.atan2(y,x)/r + 360) % 360; }
 function distKm(a, b){ const r = Math.PI/180, d = Math.acos(Math.min(1, Math.sin(a.lat*r)*Math.sin(b.lat*r)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r))); return Math.round(d*6371); }
@@ -8491,7 +8647,7 @@ function drawTabbar(){
   let badge = 0, bErr = false;
   if(loaded){ try{ const r = reviewBadge(); badge = (featOn('review') ? r.n : 0) + (featOn('tasks') ? (state.tasks || []).filter(t => !t.done).length : 0) + (featOn('cancel') ? cancelBadge() : 0); bErr = r.err && featOn('review'); }catch(_){} }
   const B = (k, icon, label, extra = '') => `<button type="button" data-tab="${k}" class="${cur === k ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} ${!tid && k !== 'home' && k !== 'more' ? 'disabled style="opacity:.4"' : ''}><span class="tw">${ico(icon)}</span><span>${esc(tr(label))}</span>${extra}</button>`;
-  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
+  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${state.admin ? B('fly', 'vuelo', 'Vuelos') : ''}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
   tb.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     const k = b.dataset.tab, id = ctxTripId();
     if(navMode && k !== 'more') closeAllSheets();
@@ -8499,11 +8655,12 @@ function drawTabbar(){
     else if(k === 'itin'){ if(id) location.hash = '#/viaje/' + id; }
     else if(k === 'hoy'){ if(id) location.hash = '#/viaje/' + id + '/hoy'; }
     else if(k === 'map') runOnTrip('map');
+    else if(k === 'fly') runOnTrip('fly');
     else if(k === 'more') moreSheet();
   });
 }
 const TRIP_ACTIONS = {
-  map: () => mapSheet(), import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
+  map: () => mapSheet(), fly: () => flightsSheet(), import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
   pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
   settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(), planimp: () => planImportSheet(state.trip),
