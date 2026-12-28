@@ -483,6 +483,8 @@
   .flrw{position:relative}.flmk{position:absolute;left:9px;right:9px;top:calc(50% + 2px);height:0;pointer-events:none}.flmk i{position:absolute;top:-8px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--warn)}.flmk i.ny{background:#f5b301;box-shadow:0 0 0 2px var(--bg)}
   .flbts{display:flex;gap:8px;justify-content:center;margin-top:8px}.flreset{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:600;font-size:12px}.flbelow{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}.flbelow:empty{display:none}
   .flevs{display:grid;gap:4px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.flev{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:none;padding:3px 0;color:inherit;font:inherit;width:100%;cursor:pointer}.flev>i{width:9px;height:9px;border-radius:50%;background:var(--warn);margin-top:5px;flex:none}.flev.ny>i{background:#f5b301}.flev>span{min-width:0}.flev b{display:block;font-size:13.5px;color:var(--ink)}.flev small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+  .flaibtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;border-radius:14px;padding:12px 14px;margin-top:10px;color:#fff;background:linear-gradient(135deg,#6366F1,#8B5CF6);font:inherit;cursor:pointer}.flaibtn>.i{width:24px;height:24px;flex:none}.flaibtn b{display:block;font-size:15px}.flaibtn small{display:block;font-size:12.5px;opacity:.85;margin-top:1px}.flaibtn:disabled{opacity:.75}
+  .flx.flai{margin:10px 0 0;border:1px solid color-mix(in srgb,#8B5CF6 45%,transparent)}.flx.flai>summary>.i{color:#8B5CF6}.flx .tg.mut{background:var(--card);color:var(--muted)}.flx .aitl{display:grid;gap:8px;border-left:2px solid color-mix(in srgb,#8B5CF6 50%,transparent);padding-left:10px}.flx .aitl b{font-size:12.5px;color:#8B8CF8}.flx .aitl p{margin:1px 0 0;line-height:1.4}
   .flprep{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}.flprep>.i{width:22px;height:22px;color:var(--accent);flex:none;margin-top:2px}.flprep>div{flex:1;min-width:0;display:grid;gap:2px}.flprep b{font-size:15px}.flprep small{font-size:12.5px;color:var(--muted);line-height:1.35}.flprep small.ok{color:var(--ok)}.flprep small.warn{color:var(--warn)}.flprep .btn{flex:none;align-self:center}.flprep .bbar{margin:4px 0 0}
   .flx{background:var(--bg);border-radius:12px;margin-top:8px}.flx>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.flx>summary::-webkit-details-marker{display:none}.flx>summary>.i{width:20px;height:20px;color:var(--accent);flex:none}.flx>summary>span{flex:1;min-width:0}.flx>summary b{display:block;font-size:15px}.flx>summary small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}.flx>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:0 4px 4px 0;transition:transform .15s}.flx[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
   .flx .xb{padding:0 12px 12px 42px;font-size:14px;display:grid;gap:8px}.flx .xr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.flx .xr>span:first-child{color:var(--muted)}.flx .xr>b{text-align:right;font-weight:600}.flx .xr.now{background:var(--card);margin:0 -8px;padding:4px 8px;border-radius:8px}.flx .xr.now>span:first-child{color:var(--ink);font-weight:600}.flx ul{margin:0;padding-left:18px;display:grid;gap:5px;line-height:1.4}.flx .btn.ghost{background:var(--card);justify-self:start}.flx .row2{display:flex;flex-wrap:wrap;gap:8px}.flx .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}.flx .okc{color:var(--ok)}.flx .warnc{color:var(--warn)}.flx .jl{display:grid;gap:1px}.flx .jl span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.flx .jl p{margin:0;line-height:1.4}
@@ -1654,9 +1656,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.59.2';
+const APP_VERSION = '5.60.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.60.0', d: '2026-12-28', items: ['Vuelos: botón «Analizar el vuelo con IA» con un mini informe de turbulencias, momentos clave y consejos (se guarda para verlo sin conexión)', '«Actualizar todo» en la lista de vuelos ahora también deja preparados sin conexión todos los vuelos que quedan', 'En cada vuelo, los botones de IA y de preparar sin conexión pasan al final'] },
   { v: '5.59.2', d: '2026-12-28', items: ['Vuelos: en «Qué sobrevoláis» un mismo país ya no sale repetido en dos líneas seguidas'] },
   { v: '5.59.1', d: '2026-12-28', items: ['Vuelos: botón «Restablecer» que deja el avión donde está ahora (o en la salida si aún no ha despegado)', 'Cada vuelo indica cuándo cambia el día o llega el año nuevo (bajo el avión, en las ciudades del viaje y en la escala), con marcas en la barra de tiempo'] },
   { v: '5.59.0', d: '2026-12-28', items: ['Vuelos: botón «Preparar para el vuelo» que baja el mapa de toda la ruta, la previsión, los datos y los billetes para verlo en el avión sin wifi', 'Cada vuelo muestra la escala (tiempo, maleta y tránsito en China), qué ventanilla tendrá sol, qué países sobrevoláis, un plan contra el jet lag, los documentos del vuelo y la huella de CO₂', 'Los mapas descargados para ir sin cobertura ahora se encuentran siempre sin conexión'] },
@@ -1939,6 +1942,22 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+  ['Preparando sin conexión','Preparant sense connexió','Preparing offline'],
+  ['Vuelos, previsión y modo sin conexión listos','Vols, previsió i mode sense connexió a punt','Flights, forecast and offline mode ready'],
+  ['Analizar el vuelo con IA','Analitzar el vol amb IA','Analyse the flight with AI'],
+  ['Mini informe: turbulencias, momentos clave y consejos','Mini informe: turbulències, moments clau i consells','Mini report: turbulence, key moments and tips'],
+  ['Informe del vuelo (IA)','Informe del vol (IA)','Flight report (AI)'],
+  ['La previsión se ha actualizado después de este análisis.','La previsió s\'ha actualitzat després d\'aquesta anàlisi.','The forecast has been updated since this analysis.'],
+  ['Momentos clave','Moments clau','Key moments'],
+  ['Comodidad','Comoditat','Comfort'],
+  ['Consejos','Consells','Tips'],
+  ['Analizando…','Analitzant…','Analysing…'],
+  ['Puede tardar unos 20–40 segundos','Pot trigar uns 20–40 segons','It may take about 20–40 seconds'],
+  ['tranquilo','tranquil','calm'],
+  ['algo de movimiento','una mica de moviment','a few bumps'],
+  ['movido','mogut','bumpy'],
+  ['muy movido','molt mogut','very bumpy'],
+  ['sin datos','sense dades','no data'],
   ['y','i','and'],
   ['Restablecer','Restablir','Reset'],
   ['Año nuevo','Any nou','New Year'],
@@ -4825,7 +4844,10 @@ async function flightsSheet(){
     rb.disabled = true; rb.classList.add('busy'); rb.querySelector('span').textContent = tr('Actualizando…');
     try{
       try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){ }
-      await loadFc(true); drawList(); toast(tr('Vuelos y previsión actualizados'));
+      await loadFc(true);
+      const sp = rb.querySelector('span'), seen = new Set(), chains = fs.map((_, k) => flChain(fs, k)).filter(ch => +ch[ch.length - 1].arrAt > Date.now() && !seen.has(ch[0].t.id) && seen.add(ch[0].t.id));
+      for(const ch of chains){ try{ await flPrep(ch, { cached: true, msg: { set textContent(v){ sp.textContent = tr('Preparando sin conexión') + ' · ' + v; } }, bar: { style: {} } }); }catch(_){ } }
+      drawList(); toast(tr('Vuelos, previsión y modo sin conexión listos'));
     } finally { rb.disabled = false; rb.classList.remove('busy'); rb.querySelector('span').textContent = tr('Actualizar todo'); }
   };
 }
@@ -4913,9 +4935,9 @@ async function flPrep(chain, ui){
   const step = (txt, p) => { ui.msg.textContent = txt; ui.bar.style.width = Math.round(p) + '%'; };
   const live = chain.filter(g => +g.arrAt >= Date.now());
   step(tr('Datos del vuelo…'), 3);
-  try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){}
+  if(!ui.cached) try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){}
   step(tr('Previsión de turbulencias…'), 8); let fcOk = 0;
-  for(const g of live){ const a = await turbFetch(g, true).catch(() => null); await zoneFetch(g, true).catch(() => null); if(a) fcOk++; }
+  for(const g of live){ const a = await turbFetch(g, !ui.cached).catch(() => null); await zoneFetch(g, !ui.cached).catch(() => null); if(a) fcOk++; }
   step(tr('Países de la ruta…'), 20); await worldLoad();
   const atts = (state.atts || []).filter(a => chain.some(g => g.t.id === a.transport_id));
   if(atts.length){ step(tr('Billetes…'), 25); try{ const { data } = await sb.storage.from('docs').createSignedUrls(atts.map(a => a.path), 3600); for(const u of data || []) if(u?.signedUrl) await fetch(u.signedUrl).catch(() => {}); }catch(_){} }
@@ -5086,6 +5108,64 @@ function flDayMarks(fs, i, f){
   return flDayEvents(fs, i, f).filter(e => e.t <= +f.arrAt).map(e => `<i class="${e.ymd.endsWith('-01-01') ? 'ny' : ''}" style="left:${((e.t - f.depAt) / dur * 100).toFixed(2)}%"></i>`).join('');
 }
 function flBelowTxt(f, t){ const u = flUnderAt(f, t); if(!u) return ''; const d = new Date(zYmd(t, u) + 'T12:00:00Z'); return `${tr('En tierra, bajo el avión')}: ${d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} · ${zHM(t, u)}`; }
+/* ---------- 🤖 mini informe del vuelo con IA ---------- */
+const FLAI_LV = { 'tranquilo': 'ok', 'algo de movimiento': 'ok', 'movido': 'warn', 'muy movido': 'bad', 'sin datos': 'mut' };
+const FLAI_CLOSED = new Set();
+const flAIKey = f => 'flai:' + state.trip.id + ':' + f.t.id;
+function flAIData(fs, i, f, fc){
+  const PL = fs.flatMap(x => [x.from, x.to]), n = flConn(fs, i), pv = i > 0 && flConn(fs, i - 1) ? fs[i - 1] : null;
+  const ld = (t, tz) => new Date(t).toLocaleDateString('es-ES', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + FL_HM(new Date(t), tz);
+  const at = t => FL_DUR(Math.max(0, Math.round((t - f.depAt) / 60e3)));
+  const ch = flChain(fs, i), o = ch[0].from, d = ch[ch.length - 1].to, dif = Math.round((tzOff(d.tz, ch[ch.length - 1].arrAt) - tzOff(o.tz, ch[0].depAt)) / 60);
+  const sun = flSun(f), ov = flOver(f) || [];
+  return {
+    flight: f.no || '', from: `${f.from.name || ''} (${f.from.code})`, to: `${f.to.name || ''} (${f.to.code})`,
+    departure_local: ld(f.depAt, f.from.tz), arrival_local: ld(f.arrAt, f.to.tz), duration: FL_DUR(Math.round((f.arrAt - f.depAt) / 60e3)), distance_km: Math.round(distKm(f.from, f.to)),
+    phone_tz: phoneZoneName(f.depAt, PL), departure_phone: flPHM(f.depAt), arrival_phone: flPHM(f.arrAt),
+    forecast: fc?.pts ? {
+      made: new Date(fc.at || Date.now()).toISOString().slice(0, 16) + 'Z', source: 'Open-Meteo (GFS/ECMWF), niveles 300-250-200 hPa',
+      levels: '0 tranquilo, 1 ligeras, 2 moderadas, 3 fuertes',
+      points: fc.pts.filter(Boolean).map(p => ({ at: at(p.t), phone: flPHM(p.t), over: flOverLbl(f, p.t).replace(/^ · /, ''), lv: p.lv, lv_9_10km: p.lvLo, lv_10_12km: p.lvHi, shear_kt_per_1000ft: p.vws, jet_kmh: p.ws, tailwind_kmh: p.tail, cape_j_kg: p.cape })),
+    } : null,
+    sun: sun.ev.map(e => ({ event: e.kind === 'rise' ? 'amanecer' : 'atardecer', at: at(e.t), phone: flPHM(e.t), side: flSide(e.rel) })),
+    night_whole_flight: !sun.ev.length && !sun.up0,
+    overflight: ov.map(x => ({ over: ctryName(x.id), from: flPHM(x.t0), to: flPHM(x.t1) })),
+    layover_after: n ? { airport: flCity(f.to), minutes: Math.round((n.depAt - f.arrAt) / 60e3), next_flight: n.no || '' } : null,
+    layover_before: pv ? { airport: flCity(pv.to), minutes: Math.round((f.depAt - pv.arrAt) / 60e3), previous_flight: pv.no || '' } : null,
+    day_changes: flDayEvents(fs, i, f).filter(e => e.t <= +f.arrAt).map(e => ({ what: (e.ymd.endsWith('-01-01') ? 'año nuevo ' : 'cambio de día ') + (e.kind === 'under' ? 'bajo el avión' : 'en ' + e.names.join(' y ')), at: at(e.t), phone: flPHM(e.t) })),
+    trip_time_difference_h: dif,
+  };
+}
+function flAIBox(f, fc){
+  const c = LS.get(flAIKey(f));
+  if(!c?.r) return `<button type="button" class="flaibtn" data-ai>${ico('aidoc')}<span><b>${esc(tr('Analizar el vuelo con IA'))}</b><small>${esc(tr('Mini informe: turbulencias, momentos clave y consejos'))}</small></span></button>`;
+  const r = c.r, lv = FLAI_LV[r.level] || 'mut', stale = fc?.at && c.fcAt && fc.at > c.fcAt + 60e3;
+  return `<details class="flx flai" data-x="ai"${FLAI_CLOSED.has(f.t.id) ? '' : ' open'}><summary>${ico('aidoc')}<span><b>${esc(tr('Informe del vuelo (IA)'))}</b><small><span class="tg ${lv}">${esc(tr(r.level || 'sin datos'))}</span> ${esc(r.headline || '')}</small></span></summary><div class="xb">
+    ${stale ? `<p class="small warnc" style="margin:0">${esc(tr('La previsión se ha actualizado después de este análisis.'))}</p>` : ''}
+    ${r.turbulence ? `<div class="jl"><span>${esc(tr('Turbulencias'))}</span><p>${esc(r.turbulence)}</p></div>` : ''}
+    ${(r.timeline || []).length ? `<div class="jl"><span>${esc(tr('Momentos clave'))}</span></div><div class="aitl">${r.timeline.map(x => `<div><b>${esc(x.when)}</b><p>${esc(x.what)}</p></div>`).join('')}</div>` : ''}
+    ${r.comfort ? `<div class="jl"><span>${esc(tr('Comodidad'))}</span><p>${esc(r.comfort)}</p></div>` : ''}
+    ${(r.tips || []).length ? `<div class="jl"><span>${esc(tr('Consejos'))}</span></div><ul>${r.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${r.caveat ? `<p class="small muted" style="margin:0">${esc(r.caveat)}</p>` : ''}
+    <div class="xr"><small class="muted">${esc(AI_NAME[c.provider] || 'IA')} · ${esc(apAgo(new Date(c.at).toISOString()))}</small><button type="button" class="btn ghost sm" data-ai>${esc(tr('Volver a analizar'))}</button></div>
+  </div></details>`;
+}
+function flAIWire(el, fs, i, f, getFc, redraw){
+  const d = el.querySelector('details[data-x=ai]'); if(d) d.addEventListener('toggle', () => { d.open ? FLAI_CLOSED.delete(f.t.id) : FLAI_CLOSED.add(f.t.id); });
+  el.querySelectorAll('[data-ai]').forEach(b => b.onclick = async () => {
+    if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+    const fc = getFc();
+    b.disabled = true; const old = b.innerHTML; b.innerHTML = `${ico('aidoc')}<span><b>${esc(tr('Analizando…'))}</b><small>${esc(tr('Puede tardar unos 20–40 segundos'))}</small></span>`;
+    try{
+      await worldLoad();
+      const res = await aiAssist({ mode: 'flight', flight: flAIData(fs, i, f, fc) });
+      const { model, provider, ...r } = res;
+      LS.set(flAIKey(f), { at: Date.now(), fcAt: fc?.at || null, provider, model, r });
+      FLAI_CLOSED.delete(f.t.id); redraw();
+      el.querySelector('details[data-x=ai]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }catch(e){ toast(e.message || tr('No se ha podido analizar')); b.disabled = false; b.innerHTML = old; }
+  });
+}
 async function flightPage(i){
   const fs = allFlights(), f = fs[i];
   if(!f){ location.replace('#/viaje/' + state.trip.id + '/vuelos'); return; }
@@ -5160,7 +5240,7 @@ async function flightPage(i){
     const timeBox = s === 'done' ? '' : `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><div class="flrw"><input type="range" class="flrng" min="0" max="${Math.round(dur / 60e3)}" step="5"><div class="flmk">${flDayMarks(fs, i, f)}</div></div><div class="r"><span>${FL_HM(f.depAt, f.from.tz)} ${esc(f.from.code)}</span><span>${FL_HM(f.arrAt, f.to.tz)} ${esc(f.to.code)}</span></div><div class="flbts"><button type="button" class="flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><button type="button" class="flreset">${esc(tr('Restablecer'))}</button></div><div class="flbelow"></div>${flDayEvHTML(fs, i, f)}</div>`;
     let tp = s === 'done' ? '' : turbPanel(f, fc);
     if(tp){ const k = tp.indexOf('<div class="tbleg">'); tp = k > 0 ? tp.slice(0, k) + timeBox + tp.slice(k) : tp + timeBox; }
-    bodyEl.innerHTML = `${s !== 'done' ? flPrepBox(fs, i, f) : ''}${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}${esc(flOverLbl(f, +f.depAt + dur * pr / 100))}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
+    bodyEl.innerHTML = `${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}${esc(flOverLbl(f, +f.depAt + dur * pr / 100))}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
       ${ly === 'alt' && s !== 'done' ? `<div class="flprof">${fc ? '' : `<p class="small muted" style="margin:0">${esc(tr('Sin previsión todavía'))}</p>`}</div>` : ''}
       ${s !== 'done' && ly !== 'alt' && ly !== 'turb' ? `<div class="tbleg">${legFor(ly)}</div>` : ''}
       ${tp}
@@ -5171,8 +5251,8 @@ async function flightPage(i){
         <div class="half"><span>${esc(tr('Distancia'))}</span><b>${km.toLocaleString(LOCALE)} km</b></div>
         ${tzd ? `<div class="half"><span>${esc(tr('Diferencia horaria'))}</span><b>${tzd > 0 ? '+' : ''}${String(tzd).replace('.', ',')} h</b></div>` : ''}
         ${f.t?.booked_by ? `<div class="half"><span>${esc(tr('Reservado por'))}</span><b>${esc(f.t.booked_by)}</b></div>` : ''}
-      </div>${flExtrasHTML(fs, i, f, s, flReal, openX)}`;
-    flExtrasWire(bodyEl, fs, i, f, () => { flReal = LS.get(FLK) || flReal; loadAll(false); drawBody(); }); bodyEl.scrollTop = st0;
+      </div>${flExtrasHTML(fs, i, f, s, flReal, openX)}${s !== 'done' ? flAIBox(f, fc) + flPrepBox(fs, i, f) : ''}`;
+    flExtrasWire(bodyEl, fs, i, f, () => { flReal = LS.get(FLK) || flReal; loadAll(false); drawBody(); }); flAIWire(bodyEl, fs, i, f, () => fc, () => drawBody()); bodyEl.scrollTop = st0;
     bodyEl.querySelector('[data-live]') && (bodyEl.querySelector('[data-live]').onclick = () => liveSheet());
     if(s !== 'done'){
       if(tSel == null || tSel < +f.depAt || tSel > +f.arrAt) tSel = defT();
