@@ -1615,9 +1615,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.53.2';
+const APP_VERSION = '5.53.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.53.3', d: '2026-12-28', items: ['Mapa de invitados: en otros idiomas ya no se pierden paradas (Taipéi en catalán)', 'Mapa de invitados: los números que se tocan se apartan para que se vean todos (el 1 y el 9 por separado)'] },
   { v: '5.53.2', d: '2026-12-28', items: ['Mapa de invitados: las líneas siguen el recorrido real de trenes y buses también en modo simple', 'Mapa de invitados: si el viaje empieza y acaba en la misma ciudad, sale un solo marcador con los dos números (1·9)'] },
   { v: '5.53.1', d: '2026-12-27', items: ['Consumo por persona: último acceso, días con uso, aperturas y gráfico de 14 días con aperturas e IA, dispositivo y versión'] },
   { v: '5.53.0', d: '2026-12-27', items: ['Resumen y consumo: quién consume más (IA, archivos y datos), con el detalle de cada persona y sus viajes', 'Base de datos por tablas e IA por modelo en los últimos 30 días'] },
@@ -10386,19 +10387,19 @@ async function gDrawMap(){
   let nowI = seq.findIndex(s => s.days.includes(todayIdx));
   if(nowI > 0 && !DS.arrived && Math.min(...seq[nowI].days) === todayIdx) nowI = nowI - 1;
   G.nowStop = nowI >= 0 ? seq[nowI] : null; G.dayState = DS;
-  const same = (a, b) => Math.abs(a.lat - b.lat) < .02 && Math.abs(a.lng - b.lng) < .02;
+  G.pins = [];
   for(let i = 0; i < seq.length; i++){
     const s = seq[i]; pts.push([s.lat, s.lng]);
-    const twin = seq.findIndex((x, j) => j !== i && same(x, s)), lab = twin >= 0 ? (twin < i ? `${twin + 1}·${i + 1}` : `${i + 1}·${twin + 1}`) : String(i + 1);
-    const skipPin = twin >= 0 && twin < i && twin !== nowI && i !== nowI;
+    const lab = String(i + 1);
     const now = i === nowI, done = !now && (Math.max(...s.days) < todayIdx || (nowI >= 0 && i < nowI));
     if(i > 0 && !legs.length){ const pd = nowI >= 0 ? i <= nowI : Math.max(...seq[i-1].days) < todayIdx && Math.min(...s.days) <= todayIdx;
       L.polyline([[seq[i-1].lat, seq[i-1].lng], [s.lat, s.lng]], { color: pd ? '#0D9488' : '#94A3B8', weight: pd ? 4 : 3, dashArray: pd ? null : '6 7', opacity: .9 }).addTo(G.layers); }
-    if(skipPin) continue;
-    const wide = lab.length > 2, w = (now ? 34 : 26) + (wide ? 16 : 0);
-    L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}${wide ? ' wide' : ''}">${lab}</div>`, iconSize: [w, now ? 34 : 26], iconAnchor: [w / 2, now ? 17 : 13] }), zIndexOffset: now ? 1000 : 0 })
-      .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${[...s.days, ...(twin >= 0 ? seq[twin].days : [])].sort((a, b) => a - b).map(x => x + 1).join(', ')}`);
+    const w = now ? 34 : 26, html = `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}">${lab}</div>`;
+    G.pins.push({ ll: [s.lat, s.lng], w, html, now });
+    G.pins.at(-1).m = L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html, iconSize: [w, w], iconAnchor: [w / 2, w / 2] }), zIndexOffset: now ? 1000 : 0 })
+      .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${s.days.map(x => x + 1).join(', ')}`);
   }
+  gDeclutter(); if(!G.dcl){ G.dcl = true; G.map.on('zoomend load viewreset', gDeclutter); }
   drawGuestPeople(L, G.layers);
   { const mv = gMoving(); if(mv && mv.pos){ const c = TR_COLOR[mv.kind] || TR_COLOR.otro;
     L.marker(mv.pos, { icon: L.divIcon({ className: '', html: `<div class="gmove" style="--kc:${c}">${ico(mv.kind)}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 4000 }).addTo(G.layers);
@@ -10453,6 +10454,18 @@ function gDayState(idx){
   r.before = now < r.first; r.arrived = now >= last; return r;
 }
 // ruta detallada del enlace de invitado: un tramo por trayecto (recto o por donde pasa)
+// marcadores numerados que se tocan en pantalla: se apartan un poco para que se vean todos
+function gDeclutter(){
+  if(!G.map || !G.pins || !G.map._loaded) return;
+  const OFF = [[0, 0], [24, 0], [-24, 0], [0, -24], [0, 24], [18, -18], [-18, -18], [18, 18], [-18, 18], [44, 0], [-44, 0]], placed = [];
+  const order = [...G.pins].sort((a, b) => b.now - a.now);
+  for(const p of order){
+    const c = G.map.latLngToLayerPoint(p.ll);
+    const o = OFF.find(([dx, dy]) => placed.every(q => Math.hypot(c.x + dx - q.x, c.y + dy - q.y) >= (p.w + q.w) / 2 + 2)) || [0, 0];
+    placed.push({ x: c.x + o[0], y: c.y + o[1], w: p.w });
+    p.m.setIcon(G.L.divIcon({ className: '', html: p.html, iconSize: [p.w, p.w], iconAnchor: [p.w / 2 - o[0], p.w / 2 - o[1]] }));
+  }
+}
 function gLegs(todayIdx){
   const mode = G.data?.link?.show?.route === 'detail' ? 'precise' : G.data?.link?.show?.route;
   if(mode !== 'precise' && !(G.data?.legs || []).some(g => g.geom)) return [];
@@ -10578,7 +10591,7 @@ async function showLiveGuest(tok, quiet){
   if(!session && !localStorage.getItem('gLangPick') && data.link.lang && data.link.lang !== LANG && !sessionStorage.getItem('glang')){ sessionStorage.setItem('glang', 1); localStorage.setItem('lang', data.link.lang); location.reload(); return; }
   G.tok = tok; G.data = data; window.__tripTz = gTripTz(data); if(!IS_DEMO()) gManifest(tok);
   if(IS_DEMO() && G.raw && !G.sim){ G.play = true; const steps = gSimSteps(); if(steps.length){ const nowT = Date.now(); let i = steps.findIndex(t => t >= nowT); if(i < 0 || new URLSearchParams(location.search).get('play')) i = 0; G.sim = { steps, i, playing: false, speed: 1 }; Object.keys(localStorage).filter(k => k.startsWith('arr:' + tok)).forEach(k => localStorage.removeItem(k)); window.__simNow = steps[i]; } else G.play = false; }
-  const tdays = (data.days || []).map(d => ({ ...d, title: d.title_t || d.title, activities: d.activities_t || d.activities }));
+  const tdays = (data.days || []).map(d => ({ ...d, title: d.title_t || d.title, activities: d.activities_t || d.activities, map_places: d.map_places != null ? d.map_places : (d.map_stops?.q ?? null) }));
   Object.assign(state, { trip: { ...data.trip, id: null }, days: tdays, transports: (data.transports || []).map(t => ({ ...t, description: t.description_t || t.description })), readOnly: true, guest: true, atts: [], places: [], tasks: [], docs: [], guestLocs: (data.people || []).filter(p => nowDate().getTime() - new Date(p.updated_at) < 24 * 3600e3), guestMode: data.link.loc_mode });
   const SH = { b_now: true, b_track: true, b_stats: true, b_tomorrow: true, b_home: true, flights: true, map: true, today: true, days: true, transports: false, hotels: false, ...(data.link.show || {}) };
   const P = tripPhase(); const now = nowDate().getTime();
