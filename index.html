@@ -459,6 +459,19 @@
   .pagev .pvbody>.sheethead{display:none!important}.pagev .pvbody{margin-top:10px}.pagev .mapbox{height:62vh}.pagev .flcb .flmap{height:300px}
   .fltl{background:var(--bg);border-radius:14px;padding:10px 12px}.fltl .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.fltl .r b{color:var(--ink)}.fltl input{width:100%;margin:8px 0 4px;accent-color:#6366F1}.flanim{font-size:12px}
   .flprof{background:var(--bg);border-radius:14px;padding:10px}
+  body.fpmode #tabbar{display:none!important}body.fpmode{overflow:hidden}
+  .fpage{position:fixed;inset:0;z-index:20;background:var(--bg)}.fpmap{position:absolute;inset:0;z-index:0;isolation:isolate}.fpmap.leaflet-container{background:#14202b}
+  .fptop{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:linear-gradient(color-mix(in srgb,var(--bg) 92%,transparent),transparent)}
+  .fprow{display:flex;align-items:center;gap:8px}.fpbtn{width:42px;height:42px;border-radius:50%;border:none;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 10px #0006;flex:none;font-size:20px}.fpbtn svg{width:20px;height:20px}.fpbtn .flip{transform:rotate(180deg)}.fpbtn.busy svg{animation:spin 1s linear infinite}
+  .fpchip{flex:1;min-width:0;background:var(--card);border-radius:21px;padding:7px 14px;box-shadow:0 2px 10px #0006}.fpchip b{display:block;font-size:15px;color:var(--ink)}.fpchip small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fppills{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.fppills::-webkit-scrollbar{display:none}.fppills button{border:none;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px #0005}.fppills button.on{background:#6366F1;color:#fff}
+  .fpside{position:absolute;right:12px;z-index:2;display:grid;gap:8px;transition:bottom .25s ease}.fpside .fpbtn{border-radius:12px;width:42px;height:42px}
+  .fpsheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0008;display:flex;flex-direction:column}
+  .fpgrab{padding:10px 0 8px;cursor:grab;touch-action:none;flex:none}.fpgrab i{display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+  .fpbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(env(safe-area-inset-bottom) + 20px);display:grid;gap:10px;align-content:start}
+  .fpbody .box{margin:0;padding:0;background:none;box-shadow:none}.fpbody .box.tbbox h4{display:none}.fpbody .fltl,.fpbody .flprof{background:var(--bg)}
+  .flanim{border:none;background:#6366F1;color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:12px}
+  button.flc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;color:inherit;font:inherit;padding:12px}button.flc .grow{min-width:0;display:grid;gap:2px}button.flc b{color:var(--ink);font-size:15px}button.flc small{color:var(--muted);font-size:12px}button.flc .ch{color:var(--muted);flex:none}
   .flh{margin:14px 2px 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .flc{background:var(--card);border-radius:16px;margin-bottom:8px;overflow:hidden}.flc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}.flc>summary::-webkit-details-marker{display:none}
   .flc>summary .grow{min-width:0;display:grid;gap:2px}.flc>summary b{color:var(--ink);font-size:15px}.flc>summary small{color:var(--muted);font-size:12px}.flc>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.flc[open]>summary .ch{transform:rotate(90deg)}
@@ -1634,9 +1647,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.57.1';
+const APP_VERSION = '5.58.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.58.0', d: '2026-12-28', items: ['Cada vuelo se abre a pantalla completa: mapa grande, filtros arriba y un panel abajo que se arrastra', 'La pestaña Vuelos ya está disponible para todos los viajeros'] },
   { v: '5.57.1', d: '2026-12-28', items: ['Los mapas ya no se quedan flotando encima de los menús al abrir otra opción'] },
   { v: '5.57.0', d: '2026-12-28', items: ['Vuelos: mapa completo de turbulencias, viento y tormentas alrededor de la ruta', 'Nueva vista Altura: el vuelo visto de lado con la turbulencia a tres alturas', 'Barra de tiempo y «Animar el vuelo» para ver la previsión en cada momento del vuelo'] },
   { v: '5.56.0', d: '2026-12-28', items: ['Mapa y Vuelos se abren a pantalla completa, como Itinerario y Hoy', 'Mapa: los números que se tocan se apartan para que se vean todos'] },
@@ -3465,8 +3479,10 @@ async function render(){
     if(pick){ location.replace('#/viaje/' + pick.id); return; }
     location.replace('#'); return;
   }
-  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)(\/hoy|\/mapa|\/vuelos)?/);
+  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)(\/hoy|\/mapa|\/vuelos)?(?:\/(\d+))?/);
   state.view = !m || !m[2] ? 'itin' : m[2] === '/hoy' ? 'hoy' : m[2] === '/mapa' ? 'map' : 'fly';
+  state.flyIdx = m && m[2] === '/vuelos' && m[3] != null ? +m[3] : null;
+  if(state.view !== 'fly' || state.flyIdx == null) document.body.classList.remove('fpmode');
   if(!m && firstRender){
     firstRender = false;
     const c = LS.get('cache:trips'); const t = todayISO();
@@ -4650,129 +4666,162 @@ function turbPanel(f, fc){
     </div>
     <p class="small muted" style="margin:8px 0 0">${esc(tr('Previsión orientativa de Open-Meteo calculada para la hora de paso por cada punto de la ruta, no es un aviso oficial de aviación.'))} ${esc(tr('Actualizada'))} ${esc(apAgo(new Date(fc.at).toISOString()))}.</p></div>`;
 }
-// Vuelos (solo administrador): próximos vuelos primero y los pasados al final; cada tarjeta se despliega con su mapa, pronóstico y datos
+// Vuelos: lista (próximos arriba, históricos al final); al tocar un vuelo se abre a pantalla completa con el mapa y un panel que se arrastra
+const FL_HM = (d, tz) => d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: tz });
+const FL_DAY = (d, tz) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
+const FL_DUR = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const flSt = f => { const now = nowDate(); return now > f.arrAt ? 'done' : now >= f.depAt ? 'air' : 'next'; };
+const flRealOf = (f, list) => { const r = (list || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3); return r && r.lat != null && r.seen_at && Date.now() - new Date(r.seen_at) < 20 * 60e3 && !r.landed_at ? r : null; };
 async function flightsSheet(){
-  if(!state.admin) return;
+  const di = state.flyIdx;
+  if(di != null) return flightPage(di);
   const sh = (state.view === 'fly' ? pageHost('Vuelos') : openSheet)(`<div class="sheethead"><span></span><b>${esc(tr('Vuelos'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <button type="button" class="btn ghost block flref" id="fl_ref">${ico('sync')} <span>${esc(tr('Actualizar todo'))}</span></button>
     <div id="fl_body"></div>`);
   const fs = allFlights(), body = sh.querySelector('#fl_body');
   if(!fs.length){ body.innerHTML = `<div class="box small muted">${esc(tr('Este viaje no tiene vuelos con aeropuertos y horas. Añádelos en el itinerario (por ejemplo «MU250 BCN → PVG») y aparecerán aquí.'))}</div>`; sh.querySelector('#fl_ref').remove(); return; }
-  const FLK = 'flReal:' + state.trip.id; let flReal = LS.get(FLK) || [], timer = null, open = null, map = null, layer = null, Lf = null;
-  let ly = LS.get('flLayer') || 'turb'; const FC = {}, ZN = {}; let tSel = null, anim = null;
-  const hm = (d, tz) => d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: tz });
-  const dayOf = (d, tz) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
-  const fmtD = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
-  const realOf = f => { const r = flReal.find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3); return r && r.lat != null && r.seen_at && Date.now() - new Date(r.seen_at) < 20 * 60e3 && !r.landed_at ? r : null; };
-  const st = f => { const now = nowDate(); return now > f.arrAt ? 'done' : now >= f.depAt ? 'air' : 'next'; };
-  const idx = fs.map((f, i) => i), next = idx.filter(i => st(fs[i]) !== 'done').sort((a, b) => fs[a].depAt - fs[b].depAt), past = idx.filter(i => st(fs[i]) === 'done').sort((a, b) => fs[b].depAt - fs[a].depAt);
-  const chip = i => { const f = fs[i], s = st(f), now = nowDate(), pr = Math.round(Math.min(1, Math.max(0, (now - f.depAt) / (f.arrAt - f.depAt))) * 100), dd = Math.ceil((f.depAt - now) / 864e5);
+  const FC = {};
+  const idx = fs.map((f, i) => i), next = idx.filter(i => flSt(fs[i]) !== 'done').sort((a, b) => fs[a].depAt - fs[b].depAt), past = idx.filter(i => flSt(fs[i]) === 'done').sort((a, b) => fs[b].depAt - fs[a].depAt);
+  const chip = i => { const f = fs[i], s = flSt(f), now = nowDate(), pr = Math.round(Math.min(1, Math.max(0, (now - f.depAt) / (f.arrAt - f.depAt))) * 100), dd = Math.ceil((f.depAt - now) / 864e5);
     return s === 'air' ? `<span class="flst air">${esc(tr('En el aire'))} · ${pr}%</span>` : s === 'done' ? `<span class="flst done">${esc(tr('Aterrizado'))}</span>` : `<span class="flst">${dd <= 1 ? esc(tr('Hoy o mañana')) : esc(tr('Faltan')) + ' ' + dd + ' ' + esc(tr('días'))}</span>`; };
-  const tchip = i => { const fc = FC[i]; if(!fc || st(fs[i]) === 'done') return ''; const mx = Math.max(...fc.pts.map(x => x.lv)); return `<span class="tbmini"><i style="background:${TB_LV[mx][1]}"></i>${esc(tr(TB_LV[mx][0]))}</span>`; };
-  const card = i => { const f = fs[i], s = st(f), plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
-    return `<details class="flc ${s}" data-fc="${i}"${open === i ? ' open' : ''}><summary><span class="lico ${s === 'done' ? 'c-green' : 'c-indigo'}">${ico('vuelo')}</span><span class="grow"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b>
-      <small>${esc(dayOf(f.depAt, f.from.tz))} · ${hm(f.depAt, f.from.tz)} → ${hm(f.arrAt, f.to.tz)}${plus} · ${fmtD((f.arrAt - f.depAt) / 60e3)}</small><span class="flchips">${chip(i)}${tchip(i)}</span></span>${ico('chev', 'i ch')}</summary><div class="flcb"></div></details>`; };
+  const tchip = i => { const fc = FC[i]; if(!fc || flSt(fs[i]) === 'done') return ''; const mx = Math.max(...fc.pts.map(x => x.lv)); return `<span class="tbmini"><i style="background:${TB_LV[mx][1]}"></i>${esc(tr(TB_LV[mx][0]))}</span>`; };
+  const card = i => { const f = fs[i], s = flSt(f), plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
+    return `<button type="button" class="flc ${s}" data-go="${i}"><span class="lico ${s === 'done' ? 'c-green' : 'c-indigo'}">${ico('vuelo')}</span><span class="grow"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b>
+      <small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} → ${FL_HM(f.arrAt, f.to.tz)}${plus} · ${FL_DUR((f.arrAt - f.depAt) / 60e3)}</small><span class="flchips" data-ch="${i}">${chip(i)}${tchip(i)}</span></span>${ico('chev', 'i ch')}</button>`; };
   const drawList = () => {
-    const wasOpen = body.querySelector('details.flc[open]'); if(wasOpen) open = +wasOpen.dataset.fc;
     body.innerHTML = (next.length ? `<h5 class="flh">${esc(tr('Próximos vuelos'))}</h5>${next.map(card).join('')}` : '') + (past.length ? `<h5 class="flh">${esc(tr('Históricos'))}</h5>${past.map(card).join('')}` : '');
-    body.querySelectorAll('details.flc').forEach(d => d.addEventListener('toggle', () => {
-      const i = +d.dataset.fc;
-      if(d.open){ body.querySelectorAll('details.flc[open]').forEach(o => { if(o !== d) o.open = false; }); stopAnim(); if(open !== i) tSel = null; open = i; fill(d, i); }
-      else if(open === i){ open = null; if(map){ map.remove(); map = null; } d.querySelector('.flcb').innerHTML = ''; }
-    }));
-    if(open != null){ const d = body.querySelector(`details.flc[data-fc="${open}"]`); if(d) fill(d, open); }
+    body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sessionStorage.setItem('flFromList', b.dataset.go); if(state.view === 'fly') location.hash = '#/viaje/' + state.trip.id + '/vuelos/' + b.dataset.go; else { closeSheet(); location.hash = '#/viaje/' + state.trip.id + '/vuelos/' + b.dataset.go; } });
   };
-  const legFor = v => (v === 'turb' || v === 'alt' ? TB_LV.map(([n, c]) => [tr(n), c]) : v === 'wind' ? [['< 90 km/h', TB_WIND(0)], ['90–180', TB_WIND(100)], ['180–270', TB_WIND(200)], ['> 270', TB_WIND(300)]] : [[tr('Posibles'), TB_CAPE(200)], [tr('Probables'), TB_CAPE(700)], [tr('Fuertes'), TB_CAPE(2000)]]).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')
-    + `<span>· ${esc(tr(v === 'turb' ? 'zona coloreada y tu ruta encima' : v === 'wind' ? 'las flechas indican hacia dónde sopla' : v === 'storm' ? 'nubes de tormenta y rayos' : 'la línea blanca es la altura del avión'))}</span>`;
-  const drawMap = (f, i) => {
-    if(!map || !layer) return; layer.clearLayers();
-    const now = nowDate(), s = st(f), path = gcPath(f.from, f.to), fc = FC[i], zn = ZN[i];
-    const t = tSel ?? +now, frac = Math.min(1, Math.max(0, (t - f.depAt) / (f.arrAt - f.depAt)));
-    if(zn && s !== 'done'){
-      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
-      zn.cells.forEach(c => {
-        const box = [[c.la - st2, c.lo - st2], [c.la + st2, c.lo + st2]];
-        if(ly === 'turb'){ const l = c.lv[hi]; if(l) Lf.rectangle(box, { stroke: false, fillColor: TB_LV[l][1], fillOpacity: .2 + .14 * l, interactive: false }).addTo(layer); }
-        else if(ly === 'wind'){ const w = c.ws[hi]; Lf.rectangle(box, { stroke: false, fillColor: TB_WIND(w), fillOpacity: Math.min(.55, w / 600), interactive: false }).addTo(layer); }
-        else { const cp = c.cp[hi]; if(cp >= 100) Lf.rectangle(box, { stroke: false, fillColor: TB_CAPE(cp), fillOpacity: .45, interactive: false }).addTo(layer); }
-      });
-      if(ly === 'wind') zn.cells.forEach((c, q) => { if(q % 2) return; const w = c.ws[hi], a = ((c.wd[hi] || 0) + 180) * Math.PI / 180, len = zn.step * (.35 + Math.min(1, w / 250) * .55);
-        const p2 = [c.la + Math.cos(a) * len * .7, c.lo + Math.sin(a) * len];
-        Lf.polyline([[c.la, c.lo], p2], { color: '#E8ECEF', weight: 1.4, opacity: .85, interactive: false }).addTo(layer); Lf.circleMarker(p2, { radius: 1.8, weight: 0, fillColor: '#E8ECEF', fillOpacity: 1, interactive: false }).addTo(layer); });
-    }
-    if(fc && s !== 'done' && ly === 'turb'){
-      const P = fc.pts;
-      for(let q = 0; q < P.length - 1; q++){ const a = P[q], pp = gcPathPart(f, a.frac, P[q + 1].frac);
-        Lf.polyline(pp, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(layer);
-        Lf.polyline(pp, { color: TB_LV[a.lv][1], weight: 5, opacity: 1, lineCap: 'butt' }).addTo(layer).bindTooltip(`${tr(TB_LV[a.lv][0])} · ${a.vws} kt/1000 ft`, { sticky: true }); }
-    } else Lf.polyline(path, { color: s === 'done' ? '#1f7a3f' : '#fff', weight: s === 'done' ? 4 : 3, opacity: .95, dashArray: s === 'done' ? null : '6 6', interactive: false }).addTo(layer);
-    [f.from, f.to].forEach(a => Lf.circleMarker([a.lat, a.lng], { radius: 5, color: '#fff', weight: 2, fillColor: '#6366F1', fillOpacity: 1 }).addTo(layer).bindTooltip(a.code, { permanent: true, direction: 'top', offset: [0, -6], className: 'fltt' }));
-    if(s !== 'done' && (s === 'air' || tSel != null || zn)){
-      const r = s === 'air' && tSel == null ? realOf(f) : null;
-      const pos = r ? [r.lat, r.lng] : gcPoint(f.from, f.to, frac), ahead = gcPoint(f.from, f.to, Math.min(1, frac + .01));
-      Lf.marker(pos, { icon: Lf.divIcon({ className: '', html: PLANE_SVG(r && r.heading != null ? r.heading : bearing(pos, ahead)), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 1000 }).addTo(layer);
-    }
-  };
-  const defT = (f, i) => { const now = nowDate(); if(now >= f.depAt && now <= f.arrAt) return +now; const P = FC[i]?.pts; if(P?.length){ const w = P.reduce((a, b) => b.lv > a.lv ? b : a, P[0]); if(w.lv) return w.t; } return +f.depAt + (f.arrAt - f.depAt) / 2; };
-  const tLabel = (f, t) => { const m = Math.round((t - f.depAt) / 60e3), home = Intl.DateTimeFormat().resolvedOptions().timeZone; return `${m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : Math.max(0, m) + ' min'} ${tr('de vuelo')} · ${new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: home })}`; };
-  const fill = async (d, i) => {
-    const f = fs[i], s = st(f), box = d.querySelector('.flcb'), now = nowDate(), r = s === 'air' ? realOf(f) : null;
-    const pr = Math.round(Math.min(1, Math.max(0, (now - f.depAt) / (f.arrAt - f.depAt))) * 100);
-    const home = Intl.DateTimeFormat().resolvedOptions().timeZone, km = Math.round(distKm(f.from, f.to));
-    const tzd = Math.round(((new Date(f.depAt.toLocaleString('en-US', { timeZone: f.to.tz })) - new Date(f.depAt.toLocaleString('en-US', { timeZone: f.from.tz }))) / 3600e3) * 10) / 10;
-    const posTxt = s !== 'air' ? '' : r ? `${tr('Posición real')} · ${apAgo(r.seen_at)}${r.alt ? ' · ' + Math.round(r.alt).toLocaleString(LOCALE) + ' m' : ''}${r.speed ? ' · ' + Math.round(r.speed * 3.6) + ' km/h' : ''}` : (navigator.onLine ? tr('Posición estimada según el horario') : tr('Sin conexión: posición estimada según el horario'));
-    box.innerHTML = `${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
-      ${s !== 'done' ? `<div class="seg flseg">${[['turb', 'Turbulencias'], ['wind', 'Viento'], ['storm', 'Tormentas'], ['alt', 'Altura']].map(([k, v]) => `<button type="button" data-ly="${k}" class="${ly === k ? 'on' : ''}">${esc(tr(v))}</button>`).join('')}</div>` : ''}
-      ${s !== 'done' && ly === 'alt' ? `<div class="flprof">${FC[i] ? '' : `<p class="small muted" style="margin:0">${esc(tr('Sin previsión todavía'))}</p>`}</div>` : `<div class="mapbox flmap"></div>`}
-      ${s !== 'done' ? `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><input type="range" class="flrng" min="0" max="${Math.round((f.arrAt - f.depAt) / 60e3)}" step="5"><div class="r"><span>${esc(tr('Salida'))} ${hm(f.depAt, f.from.tz)}</span><button type="button" class="link flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><span>${esc(tr('Llegada'))} ${hm(f.arrAt, f.to.tz)}</span></div></div>` : ''}
-      ${s !== 'done' ? `<div class="tbleg fl-mleg">${legFor(ly)}</div>` : ''}
-      <div class="fldet">
-        <div><span>${esc(tr('Salida'))}</span><b>${esc(f.from.name)} (${esc(f.from.code)})</b><small>${esc(dayOf(f.depAt, f.from.tz))} · ${hm(f.depAt, f.from.tz)} ${esc(tr('hora local'))}${f.from.tz !== home ? ` · ${hm(f.depAt, home)} ${esc(tr('en España'))}` : ''}</small></div>
-        <div><span>${esc(tr('Llegada'))}</span><b>${esc(f.to.name)} (${esc(f.to.code)})</b><small>${esc(dayOf(f.arrAt, f.to.tz))} · ${hm(f.arrAt, f.to.tz)} ${esc(tr('hora local'))}${f.to.tz !== home ? ` · ${hm(f.arrAt, home)} ${esc(tr('en España'))}` : ''}</small></div>
-        <div class="half"><span>${esc(tr('Duración'))}</span><b>${fmtD((f.arrAt - f.depAt) / 60e3)}</b></div>
-        <div class="half"><span>${esc(tr('Distancia'))}</span><b>${km.toLocaleString(LOCALE)} km</b></div>
-        ${tzd ? `<div class="half"><span>${esc(tr('Diferencia horaria'))}</span><b>${tzd > 0 ? '+' : ''}${String(tzd).replace('.', ',')} h</b></div>` : ''}
-        ${f.d?.hotel_name || f.t?.booked_by ? `<div class="half"><span>${esc(tr('Reservado por'))}</span><b>${esc(f.t?.booked_by || '—')}</b></div>` : ''}
-      </div>
-      ${s !== 'done' ? turbPanel(f, FC[i]) : ''}`;
-    box.querySelector('[data-live]') && (box.querySelector('[data-live]').onclick = () => { closeSheet(); liveSheet(); });
-    box.querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { stopAnim(); ly = b.dataset.ly; LS.set('flLayer', ly); fill(d, i); });
-    if(map){ map.remove(); map = null; }
-    if(s !== 'done'){
-      if(tSel == null || tSel < +f.depAt || tSel > +f.arrAt) tSel = defT(f, i);
-      const rng = box.querySelector('.flrng'), lab = box.querySelector('.fltlab'), dur = f.arrAt - f.depAt;
-      const upd = () => { lab.textContent = tLabel(f, tSel); rng.value = Math.round((tSel - f.depAt) / 60e3); const pf = box.querySelector('.flprof'); if(pf && FC[i]) pf.innerHTML = profileSVG(f, FC[i], (tSel - f.depAt) / dur); else drawMap(f, i); };
-      rng.oninput = () => { tSel = +f.depAt + (+rng.value) * 60e3; upd(); };
-      box.querySelector('.flanim').onclick = e => { if(anim){ stopAnim(); return; } if(tSel >= +f.arrAt - 60e3) tSel = +f.depAt; e.target.textContent = '❚❚ ' + tr('Pausar'); anim = setInterval(() => { if(!document.body.contains(box)) return stopAnim(); tSel = Math.min(+f.arrAt, tSel + dur / 80); upd(); if(tSel >= +f.arrAt) stopAnim(); }, 160); };
-      setTimeout(upd, 0);
-      if(!ZN[i] && ly !== 'alt') zoneFetch(f).then(z => { if(z){ ZN[i] = z; if(open === i && map) drawMap(f, i); } });
-    }
-    Lf = await loadLeaflet().catch(() => null);
-    const el = box.querySelector('.flmap'); if(!el) return;
-    if(!Lf){ el.innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`; return; }
-    map = Lf.map(el, { zoomControl: true, worldCopyJump: true, attributionControl: true });
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
-    layer = Lf.layerGroup().addTo(map); drawMap(f, i);
-    setTimeout(() => { try{ map.invalidateSize(); map.fitBounds(Lf.latLngBounds(gcPath(f.from, f.to)), { padding: [26, 26] }); }catch(_){ } }, 60);
-  };
-  const pull = async () => {
-    if(!document.body.contains(sh)){ clearInterval(timer); return; }
-    const now = nowDate(); if(!navigator.onLine || !fs.some(f => now >= new Date(f.depAt - 3600e3) && now <= new Date(+f.arrAt + 3600e3))) return;
-    try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = j.flights_live || []; LS.set(FLK, flReal); }catch(_){ }
-    if(open != null){ const d = body.querySelector(`details.flc[data-fc="${open}"]`); if(d && st(fs[open]) === 'air') fill(d, open); }
-  };
-  const stopAnim = () => { if(anim){ clearInterval(anim); anim = null; } const b = body.querySelector('.flanim'); if(b) b.textContent = '▶︎ ' + tr('Animar el vuelo'); };
-  const loadFc = async force => { for(const i of next){ const fc = await turbFetch(fs[i], force); if(fc){ FC[i] = fc; if(!document.body.contains(sh)) return; const ch = body.querySelector(`details.flc[data-fc="${i}"] .flchips`); if(ch) ch.innerHTML = chip(i) + tchip(i); if(open === i && !force){ const d = body.querySelector(`details.flc[data-fc="${i}"]`); if(d) fill(d, i); } } } };
-  const air = next.find(i => st(fs[i]) === 'air'); if(air != null) open = air;
-  drawList(); pull(); timer = setInterval(pull, 60e3); loadFc(false);
+  const loadFc = async force => { for(const i of next){ const fc = await turbFetch(fs[i], force); if(fc){ FC[i] = fc; if(!document.body.contains(sh)) return; const ch = body.querySelector(`[data-ch="${i}"]`); if(ch) ch.innerHTML = chip(i) + tchip(i); } } };
+  drawList(); loadFc(false);
   const rb = sh.querySelector('#fl_ref');
   rb.onclick = async () => {
     if(!navigator.onLine) return toast(tr('Sin conexión: se muestra la última información guardada'));
     rb.disabled = true; rb.classList.add('busy'); rb.querySelector('span').textContent = tr('Actualizando…');
     try{
-      try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = j.flights_live || []; LS.set(FLK, flReal); }catch(_){ }
-      await loadFc(true); if(open != null){ const z = await zoneFetch(fs[open], true); if(z) ZN[open] = z; } drawList(); toast(tr('Vuelos y previsión actualizados'));
+      try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){ }
+      await loadFc(true); drawList(); toast(tr('Vuelos y previsión actualizados'));
     } finally { rb.disabled = false; rb.classList.remove('busy'); rb.querySelector('span').textContent = tr('Actualizar todo'); }
+  };
+}
+async function flightPage(i){
+  const fs = allFlights(), f = fs[i];
+  if(!f){ location.replace('#/viaje/' + state.trip.id + '/vuelos'); return; }
+  const FLK = 'flReal:' + state.trip.id; let flReal = LS.get(FLK) || [];
+  let ly = LS.get('flLayer') || 'turb', fc = null, zn = null, tSel = null, anim = null, map = null, layer = null, Lf = null, snap = 0, timer = null;
+  const s0 = flSt(f), dur = f.arrAt - f.depAt, home = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
+  const dd = Math.ceil((f.depAt - nowDate()) / 864e5);
+  window.scrollTo(0, 0); document.body.classList.add('fpmode');
+  app.innerHTML = `<div class="fpage" data-pv="flyd:${state.trip.id}:${i}">
+    <div class="fpmap" id="fp_map"></div>
+    <div class="fptop"><div class="fprow"><button type="button" class="fpbtn" id="fp_back" aria-label="${esc(tr('Volver'))}">${ico('chev', 'i flip')}</button>
+      <div class="fpchip"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b><small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} → ${FL_HM(f.arrAt, f.to.tz)}${plus} · ${s0 === 'air' ? esc(tr('En el aire')) : s0 === 'done' ? esc(tr('Aterrizado')) : dd <= 1 ? esc(tr('Hoy o mañana')) : esc(tr('Faltan')) + ' ' + dd + ' ' + esc(tr('días'))}</small></div>
+      <button type="button" class="fpbtn" id="fp_ref" aria-label="${esc(tr('Actualizar todo'))}">${ico('sync')}</button></div>
+      ${s0 !== 'done' ? `<div class="fppills">${[['turb', 'Turbulencias'], ['wind', 'Viento'], ['storm', 'Tormentas'], ['alt', 'Altura']].map(([k, v]) => `<button type="button" data-ly="${k}" class="${ly === k ? 'on' : ''}">${esc(tr(v))}</button>`).join('')}</div>` : ''}</div>
+    <div class="fpside" id="fp_side"><button type="button" class="fpbtn" id="fp_zi">＋</button><button type="button" class="fpbtn" id="fp_zo">−</button><button type="button" class="fpbtn" id="fp_fit">${ico('compass')}</button></div>
+    <div class="fpsheet" id="fp_sheet"><div class="fpgrab" id="fp_grab"><i></i></div><div class="fpbody" id="fp_body"></div></div>
+  </div>`;
+  const root = app.querySelector('.fpage'), sheet = root.querySelector('#fp_sheet'), bodyEl = root.querySelector('#fp_body'), side = root.querySelector('#fp_side');
+  const H = () => window.innerHeight, SNAP = () => [Math.round(H() * .3), Math.round(H() * .55), Math.round(H() * .9)];
+  const setSnap = (k, anim2 = true) => { snap = Math.max(0, Math.min(2, k)); const h = SNAP()[snap]; sheet.style.transition = anim2 ? 'height .25s ease' : 'none'; sheet.style.height = h + 'px'; side.style.bottom = (h + 12) + 'px'; root.classList.toggle('full', snap === 2); };
+  const leave = () => { stop(); clearInterval(timer); document.body.classList.remove('fpmode'); window.removeEventListener('hashchange', leave); };
+  window.addEventListener('hashchange', leave);
+  root.querySelector('#fp_back').onclick = () => { if(sessionStorage.getItem('flFromList') === String(i)){ sessionStorage.removeItem('flFromList'); history.back(); } else location.hash = '#/viaje/' + state.trip.id + '/vuelos'; };
+  // arrastrar el panel
+  { const g = root.querySelector('#fp_grab'); let y0 = null, h0 = 0;
+    const down = e => { y0 = (e.touches ? e.touches[0] : e).clientY; h0 = sheet.getBoundingClientRect().height; sheet.style.transition = 'none'; };
+    const move = e => { if(y0 == null) return; const y = (e.touches ? e.touches[0] : e).clientY, h = Math.max(SNAP()[0] * .8, Math.min(H() * .93, h0 + (y0 - y))); sheet.style.height = h + 'px'; side.style.bottom = (h + 12) + 'px'; if(e.cancelable) e.preventDefault(); };
+    const up = () => { if(y0 == null) return; y0 = null; const h = sheet.getBoundingClientRect().height, S = SNAP(); let k = 0; S.forEach((x, q) => { if(Math.abs(x - h) < Math.abs(S[k] - h)) k = q; }); if(Math.abs(h - h0) < 6) k = (snap + 1) % 3; setSnap(k); };
+    g.addEventListener('touchstart', down, { passive: true }); g.addEventListener('touchmove', move, { passive: false }); g.addEventListener('touchend', up);
+    g.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  }
+  const defT = () => { const now = nowDate(); if(now >= f.depAt && now <= f.arrAt) return +now; const P = fc?.pts; if(P?.length){ const w = P.reduce((a, b) => b.lv > a.lv ? b : a, P[0]); if(w.lv) return w.t; } return +f.depAt + dur / 2; };
+  const tLabel = t => { const m = Math.round((t - f.depAt) / 60e3); return `${FL_DUR(Math.max(0, m))} ${tr('de vuelo')} · ${new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: home })}`; };
+  const legFor = v => (v === 'turb' || v === 'alt' ? TB_LV.map(([n, c]) => [tr(n), c]) : v === 'wind' ? [['< 90 km/h', TB_WIND(0)], ['90–180', TB_WIND(100)], ['180–270', TB_WIND(200)], ['> 270', TB_WIND(300)]] : [[tr('Posibles'), TB_CAPE(200)], [tr('Probables'), TB_CAPE(700)], [tr('Fuertes'), TB_CAPE(2000)]]).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')
+    + `<span>· ${esc(tr(v === 'turb' ? 'zona coloreada y tu ruta encima' : v === 'wind' ? 'las flechas indican hacia dónde sopla' : v === 'storm' ? 'nubes de tormenta y rayos' : 'la línea blanca es la altura del avión'))}</span>`;
+  const drawMap = () => {
+    if(!map || !layer) return; layer.clearLayers();
+    const now = nowDate(), s = flSt(f), path = gcPath(f.from, f.to), t = tSel ?? +now, frac = Math.min(1, Math.max(0, (t - f.depAt) / dur)), lyM = ly === 'alt' ? 'none' : ly;
+    if(zn && s !== 'done' && lyM !== 'none'){
+      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
+      zn.cells.forEach(c => { const box = [[c.la - st2, c.lo - st2], [c.la + st2, c.lo + st2]];
+        if(lyM === 'turb'){ const l = c.lv[hi]; if(l) Lf.rectangle(box, { stroke: false, fillColor: TB_LV[l][1], fillOpacity: .2 + .14 * l, interactive: false }).addTo(layer); }
+        else if(lyM === 'wind'){ const w = c.ws[hi]; Lf.rectangle(box, { stroke: false, fillColor: TB_WIND(w), fillOpacity: Math.min(.55, w / 600), interactive: false }).addTo(layer); }
+        else { const cp = c.cp[hi]; if(cp >= 100) Lf.rectangle(box, { stroke: false, fillColor: TB_CAPE(cp), fillOpacity: .45, interactive: false }).addTo(layer); } });
+      if(lyM === 'wind') zn.cells.forEach((c, q) => { if(q % 2) return; const w = c.ws[hi], a = ((c.wd[hi] || 0) + 180) * Math.PI / 180, len = zn.step * (.35 + Math.min(1, w / 250) * .55), p2 = [c.la + Math.cos(a) * len * .7, c.lo + Math.sin(a) * len];
+        Lf.polyline([[c.la, c.lo], p2], { color: '#E8ECEF', weight: 1.4, opacity: .85, interactive: false }).addTo(layer); Lf.circleMarker(p2, { radius: 1.8, weight: 0, fillColor: '#E8ECEF', fillOpacity: 1, interactive: false }).addTo(layer); });
+    }
+    if(fc && s !== 'done' && (lyM === 'turb' || ly === 'alt')){
+      const P = fc.pts;
+      for(let q = 0; q < P.length - 1; q++){ const a = P[q], pp = gcPathPart(f, a.frac, P[q + 1].frac);
+        Lf.polyline(pp, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(layer);
+        Lf.polyline(pp, { color: TB_LV[a.lv][1], weight: 5, lineCap: 'butt' }).addTo(layer).bindTooltip(`${tr(TB_LV[a.lv][0])} · ${a.vws} kt/1000 ft`, { sticky: true }); }
+    } else Lf.polyline(path, { color: s === 'done' ? '#1f7a3f' : '#fff', weight: s === 'done' ? 4 : 3, opacity: .95, dashArray: s === 'done' ? null : '6 6', interactive: false }).addTo(layer);
+    [f.from, f.to].forEach(a => Lf.circleMarker([a.lat, a.lng], { radius: 6, color: '#fff', weight: 2, fillColor: '#6366F1', fillOpacity: 1 }).addTo(layer).bindTooltip(a.code, { permanent: true, direction: 'top', offset: [0, -6], className: 'fltt' }));
+    if(s !== 'done'){
+      const r = s === 'air' && (tSel == null || Math.abs(tSel - now) < 120e3) ? flRealOf(f, flReal) : null;
+      const pos = r ? [r.lat, r.lng] : gcPoint(f.from, f.to, frac), ahead = gcPoint(f.from, f.to, Math.min(1, frac + .01));
+      Lf.marker(pos, { icon: Lf.divIcon({ className: '', html: PLANE_SVG(r && r.heading != null ? r.heading : bearing(pos, ahead)), iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 1000 }).addTo(layer);
+    }
+  };
+  const fit = () => { try{ map.invalidateSize(); map.fitBounds(Lf.latLngBounds(gcPath(f.from, f.to)), { paddingTopLeft: [24, 150], paddingBottomRight: [24, SNAP()[snap] + 24] }); }catch(_){ } };
+  const drawBody = () => {
+    const s = flSt(f), now = nowDate(), r = s === 'air' ? flRealOf(f, flReal) : null, pr = Math.round(Math.min(1, Math.max(0, (now - f.depAt) / dur)) * 100);
+    const km = Math.round(distKm(f.from, f.to)), tzd = Math.round(((new Date(f.depAt.toLocaleString('en-US', { timeZone: f.to.tz })) - new Date(f.depAt.toLocaleString('en-US', { timeZone: f.from.tz }))) / 3600e3) * 10) / 10;
+    const posTxt = s !== 'air' ? '' : r ? `${tr('Posición real')} · ${apAgo(r.seen_at)}${r.alt ? ' · ' + Math.round(r.alt).toLocaleString(LOCALE) + ' m' : ''}${r.speed ? ' · ' + Math.round(r.speed * 3.6) + ' km/h' : ''}` : (navigator.onLine ? tr('Posición estimada según el horario') : tr('Sin conexión: posición estimada según el horario'));
+    const timeBox = s === 'done' ? '' : `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><input type="range" class="flrng" min="0" max="${Math.round(dur / 60e3)}" step="5"><div class="r"><span>${FL_HM(f.depAt, f.from.tz)} ${esc(f.from.code)}</span><button type="button" class="flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><span>${FL_HM(f.arrAt, f.to.tz)} ${esc(f.to.code)}</span></div></div>`;
+    let tp = s === 'done' ? '' : turbPanel(f, fc);
+    if(tp){ const k = tp.indexOf('<div class="tbleg">'); tp = k > 0 ? tp.slice(0, k) + timeBox + tp.slice(k) : tp + timeBox; }
+    bodyEl.innerHTML = `${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
+      ${ly === 'alt' && s !== 'done' ? `<div class="flprof">${fc ? '' : `<p class="small muted" style="margin:0">${esc(tr('Sin previsión todavía'))}</p>`}</div>` : ''}
+      ${s !== 'done' && ly !== 'alt' && ly !== 'turb' ? `<div class="tbleg">${legFor(ly)}</div>` : ''}
+      ${tp}
+      <div class="fldet">
+        <div><span>${esc(tr('Salida'))}</span><b>${esc(f.from.name)} (${esc(f.from.code)})</b><small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} ${esc(tr('hora local'))}${f.from.tz !== home ? ` · ${FL_HM(f.depAt, home)} ${esc(tr('en España'))}` : ''}</small></div>
+        <div><span>${esc(tr('Llegada'))}</span><b>${esc(f.to.name)} (${esc(f.to.code)})</b><small>${esc(FL_DAY(f.arrAt, f.to.tz))} · ${FL_HM(f.arrAt, f.to.tz)} ${esc(tr('hora local'))}${f.to.tz !== home ? ` · ${FL_HM(f.arrAt, home)} ${esc(tr('en España'))}` : ''}</small></div>
+        <div class="half"><span>${esc(tr('Duración'))}</span><b>${FL_DUR(dur / 60e3)}</b></div>
+        <div class="half"><span>${esc(tr('Distancia'))}</span><b>${km.toLocaleString(LOCALE)} km</b></div>
+        ${tzd ? `<div class="half"><span>${esc(tr('Diferencia horaria'))}</span><b>${tzd > 0 ? '+' : ''}${String(tzd).replace('.', ',')} h</b></div>` : ''}
+        ${f.t?.booked_by ? `<div class="half"><span>${esc(tr('Reservado por'))}</span><b>${esc(f.t.booked_by)}</b></div>` : ''}
+      </div>`;
+    bodyEl.querySelector('[data-live]') && (bodyEl.querySelector('[data-live]').onclick = () => liveSheet());
+    if(s !== 'done'){
+      if(tSel == null || tSel < +f.depAt || tSel > +f.arrAt) tSel = defT();
+      const rng = bodyEl.querySelector('.flrng'), lab = bodyEl.querySelector('.fltlab');
+      const upd = () => { lab.textContent = tLabel(tSel); rng.value = Math.round((tSel - f.depAt) / 60e3); const pf = bodyEl.querySelector('.flprof'); if(pf && fc) pf.innerHTML = profileSVG(f, fc, (tSel - f.depAt) / dur); drawMap(); };
+      rng.oninput = () => { tSel = +f.depAt + (+rng.value) * 60e3; upd(); };
+      bodyEl.querySelector('.flanim').onclick = e => { if(anim){ stop(); return; } if(tSel >= +f.arrAt - 60e3) tSel = +f.depAt; e.target.textContent = '❚❚ ' + tr('Pausar'); anim = setInterval(() => { if(!document.body.contains(bodyEl)) return stop(); tSel = Math.min(+f.arrAt, tSel + dur / 80); upd(); if(tSel >= +f.arrAt) stop(); }, 160); };
+      upd();
+    } else drawMap();
+  };
+  const stop = () => { if(anim){ clearInterval(anim); anim = null; } const b = bodyEl.querySelector('.flanim'); if(b) b.textContent = '▶︎ ' + tr('Animar el vuelo'); };
+  root.querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { stop(); ly = b.dataset.ly; LS.set('flLayer', ly); root.querySelectorAll('[data-ly]').forEach(x => x.classList.toggle('on', x === b)); if(ly === 'alt' && snap === 0) setSnap(1); drawBody(); });
+  setSnap(0, false); drawBody();
+  Lf = await loadLeaflet().catch(() => null);
+  if(!document.body.contains(root)) return;
+  if(Lf){
+    map = Lf.map(root.querySelector('#fp_map'), { zoomControl: false, worldCopyJump: true, attributionControl: true });
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+    layer = Lf.layerGroup().addTo(map); fit(); drawMap();
+    root.querySelector('#fp_zi').onclick = () => map.zoomIn(); root.querySelector('#fp_zo').onclick = () => map.zoomOut(); root.querySelector('#fp_fit').onclick = fit;
+  } else root.querySelector('#fp_map').innerHTML = `<div class="empty" style="padding-top:40vh">${esc(tr('Sin conexión'))}</div>`;
+  const loadAll = async force => {
+    const a = await turbFetch(f, force); if(a){ fc = a; if(document.body.contains(root)){ tSel = force ? tSel : null; drawBody(); } }
+    const z = await zoneFetch(f, force); if(z){ zn = z; if(document.body.contains(root)) drawMap(); }
+  };
+  if(s0 !== 'done') loadAll(false);
+  const pull = async () => {
+    if(!document.body.contains(root)){ clearInterval(timer); return; }
+    const now = nowDate(); if(!navigator.onLine || now < new Date(f.depAt - 3600e3) || now > new Date(+f.arrAt + 3600e3)) return;
+    try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = j.flights_live || []; LS.set(FLK, flReal); }catch(_){ }
+    if(flSt(f) === 'air'){ drawMap(); }
+  };
+  pull(); timer = setInterval(pull, 60e3);
+  root.querySelector('#fp_ref').onclick = async e => {
+    if(!navigator.onLine) return toast(tr('Sin conexión: se muestra la última información guardada'));
+    const b = e.currentTarget; b.classList.add('busy');
+    try{ await pull(); await loadAll(true); toast(tr('Vuelos y previsión actualizados')); } finally { b.classList.remove('busy'); }
   };
 }
 // pinta el contenido de una hoja como pantalla completa (Mapa y Vuelos), con la cabecera de Hoy
@@ -8812,12 +8861,12 @@ function drawTabbar(){
   if(!tb){ tb = document.createElement('nav'); tb.id = 'tabbar'; tb.setAttribute('aria-label', 'Secciones'); document.body.appendChild(tb); }
   const tid = ctxTripId();
   const h = location.hash;
-  const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : /\/mapa$/.test(h) ? 'map' : /\/vuelos$/.test(h) ? 'fly' : 'itin';
+  const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : /\/mapa$/.test(h) ? 'map' : /\/vuelos(\/\d+)?$/.test(h) ? 'fly' : 'itin';
   const loaded = state.trip?.id && state.trip.id === tid;
   let badge = 0, bErr = false;
   if(loaded){ try{ const r = reviewBadge(); badge = (featOn('review') ? r.n : 0) + (featOn('tasks') ? (state.tasks || []).filter(t => !t.done).length : 0) + (featOn('cancel') ? cancelBadge() : 0); bErr = r.err && featOn('review'); }catch(_){} }
   const B = (k, icon, label, extra = '') => `<button type="button" data-tab="${k}" class="${cur === k ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} ${!tid && k !== 'home' && k !== 'more' ? 'disabled style="opacity:.4"' : ''}><span class="tw">${ico(icon)}</span><span>${esc(tr(label))}</span>${extra}</button>`;
-  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${state.admin ? B('fly', 'vuelo', 'Vuelos') : ''}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
+  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('fly', 'vuelo', 'Vuelos')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
   tb.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     const k = b.dataset.tab, id = ctxTripId();
     if(navMode && k !== 'more') closeAllSheets();
@@ -9190,7 +9239,7 @@ function drawTrip(){
   setTimeout(() => bootDone('viaje'), 0);
   if(state.view === 'hoy') return drawHoyView();
   if(state.view === 'map'){ drawTabbar(); if(app.querySelector(`.pagev[data-pv="map:${state.trip?.id}"]`)) return; return mapSheet(); }
-  if(state.view === 'fly'){ if(!state.admin){ location.replace('#/viaje/' + state.trip.id); return; } drawTabbar(); if(app.querySelector(`.pagev[data-pv="fly:${state.trip?.id}"]`)) return; return flightsSheet(); }
+  if(state.view === 'fly'){ drawTabbar(); if(app.querySelector(state.flyIdx != null ? `.fpage[data-pv="flyd:${state.trip?.id}:${state.flyIdx}"]` : `.pagev[data-pv="fly:${state.trip?.id}"]`)) return; return flightsSheet(); }
   const { trip, days, transports, filter } = state;
   const today = todayISO();
   const hotels = days.filter(d => d.hotel_status !== 'no_necesario');
