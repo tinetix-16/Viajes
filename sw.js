@@ -1,5 +1,5 @@
 /* Mis viajes · service worker: funciona sin conexión y recibe avisos */
-const V = 'viajes-app-5.58.2';
+const V = 'viajes-app-5.59.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const KEEP = [V, 'viajes-docs', 'viajes-tiles', 'viajes-lib'];
 
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.pathname.includes('/storage/v1/object/')) { e.respondWith(docFetch(r, u)); return; }   // documentos adjuntos
   if (u.hostname.endsWith('supabase.co')) return;                                              // datos: la app guarda su copia
-  if (u.hostname.endsWith('tile.openstreetmap.org')) { e.respondWith(cacheFirst(r, 'viajes-tiles')); return; }
+  if (u.hostname.endsWith('tile.openstreetmap.org')) { e.respondWith(tileFetch(r, u)); return; }
   if (u.hostname === 'cdn.jsdelivr.net') { e.respondWith(cacheFirst(r, 'viajes-lib')); return; }
   // la web: se abre al momento con la copia guardada y se pone al día por detrás (la app avisa y se recarga sola si hay versión nueva);
   // al recargar para actualizar (?v=…) sí se pide primero al servidor
@@ -49,6 +49,17 @@ async function cacheFirst(r, name) {
   try {
     const res = await fetch(r);
     if (res.ok || res.type === 'opaque') { const c = await caches.open(name); await c.put(r, res.clone()); if (name === 'viajes-tiles' && Math.random() < 0.05) trimCache(c, 4000); }
+    return res;
+  } catch (_) { return Response.error(); }
+}
+// Trozos de mapa: se guardan sin el servidor (a., b., c.) delante, así se encuentran sin conexión aunque se pidan a otro servidor
+async function tileFetch(r, u) {
+  const c = await caches.open('viajes-tiles'), key = 'https://tile.openstreetmap.org' + u.pathname;
+  const hit = await c.match(key) || await c.match('https://a.tile.openstreetmap.org' + u.pathname) || await c.match('https://b.tile.openstreetmap.org' + u.pathname) || await c.match('https://c.tile.openstreetmap.org' + u.pathname);
+  if (hit) return hit;
+  try {
+    const res = await fetch(r);
+    if (res.ok || res.type === 'opaque') { await c.put(key, res.clone()); if (Math.random() < 0.05) trimCache(c, 6000); }
     return res;
   } catch (_) { return Response.error(); }
 }

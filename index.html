@@ -480,6 +480,10 @@
   .flcb{padding:0 12px 12px;display:grid;gap:10px}.flcb:empty{display:none}.flcb .flmap{height:240px;margin:0}.flcb .flseg{margin:0}.flcb .tbleg{margin:-4px 0 0}.flcb .box{margin:0;padding:12px;background:var(--bg)}
   .flair{display:grid;gap:4px;font-size:13px;color:var(--muted)}.flair b{color:#6366F1;font-size:15px}.flbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}.flbar i{display:block;height:100%;background:#6366F1}
   .fldet{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fldet>div{grid-column:1/-1;background:var(--bg);border-radius:12px;padding:8px 10px;display:grid;gap:1px}.fldet>div.half{grid-column:auto}.fldet span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.fldet b{color:var(--ink);font-size:14px}.fldet small{color:var(--muted);font-size:12px}
+  .flprep{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}.flprep>.i{width:22px;height:22px;color:var(--accent);flex:none;margin-top:2px}.flprep>div{flex:1;min-width:0;display:grid;gap:2px}.flprep b{font-size:15px}.flprep small{font-size:12.5px;color:var(--muted);line-height:1.35}.flprep small.ok{color:var(--ok)}.flprep small.warn{color:var(--warn)}.flprep .btn{flex:none;align-self:center}.flprep .bbar{margin:4px 0 0}
+  .flx{background:var(--bg);border-radius:12px;margin-top:8px}.flx>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.flx>summary::-webkit-details-marker{display:none}.flx>summary>.i{width:20px;height:20px;color:var(--accent);flex:none}.flx>summary>span{flex:1;min-width:0}.flx>summary b{display:block;font-size:15px}.flx>summary small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}.flx>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:0 4px 4px 0;transition:transform .15s}.flx[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
+  .flx .xb{padding:0 12px 12px 42px;font-size:14px;display:grid;gap:8px}.flx .xr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.flx .xr>span:first-child{color:var(--muted)}.flx .xr>b{text-align:right;font-weight:600}.flx .xr.now{background:var(--card);margin:0 -8px;padding:4px 8px;border-radius:8px}.flx .xr.now>span:first-child{color:var(--ink);font-weight:600}.flx ul{margin:0;padding-left:18px;display:grid;gap:5px;line-height:1.4}.flx .btn.ghost{background:var(--card);justify-self:start}.flx .row2{display:flex;flex-wrap:wrap;gap:8px}.flx .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}.flx .okc{color:var(--ok)}.flx .warnc{color:var(--warn)}.flx .jl{display:grid;gap:1px}.flx .jl span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.flx .jl p{margin:0;line-height:1.4}
+  .flx .tg{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin-right:2px}.flx .tg.ok{background:var(--ok-bg);color:var(--ok)}.flx .tg.warn{background:var(--warn-bg);color:var(--warn)}.flx .tg.bad{background:var(--warn-bg);color:var(--danger)}
   .fltt{background:none;border:none;box-shadow:none;color:var(--ink);font-weight:700;font-size:11px;padding:0}.fltt::before{display:none}
   .flrow small{display:block}.flst{display:block;font-size:12px;color:var(--muted);margin-top:2px}.flst.air{color:#6366F1}.flst.done{color:#1f7a3f}.flrow.on{background:color-mix(in srgb,#6366F1 8%,transparent)}.fllive{margin:4px 0 10px}.flmap{height:46vh}
   .leaflet-container{z-index:0;isolation:isolate}.mapbox{position:relative;z-index:0;isolation:isolate}
@@ -1647,9 +1651,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.58.2';
+const APP_VERSION = '5.59.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.59.0', d: '2026-12-28', items: ['Vuelos: botón «Preparar para el vuelo» que baja el mapa de toda la ruta, la previsión, los datos y los billetes para verlo en el avión sin wifi', 'Cada vuelo muestra la escala (tiempo, maleta y tránsito en China), qué ventanilla tendrá sol, qué países sobrevoláis, un plan contra el jet lag, los documentos del vuelo y la huella de CO₂', 'Los mapas descargados para ir sin cobertura ahora se encuentran siempre sin conexión'] },
   { v: '5.58.2', d: '2026-12-28', items: ['Vuelos: las horas siguen la hora que tenga el móvil en cada momento (Barcelona, Shanghái, Taipéi…) e indican de qué ciudad es'] },
   { v: '5.58.1', d: '2026-12-28', items: ['Animar el vuelo empieza siempre en la salida; se puede pausar y seguir', 'Sin conexión, la posición del avión se estima desde la hora real de despegue (con retrasos incluidos)', 'Las horas «de casa» van con la ciudad de salida aunque el móvil cambie de zona horaria'] },
   { v: '5.58.0', d: '2026-12-28', items: ['Cada vuelo se abre a pantalla completa: mapa grande, filtros arriba y un panel abajo que se arrastra', 'La pestaña Vuelos ya está disponible para todos los viajeros'] },
@@ -1929,6 +1934,106 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+  ['Al llegar','En arribar','On arrival'],
+  ['Amanecer','Sortida del sol','Sunrise'],
+  ['Antes','Abans','Before'],
+  ['Aproximado: el avión no siempre va por la ruta más corta.','Aproximat: l\'avió no sempre fa la ruta més curta.','Approximate: the plane does not always fly the shortest route.'],
+  ['Asientos','Seients','Seats'],
+  ['Atardecer','Posta de sol','Sunset'],
+  ['Añadir billete','Afegir bitllet','Add ticket'],
+  ['Billetes','Bitllets','Tickets'],
+  ['Billetes…','Bitllets…','Tickets…'],
+  ['Café','Cafè','Coffee'],
+  ['Calculado con la ruta directa y la hora prevista.','Calculat amb la ruta directa i l’hora prevista.','Worked out from the direct route and the scheduled time.'],
+  ['China: si no salís de la zona de tránsito, no necesitáis visado (tránsito de 24 horas, para todas las nacionalidades)','Xina: si no sortiu de la zona de trànsit, no us cal visat (trànsit de 24 hores, per a totes les nacionalitats)','China: if you stay in the transit area you need no visa (24-hour transit, for all nationalities)'],
+  ['Comprobadlo en la etiqueta al facturar','Comproveu-ho a l\'etiqueta en facturar','Check the bag tag at check-in'],
+  ['Con 8 horas o más de escala en Pudong hay una visita guiada gratuita de medio día por Shanghái (pedidla en el mostrador de información turística)','Amb 8 hores o més d\'escala a Pudong hi ha una visita guiada gratuïta de mig dia per Xangai (demaneu-la al taulell d\'informació turística)','With a layover of 8 hours or more at Pudong there is a free half-day guided tour of Shanghai (ask at the tourist information desk)'],
+  ['Con sol, entra sobre todo','Quan fa sol, entra sobretot','When it is sunny, the sun comes in mostly'],
+  ['Consejos generales; si tomas medicación con horario, consúltalo con tu médico.','Consells generals; si prens medicació amb horari, consulta-ho amb el metge.','General advice; if you take medicine on a schedule, check with your doctor.'],
+  ['Cuánto dura','Quant dura','How long it lasts'],
+  ['Da para salir un rato con el tránsito de 240 horas, pero contad 1–2 horas de controles a la salida y otra vez a la vuelta','Dona per sortir una estona amb el trànsit de 240 hores, però compteu 1–2 hores de controls a la sortida i un altre cop a la tornada','There is time to go out for a while with the 240-hour transit, but allow 1–2 hours for checks on the way out and again on the way back'],
+  ['Datos del vuelo…','Dades del vol…','Flight data…'],
+  ['De día todo el vuelo','De dia tot el vol','Daylight the whole flight'],
+  ['De noche todo el vuelo','De nit tot el vol','Night the whole flight'],
+  ['Documentos del vuelo','Documents del vol','Flight documents'],
+  ['El sol cambia de lado durante el vuelo: no hay un lado mejor.','El sol canvia de costat durant el vol: no hi ha cap costat millor.','The sun switches sides during the flight: neither side is better.'],
+  ['En el avión','A l\'avió','On the plane'],
+  ['Entre los','Entre els','Between the'],
+  ['Escala en','Escala a','Layover in'],
+  ['Este vuelo','Aquest vol','This flight'],
+  ['Estimación en clase turista: distancia × 0,153 kg de CO₂e por pasajero y km (factor oficial británico DEFRA 2025 para vuelos largos, incluye el efecto de las estelas).','Estimació en classe turista: distància × 0,153 kg de CO₂e per passatger i km (factor oficial britànic DEFRA 2025 per a vols llargs, inclou l\'efecte de les estel·les).','Economy estimate: distance × 0.153 kg CO₂e per passenger-km (UK government DEFRA 2025 factor for long-haul flights, including the effect of contrails).'],
+  ['Hacia el oeste se lleva mejor: un par de días suele bastar.','Cap a l\'oest es porta millor: un parell de dies sol bastar.','Westward is easier: a couple of days is usually enough.'],
+  ['Huella de CO₂','Petjada de CO₂','CO₂ footprint'],
+  ['Intentad dormir de','Intenteu dormir de','Try to sleep from'],
+  ['Ir hacia el este cuesta más: contad unos cuantos días hasta estar del todo bien.','Anar cap a l\'est costa més: compteu uns quants dies fins a estar del tot bé.','Flying east is harder: allow several days to feel fully right.'],
+  ['La derecha es la más cómoda para mirar fuera sin deslumbrarte.','La dreta és la més còmoda per mirar fora sense enlluernar-te.','The right side is best for looking out without glare.'],
+  ['La izquierda es la más cómoda para mirar fuera sin deslumbrarte.','L\'esquerra és la més còmoda per mirar fora sense enlluernar-te.','The left side is best for looking out without glare.'],
+  ['La previsión sale unos 15 días antes: vuelve a prepararlo cuando falte poco','La previsió surt uns 15 dies abans: torna a preparar-ho quan falti poc','The forecast appears about 15 days ahead: prepare again closer to the date'],
+  ['Listo para volar sin conexión','A punt per volar sense connexió','Ready to fly offline'],
+  ['Listo sin conexión','A punt sense connexió','Ready offline'],
+  ['Localizador','Localitzador','Booking code'],
+  ['Los 2–3 días previos, acostaos y levantaos 1 hora más tarde cada día.','Els 2–3 dies abans, aneu a dormir i lleveu-vos 1 hora més tard cada dia.','For the 2–3 days before, go to bed and get up 1 hour later each day.'],
+  ['Los 3 días previos, acostaos y levantaos 1 hora antes cada día, con luz de mañana nada más levantaros.','Els 3 dies abans, aneu a dormir i lleveu-vos 1 hora abans cada dia, amb llum del matí tan bon punt us lleveu.','For the 3 days before, go to bed and get up 1 hour earlier each day, with morning light as soon as you get up.'],
+  ['Luz natural a media mañana y a mediodía; evitad la luz fuerte a primera hora los dos primeros días. Siestas de 20–30 minutos como mucho y a la cama a partir de las 22:00 hora local.','Llum natural a mig matí i a migdia; eviteu la llum forta a primera hora els dos primers dies. Migdiades de 20–30 minuts com a màxim i a dormir a partir de les 22:00 hora local.','Daylight mid-morning and at midday; avoid bright light first thing for the first two days. Naps of 20–30 minutes at most, and bed from 22:00 local time.'],
+  ['Luz natural por la tarde y aguantad despiertos hasta las 22:00 hora local.','Llum natural a la tarda i aguanteu desperts fins a les 22:00 hora local.','Daylight in the afternoon, and stay awake until 22:00 local time.'],
+  ['Mapa de la ruta','Mapa de la ruta','Route map'],
+  ['Mapa de toda la ruta, previsión, datos y billetes, para verlo en el avión sin wifi','Mapa de tota la ruta, previsió, dades i bitllets, per veure-ho a l\'avió sense wifi','Map of the whole route, forecast, data and tickets, to see on the plane without wifi'],
+  ['Mismo localizador: la maleta suele ir facturada hasta','Mateix localitzador: la maleta sol anar facturada fins a','Same booking code: the bag is usually checked through to'],
+  ['No entra sol por ninguna ventanilla: buena noche para dormir.','No entra sol per cap finestreta: bona nit per dormir.','No sun through either window: a good night to sleep.'],
+  ['No se ha podido preparar todo; vuelve a intentarlo con wifi','No s\'ha pogut preparar tot; torna-ho a provar amb wifi','Could not prepare everything; try again on wifi'],
+  ['Normas oficiales de tránsito (Shanghái)','Normes oficials de trànsit (Xangai)','Official transit rules (Shanghai)'],
+  ['Para salir del aeropuerto, España está en el tránsito sin visado de 240 horas: pasaporte válido y billete confirmado a un tercer país o región. Confirmadlo con la aerolínea al facturar','Per sortir de l\'aeroport, Espanya és al trànsit sense visat de 240 hores: passaport vàlid i bitllet confirmat a un tercer país o regió. Confirmeu-ho amb l\'aerolínia en facturar','To leave the airport, Spain is in the 240-hour visa-free transit: valid passport and a confirmed ticket to a third country or region. Confirm it with the airline at check-in'],
+  ['Pasaportes y documentos','Passaports i documents','Passports and documents'],
+  ['Países de la ruta…','Països de la ruta…','Countries on the route…'],
+  ['Plan contra el jet lag','Pla contra el jet lag','Jet lag plan'],
+  ['Poned el reloj en hora de','Poseu el rellotge a l\'hora de','Set your watch to the time in'],
+  ['Preparar','Preparar','Prepare'],
+  ['Preparar para el vuelo','Preparar per al vol','Prepare for the flight'],
+  ['Previsión de turbulencias…','Previsió de turbulències…','Turbulence forecast…'],
+  ['Qué sobrevoláis','Què sobrevoleu','What you fly over'],
+  ['Qué ventanilla','Quina finestreta','Which window'],
+  ['Reservas distintas: preguntad al facturar si la maleta va hasta','Reserves diferents: pregunteu en facturar si la maleta va fins a','Separate bookings: ask at check-in whether the bag goes through to'],
+  ['Seguid los carteles de «Transfer» o «Conexiones»; volveréis a pasar el control de seguridad (líquidos otra vez en la bolsa)','Seguiu els cartells de «Transfer» o «Connexions»; tornareu a passar el control de seguretat (líquids un altre cop a la bossa)','Follow the "Transfer" or "Connections" signs; you will go through security again (liquids back in the bag)'],
+  ['Sin apuntar','Sense apuntar','Not noted'],
+  ['Sobre todo mar','Sobretot mar','Mostly sea'],
+  ['Solo por la mañana de la hora de','Només al matí de l’hora de','Only in the morning, by the time in'],
+  ['Todos los vuelos del viaje','Tots els vols del viatge','All flights on the trip'],
+  ['Viene de escala en','Ve d’escala a','Coming from a layover in'],
+  ['Vuelve a prepararlo el día del vuelo para tener la previsión más reciente','Torna a preparar-ho el dia del vol per tenir la previsió més recent','Prepare again on the day of the flight for the latest forecast'],
+  ['a la derecha','a la dreta','on the right'],
+  ['a la izquierda','a l\'esquerra','on the left'],
+  ['ajustada','ajustada','tight'],
+  ['billete','bitllet','ticket'],
+  ['billetes','bitllets','tickets'],
+  ['check-in hecho','check-in fet','checked in'],
+  ['check-in pendiente','check-in pendent','check-in pending'],
+  ['cómoda','còmoda','comfortable'],
+  ['de frente','de cara','straight ahead'],
+  ['hacia el este','cap a l\'est','eastward'],
+  ['hacia el oeste','cap a l\'oest','westward'],
+  ['hasta el','fins al','until'],
+  ['horas del móvil','hores del mòbil','phone times'],
+  ['larga','llarga','long'],
+  ['mar abierto','mar obert','open sea'],
+  ['mejor llegar algo cansados que con sueño cambiado.','millor arribar una mica cansats que amb la son canviada.','better to arrive a bit tired than with your sleep shifted.'],
+  ['muy justa','molt justa','very tight'],
+  ['nada después de las 14:00 de allí','res després de les 14:00 d\'allà','nothing after 14:00 there'],
+  ['parte del mapa no se ha podido bajar','part del mapa no s\'ha pogut baixar','part of the map could not be downloaded'],
+  ['país','país','country'],
+  ['países','països','countries'],
+  ['por detrás','per darrere','behind'],
+  ['por la derecha (letras K y L)','per la dreta (lletres K i L)','on the right (letters K and L)'],
+  ['por la izquierda (letra A)','per l\'esquerra (lletra A)','on the left (letter A)'],
+  ['por persona','per persona','per person'],
+  ['por persona en este vuelo','per persona en aquest vol','per person on this flight'],
+  ['será de noche','serà de nit','it will be night'],
+  ['si no, hay que recogerla y volver a facturar','si no, cal recollir-la i tornar a facturar','if not, you have to collect it and check it in again'],
+  ['siguiente vuelo','vol següent','next flight'],
+  ['sin billetes adjuntos','sense bitllets adjunts','no tickets attached'],
+  ['sin previsión todavía','sense previsió encara','no forecast yet'],
+  ['sobre','sobre','over'],
+  ['sobre el mar','sobre el mar','over the sea'],
+  ['y comed y dormid según esa hora.','i mengeu i dormiu segons aquesta hora.','and eat and sleep by that time.'],
 ['hora del móvil','hora del mòbil','phone time'],
 ['Despegó a las','Ha enlairat a les','Took off at'],['posición estimada desde el despegue real','posició estimada des de l\'enlairament real','position estimated from the actual takeoff'],['sin conexión: posición estimada desde el despegue real','sense connexió: posició estimada des de l\'enlairament real','offline: position estimated from the actual takeoff'],['llegada prevista','arribada prevista','expected arrival'],
 ['Seguir','Continua','Resume'],['Animar desde aquí','Anima des d\'aquí','Animate from here'],
@@ -4715,6 +4820,211 @@ async function flightsSheet(){
 const tzOff = (tz, d) => { try{ const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(d).reduce((o, x) => (o[x.type] = x.value, o), {}); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(+d / 60e3) * 60e3) / 60e3); }catch(_){ return 0; } };
 const phoneTz = () => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(_){ return 'UTC'; } };
 const phoneZoneName = (d, places) => { const tz = phoneTz(), o = tzOff(tz, d), P = (places || []).filter(a => a && a.tz), m = P.find(a => a.tz === tz) || P.find(a => tzOff(a.tz, d) === o); if(m) return m.name; const h = o / 60; return 'GMT' + (h >= 0 ? '+' : '') + String(h).replace('.5', ':30'); };
+/* ---------- ✈️ extras de cada vuelo: sin conexión, escala, ventanilla, sobrevuelo, jet lag, documentos, CO₂ ---------- */
+const NUM2A2 = {"4":"AF","8":"AL","10":"AQ","12":"DZ","24":"AO","31":"AZ","32":"AR","36":"AU","40":"AT","44":"BS","50":"BD","51":"AM","56":"BE","64":"BT","68":"BO","70":"BA","72":"BW","76":"BR","84":"BZ","90":"SB","96":"BN","100":"BG","104":"MM","108":"BI","112":"BY","116":"KH","120":"CM","124":"CA","140":"CF","144":"LK","148":"TD","152":"CL","156":"CN","158":"TW","170":"CO","178":"CG","180":"CD","188":"CR","191":"HR","192":"CU","196":"CY","203":"CZ","204":"BJ","208":"DK","214":"DO","218":"EC","222":"SV","226":"GQ","231":"ET","232":"ER","233":"EE","238":"FK","242":"FJ","246":"FI","250":"FR","260":"TF","262":"DJ","266":"GA","268":"GE","270":"GM","275":"PS","276":"DE","288":"GH","300":"GR","304":"GL","320":"GT","324":"GN","328":"GY","332":"HT","340":"HN","348":"HU","352":"IS","356":"IN","360":"ID","364":"IR","368":"IQ","372":"IE","376":"IL","380":"IT","384":"CI","388":"JM","392":"JP","398":"KZ","400":"JO","404":"KE","408":"KP","410":"KR","414":"KW","417":"KG","418":"LA","422":"LB","426":"LS","428":"LV","430":"LR","434":"LY","440":"LT","442":"LU","450":"MG","454":"MW","458":"MY","466":"ML","478":"MR","484":"MX","496":"MN","498":"MD","499":"ME","504":"MA","508":"MZ","512":"OM","516":"NA","524":"NP","528":"NL","540":"NC","548":"VU","554":"NZ","558":"NI","562":"NE","566":"NG","578":"NO","586":"PK","591":"PA","598":"PG","600":"PY","604":"PE","608":"PH","616":"PL","620":"PT","624":"GW","626":"TL","630":"PR","634":"QA","642":"RO","643":"RU","646":"RW","682":"SA","686":"SN","688":"RS","694":"SL","703":"SK","704":"VN","705":"SI","706":"SO","710":"ZA","716":"ZW","724":"ES","728":"SS","729":"SD","732":"EH","740":"SR","748":"SZ","752":"SE","756":"CH","760":"SY","762":"TJ","764":"TH","768":"TG","780":"TT","784":"AE","788":"TN","792":"TR","795":"TM","800":"UG","804":"UA","807":"MK","818":"EG","826":"GB","834":"TZ","840":"US","854":"BF","858":"UY","860":"UZ","862":"VE","887":"YE","894":"ZM"};
+let WORLD = null, WORLDP = null; const FLOV = new Map();
+// mapa del mundo (Natural Earth 1:110M, world-atlas) para saber qué país se sobrevuela; se guarda como el resto de librerías
+function topoDecode(t){
+  const [sx, sy] = t.transform.scale, [tx, ty] = t.transform.translate;
+  const arcs = t.arcs.map(a => { let x = 0, y = 0; return a.map(p => { x += p[0]; y += p[1]; return [x * sx + tx, y * sy + ty]; }); });
+  const ring = idx => { const out = []; idx.forEach(i => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; a.forEach((p, j) => { if(j || !out.length) out.push(p); }); }); return out; };
+  return t.objects.countries.geometries.filter(g => g.arcs && g.id != null).map(g => {
+    const P = (g.type === 'Polygon' ? [g.arcs] : g.arcs).map(pl => pl.map(ring)); let b = [180, 90, -180, -90];
+    P.forEach(pl => pl[0].forEach(([x, y]) => { b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }));
+    return { id: +g.id, P, b };
+  });
+}
+function worldLoad(){
+  if(WORLD) return Promise.resolve(WORLD);
+  return WORLDP ||= fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.ok ? r.json() : null).then(t => (WORLD = t ? topoDecode(t) : null)).catch(() => null).finally(() => { if(!WORLD) WORLDP = null; });
+}
+function pipR(x, y, r){ let c = false; for(let i = 0, j = r.length - 1; i < r.length; j = i++){ const [xi, yi] = r[i], [xj, yj] = r[j]; if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function countryAt(lat, lng){
+  if(!WORLD) return undefined;
+  for(const c of WORLD){ if(lng < c.b[0] || lng > c.b[2] || lat < c.b[1] || lat > c.b[3]) continue; for(const pl of c.P) if(pipR(lng, lat, pl[0]) && !pl.slice(1).some(h => pipR(lng, lat, h))) return c.id; }
+  return null;
+}
+function ctryName(id){ if(id == null) return tr('mar abierto'); const a = NUM2A2[id]; if(!a) return '—'; try{ return new Intl.DisplayNames([LOCALE], { type: 'region' }).of(a); }catch(_){ return a; } }
+// tramos del vuelo por país (con la hora prevista de paso)
+function flOver(f){
+  if(!WORLD) return null; const k = f.t.id + ':' + (+f.depAt) + ':' + (+f.arrAt); if(FLOV.has(k)) return FLOV.get(k);
+  const N = 160, out = [];
+  for(let i = 0; i <= N; i++){
+    const [la, lo] = gcPoint(f.from, f.to, i / N), id = countryAt(la, (lo + 540) % 360 - 180), t = +f.depAt + (f.arrAt - f.depAt) * i / N, L = out[out.length - 1];
+    if(L && L.id === id) L.t1 = t; else out.push({ id, t0: t, t1: t });
+  }
+  // un país que se cruza en menos de un punto de muestra se une a su vecino (es ruido del mapa)
+  const res = out.filter((x, j) => x.id != null || x.t1 - x.t0 >= 15 * 60e3 || j === 0 || j === out.length - 1);
+  FLOV.set(k, res); return res;
+}
+function flOverLbl(f, t){ const o = flOver(f); if(!o) return ''; let s = o[0]; for(const x of o) if(x.t0 <= t) s = x; return s ? ` · ${s.id == null ? tr('sobre el mar') : tr('sobre') + ' ' + ctryName(s.id)}` : ''; }
+// posición del sol (precisión de ~1°, suficiente para saber por qué ventanilla entra)
+function sunPos(d, lat, lng){
+  const r = Math.PI / 180, n = d / 864e5 + 2440587.5 - 2451545.0;
+  const L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * r, lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r, eps = (23.439 - 0.0000004 * n) * r;
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+  const gmst = ((18.697374558 + 24.06570982441908 * n) % 24 + 24) % 24, H = (gmst * 15 + lng) * r - ra, la = lat * r;
+  const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(H));
+  return { el: el / r, az: (az / r + 360) % 360 };
+}
+// a 11 km de altura el horizonte baja unos 3°: el sol se ve antes de que amanezca abajo
+function flSun(f){
+  const N = Math.max(24, Math.round((f.arrAt - f.depAt) / 300e3)), ev = []; let L = 0, R = 0, up0 = null, prev = null;
+  for(let i = 0; i <= N; i++){
+    const fr = i / N, p = gcPoint(f.from, f.to, fr), hdg = fr < 1 ? bearing(p, gcPoint(f.from, f.to, Math.min(1, fr + .005))) : bearing(gcPoint(f.from, f.to, fr - .005), p);
+    const t = +f.depAt + (f.arrAt - f.depAt) * fr, s = sunPos(new Date(t), p[0], p[1]), rel = (s.az - hdg + 360) % 360, up = s.el > -3;
+    if(up0 == null) up0 = up;
+    if(up){ if(rel > 20 && rel < 160) R++; else if(rel > 200 && rel < 340) L++; }
+    if(prev != null && prev !== up) ev.push({ t, kind: up ? 'rise' : 'set', rel });
+    prev = up;
+  }
+  return { ev, L, R, up0, upEnd: prev, n: N + 1 };
+}
+const flSide = rel => rel < 25 || rel > 335 ? tr('de frente') : rel > 155 && rel < 205 ? tr('por detrás') : rel < 180 ? tr('a la derecha') : tr('a la izquierda');
+function flConn(fs, i){ const f = fs[i], n = fs[i + 1]; return f && n && n.from.code === f.to.code && n.depAt > f.arrAt && n.depAt - f.arrAt < 864e5 ? n : null; }
+function flChain(fs, i){ let a = i, b = i; while(a > 0 && flConn(fs, a - 1)) a--; while(flConn(fs, b)) b++; return fs.slice(a, b + 1); }
+const CO2_PKM = 0.153;   // kg CO₂e por pasajero y km: DEFRA 2025, vuelo largo, con efecto de estelas (RF)
+const flCity = a => String(a.name || a.code).split(/[ (]/)[0];
+const flPHM = t => FL_HM(new Date(t), phoneTz());
+function flNightWin(f, tz){
+  let best = null, cur = null;
+  for(let t = +f.depAt; t <= +f.arrAt; t += 10 * 60e3){
+    const h = +new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(t)), night = h >= 22 || h < 7;
+    if(night){ cur ||= { a: t, b: t }; cur.b = t; if(!best || cur.b - cur.a > best.b - best.a) best = { ...cur }; } else cur = null;
+  }
+  return best && best.b - best.a >= 60 * 60e3 ? best : null;
+}
+async function flPrep(chain, ui){
+  const step = (txt, p) => { ui.msg.textContent = txt; ui.bar.style.width = Math.round(p) + '%'; };
+  const live = chain.filter(g => +g.arrAt >= Date.now());
+  step(tr('Datos del vuelo…'), 3);
+  try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){}
+  step(tr('Previsión de turbulencias…'), 8); let fcOk = 0;
+  for(const g of live){ const a = await turbFetch(g, true).catch(() => null); await zoneFetch(g, true).catch(() => null); if(a) fcOk++; }
+  step(tr('Países de la ruta…'), 20); await worldLoad();
+  const atts = (state.atts || []).filter(a => chain.some(g => g.t.id === a.transport_id));
+  if(atts.length){ step(tr('Billetes…'), 25); try{ const { data } = await sb.storage.from('docs').createSignedUrls(atts.map(a => a.path), 3600); for(const u of data || []) if(u?.signedUrl) await fetch(u.signedUrl).catch(() => {}); }catch(_){} }
+  const list = new Set();
+  chain.forEach(g => {
+    const n = Math.max(4, Math.round(distKm(g.from, g.to) / 40));
+    for(let i = 0; i <= n; i++){ const [la, lo0] = gcPoint(g.from, g.to, i / n), lo = (lo0 + 540) % 360 - 180;
+      [3, 4, 5, 6].forEach(z => tilesAround(la, lo, z, 300).forEach(t => list.add(t))); tilesAround(la, lo, 7, 150).forEach(t => list.add(t)); tilesAround(la, lo, 8, 60).forEach(t => list.add(t)); }
+    [g.from, g.to].forEach(a => [9, 10, 11].forEach(z => tilesAround(a.lat, a.lng, z, z === 11 ? 8 : 20).forEach(t => list.add(t))));
+  });
+  const T = [...list].filter(t => { const [z, x, y] = t.split('/').map(Number); return x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z; }).slice(0, 1500); let k = 0, ok = 0;
+  const worker = async () => { while(k < T.length){ const t = T[k++]; try{ const r = await fetch(`https://tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque') ok++; }catch(_){} step(`${tr('Mapa de la ruta')} ${Math.min(k, T.length)}/${T.length}…`, 30 + 70 * k / T.length); } };
+  await Promise.all([worker(), worker()]);   // como mucho dos descargas a la vez (normas de OpenStreetMap)
+  const res = { at: Date.now(), tiles: ok, of: T.length, fc: fcOk, legs: live.length };
+  LS.set('flprep:' + state.trip.id + ':' + chain[0].t.id, res);
+  return res;
+}
+function flX(key, open, icon, title, sub, body){
+  return `<details class="flx" data-x="${key}"${open ? ' open' : ''}><summary>${ico(icon)}<span><b>${esc(title)}</b><small>${sub}</small></span></summary><div class="xb">${body}</div></details>`;
+}
+function flPrepBox(fs, i, f){
+  const chain = flChain(fs, i), p = LS.get('flprep:' + state.trip.id + ':' + chain[0].t.id), toDep = +chain[0].depAt - Date.now();
+  const tooEarly = toDep > 15.5 * 864e5, old = p && +f.depAt - p.at > 12 * 3600e3;
+  const st = !p ? `<small>${esc(tr('Mapa de toda la ruta, previsión, datos y billetes, para verlo en el avión sin wifi'))}</small>`
+    : `<small class="${old ? 'warn' : 'ok'}">${esc(tr('Listo sin conexión'))} · ${esc(apAgo(new Date(p.at).toISOString()))}${p.legs > 1 ? ` · ${p.legs} ${esc(tr('vuelos'))}` : ''}${p.fc ? '' : ` · ${esc(tr('sin previsión todavía'))}`}</small>`;
+  const tip = tooEarly ? tr('La previsión sale unos 15 días antes: vuelve a prepararlo cuando falte poco') : old ? tr('Vuelve a prepararlo el día del vuelo para tener la previsión más reciente') : '';
+  return `<div class="flprep">${ico('offline')}<div><b>${esc(tr('Preparar para el vuelo'))}</b>${st}${tip ? `<small class="muted">${esc(tip)}</small>` : ''}<div class="bbar" hidden><i style="width:0;background:var(--accent)"></i></div><small class="fpmsg" hidden></small></div><button type="button" class="btn sm" data-prep>${esc(p ? tr('Actualizar') : tr('Preparar'))}</button></div>`;
+}
+function flExtrasHTML(fs, i, f, s, flReal, openX){
+  const out = [], E = flEff(f, flReal), n = flConn(fs, i), pv = i > 0 && flConn(fs, i - 1) ? fs[i - 1] : null, PL = fs.flatMap(x => [x.from, x.to]);
+  const pz = `${esc(tr('horas del móvil'))} (${esc(phoneZoneName(f.depAt, PL))})`;
+  // 2) escala
+  if(n || pv){
+    const a = n ? f : pv, b = n || f, arr = n ? +E.arr : +a.arrAt, m = Math.round((b.depAt - arr) / 60e3);
+    const lv = m < 75 ? ['bad', tr('muy justa')] : m < 120 ? ['warn', tr('ajustada')] : m <= 360 ? ['ok', tr('cómoda')] : ['ok', tr('larga')];
+    const same = a.t.ref && b.t.ref && String(a.t.ref).trim().toUpperCase() === String(b.t.ref).trim().toUpperCase();
+    const cn = a.to.tz === 'Asia/Shanghai' && b.to.tz !== 'Asia/Shanghai';
+    const tips = [
+      tr('Seguid los carteles de «Transfer» o «Conexiones»; volveréis a pasar el control de seguridad (líquidos otra vez en la bolsa)'),
+      same ? `${tr('Mismo localizador: la maleta suele ir facturada hasta')} ${flCity(b.to)}. ${tr('Comprobadlo en la etiqueta al facturar')}` : `${tr('Reservas distintas: preguntad al facturar si la maleta va hasta')} ${flCity(b.to)}; ${tr('si no, hay que recogerla y volver a facturar')}`,
+    ];
+    if(cn){
+      tips.push(tr('China: si no salís de la zona de tránsito, no necesitáis visado (tránsito de 24 horas, para todas las nacionalidades)'));
+      tips.push(tr('Para salir del aeropuerto, España está en el tránsito sin visado de 240 horas: pasaporte válido y billete confirmado a un tercer país o región. Confirmadlo con la aerolínea al facturar'));
+      if(m >= 480) tips.push(tr('Con 8 horas o más de escala en Pudong hay una visita guiada gratuita de medio día por Shanghái (pedidla en el mostrador de información turística)'));
+      else if(m >= 360) tips.push(tr('Da para salir un rato con el tránsito de 240 horas, pero contad 1–2 horas de controles a la salida y otra vez a la vuelta'));
+    }
+    const body = `<div class="xr"><span>${esc(tr('Llegada'))} ${esc(a.no || '')}</span><b>${FL_HM(new Date(arr), a.to.tz)} ${esc(tr('hora local'))}</b></div>
+      <div class="xr"><span>${esc(tr('Salida'))} ${esc(b.no || '')}</span><b>${FL_HM(b.depAt, b.from.tz)} ${esc(tr('hora local'))}</b></div>
+      <ul>${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${cn ? `<a class="btn ghost sm" href="https://english.shanghai.gov.cn/en-Individuals-ImmigrationandVisas-Visa-freepolicies/20260709/d70a1231ba4641ff9a024e53751ad480.html" target="_blank" rel="noopener">${ico('info')} ${esc(tr('Normas oficiales de tránsito (Shanghái)'))}</a>` : ''}`;
+    out.push(flX('esc', openX.has('esc'), 'sync', `${n ? tr('Escala en') : tr('Viene de escala en')} ${flCity(a.to)} · ${FL_DUR(Math.max(0, m))}`, `<span class="tg ${lv[0]}">${esc(lv[1])}</span> ${n ? `${esc(tr('hasta el'))} ${esc(b.no || tr('siguiente vuelo'))}` : `${esc(tr('desde el'))} ${esc(a.no || '')}`}`, body));
+  }
+  // 7) documentos del vuelo
+  const t = f.t, atts = (state.atts || []).filter(a => a.transport_id === t.id), seats = (Array.isArray(t.seats) ? t.seats : []).filter(x => x && x.seat);
+  const dsub = [t.ref ? tr('Localizador') : '', atts.length ? `${atts.length} ${tr(atts.length === 1 ? 'billete' : 'billetes')}` : tr('sin billetes adjuntos'), t.checkin_done ? tr('check-in hecho') : tr('check-in pendiente')].filter(Boolean).join(' · ');
+  out.push(flX('doc', openX.has('doc'), 'file', tr('Documentos del vuelo'), esc(dsub), `
+    ${t.ref ? `<div class="xr"><span>${esc(tr('Localizador'))}</span><span><b class="mono">${esc(t.ref)}</b> <button type="button" class="link" data-copy="${esc(t.ref)}">${esc(tr('Copiar'))}</button></span></div>` : ''}
+    <div class="xr"><span>${esc(tr('Asientos'))}</span><b>${seats.length ? seats.map(x => esc(x.seat) + (x.who ? ' ' + esc(x.who) : '')).join(' · ') : esc(tr('Sin apuntar'))}</b></div>
+    <div class="xr"><span>${esc(tr('Check-in online'))}</span><b class="${t.checkin_done ? 'okc' : 'warnc'}">${esc(t.checkin_done ? tr('Hecho') : tr('Pendiente'))}</b></div>
+    <div class="row2"><button type="button" class="btn ghost sm" data-atts>${ico('clip')} ${esc(atts.length ? `${tr('Billetes')} (${atts.length})` : tr('Añadir billete'))}</button><button type="button" class="btn ghost sm" data-docs>${ico('card')} ${esc(tr('Pasaportes y documentos'))}</button></div>`));
+  // 3) ventanilla y sol
+  const sun = flSun(f), Ls = sun.L, Rs = sun.R, dayShare = (Ls + Rs) / sun.n;
+  const evs = sun.ev.map(e => `<div class="xr"><span>${esc(e.kind === 'rise' ? tr('Amanecer') : tr('Atardecer'))} · ${flPHM(e.t)}</span><b>${esc(flSide(e.rel))}</b></div>`).join('');
+  const most = Ls + Rs < 4 ? '' : Ls > Rs * 1.8 ? 'L' : Rs > Ls * 1.8 ? 'R' : '';
+  const ssub = !sun.ev.length && !sun.up0 ? tr('De noche todo el vuelo') : !sun.ev.length ? tr('De día todo el vuelo') : sun.ev.map(e => `${e.kind === 'rise' ? tr('Amanecer') : tr('Atardecer')} ${flPHM(e.t)} ${flSide(e.rel)}`).join(' · ');
+  const sbody = `${!sun.ev.length && !sun.up0 ? `<p class="small muted" style="margin:0">${esc(tr('No entra sol por ninguna ventanilla: buena noche para dormir.'))}</p>` : evs}
+    ${most ? `<p class="small" style="margin:0">${esc(tr('Con sol, entra sobre todo'))} <b>${esc(most === 'L' ? tr('por la izquierda (letra A)') : tr('por la derecha (letras K y L)'))}</b>. ${esc(most === 'L' ? tr('La derecha es la más cómoda para mirar fuera sin deslumbrarte.') : tr('La izquierda es la más cómoda para mirar fuera sin deslumbrarte.'))}</p>` : dayShare > .1 ? `<p class="small muted" style="margin:0">${esc(tr('El sol cambia de lado durante el vuelo: no hay un lado mejor.'))}</p>` : ''}
+    <p class="small muted" style="margin:0">${pz}. ${esc(tr('Calculado con la ruta directa y la hora prevista.'))}</p>`;
+  out.push(flX('sun', openX.has('sun'), 'sun', tr('Qué ventanilla'), esc(ssub), sbody));
+  // 4) qué sobrevoláis
+  const ov = flOver(f);
+  if(ov){
+    const now = nowDate(), cur = s === 'air' ? +f.depAt + (f.arrAt - f.depAt) * Math.min(1, Math.max(0, (now - E.dep) / (E.arr - E.dep))) : null;
+    const rows = ov.filter(x => x.id != null || x.t1 - x.t0 >= 20 * 60e3).map(x => `<div class="xr${cur != null && cur >= x.t0 && cur <= x.t1 + 60e3 ? ' now' : ''}"><span>${esc(ctryName(x.id))}</span><b>${flPHM(x.t0)}–${flPHM(x.t1)}</b></div>`).join('');
+    const names = [...new Set(ov.filter(x => x.id != null && x.id !== countryAt(f.from.lat, f.from.lng) && x.id !== countryAt(f.to.lat, f.to.lng)).map(x => ctryName(x.id)))];
+    out.push(flX('ovr', openX.has('ovr'), 'globe', tr('Qué sobrevoláis'), esc(cur != null ? flOverLbl(f, cur).slice(3) : names.length ? `${names.length} ${tr(names.length === 1 ? 'país' : 'países')}: ${names.slice(0, 4).join(', ')}${names.length > 4 ? '…' : ''}` : tr('Sobre todo mar')), `${rows}<p class="small muted" style="margin:0">${pz}. ${esc(tr('Aproximado: el avión no siempre va por la ruta más corta.'))}</p>`));
+  }
+  // 5) jet lag
+  const ch = flChain(fs, i), o = ch[0].from, d = ch[ch.length - 1].to, dif = Math.round((tzOff(d.tz, ch[ch.length - 1].arrAt) - tzOff(o.tz, ch[0].depAt)) / 60);
+  if(Math.abs(dif) >= 3){
+    const east = dif > 0, nw = flNightWin(f, d.tz), city = flCity(d);
+    const L = east ? [
+      [tr('Antes'), tr('Los 3 días previos, acostaos y levantaos 1 hora antes cada día, con luz de mañana nada más levantaros.')],
+      [tr('En el avión'), nw ? `${tr('Intentad dormir de')} ${flPHM(nw.a)} ${tr('a')} ${flPHM(Math.min(+f.arrAt, nw.b + 10 * 60e3))}: ${tr('en')} ${city} ${tr('será de noche')}.` : `${tr('Poned el reloj en hora de')} ${city} ${tr('y comed y dormid según esa hora.')}`],
+      [tr('Café'), `${tr('Solo por la mañana de la hora de')} ${city} (${tr('nada después de las 14:00 de allí')}).`],
+      [tr('Al llegar'), tr('Luz natural a media mañana y a mediodía; evitad la luz fuerte a primera hora los dos primeros días. Siestas de 20–30 minutos como mucho y a la cama a partir de las 22:00 hora local.')],
+      [tr('Cuánto dura'), tr('Ir hacia el este cuesta más: contad unos cuantos días hasta estar del todo bien.')],
+    ] : [
+      [tr('Antes'), tr('Los 2–3 días previos, acostaos y levantaos 1 hora más tarde cada día.')],
+      [tr('En el avión'), nw ? `${tr('Intentad dormir de')} ${flPHM(nw.a)} ${tr('a')} ${flPHM(Math.min(+f.arrAt, nw.b + 10 * 60e3))}: ${tr('en')} ${city} ${tr('será de noche')}.` : `${tr('Poned el reloj en hora de')} ${city}; ${tr('mejor llegar algo cansados que con sueño cambiado.')}`],
+      [tr('Café'), `${tr('Solo por la mañana de la hora de')} ${city}.`],
+      [tr('Al llegar'), tr('Luz natural por la tarde y aguantad despiertos hasta las 22:00 hora local.')],
+      [tr('Cuánto dura'), tr('Hacia el oeste se lleva mejor: un par de días suele bastar.')],
+    ];
+    out.push(flX('jet', openX.has('jet'), 'moon', tr('Plan contra el jet lag'), `${esc(flCity(o))} → ${esc(city)}: ${dif > 0 ? '+' : ''}${dif} h · ${esc(east ? tr('hacia el este') : tr('hacia el oeste'))}`,
+      `${L.map(([k, v]) => `<div class="jl"><span>${esc(k)}</span><p>${esc(v)}</p></div>`).join('')}<p class="small muted" style="margin:0">${pz}. ${esc(tr('Consejos generales; si tomas medicación con horario, consúltalo con tu médico.'))}</p>`));
+  }
+  // 8) CO₂
+  const ppl = Math.max(1, (state.names || []).filter(x => x && x !== COMMON).length), kg = distKm(f.from, f.to) * CO2_PKM, tot = fs.reduce((a, g) => a + distKm(g.from, g.to) * CO2_PKM, 0);
+  const R = v => (v >= 100 ? Math.round(v / 10) * 10 : Math.round(v)).toLocaleString(LOCALE);
+  out.push(flX('co2', openX.has('co2'), 'leaf', tr('Huella de CO₂'), `≈ ${R(kg)} kg ${esc(tr('por persona en este vuelo'))}`, `
+    <div class="xr"><span>${esc(tr('Este vuelo'))}</span><b>≈ ${R(kg)} kg ${esc(tr('por persona'))}</b></div>
+    <div class="xr"><span>${esc(tr('Todos los vuelos del viaje'))} (${fs.length})</span><b>≈ ${R(tot)} kg ${esc(tr('por persona'))}</b></div>
+    ${ppl > 1 ? `<div class="xr"><span>${esc(tr('Entre los'))} ${ppl}</span><b>≈ ${R(tot * ppl)} kg</b></div>` : ''}
+    <p class="small muted" style="margin:0">${esc(tr('Estimación en clase turista: distancia × 0,153 kg de CO₂e por pasajero y km (factor oficial británico DEFRA 2025 para vuelos largos, incluye el efecto de las estelas).'))}</p>`));
+  return out.join('');
+}
+function flExtrasWire(el, fs, i, f, redraw){
+  el.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try{ await navigator.clipboard.writeText(b.dataset.copy); toast(tr('Copiado: ya lo puedes pegar')); }catch(_){ prompt(tr('Copia este texto'), b.dataset.copy); } });
+  const at = el.querySelector('[data-atts]'); if(at) at.onclick = () => { const L = (state.atts || []).filter(a => a.transport_id === f.t.id); L.length ? openAttachments(L) : newTransportSheet(f.day, f.t); };
+  const dc = el.querySelector('[data-docs]'); if(dc) dc.onclick = () => docsSheet();
+  const pb = el.querySelector('[data-prep]');
+  if(pb) pb.onclick = async () => {
+    if(!navigator.onLine) return toast(tr('Necesitas conexión'));
+    const box = pb.closest('.flprep'), bw = box.querySelector('.bbar'), msg = box.querySelector('.fpmsg');
+    pb.disabled = true; bw.hidden = false; msg.hidden = false;
+    try{ await navigator.storage?.persist?.(); }catch(_){}
+    try{ const r = await flPrep(flChain(fs, i), { msg, bar: bw.querySelector('i') }); toast(`${tr('Listo para volar sin conexión')}${r.of && r.tiles < r.of * .8 ? ' · ' + tr('parte del mapa no se ha podido bajar') : ''}`); }
+    catch(_){ toast(tr('No se ha podido preparar todo; vuelve a intentarlo con wifi')); }
+    redraw(true);
+  };
+}
 async function flightPage(i){
   const fs = allFlights(), f = fs[i];
   if(!f){ location.replace('#/viaje/' + state.trip.id + '/vuelos'); return; }
@@ -4782,13 +5092,14 @@ async function flightPage(i){
   };
   const fit = () => { try{ map.invalidateSize(); map.fitBounds(Lf.latLngBounds(gcPath(f.from, f.to)), { paddingTopLeft: [24, 150], paddingBottomRight: [24, SNAP()[snap] + 24] }); }catch(_){ } };
   const drawBody = () => {
+    const openX = new Set([...bodyEl.querySelectorAll('details.flx[open]')].map(d => d.dataset.x)), st0 = bodyEl.scrollTop;
     const s = flSt(f, flReal), now = nowDate(), r = s === 'air' ? flRealOf(f, flReal) : null, E = flEff(f, flReal), pr = Math.round(Math.min(1, Math.max(0, (now - E.dep) / (E.arr - E.dep))) * 100);
     const km = Math.round(distKm(f.from, f.to)), tzd = Math.round(((new Date(f.depAt.toLocaleString('en-US', { timeZone: f.to.tz })) - new Date(f.depAt.toLocaleString('en-US', { timeZone: f.from.tz }))) / 3600e3) * 10) / 10;
     const posTxt = s !== 'air' ? '' : !r && E.real ? `${tr('Despegó a las')} ${FL_HM(E.dep, f.from.tz)} · ${navigator.onLine ? tr('posición estimada desde el despegue real') : tr('sin conexión: posición estimada desde el despegue real')} · ${tr('llegada prevista')} ${FL_HM(E.arr, f.to.tz)}` : r ? `${tr('Posición real')} · ${apAgo(r.seen_at)}${r.alt ? ' · ' + Math.round(r.alt).toLocaleString(LOCALE) + ' m' : ''}${r.speed ? ' · ' + Math.round(r.speed * 3.6) + ' km/h' : ''}` : (navigator.onLine ? tr('Posición estimada según el horario') : tr('Sin conexión: posición estimada según el horario'));
     const timeBox = s === 'done' ? '' : `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><input type="range" class="flrng" min="0" max="${Math.round(dur / 60e3)}" step="5"><div class="r"><span>${FL_HM(f.depAt, f.from.tz)} ${esc(f.from.code)}</span><button type="button" class="flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><span>${FL_HM(f.arrAt, f.to.tz)} ${esc(f.to.code)}</span></div></div>`;
     let tp = s === 'done' ? '' : turbPanel(f, fc);
     if(tp){ const k = tp.indexOf('<div class="tbleg">'); tp = k > 0 ? tp.slice(0, k) + timeBox + tp.slice(k) : tp + timeBox; }
-    bodyEl.innerHTML = `${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
+    bodyEl.innerHTML = `${s !== 'done' ? flPrepBox(fs, i, f) : ''}${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}${esc(flOverLbl(f, +f.depAt + dur * pr / 100))}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
       ${ly === 'alt' && s !== 'done' ? `<div class="flprof">${fc ? '' : `<p class="small muted" style="margin:0">${esc(tr('Sin previsión todavía'))}</p>`}</div>` : ''}
       ${s !== 'done' && ly !== 'alt' && ly !== 'turb' ? `<div class="tbleg">${legFor(ly)}</div>` : ''}
       ${tp}
@@ -4799,13 +5110,14 @@ async function flightPage(i){
         <div class="half"><span>${esc(tr('Distancia'))}</span><b>${km.toLocaleString(LOCALE)} km</b></div>
         ${tzd ? `<div class="half"><span>${esc(tr('Diferencia horaria'))}</span><b>${tzd > 0 ? '+' : ''}${String(tzd).replace('.', ',')} h</b></div>` : ''}
         ${f.t?.booked_by ? `<div class="half"><span>${esc(tr('Reservado por'))}</span><b>${esc(f.t.booked_by)}</b></div>` : ''}
-      </div>`;
+      </div>${flExtrasHTML(fs, i, f, s, flReal, openX)}`;
+    flExtrasWire(bodyEl, fs, i, f, () => { flReal = LS.get(FLK) || flReal; loadAll(false); drawBody(); }); bodyEl.scrollTop = st0;
     bodyEl.querySelector('[data-live]') && (bodyEl.querySelector('[data-live]').onclick = () => liveSheet());
     if(s !== 'done'){
       if(tSel == null || tSel < +f.depAt || tSel > +f.arrAt) tSel = defT();
       const playBtn = () => bodyEl.querySelector('.flanim');
       const rng = bodyEl.querySelector('.flrng'), lab = bodyEl.querySelector('.fltlab');
-      const upd = () => { lab.textContent = tLabel(tSel); rng.value = Math.round((tSel - f.depAt) / 60e3); const pf = bodyEl.querySelector('.flprof'); if(pf && fc) pf.innerHTML = profileSVG(f, fc, (tSel - f.depAt) / dur); drawMap(); };
+      const upd = () => { lab.textContent = tLabel(tSel) + flOverLbl(f, tSel); rng.value = Math.round((tSel - f.depAt) / 60e3); const pf = bodyEl.querySelector('.flprof'); if(pf && fc) pf.innerHTML = profileSVG(f, fc, (tSel - f.depAt) / dur); drawMap(); };
       rng.oninput = () => { if(anim) stop(); paused = true; tSel = +f.depAt + (+rng.value) * 60e3; upd(); const b = playBtn(); if(b) b.textContent = '▶︎ ' + tr('Animar desde aquí'); };
       playBtn().onclick = e => { if(anim){ stop(); paused = true; e.target.textContent = '▶︎ ' + tr('Seguir'); return; } if(!paused || tSel >= +f.arrAt - 60e3) tSel = +f.depAt; paused = false; e.target.textContent = '❚❚ ' + tr('Pausar'); upd(); anim = setInterval(() => { if(!document.body.contains(bodyEl)) return stop(); tSel = Math.min(+f.arrAt, tSel + dur / 90); upd(); if(tSel >= +f.arrAt){ stop(); } }, 160); };
       upd();
@@ -4814,6 +5126,7 @@ async function flightPage(i){
   const stop = () => { if(anim){ clearInterval(anim); anim = null; } const b = bodyEl.querySelector('.flanim'); if(b) b.textContent = '▶︎ ' + tr('Animar el vuelo'); };
   root.querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { stop(); ly = b.dataset.ly; LS.set('flLayer', ly); root.querySelectorAll('[data-ly]').forEach(x => x.classList.toggle('on', x === b)); if(ly === 'alt' && snap === 0) setSnap(1); drawBody(); });
   setSnap(0, false); drawBody();
+  if(!WORLD) worldLoad().then(w => { if(w && document.body.contains(root)) drawBody(); });
   Lf = await loadLeaflet().catch(() => null);
   if(!document.body.contains(root)) return;
   if(Lf){
@@ -8850,6 +9163,7 @@ const ICP = {
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 };
 const ico = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n] || ICP.pin}</svg>`;
+Object.assign(ICP, { sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>', moon: '<path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.8 6.8 0 0 0 10 10z"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3C9.4 5.6 8.2 8.6 8.2 12s1.2 6.4 3.8 9"/>', leaf: '<path d="M5 20c0-9 5.5-15 15-15 0 9.5-6 15-14 15"/><path d="M5 20c2.5-4.5 5.5-7 9-8.5"/>' });
 const kTile = (kind, small) => { const k = kind === 'lugar' ? 'lugar' : ICP[kind] ? kind : 'otro'; return `<span class="ic${small ? ' s' : ''} k-${k}">${ico(kind === 'lugar' ? 'pin' : kind)}</span>`; };
 function dayColor(d){ const s = String(d.title || '').split(/[→\-–(/]/)[0].trim().toLowerCase(); let h = 0; for(const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'dc' + (h % 6); }
 const longDay = iso => { const x = parseDate(iso); if(!x) return ''; const s = x.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
