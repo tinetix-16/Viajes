@@ -480,6 +480,9 @@
   .flcb{padding:0 12px 12px;display:grid;gap:10px}.flcb:empty{display:none}.flcb .flmap{height:240px;margin:0}.flcb .flseg{margin:0}.flcb .tbleg{margin:-4px 0 0}.flcb .box{margin:0;padding:12px;background:var(--bg)}
   .flair{display:grid;gap:4px;font-size:13px;color:var(--muted)}.flair b{color:#6366F1;font-size:15px}.flbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}.flbar i{display:block;height:100%;background:#6366F1}
   .fldet{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fldet>div{grid-column:1/-1;background:var(--bg);border-radius:12px;padding:8px 10px;display:grid;gap:1px}.fldet>div.half{grid-column:auto}.fldet span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.fldet b{color:var(--ink);font-size:14px}.fldet small{color:var(--muted);font-size:12px}
+  .flrw{position:relative}.flmk{position:absolute;left:9px;right:9px;top:calc(50% + 2px);height:0;pointer-events:none}.flmk i{position:absolute;top:-8px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--warn)}.flmk i.ny{background:#f5b301;box-shadow:0 0 0 2px var(--bg)}
+  .flbts{display:flex;gap:8px;justify-content:center;margin-top:8px}.flreset{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:600;font-size:12px}.flbelow{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}.flbelow:empty{display:none}
+  .flevs{display:grid;gap:4px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.flev{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:none;padding:3px 0;color:inherit;font:inherit;width:100%;cursor:pointer}.flev>i{width:9px;height:9px;border-radius:50%;background:var(--warn);margin-top:5px;flex:none}.flev.ny>i{background:#f5b301}.flev>span{min-width:0}.flev b{display:block;font-size:13.5px;color:var(--ink)}.flev small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
   .flprep{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}.flprep>.i{width:22px;height:22px;color:var(--accent);flex:none;margin-top:2px}.flprep>div{flex:1;min-width:0;display:grid;gap:2px}.flprep b{font-size:15px}.flprep small{font-size:12.5px;color:var(--muted);line-height:1.35}.flprep small.ok{color:var(--ok)}.flprep small.warn{color:var(--warn)}.flprep .btn{flex:none;align-self:center}.flprep .bbar{margin:4px 0 0}
   .flx{background:var(--bg);border-radius:12px;margin-top:8px}.flx>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.flx>summary::-webkit-details-marker{display:none}.flx>summary>.i{width:20px;height:20px;color:var(--accent);flex:none}.flx>summary>span{flex:1;min-width:0}.flx>summary b{display:block;font-size:15px}.flx>summary small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}.flx>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:0 4px 4px 0;transition:transform .15s}.flx[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
   .flx .xb{padding:0 12px 12px 42px;font-size:14px;display:grid;gap:8px}.flx .xr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.flx .xr>span:first-child{color:var(--muted)}.flx .xr>b{text-align:right;font-weight:600}.flx .xr.now{background:var(--card);margin:0 -8px;padding:4px 8px;border-radius:8px}.flx .xr.now>span:first-child{color:var(--ink);font-weight:600}.flx ul{margin:0;padding-left:18px;display:grid;gap:5px;line-height:1.4}.flx .btn.ghost{background:var(--card);justify-self:start}.flx .row2{display:flex;flex-wrap:wrap;gap:8px}.flx .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}.flx .okc{color:var(--ok)}.flx .warnc{color:var(--warn)}.flx .jl{display:grid;gap:1px}.flx .jl span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.flx .jl p{margin:0;line-height:1.4}
@@ -1651,9 +1654,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.59.0';
+const APP_VERSION = '5.59.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.59.1', d: '2026-12-28', items: ['Vuelos: botón «Restablecer» que deja el avión donde está ahora (o en la salida si aún no ha despegado)', 'Cada vuelo indica cuándo cambia el día o llega el año nuevo (bajo el avión, en las ciudades del viaje y en la escala), con marcas en la barra de tiempo'] },
   { v: '5.59.0', d: '2026-12-28', items: ['Vuelos: botón «Preparar para el vuelo» que baja el mapa de toda la ruta, la previsión, los datos y los billetes para verlo en el avión sin wifi', 'Cada vuelo muestra la escala (tiempo, maleta y tránsito en China), qué ventanilla tendrá sol, qué países sobrevoláis, un plan contra el jet lag, los documentos del vuelo y la huella de CO₂', 'Los mapas descargados para ir sin cobertura ahora se encuentran siempre sin conexión'] },
   { v: '5.58.2', d: '2026-12-28', items: ['Vuelos: las horas siguen la hora que tenga el móvil en cada momento (Barcelona, Shanghái, Taipéi…) e indican de qué ciudad es'] },
   { v: '5.58.1', d: '2026-12-28', items: ['Animar el vuelo empieza siempre en la salida; se puede pausar y seguir', 'Sin conexión, la posición del avión se estima desde la hora real de despegue (con retrasos incluidos)', 'Las horas «de casa» van con la ciudad de salida aunque el móvil cambie de zona horaria'] },
@@ -1934,6 +1938,14 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+  ['y','i','and'],
+  ['Restablecer','Restablir','Reset'],
+  ['Año nuevo','Any nou','New Year'],
+  ['Cambia el día','Canvia el dia','Date changes'],
+  ['bajo el avión','sota l\'avió','below the plane'],
+  ['en la escala de','a l\'escala de','during the layover in'],
+  ['En tierra, bajo el avión','A terra, sota l\'avió','On the ground below'],
+  ['hora de','hora de','time of'],
   ['Al llegar','En arribar','On arrival'],
   ['Amanecer','Sortida del sol','Sunrise'],
   ['Antes','Abans','Before'],
@@ -5025,6 +5037,53 @@ function flExtrasWire(el, fs, i, f, redraw){
     redraw(true);
   };
 }
+/* ---------- 🎉 cambio de día / año nuevo durante el vuelo ---------- */
+const TZ_RU = [[50, 'Europe/Moscow'], [54, 'Europe/Samara'], [66, 'Asia/Yekaterinburg'], [77, 'Asia/Omsk'], [99, 'Asia/Krasnoyarsk'], [118, 'Asia/Irkutsk'], [135, 'Asia/Yakutsk'], [150, 'Asia/Vladivostok'], [999, 'Asia/Magadan']];
+const TZ_CC = { ES: 'Europe/Madrid', PT: 'Europe/Lisbon', FR: 'Europe/Paris', IT: 'Europe/Rome', AT: 'Europe/Vienna', CZ: 'Europe/Prague', SK: 'Europe/Bratislava', PL: 'Europe/Warsaw', DE: 'Europe/Berlin', CH: 'Europe/Zurich', HU: 'Europe/Budapest', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', UA: 'Europe/Kyiv', BY: 'Europe/Minsk', LT: 'Europe/Vilnius', LV: 'Europe/Riga', EE: 'Europe/Tallinn', RO: 'Europe/Bucharest', MD: 'Europe/Chisinau', BG: 'Europe/Sofia', RS: 'Europe/Belgrade', TR: 'Europe/Istanbul', GE: 'Asia/Tbilisi', AZ: 'Asia/Baku', KZ: 'Asia/Almaty', UZ: 'Asia/Tashkent', KG: 'Asia/Bishkek', TM: 'Asia/Ashgabat', CN: 'Asia/Shanghai', TW: 'Asia/Taipei', HK: 'Asia/Hong_Kong', JP: 'Asia/Tokyo', KR: 'Asia/Seoul', NL: 'Europe/Amsterdam', BE: 'Europe/Brussels', GB: 'Europe/London', IE: 'Europe/Dublin', DK: 'Europe/Copenhagen', SE: 'Europe/Stockholm', FI: 'Europe/Helsinki', NO: 'Europe/Oslo' };
+// zona horaria oficial del suelo bajo el avión (aproximada: Rusia y Mongolia por franjas de longitud; en el mar, la hora solar)
+function tzUnder(lat, lng){
+  const id = countryAt(lat, lng), a = id != null ? NUM2A2[id] : null;
+  if(a === 'RU') return { tz: TZ_RU.find(x => lng < x[0])[1], id };
+  if(a === 'MN') return { tz: lng < 99.5 ? 'Asia/Hovd' : 'Asia/Ulaanbaatar', id };
+  if(a && TZ_CC[a]) return { tz: TZ_CC[a], id };
+  return { off: Math.round(lng / 15) * 60, id };
+}
+const zYmd = (t, z) => z.tz ? new Date(t).toLocaleDateString('sv-SE', { timeZone: z.tz }) : new Date(t + z.off * 60e3).toISOString().slice(0, 10);
+const zHM = (t, z) => z.tz ? FL_HM(new Date(t), z.tz) : new Date(t + z.off * 60e3).toISOString().slice(11, 16);
+function flPosAt(f, t){ const [la, lo] = gcPoint(f.from, f.to, Math.min(1, Math.max(0, (t - f.depAt) / (f.arrAt - f.depAt)))); return [la, (lo + 540) % 360 - 180]; }
+function flUnderAt(f, t){ if(!WORLD) return null; const [la, lo] = flPosAt(f, t); return tzUnder(la, lo); }
+const zName = u => u.id == null ? tr('mar abierto') : ctryName(u.id) + (u.tz && /^(Europe\/(Moscow|Samara)|Asia\/(Yekaterinburg|Omsk|Krasnoyarsk|Irkutsk|Yakutsk|Vladivostok|Magadan|Hovd|Ulaanbaatar))$/.test(u.tz) ? ` (${tr('hora de')} ${u.tz.split('/')[1]})` : '');
+// momentos en que cambia la fecha (a medianoche) durante el vuelo y, si hay escala, hasta el siguiente vuelo
+const FLNY = new Map();
+function flDayEvents(fs, i, f){
+  const n = flConn(fs, i), end = n ? +n.depAt : +f.arrAt, key = [f.t.id, +f.depAt, end, phoneTz(), !!WORLD].join(':');
+  if(FLNY.has(key)) return FLNY.get(key);
+  const ev = [], bis = (a, b, z) => { const d0 = zYmd(a, z); while(b - a > 30e3){ const m = (a + b) / 2; if(zYmd(m, z) === d0) a = m; else b = m; } return b; };
+  // zonas de referencia: salida, llegada, destino final de la escala y la hora del móvil (las que tienen la misma hora se juntan)
+  const refs = []; const add = (tz, name) => { if(!tz) return; const o = tzOff(tz, new Date(f.depAt)), r = refs.find(x => tzOff(x.tz, new Date(f.depAt)) === o); if(r){ if(name && !r.names.includes(name)) r.names.push(name); } else refs.push({ tz, names: name ? [name] : [] }); };
+  add(f.from.tz, flCity(f.from)); add(f.to.tz, flCity(f.to)); if(n) add(n.to.tz, flCity(n.to)); add(phoneTz(), null);
+  for(const r of refs){ const z = { tz: r.tz }; for(let t = +f.depAt; t < end; t += 5 * 60e3){ const t2 = Math.min(end, t + 5 * 60e3); if(zYmd(t, z) !== zYmd(t2, z)){ const at = bis(t, t2, z); ev.push({ t: at, kind: 'zone', names: r.names.length ? r.names : [phoneZoneName(new Date(at), fs.flatMap(x => [x.from, x.to]))], ymd: zYmd(at, z), hm: '00:00' }); } } }
+  // bajo el avión (solo en vuelo)
+  if(WORLD){ let p = flUnderAt(f, +f.depAt), pd = zYmd(+f.depAt, p);
+    for(let t = +f.depAt + 2 * 60e3; t <= +f.arrAt; t += 2 * 60e3){ const u = flUnderAt(f, t), d = zYmd(t, u); if(d !== pd && d > pd) ev.push({ t, kind: 'under', u, ymd: d, hm: zHM(t, u) }); p = u; pd = d; } }
+  ev.sort((a, b) => a.t - b.t); FLNY.set(key, ev); return ev;
+}
+function flDayEvHTML(fs, i, f){
+  const ev = flDayEvents(fs, i, f); if(!ev.length) return '';
+  const ny = e => e.ymd.endsWith('-01-01'), dur = f.arrAt - f.depAt;
+  const rows = ev.map(e => {
+    const inAir = e.t <= +f.arrAt, title = `${ny(e) ? tr('Año nuevo') : tr('Cambia el día')} ${e.kind === 'under' ? tr('bajo el avión') : `${tr('en')} ${e.names.join(` ${tr('y')} `)}`}`;
+    const where = inAir ? `${FL_DUR(Math.round((e.t - f.depAt) / 60e3))} ${tr('de vuelo')} · ${flPHM(e.t)} ${tr('hora del móvil')}${e.kind === 'under' ? ` · ${tr('allí son las')} ${e.hm}, ${zName(e.u)}` : flOverLbl(f, e.t)}`
+      : `${tr('en la escala de')} ${flCity(f.to)} · ${FL_HM(new Date(e.t), f.to.tz)} ${tr('hora local')}`;
+    return `<button type="button" class="flev${ny(e) ? ' ny' : ''}"${inAir ? ` data-evt="${e.t}"` : ''}><i></i><span><b>${esc(title)}</b><small>${esc(where)}</small></span></button>`;
+  }).join('');
+  return `<div class="flevs">${rows}</div>`;
+}
+function flDayMarks(fs, i, f){
+  const dur = f.arrAt - f.depAt;
+  return flDayEvents(fs, i, f).filter(e => e.t <= +f.arrAt).map(e => `<i class="${e.ymd.endsWith('-01-01') ? 'ny' : ''}" style="left:${((e.t - f.depAt) / dur * 100).toFixed(2)}%"></i>`).join('');
+}
+function flBelowTxt(f, t){ const u = flUnderAt(f, t); if(!u) return ''; const d = new Date(zYmd(t, u) + 'T12:00:00Z'); return `${tr('En tierra, bajo el avión')}: ${d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} · ${zHM(t, u)}`; }
 async function flightPage(i){
   const fs = allFlights(), f = fs[i];
   if(!f){ location.replace('#/viaje/' + state.trip.id + '/vuelos'); return; }
@@ -5096,7 +5155,7 @@ async function flightPage(i){
     const s = flSt(f, flReal), now = nowDate(), r = s === 'air' ? flRealOf(f, flReal) : null, E = flEff(f, flReal), pr = Math.round(Math.min(1, Math.max(0, (now - E.dep) / (E.arr - E.dep))) * 100);
     const km = Math.round(distKm(f.from, f.to)), tzd = Math.round(((new Date(f.depAt.toLocaleString('en-US', { timeZone: f.to.tz })) - new Date(f.depAt.toLocaleString('en-US', { timeZone: f.from.tz }))) / 3600e3) * 10) / 10;
     const posTxt = s !== 'air' ? '' : !r && E.real ? `${tr('Despegó a las')} ${FL_HM(E.dep, f.from.tz)} · ${navigator.onLine ? tr('posición estimada desde el despegue real') : tr('sin conexión: posición estimada desde el despegue real')} · ${tr('llegada prevista')} ${FL_HM(E.arr, f.to.tz)}` : r ? `${tr('Posición real')} · ${apAgo(r.seen_at)}${r.alt ? ' · ' + Math.round(r.alt).toLocaleString(LOCALE) + ' m' : ''}${r.speed ? ' · ' + Math.round(r.speed * 3.6) + ' km/h' : ''}` : (navigator.onLine ? tr('Posición estimada según el horario') : tr('Sin conexión: posición estimada según el horario'));
-    const timeBox = s === 'done' ? '' : `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><input type="range" class="flrng" min="0" max="${Math.round(dur / 60e3)}" step="5"><div class="r"><span>${FL_HM(f.depAt, f.from.tz)} ${esc(f.from.code)}</span><button type="button" class="flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><span>${FL_HM(f.arrAt, f.to.tz)} ${esc(f.to.code)}</span></div></div>`;
+    const timeBox = s === 'done' ? '' : `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><div class="flrw"><input type="range" class="flrng" min="0" max="${Math.round(dur / 60e3)}" step="5"><div class="flmk">${flDayMarks(fs, i, f)}</div></div><div class="r"><span>${FL_HM(f.depAt, f.from.tz)} ${esc(f.from.code)}</span><span>${FL_HM(f.arrAt, f.to.tz)} ${esc(f.to.code)}</span></div><div class="flbts"><button type="button" class="flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><button type="button" class="flreset">${esc(tr('Restablecer'))}</button></div><div class="flbelow"></div>${flDayEvHTML(fs, i, f)}</div>`;
     let tp = s === 'done' ? '' : turbPanel(f, fc);
     if(tp){ const k = tp.indexOf('<div class="tbleg">'); tp = k > 0 ? tp.slice(0, k) + timeBox + tp.slice(k) : tp + timeBox; }
     bodyEl.innerHTML = `${s !== 'done' ? flPrepBox(fs, i, f) : ''}${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}${esc(flOverLbl(f, +f.depAt + dur * pr / 100))}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
@@ -5117,9 +5176,11 @@ async function flightPage(i){
       if(tSel == null || tSel < +f.depAt || tSel > +f.arrAt) tSel = defT();
       const playBtn = () => bodyEl.querySelector('.flanim');
       const rng = bodyEl.querySelector('.flrng'), lab = bodyEl.querySelector('.fltlab');
-      const upd = () => { lab.textContent = tLabel(tSel) + flOverLbl(f, tSel); rng.value = Math.round((tSel - f.depAt) / 60e3); const pf = bodyEl.querySelector('.flprof'); if(pf && fc) pf.innerHTML = profileSVG(f, fc, (tSel - f.depAt) / dur); drawMap(); };
+      const upd = () => { lab.textContent = tLabel(tSel) + flOverLbl(f, tSel); const bl = bodyEl.querySelector('.flbelow'); if(bl) bl.textContent = flBelowTxt(f, tSel); rng.value = Math.round((tSel - f.depAt) / 60e3); const pf = bodyEl.querySelector('.flprof'); if(pf && fc) pf.innerHTML = profileSVG(f, fc, (tSel - f.depAt) / dur); drawMap(); };
       rng.oninput = () => { if(anim) stop(); paused = true; tSel = +f.depAt + (+rng.value) * 60e3; upd(); const b = playBtn(); if(b) b.textContent = '▶︎ ' + tr('Animar desde aquí'); };
       playBtn().onclick = e => { if(anim){ stop(); paused = true; e.target.textContent = '▶︎ ' + tr('Seguir'); return; } if(!paused || tSel >= +f.arrAt - 60e3) tSel = +f.depAt; paused = false; e.target.textContent = '❚❚ ' + tr('Pausar'); upd(); anim = setInterval(() => { if(!document.body.contains(bodyEl)) return stop(); tSel = Math.min(+f.arrAt, tSel + dur / 90); upd(); if(tSel >= +f.arrAt){ stop(); } }, 160); };
+      const rb = bodyEl.querySelector('.flreset'); if(rb) rb.onclick = () => { stop(); paused = false; tSel = defT(); upd(); };
+      bodyEl.querySelectorAll('[data-evt]').forEach(b => b.onclick = () => { if(anim) stop(); paused = true; tSel = +b.dataset.evt; upd(); const pb = playBtn(); if(pb) pb.textContent = '▶︎ ' + tr('Animar desde aquí'); });
       upd();
     } else drawMap();
   };
