@@ -453,7 +453,7 @@
   .inrow{display:flex;gap:8px;align-items:stretch}
   .inrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
   .inrow .btn{flex:none;white-space:nowrap;padding:10px 14px}
-  .flrow.sel{outline:2px solid #6366F1;outline-offset:-2px;border-radius:12px}.flseg{margin-bottom:8px}.box.tbbox h4{margin-bottom:8px;justify-content:flex-start!important;gap:8px}.tbhead{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px}.tbchip{color:#fff;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;flex:none}
+  .flrow.sel{outline:2px solid #6366F1;outline-offset:-2px;border-radius:12px}.flseg{margin-bottom:8px}.flref{margin-bottom:8px}.flseg button.on{background:#6366F1;color:#fff}.flref.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.box.tbbox h4{margin-bottom:8px;justify-content:flex-start!important;gap:8px}.tbhead{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px}.tbchip{color:#fff;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;flex:none}
   .tbstrip{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:1px}.tbstrip i{display:block}.tbticks{position:relative;height:16px;font-size:10px;color:var(--muted);margin:2px 0 6px}.tbticks span{position:absolute;transform:translateX(-50%)}.tbticks span:first-child{transform:none}
   .tbleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}.tbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .flrow small{display:block}.flst{display:block;font-size:12px;color:var(--muted);margin-top:2px}.flst.air{color:#6366F1}.flst.done{color:#1f7a3f}.flrow.on{background:color-mix(in srgb,#6366F1 8%,transparent)}.fllive{margin:4px 0 10px}.flmap{height:46vh}
@@ -1619,9 +1619,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.54.0';
+const APP_VERSION = '5.54.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.54.1', d: '2026-12-28', items: ['Vuelos: botón «Actualizar todo» para refrescar a mano la posición de los aviones y la previsión', 'Vuelos: se marca la capa elegida (turbulencias, viento o tormentas)'] },
   { v: '5.54.0', d: '2026-12-28', items: ['Nueva pestaña Vuelos (solo administrador): ruta real de cada vuelo y avión en directo, también sin conexión', 'Mapa de turbulencias, viento en crucero y tormentas por tramos de la ruta', 'Pronóstico de cada vuelo: resumen, barra del vuelo, viento a favor o en contra, temperatura y tormentas'] },
   { v: '5.53.3', d: '2026-12-28', items: ['Mapa de invitados: en otros idiomas ya no se pierden paradas (Taipéi en catalán)', 'Mapa de invitados: los números que se tocan se apartan para que se vean todos (el 1 y el 9 por separado)'] },
   { v: '5.53.2', d: '2026-12-28', items: ['Mapa de invitados: las líneas siguen el recorrido real de trenes y buses también en modo simple', 'Mapa de invitados: si el viaje empieza y acaba en la misma ciudad, sale un solo marcador con los dos números (1·9)'] },
@@ -1893,6 +1894,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Actualizar todo','Actualitza-ho tot','Refresh all'],['Actualizando…','Actualitzant…','Refreshing…'],['Vuelos y previsión actualizados','Vols i previsió actualitzats','Flights and forecast updated'],['Sin conexión: se muestra la última información guardada','Sense connexió: es mostra l\'última informació desada','Offline: showing the last saved information'],
 ['Sí','Sí','Yes'],['No','No','No'],['Calma','Calma','Calm'],['Ligeras','Lleus','Light'],['Moderadas','Moderades','Moderate'],['Fuertes','Fortes','Severe'],['Turbulencias','Turbulències','Turbulence'],['Viento','Vent','Wind'],['Tormentas','Tempestes','Storms'],
 ['Pronóstico del vuelo','Pronòstic del vol','Flight forecast'],['Este vuelo ya ha terminado.','Aquest vol ja ha acabat.','This flight has ended.'],
 ['La previsión de turbulencias estará disponible unos 15 días antes del vuelo, a partir del','La previsió de turbulències estarà disponible uns 15 dies abans del vol, a partir del','The turbulence forecast will be available about 15 days before the flight, from'],
@@ -4563,6 +4565,7 @@ function turbPanel(f, fc){
 async function flightsSheet(){
   if(!state.admin) return;
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Vuelos'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <button type="button" class="btn ghost block flref" id="fl_ref">${ico('sync')} <span>${esc(tr('Actualizar todo'))}</span></button>
     <div class="seg flseg" id="fl_layer">${[['turb', 'Turbulencias'], ['wind', 'Viento'], ['storm', 'Tormentas']].map(([k, v]) => `<button type="button" data-ly="${k}">${esc(tr(v))}</button>`).join('')}</div>
     <div class="mapbox flmap" id="fl_map"></div><div id="fl_mleg" class="tbleg" style="margin:-4px 2px 6px"></div><div id="fl_note" class="small muted" style="margin:0 2px 10px"></div><div id="fl_fc"></div><div id="fl_list"></div>`);
   const fs = allFlights(), list = sh.querySelector('#fl_list'), note = sh.querySelector('#fl_note');
@@ -4626,7 +4629,17 @@ async function flightsSheet(){
     paint();
   };
   paint(); pull(); timer = setInterval(pull, 60e3);
-  (async () => { for(let i = 0; i < fs.length; i++){ const fc = await turbFetch(fs[i]); if(fc){ FC[i] = fc; if(document.body.contains(sh)) paint(); } } })();
+  const loadFc = async force => { for(let i = 0; i < fs.length; i++){ const fc = await turbFetch(fs[i], force); if(fc){ FC[i] = fc; if(document.body.contains(sh)) paint(); } } };
+  loadFc(false);
+  const rb = sh.querySelector('#fl_ref');
+  rb.onclick = async () => {
+    if(!navigator.onLine) return toast(tr('Sin conexión: se muestra la última información guardada'));
+    rb.disabled = true; rb.classList.add('busy'); rb.querySelector('span').textContent = tr('Actualizando…');
+    try{
+      try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = j.flights_live || []; LS.set(FLK, flReal); }catch(_){ }
+      await loadFc(true); paint(); toast(tr('Vuelos y previsión actualizados'));
+    } finally { rb.disabled = false; rb.classList.remove('busy'); rb.querySelector('span').textContent = tr('Actualizar todo'); }
+  };
 }
 async function mapSheet(){
   const sh = openSheet(`
