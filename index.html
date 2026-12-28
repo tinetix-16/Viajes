@@ -1667,9 +1667,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.61.1';
+const APP_VERSION = '5.61.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.61.2', d: '2026-12-28', items: ['Vuelos: la ruta del MU250 pasa a ser la más repetida en invierno (por Suecia y Estonia) y la app avisa de que la del día puede variar según el viento'] },
   { v: '5.61.1', d: '2026-12-28', items: ['Optimización: el tiempo de todas las ciudades del viaje se pide de una vez (antes, una petición por ciudad)', 'Limpieza: textos repetidos y código sin uso'] },
   { v: '5.61.0', d: '2026-12-28', items: ['Vuelos: ruta real habitual de cada vuelo (MU250 y MU249); la previsión, los países, el sol y el año nuevo se calculan sobre ella', 'Check-in con hora de apertura y cierre, enlace a la aerolínea y aviso al móvil cuando abre; equipaje facturado de cada vuelo', 'Al llegar a Taipéi: pasos al aterrizar, cómo ir al centro y al hotel de esa noche', 'Aviso la víspera (o antes de salir de casa) para descargar el modo sin conexión', 'Nueva pantalla de actualización con sellos de pasaporte, al azar', 'Sobre el mar cerca de la costa, la hora en tierra usa el país más cercano'] },
   { v: '5.60.3', d: '2026-12-28', items: ['Vuelos: al mover la barra de tiempo, una cajita dice cómo está el aire en ese punto, cuánto dura ese tramo y por qué'] },
@@ -1958,6 +1959,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+  ['Ruta habitual de este vuelo (la más repetida en sus últimos vuelos reales). La del día puede variar según el viento.','Ruta habitual d’aquest vol (la més repetida en els seus últims vols reals). La del dia pot variar segons el vent.','Usual route of this flight (the most repeated in its latest real flights). On the day it may vary with the wind.'],
   ['antes de salir.','abans de sortir.','before departure.'],
   ['Cómo llegar al hotel','Com arribar a l\'hotel','How to get to the hotel'],
   ['Tarjeta para el taxista','Targeta per al taxista','Card for the taxi driver'],
@@ -4721,7 +4723,7 @@ function buildRoute(){
 const TB_LV = [['Calma', '#22C55E'], ['Ligeras', '#EAB308'], ['Moderadas', '#F97316'], ['Fuertes', '#DC2626']];
 const TB_WIND = w => w < 90 ? '#38BDF8' : w < 180 ? '#3B82F6' : w < 270 ? '#7C3AED' : '#C026D3';
 const TB_CAPE = c => c < 100 ? '#94A3B8' : c < 500 ? '#EAB308' : c < 1500 ? '#F97316' : '#DC2626';
-const tbKey = f => `tb3:${f.no || ''}:${f.from.code}${f.to.code}:${f.depAt.toISOString().slice(0, 13)}`;
+const tbKey = f => `tb4:${f.no || ''}:${f.from.code}${f.to.code}:${f.depAt.toISOString().slice(0, 13)}`;
 async function turbFetch(f, force){
   const k = tbKey(f), c = LS.get(k);
   if(c && !force && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
@@ -4761,7 +4763,7 @@ async function turbFetch(f, force){
 const TB_VARS = ['wind_speed_200hPa', 'wind_direction_200hPa', 'wind_speed_250hPa', 'wind_direction_250hPa', 'wind_speed_300hPa', 'wind_direction_300hPa', 'geopotential_height_200hPa', 'geopotential_height_250hPa', 'geopotential_height_300hPa', 'temperature_250hPa', 'cape'];
 // previsión de toda la zona alrededor de la ruta, hora a hora durante el vuelo (para pintar el mapa completo)
 async function zoneFetch(f, force){
-  const k = 'tz3:' + tbKey(f).slice(4), c = LS.get(k);
+  const k = 'tz4:' + tbKey(f).slice(4), c = LS.get(k);
   if(c && !force && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
   if(!navigator.onLine || (f.depAt - Date.now()) / 864e5 > 15.5 || f.arrAt < Date.now() - 3600e3) return c || null;
   const km = flKm(f), R = [...Array(41)].map((_, i) => { const [a, b] = flPt(f, i / 40); return { lat: a, lng: (b + 540) % 360 - 180 }; });
@@ -6019,8 +6021,8 @@ function flightInfo(t, day){
 function allFlights(){ return state.transports.map(t => flightInfo(t, state.days.find(d=>d.id===t.day_id))).filter(f => f && f.from && f.arrAt).sort((a,b)=>a.depAt-b.depAt); }
 /* ---------- ruta habitual de cada vuelo: trayectorias reales recientes (si no hay, la más corta) ---------- */
 const FL_ROUTES = {
-  // MU250 BCN→PVG (vuelos de noviembre de 2026, flightpaths.com): Francia, Benelux, Dinamarca, Suecia, Finlandia, Rusia, Mongolia y norte de China
-  'MU250:BCN-PVG': [[41.30, 2.08], [43.3, 2.4], [47.4, 3.0], [50.8, 4.4], [53.4, 6.6], [55.6, 10.6], [57.9, 16.6], [59.8, 22.6], [60.7, 28.2], [43.6, 112.0], [39.8, 116.0], [34.6, 118.6], [31.14, 121.81]],
+  // MU250 BCN→PVG: la más repetida en invierno (vuelos de noviembre de 2026, flightpaths.com): Francia, Benelux, Dinamarca, Suecia, Estonia, Rusia, Mongolia y norte de China
+  'MU250:BCN-PVG': [[41.30, 2.08], [43.3, 2.4], [47.4, 3.0], [50.8, 4.4], [53.4, 6.6], [55.6, 10.6], [57.6, 16.8], [58.7, 21.8], [59.1, 25.0], [59.3, 28.1], [43.6, 112.0], [39.8, 116.0], [34.6, 118.6], [31.14, 121.81]],
   // MU249 PVG→BCN (vuelos de diciembre de 2026): norte de China, Mongolia, Rusia, Estonia, Polonia, Alemania, Suiza y Francia
   'MU249:PVG-BCN': [[31.14, 121.81], [34.6, 118.6], [39.8, 116.0], [43.6, 112.0], [57.8, 27.6], [56.6, 24.0], [54.6, 18.6], [51.6, 12.4], [47.6, 8.4], [44.6, 4.6], [41.30, 2.08]],
 };
@@ -6047,7 +6049,7 @@ function flPt(f, x){
 }
 const flKm = f => flRoute(f)?.km ?? distKm(f.from, f.to);
 function flPathLL(f){ const n = flRoute(f) ? 160 : 64, pts = []; for(let i = 0; i <= n; i++) pts.push(flPt(f, i / n)); for(let i = 1; i < pts.length; i++){ while(pts[i][1] - pts[i - 1][1] > 180) pts[i][1] -= 360; while(pts[i][1] - pts[i - 1][1] < -180) pts[i][1] += 360; } return pts; }
-const flRouteNote = f => flRoute(f) ? tr('Ruta habitual de este vuelo, sacada de los últimos vuelos reales.') : tr('Aproximado: ruta más corta entre los dos aeropuertos.');
+const flRouteNote = f => flRoute(f) ? tr('Ruta habitual de este vuelo (la más repetida en sus últimos vuelos reales). La del día puede variar según el viento.') : tr('Aproximado: ruta más corta entre los dos aeropuertos.');
 function gcPoint(a, b, f){
   const r = Math.PI/180, toV = p => [Math.cos(p.lat*r)*Math.cos(p.lng*r), Math.cos(p.lat*r)*Math.sin(p.lng*r), Math.sin(p.lat*r)];
   const A = toV(a), B = toV(b), dot = Math.min(1, Math.max(-1, A[0]*B[0]+A[1]*B[1]+A[2]*B[2])), w = Math.acos(dot);
