@@ -1654,9 +1654,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.59.1';
+const APP_VERSION = '5.59.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.59.2', d: '2026-12-28', items: ['Vuelos: en «Qué sobrevoláis» un mismo país ya no sale repetido en dos líneas seguidas'] },
   { v: '5.59.1', d: '2026-12-28', items: ['Vuelos: botón «Restablecer» que deja el avión donde está ahora (o en la salida si aún no ha despegado)', 'Cada vuelo indica cuándo cambia el día o llega el año nuevo (bajo el avión, en las ciudades del viaje y en la escala), con marcas en la barra de tiempo'] },
   { v: '5.59.0', d: '2026-12-28', items: ['Vuelos: botón «Preparar para el vuelo» que baja el mapa de toda la ruta, la previsión, los datos y los billetes para verlo en el avión sin wifi', 'Cada vuelo muestra la escala (tiempo, maleta y tránsito en China), qué ventanilla tendrá sol, qué países sobrevoláis, un plan contra el jet lag, los documentos del vuelo y la huella de CO₂', 'Los mapas descargados para ir sin cobertura ahora se encuentran siempre sin conexión'] },
   { v: '5.58.2', d: '2026-12-28', items: ['Vuelos: las horas siguen la hora que tenga el móvil en cada momento (Barcelona, Shanghái, Taipéi…) e indican de qué ciudad es'] },
@@ -4867,7 +4868,8 @@ function flOver(f){
   }
   // un país que se cruza en menos de un punto de muestra se une a su vecino (es ruido del mapa)
   const res = out.filter((x, j) => x.id != null || x.t1 - x.t0 >= 15 * 60e3 || j === 0 || j === out.length - 1);
-  FLOV.set(k, res); return res;
+  const mg = []; res.forEach(x => { const L = mg[mg.length - 1]; if(L && L.id === x.id) L.t1 = x.t1; else mg.push({ ...x }); });   // mismo país en dos trozos seguidos: se juntan
+  FLOV.set(k, mg); return mg;
 }
 function flOverLbl(f, t){ const o = flOver(f); if(!o) return ''; let s = o[0]; for(const x of o) if(x.t0 <= t) s = x; return s ? ` · ${s.id == null ? tr('sobre el mar') : tr('sobre') + ' ' + ctryName(s.id)}` : ''; }
 // posición del sol (precisión de ~1°, suficiente para saber por qué ventanilla entra)
