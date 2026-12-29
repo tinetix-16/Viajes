@@ -499,6 +499,8 @@
   .flh{margin:14px 2px 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .flc{background:var(--card);border-radius:16px;margin-bottom:8px;overflow:hidden}.flc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}.flc>summary::-webkit-details-marker{display:none}
   .flc>summary .grow{min-width:0;display:grid;gap:2px}.flc>summary b{color:var(--ink);font-size:15px}.flc>summary small{color:var(--muted);font-size:12px}.flc>summary .ch{transition:transform .2s;color:var(--muted);flex:none}.flc[open]>summary .ch{transform:rotate(90deg)}
+  .trc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+  .flst.trok{color:var(--ok)}.flst.trpend{color:var(--warn)}
   .flc.done{opacity:.75}.flc.air{box-shadow:inset 0 0 0 2px #6366F1}.flchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.flchips .flst{margin:0}
   .tbmini{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.tbmini i{width:8px;height:8px;border-radius:50%;display:inline-block}
   .flcb{padding:0 12px 12px;display:grid;gap:10px}.flcb:empty{display:none}.flcb .flmap{height:240px;margin:0}.flcb .flseg{margin:0}.flcb .tbleg{margin:-4px 0 0}.flcb .box{margin:0;padding:12px;background:var(--bg)}
@@ -622,7 +624,7 @@
   #tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   #tabbar button>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   #tabbar .in:has(>button:nth-child(6)) .tw{padding:3px 10px}
-  #tabbar .in:has(>button:nth-child(7)) .tw{padding:3px 7px}#tabbar .in:has(>button:nth-child(7)) button{font-size:10.5px}#tabbar .in:has(>button:nth-child(7)) button svg{width:22px;height:22px}
+  #tabbar .in:has(>button:nth-child(7)) .tw{padding:3px 7px}#tabbar .in:has(>button:nth-child(7)) button{font-size:10px;letter-spacing:-.25px}#tabbar .in:has(>button:nth-child(7)) .tw{padding:3px 6px}#tabbar .in:has(>button:nth-child(7)){display:flex;justify-content:space-around;padding:0 2px}#tabbar .in:has(>button:nth-child(7))>button{flex:0 1 auto;min-width:0;padding:2px 1px}#tabbar .in:has(>button:nth-child(7)) button svg{width:22px;height:22px}
   #tabbar button{position:relative;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:500;min-height:48px;justify-content:center;padding:2px 0}
   #tabbar button .tw{display:flex;align-items:center;justify-content:center;border-radius:999px;padding:3px 14px}
   #tabbar button svg{width:24px;height:24px}
@@ -1693,9 +1695,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.7';
+const APP_VERSION = '5.65.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.65.0', d: '2026-12-29', items: ['«Vuelos» pasa a ser «Transportes»: los vuelos de siempre y además trenes, buses, metro, ferry, coche y taxi', 'Todos ordenados por la hora de salida; los ya hechos, al final', 'Cada transporte con fecha, hora, de dónde a dónde y si está reservado; al tocarlo se abre para editarlo'] },
   { v: '5.64.7', d: '2026-12-29', items: ['Mapas: cuando un sitio se repite (Taipéi al llegar y al volver), sus números salen pegados uno al lado del otro'] },
   { v: '5.64.6', d: '2026-12-29', items: ['iPhone: al plegar las cajas de un día ya no quedan huecos vacíos debajo de «Hotel» o «Sitios y ruta»'] },
   { v: '5.64.5', d: '2026-12-29', items: ['Itinerario: fuera el botón «Desplegar todo»; queda solo «Plegar todo»'] },
@@ -1997,6 +2000,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+["Transportes","Transports","Transport"],["Próximos transportes","Propers transports","Upcoming transport"],["Hechos","Fets","Done"],["sin hora","sense hora","no time"],["Por reservar","Per reservar","To book"],["Sin reserva","Sense reserva","No booking"],["Reservado","Reservat","Booked"],
 ['Volando a','Volant cap a','Flying to'],['Están en el aire','Són a l\'aire','They\'re in the air'],['aterrizan en','aterren d\'aquí a','landing in'],
 ['Hoteles','Hotels','Hotels'],['Plataforma sin indicar','Plataforma sense indicar','Platform not set'],['Pago sin indicar','Pagament sense indicar','Payment not set'],['antes del','abans del','by'],['Cancela gratis hasta el','Cancel·la gratis fins al','Free cancellation until'],['Importe sin indicar','Import sense indicar','Amount not set'],['Hotel por reservar','Hotel per reservar','Hotel to book'],['Reservó','Va reservar','Booked by'],['Reservadas','Reservades','Booked'],['Por pagar','Per pagar','To pay'],['estancia sin importe: no entra en los totales','estada sense import: no entra als totals','stay without an amount: not in the totals'],['estancias sin importe: no entran en los totales','estades sense import: no entren als totals','stays without an amount: not in the totals'],['Pasados','Passats','Past'],['Entrada','Entrada','Check-in'],['Salida','Sortida','Check-out'],['Noches','Nits','Nights'],['Importe','Import','Amount'],['Reservado en','Reservat a','Booked on'],['Localizador','Localitzador','Reference'],['sin indicar','sense indicar','not set'],['Abrir en','Obre a','Open in'],['Abrir la reserva','Obre la reserva','Open the booking'],['plataforma, pagado, importe, cancelación…','plataforma, pagat, import, cancel·lació…','platform, paid, amount, cancellation…'],['Tarjeta para el taxista','Targeta per al taxista','Card for the taxi driver'],['Buscar hotel','Cerca hotel','Find a hotel'],
   ['Plano','Pla','Flat'],
@@ -5007,12 +5011,15 @@ async function flightsSheet(){
   flAlertsSync();
   const di = state.flyIdx;
   if(di != null) return flightPage(di);
-  const sh = (state.view === 'fly' ? pageHost('Vuelos') : openSheet)(`<div class="sheethead"><span></span><b>${esc(tr('Vuelos'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+  const sh = (state.view === 'fly' ? pageHost('Transportes') : openSheet)(`<div class="sheethead"><span></span><b>${esc(tr('Transportes'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div class="flrefs" id="fl_refs"><button type="button" class="btn ghost flref" id="fl_ref">${ico('sync')} <span>${esc(tr('Actualizar todo'))}</span></button><button type="button" class="btn ghost flref" id="fl_dl">${ico('offline')} <span>${esc(tr('Modo sin conexión'))}</span></button></div>
     <div class="small muted flofl" id="fl_ofl"></div>
     <div id="fl_body"></div>`);
   const fs = allFlights(), body = sh.querySelector('#fl_body');
-  if(!fs.length){ body.innerHTML = `<div class="box small muted">${esc(tr('Este viaje no tiene vuelos con aeropuertos y horas. Añádelos en el itinerario (por ejemplo «MU250 BCN → PVG») y aparecerán aquí.'))}</div>`; sh.querySelector('#fl_refs').remove(); return; }
+  const flIds = new Set(fs.map(f => f.t.id)), today0 = todayISO();
+  const OT = (state.transports || []).filter(t => !flIds.has(t.id)).map(t => { const d = state.days.find(x => x.id === t.day_id); return d?.day_date ? { t, d, key: d.day_date + ' ' + (t.dep_time ? String(t.dep_time).slice(0, 5) : '23:59') + ' ' + String(t.position ?? 0).padStart(4, '0'), past: d.day_date < today0 } : null; }).filter(Boolean);
+  if(!fs.length && OT.length){ sh.querySelector('#fl_refs').hidden = true; sh.querySelector('#fl_ofl').hidden = true; }
+  if(!fs.length && !OT.length){ body.innerHTML = `<div class="box small muted">${esc(tr('Este viaje no tiene vuelos con aeropuertos y horas. Añádelos en el itinerario (por ejemplo «MU250 BCN → PVG») y aparecerán aquí.'))}</div>`; sh.querySelector('#fl_refs').remove(); return; }
   const FC = {};
   const idx = fs.map((f, i) => i), next = idx.filter(i => flSt(fs[i]) !== 'done').sort((a, b) => fs[a].depAt - fs[b].depAt), past = idx.filter(i => flSt(fs[i]) === 'done').sort((a, b) => fs[b].depAt - fs[a].depAt);
   const chip = i => { const f = fs[i], s = flSt(f), now = nowDate(), E = flEff(f, LS.get('flReal:' + state.trip.id)), pr = Math.round(Math.min(1, Math.max(0, (now - E.dep) / (E.arr - E.dep))) * 100), dd = Math.ceil((f.depAt - now) / 864e5);
@@ -5027,8 +5034,19 @@ async function flightsSheet(){
   const card = i => { const f = fs[i], s = flSt(f), plus = f.arrAt.toLocaleDateString('sv-SE', { timeZone: f.to.tz }) !== f.depAt.toLocaleDateString('sv-SE', { timeZone: f.from.tz }) ? ' (+1)' : '';
     return `<button type="button" class="flc ${s}" data-go="${i}"><span class="lico ${s === 'done' ? 'c-green' : 'c-indigo'}">${ico('vuelo')}</span><span class="grow"><b>${esc(f.no || tr('Vuelo'))} · ${esc(f.from.code)} → ${esc(f.to.code)}</b>
       <small>${esc(FL_DAY(f.depAt, f.from.tz))} · ${FL_HM(f.depAt, f.from.tz)} → ${FL_HM(f.arrAt, f.to.tz)}${plus} · ${FL_DUR((f.arrAt - f.depAt) / 60e3)}</small><span class="flchips" data-ch="${i}">${chip(i)}${tchip(i)}</span><span class="flupd" data-up="${i}">${upd(i)}</span></span>${ico('chev', 'i ch')}</button>`; };
+  const shortPl = x => String(x || '').replace(/\s*[（(][^)）]*[)）]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const ocard = j => { const o = OT[j], t = o.t;
+    const tm = t.dep_time ? String(t.dep_time).slice(0, 5) + (t.arr_time ? ' → ' + t.arr_time : '') : tr('sin hora');
+    const st = t.status === 'reservado' ? `<span class="flst trok">${esc(tr('Reservado'))}</span>` : t.status === 'pendiente' ? `<span class="flst trpend">${esc(tr('Por reservar'))}</span>` : `<span class="flst">${esc(tr('Sin reserva'))}</span>`;
+    const pl = t.dep_place && t.arr_place && shortPl(t.dep_place) !== shortPl(t.arr_place) ? ` · ${esc(shortPl(t.dep_place))} → ${esc(shortPl(t.arr_place))}` : '';
+    return `<button type="button" class="flc trc${o.past ? ' done' : ''}" data-ot="${j}"><span class="lico ${o.past ? 'c-green' : 'c-teal'}">${ico(t.kind)}</span><span class="grow"><b>${esc(t.description || tr(KIND_LABEL[t.kind]?.split(' / ')[0] || 'Trayecto'))}</b>
+      <small>${esc(fmtDay(o.d.day_date))} · ${esc(tm)}${pl}</small><span class="flchips">${st}</span></span>${ico('chev', 'i ch')}</button>`; };
+  const flKey = f => f.depAt.toLocaleString('sv-SE', { timeZone: f.from.tz }).slice(0, 16).replace('T', ' ');
   const drawList = () => {
-    body.innerHTML = (next.length ? `<h5 class="flh">${esc(tr('Próximos vuelos'))}</h5>${next.map(card).join('')}` : '') + (past.length ? `<h5 class="flh">${esc(tr('Históricos'))}</h5>${past.map(card).join('')}` : '');
+    const items = [...idx.map(i => ({ f: i, key: flKey(fs[i]), past: flSt(fs[i]) === 'done' })), ...OT.map((o, j) => ({ o: j, key: o.key, past: o.past }))].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    const H = it => it.f != null ? card(it.f) : ocard(it.o), up = items.filter(x => !x.past), old = items.filter(x => x.past);
+    body.innerHTML = (up.length ? `<h5 class="flh">${esc(tr('Próximos transportes'))}</h5>${up.map(H).join('')}` : '') + (old.length ? `<h5 class="flh">${esc(tr('Hechos'))}</h5>${old.map(H).join('')}` : '');
+    body.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => { const o = OT[+b.dataset.ot]; if(state.view !== 'fly') closeSheet(); newTransportSheet(o.d, o.t); });
     body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sessionStorage.setItem('flFromList', b.dataset.go); if(state.view === 'fly') location.hash = '#/viaje/' + state.trip.id + '/vuelos/' + b.dataset.go; else { closeSheet(); location.hash = '#/viaje/' + state.trip.id + '/vuelos/' + b.dataset.go; } });
   };
   const loadFc = async force => { for(const i of next){ const fc = await turbFetch(fs[i], force); if(fc){ FC[i] = fc; if(!document.body.contains(sh)) return; const ch = body.querySelector(`[data-ch="${i}"]`); if(ch) ch.innerHTML = chip(i) + tchip(i); const u = body.querySelector(`[data-up="${i}"]`); if(u) u.innerHTML = upd(i); } } };
@@ -9624,6 +9642,7 @@ session = s0; BOOT.ses = Math.round(performance.now()); bootStep(s0 ? 'sesion' :
 setTimeout(render, 0);
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  route:'<circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/>',
   chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
   alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -9725,7 +9744,7 @@ function drawTabbar(){
   let badge = 0, bErr = false;
   if(loaded){ try{ const r = reviewBadge(); badge = (featOn('review') ? r.n : 0) + (featOn('tasks') ? (state.tasks || []).filter(t => !t.done).length : 0) + (featOn('cancel') ? cancelBadge() : 0); bErr = r.err && featOn('review'); }catch(_){} }
   const B = (k, icon, label, extra = '') => `<button type="button" data-tab="${k}" class="${cur === k ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} ${!tid && k !== 'home' && k !== 'more' ? 'disabled style="opacity:.4"' : ''}><span class="tw">${ico(icon)}</span><span>${esc(tr(label))}</span>${extra}</button>`;
-  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('fly', 'vuelo', 'Vuelos')}${B('hotels', 'hotel', 'Hoteles')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
+  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('fly', 'route', 'Transportes')}${B('hotels', 'hotel', 'Hoteles')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
   tb.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     const k = b.dataset.tab, id = ctxTripId();
     if(navMode && k !== 'more') closeAllSheets();
