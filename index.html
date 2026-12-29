@@ -1695,9 +1695,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.65.0';
+const APP_VERSION = '5.65.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.65.1', d: '2026-12-29', items: ['Mapa: fuera el «Simular el recorrido»'] },
   { v: '5.65.0', d: '2026-12-29', items: ['«Vuelos» pasa a ser «Transportes»: los vuelos de siempre y además trenes, buses, metro, ferry, coche y taxi', 'Todos ordenados por la hora de salida; los ya hechos, al final', 'Cada transporte con fecha, hora, de dónde a dónde y si está reservado; al tocarlo se abre para editarlo'] },
   { v: '5.64.7', d: '2026-12-29', items: ['Mapas: cuando un sitio se repite (Taipéi al llegar y al volver), sus números salen pegados uno al lado del otro'] },
   { v: '5.64.6', d: '2026-12-29', items: ['iPhone: al plegar las cajas de un día ya no quedan huecos vacíos debajo de «Hotel» o «Sitios y ruta»'] },
@@ -5693,7 +5694,7 @@ async function mapSheet(){
   const sh = (state.view === 'map' ? pageHost('Mapa') : openSheet)(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
     <div class="mapbox" id="map"></div>
-    ${state.admin && !state.readOnly && state.days.some(d=>d.day_date) ? `<div class="box simbox" id="m_sim">
+    ${false ? `<div class="box simbox" id="m_sim">
       <h4 style="margin-bottom:6px">🧪 Simular el recorrido <span class="simtag">SOLO ADMIN</span></h4>
       <div class="inrow" style="align-items:center"><button class="btn" id="m_play" type="button" style="min-width:56px">▶︎</button><input type="range" id="m_slider" min="0" max="${state.days.length+1}" step="1" value="0"></div>
       <div class="small" id="m_simday" style="margin-top:8px">Mueve la barra o pulsa ▶︎ para ver cómo se verá el mapa cada día del viaje.</div>
