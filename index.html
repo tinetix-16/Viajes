@@ -1094,6 +1094,7 @@
   .mdrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit}
   .mdrow .grow{display:flex;flex-direction:column;min-width:0}.mdrow b{font-size:14px}.mdrow small{color:var(--muted);font-size:12.5px}.mdrow svg{width:18px;height:18px;color:var(--accent);flex:none}
   .mdrow.on{border-color:#e8611e;box-shadow:inset 0 0 0 1px #e8611e}
+  .mrsw{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 10px}.mrsw button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:none;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 6px;border-radius:999px}.mrsw button svg{width:17px;height:17px}.mrsw button.on{background:var(--accent);color:#fff}
   .mpday{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
   .mph{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}.mph::-webkit-details-marker{display:none}.mph .grow{display:flex;flex-direction:column;gap:1px;min-width:0}.mph .ch{flex:none;color:var(--muted);transition:transform .2s}.mpday[open] .mph .ch{transform:rotate(90deg)}.mpday[open] .mph{margin-bottom:6px}
   .mpbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}.mpbtns .btn svg{width:16px;height:16px}.mph b{font-size:16px}.mph b::first-letter{text-transform:uppercase}.mph span{color:var(--muted);font-size:13px}
@@ -1717,9 +1718,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.67.0';
+const APP_VERSION = '5.68.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.68.0', d: '2026-12-29', items: ['Mapa: entre dos puntos, si hay un trayecto con su ruta, la línea sigue las vías del tren o la carretera del bus; si no, sigue siendo una línea recta', 'Arriba del mapa, un interruptor para elegir entre líneas rectas y rutas reales'] },
   { v: '5.67.0', d: '2026-12-29', items: ['Mapa: cada punto de la lista se despliega y muestra sus días; al tocar un día se dibujan en el mapa su ruta (los sitios en orden) y el hotel', 'Tocar un número del mapa abre su punto en la lista'] },
   { v: '5.66.5', d: '2026-12-29', items: ['Itinerario: «Plegar todo» pasa a llamarse «Colapsar todo» y ahora cierra también los mapas de «Ver la ruta» de los trayectos y los textos abiertos con «Ver todo»'] },
   { v: '5.66.4', d: '2026-12-29', items: ['Itinerario (iPhone y Android): al plegar «Trayectos», «Hotel» o «Sitios y ruta» ya no queda un hueco vacío debajo', 'El mapa de «Sitios y ruta» se dibuja entero al abrir la caja'] },
@@ -2030,6 +2032,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Líneas rectas','Línies rectes','Straight lines'],['Rutas reales','Rutes reals','Real routes'],
 ['sin sitios','sense llocs','no places'],
 ['Colapsar todo','Replega-ho tot','Collapse all'],
 ["Ver los sitios en el mapa","Mostra els llocs al mapa","Show the places on the map"],["Ver todo el viaje","Veure tot el viatge","See the whole trip"],["sin ubicación","sense ubicació","no location"],["Abre el mapa primero","Obre el mapa primer","Open the map first"],
@@ -5726,6 +5729,24 @@ function pageHost(title){
 }
 
 
+
+/* ---------- mapa: el camino entre dos puntos sigue la ruta guardada de los trayectos (tren por vías, bus por carretera) ---------- */
+function segPath(A, B){
+  const iA = Math.max(...A.days), iB = Math.min(...B.days), lo = Math.min(iA, iB), hi = Math.max(iA, iB);
+  const dayIx = new Map(state.days.map((d, i) => [d.id, i]));
+  const P = x => ({ lat: x[0], lng: x[1] }), a = { lat: A.lat, lng: A.lng }, b = { lat: B.lat, lng: B.lng };
+  const pad = 0.35, box = [Math.min(a.lat, b.lat) - pad, Math.max(a.lat, b.lat) + pad, Math.min(a.lng, b.lng) - pad, Math.max(a.lng, b.lng) + pad];
+  const inBox = q => q.lat >= box[0] && q.lat <= box[1] && q.lng >= box[2] && q.lng <= box[3];
+  const legs = (state.transports || []).filter(t => t.kind !== 'vuelo' && t.route_geom && t.dep_lat != null && t.arr_lat != null && dayIx.has(t.day_id) && dayIx.get(t.day_id) >= lo && dayIx.get(t.day_id) <= hi)
+    .map(t => ({ t, g: routeGeom(t), dep: { lat: +t.dep_lat, lng: +t.dep_lng }, arr: { lat: +t.arr_lat, lng: +t.arr_lng } }))
+    .filter(o => o.g && o.g.length > 1 && inBox(o.dep) && inBox(o.arr) && distKmF(o.dep, o.arr) > 3 && distKmF(o.arr, b) < distKmF(o.dep, b))
+    .sort((x, y) => (dayIx.get(x.t.day_id) - dayIx.get(y.t.day_id)) || String(x.t.dep_time || '99').localeCompare(String(y.t.dep_time || '99')));
+  if(!legs.length) return null;
+  const path = [[a.lat, a.lng]];
+  legs.forEach(o => { const g = o.g.map(q => Array.isArray(q) ? q : [q.lat ?? q[0], q.lng ?? q[1]]); path.push(...g); });
+  path.push([b.lat, b.lng]);
+  return { path, kinds: [...new Set(legs.map(o => o.t.kind))] };
+}
 /* ---------- mapa: los sitios de la ruta de un día, pintados en el mapa del menú Mapa ---------- */
 let MAPDAY = null;
 function mapShowDay(d){
@@ -5789,6 +5810,7 @@ function mapPointSheet(k, s){
 async function mapSheet(){
   const sh = (state.view === 'map' ? pageHost('Mapa') : openSheet)(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
+    <div class="mrsw" id="m_rsw" role="group"><button type="button" data-rv="line">${ico('minus')} ${esc(tr('Líneas rectas'))}</button><button type="button" data-rv="real">${ico('route')} ${esc(tr('Rutas reales'))}</button></div>
     <div class="mapbox" id="map"></div>
     ${false ? `<div class="box simbox" id="m_sim">
       <h4 style="margin-bottom:6px">🧪 Simular el recorrido <span class="simtag">SOLO ADMIN</span></h4>
@@ -5806,7 +5828,9 @@ async function mapSheet(){
   const map = L.map(sh.querySelector('#map'), { zoomControl: true, attributionControl: true });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.setView([20, 0], 2);
-  MAPDAY = { map, L, layer: null, el: sh.querySelector('#map') };
+  MAPDAY = { map, L, layer: null, el: sh.querySelector('#map'), segs: [] };
+  const rsw = sh.querySelector('#m_rsw'), rswSet = () => { const v = LS.get('mapRoute') || 'real'; rsw.querySelectorAll('[data-rv]').forEach(b => b.classList.toggle('on', b.dataset.rv === v)); (MAPDAY.segs || []).forEach(o => { const r = v === 'real' && o.sp; o.ln.setLatLngs(r ? o.sp.path : o.straight); o.ln.setStyle(r ? o.realSt : { ...o.style, dashArray: o.style.dashArray || null, lineCap: 'round' }); }); };
+  rsw.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { LS.set('mapRoute', b.dataset.rv); rswSet(); }); rswSet(); MAPDAY.rswSet = rswSet;
   let gpsMarker = null, MK = [];
   // números que se tocan en pantalla: se apartan un poco (el de «hoy» no se mueve)
   const llK = ll => { const a = ll.lat ?? ll[0], b = ll.lng ?? ll[1]; return (+a).toFixed(4) + ',' + (+b).toFixed(4); };
@@ -5823,7 +5847,7 @@ async function mapSheet(){
   };
   map.on('zoomend', mDecl);
   const draw = (simDay) => {
-    const seq = buildRoute(); MK = [];
+    const seq = buildRoute(); MK = []; if(MAPDAY) MAPDAY.segs = [];
     map.eachLayer(l => { if(!(l instanceof L.TileLayer) && l !== gpsMarker) map.removeLayer(l); });
     if(!seq.length){ sh.querySelector('#m_list').innerHTML = '<div class="muted small" style="padding:8px 0">Todavía no hay lugares que mostrar.</div>'; return []; }
     // ¿en qué punto del viaje estamos? (o el día simulado)
@@ -5846,7 +5870,10 @@ async function mapSheet(){
       const style = to==='past' || (phase==='after') ? { color:'#1f7a3f', weight:4, opacity:.85 }
                   : to==='now' && from!=='next' ? { color:'#e8611e', weight:5, opacity:.95 }
                   : { color:'#0f6e6e', weight:3, opacity:.6, dashArray:'6 7' };
-      L.polyline([[seq[k].lat,seq[k].lng],[seq[k+1].lat,seq[k+1].lng]], style).addTo(map);
+      let sp = null; try{ sp = segPath(seq[k], seq[k+1]); }catch(_){ }
+      const straight = [[seq[k].lat,seq[k].lng],[seq[k+1].lat,seq[k+1].lng]], realSt = { ...style, dashArray: style.dashArray ? '1 7' : null, lineCap: 'round' }, useReal = sp && (LS.get('mapRoute') || 'real') === 'real';
+      const ln = L.polyline(useReal ? sp.path : straight, useReal ? realSt : style).addTo(map);
+      if(MAPDAY){ (MAPDAY.segs ||= []).push({ ln, straight, sp, style, realSt }); }
     }
     // marcadores
     const markers = seq.map((s, k) => {
