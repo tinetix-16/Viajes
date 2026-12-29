@@ -1099,6 +1099,9 @@
   .mpr{list-style:none;margin:0;padding:0}.mpr li{display:flex;gap:10px;align-items:center;padding:5px 0}.mpr b{font-size:14px}.mpr small{color:var(--muted)}
   .mpn{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}.mpk{flex:none}
   .mpgo{margin-top:8px;font-size:14px;padding:4px 0}
+  .dgrp:not([open])>:not(summary),.dcard:not([open])>:not(summary){display:none}
+  .dgrp:not([open])::details-content{display:none}
+  .dcard:not([open])::details-content{display:none}
   .dgrp{margin:0 16px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
   .dgrp>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;list-style:none;cursor:pointer}
   .dgrp>summary::-webkit-details-marker{display:none}
@@ -1709,9 +1712,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.66.3';
+const APP_VERSION = '5.66.4';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.66.4', d: '2026-12-29', items: ['Itinerario (iPhone y Android): al plegar «Trayectos», «Hotel» o «Sitios y ruta» ya no queda un hueco vacío debajo', 'El mapa de «Sitios y ruta» se dibuja entero al abrir la caja'] },
   { v: '5.66.3', d: '2026-12-29', items: ['Itinerario: vuelve a estar como antes (el mapa de «Sitios y ruta» se ve entero)', 'Mapa: dentro de cada día, «Ver los sitios en el mapa» pinta en este mismo mapa los sitios de esa ruta, numerados y desde el hotel; «Ver todo el viaje» vuelve a la vista completa'] },
   { v: '5.66.2', d: '2026-12-29', items: ['Mapa: al tocar un número salen los días de ese punto plegados; al tocar un día se despliegan sus sitios y el hotel, con un botón para abrir la ruta del día en el mapa'] },
   { v: '5.66.1', d: '2026-12-29', items: ['Transportes: el icono de cada transporte va arriba, junto al título, y con las esquinas redondeadas'] },
@@ -7398,7 +7402,7 @@ function placesBlock(d){
 PK_ICON.walk = '<circle cx="13" cy="4" r="2"/><path d="m9 20 3-7 3 3v4M7 12l3-4 4 1 2 3"/>';
 const miniMaps = new Map();
 async function drawMiniMaps(){
-  const els = [...app.querySelectorAll('details[open] [data-plmap]')].filter(el => !el._done); if(!els.length) return;
+  const els = [...app.querySelectorAll('details[open] [data-plmap]')].filter(el => !el._done && !el.closest('details:not([open])')); if(!els.length) return;
   els.forEach(el => el._done = true);
   let L; try{ L = await loadLeaflet(); }catch(_){ els.forEach(el => el.remove()); return; }
   for(const el of els){
@@ -7411,6 +7415,7 @@ async function drawMiniMaps(){
     ps.forEach((p, k) => { const all = dayPlaces(d); const n = all.indexOf(p) + 1; const c = PK_COLOR[p.kind] || PK_COLOR.otro;
       L.marker([+p.lat, +p.lng], { interactive: false, icon: L.divIcon({ className: 'plpin', html: `<span style="background:${c}">${n}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(m); });
     if(ll.length > 1) m.fitBounds(ll, { padding: [22, 22], maxZoom: 16 }); else m.setView(ll[0], 15);
+    el._m = m; el._ll = ll;
     el.onclick = () => dayPlanSheet(d);
   }
 }
@@ -10298,7 +10303,8 @@ function drawTrip(){
   app.querySelectorAll('[data-hswipe]').forEach(el => { const d = state.days.find(x => x.id === el.dataset.hswipe); if(d) wireSwipe(el, () => hotelSheet(d), d.hotel_name ? () => deleteHotel(d) : null); });
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => newTransportSheet(state.days.find(d => d.id === b.dataset.addtr)));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
-  app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
+  app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m);
+    if(g.open) setTimeout(() => { try{ drawMiniMaps(); g.querySelectorAll('[data-plmap]').forEach(el => { if(el._m && !el.closest('details:not([open])')){ el._m.invalidateSize(); el._ll.length > 1 ? el._m.fitBounds(el._ll, { padding: [22, 22], maxZoom: 16 }) : el._m.setView(el._ll[0], 15); } }); }catch(_){} }, 60); }));
   const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll(open ? 'details.dcard, details.dgrp' : 'details.dcard, details.dcard details').forEach(g => { g.open = open; if(g.dataset.g) m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
   $('#grpOpenAll') && ($('#grpOpenAll').onclick = () => setAll(true)); $('#grpCloseAll') && ($('#grpCloseAll').onclick = () => setAll(false));
   $('#addDay').onclick = () => daySheet(null);
