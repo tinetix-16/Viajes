@@ -1082,6 +1082,7 @@
 
 
   .gmbtn{display:block;text-align:center;text-decoration:none;background:#1A73E8!important;color:#fff!important;margin-top:8px}
+  details:not([open])>:not(summary){display:none!important}
   .dgrp{margin:0 16px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
   .dgrp>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;list-style:none;cursor:pointer}
   .dgrp>summary::-webkit-details-marker{display:none}
@@ -1692,9 +1693,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.5';
+const APP_VERSION = '5.64.6';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.6', d: '2026-12-29', items: ['iPhone: al plegar las cajas de un día ya no quedan huecos vacíos debajo de «Hotel» o «Sitios y ruta»'] },
   { v: '5.64.5', d: '2026-12-29', items: ['Itinerario: fuera el botón «Desplegar todo»; queda solo «Plegar todo»'] },
   { v: '5.64.4', d: '2026-12-29', items: ['Página de la familia: mientras volamos, «Ahora mismo» dice hacia dónde vamos y cuándo aterrizamos, no la ciudad del día', 'Itinerario: los filtros «Hotel pendiente» y «Transporte pendiente» solo salen si hay algo pendiente; si no hay nada, desaparece la fila'] },
   { v: '5.64.3', d: '2026-12-29', items: ['«Plegar todo» cierra cada día y también todas las cajas de dentro (hotel, trayectos, sitios…); «Desplegar todo» abre los días con sus apartados'] },
