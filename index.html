@@ -1693,9 +1693,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.6';
+const APP_VERSION = '5.64.7';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.7', d: '2026-12-29', items: ['Mapas: cuando un sitio se repite (Taipéi al llegar y al volver), sus números salen pegados uno al lado del otro'] },
   { v: '5.64.6', d: '2026-12-29', items: ['iPhone: al plegar las cajas de un día ya no quedan huecos vacíos debajo de «Hotel» o «Sitios y ruta»'] },
   { v: '5.64.5', d: '2026-12-29', items: ['Itinerario: fuera el botón «Desplegar todo»; queda solo «Plegar todo»'] },
   { v: '5.64.4', d: '2026-12-29', items: ['Página de la familia: mientras volamos, «Ahora mismo» dice hacia dónde vamos y cuándo aterrizamos, no la ciudad del día', 'Itinerario: los filtros «Hotel pendiente» y «Transporte pendiente» solo salen si hay algo pendiente; si no hay nada, desaparece la fila'] },
@@ -5692,13 +5693,15 @@ async function mapSheet(){
   map.setView([20, 0], 2);
   let gpsMarker = null, MK = [];
   // números que se tocan en pantalla: se apartan un poco (el de «hoy» no se mueve)
+  const llK = ll => { const a = ll.lat ?? ll[0], b = ll.lng ?? ll[1]; return (+a).toFixed(4) + ',' + (+b).toFixed(4); };
   const mDecl = () => {
     if(!map._loaded) return;
     const OFF = [[0, 0], [24, 0], [-24, 0], [0, -24], [0, 24], [18, -18], [-18, -18], [18, 18], [-18, 18], [44, 0], [-44, 0]], placed = [];
     [...MK].sort((a, b) => b.here - a.here).forEach(p => {
-      const c = map.latLngToLayerPoint(p.ll), w = p.here ? 34 : 26;
-      const o = p.here ? [0, 0] : OFF.find(([dx, dy]) => placed.every(q => Math.hypot(c.x + dx - q.x, c.y + dy - q.y) >= (w + q.w) / 2 + 2)) || [0, 0];
-      placed.push({ x: c.x + o[0], y: c.y + o[1], w });
+      const c = map.latLngToLayerPoint(p.ll), w = p.here ? 34 : 26, k = llK(p.ll), tw = placed.filter(q => q.k === k).at(-1);
+      // el mismo sitio dos veces (p. ej. Taipéi al llegar y al volver): pegados uno al lado del otro
+      const o = p.here ? [0, 0] : tw ? [tw.x - c.x + (tw.w + w) / 2 - 3, tw.y - c.y] : OFF.find(([dx, dy]) => placed.every(q => Math.hypot(c.x + dx - q.x, c.y + dy - q.y) >= (w + q.w) / 2 + 2)) || [0, 0];
+      placed.push({ x: c.x + o[0], y: c.y + o[1], w, k });
       if(!p.here) p.m.setIcon(L.divIcon({ ...p.o, iconAnchor: [p.o.iconAnchor[0] - o[0], p.o.iconAnchor[1] - o[1]] }));
     });
   };
@@ -11695,13 +11698,14 @@ function gDayState(idx){
 // ruta detallada del enlace de invitado: un tramo por trayecto (recto o por donde pasa)
 // marcadores numerados que se tocan en pantalla: se apartan un poco para que se vean todos
 function gDeclutter(){
+  const llK = ll => { const a = ll.lat ?? ll[0], b = ll.lng ?? ll[1]; return (+a).toFixed(4) + ',' + (+b).toFixed(4); };
   if(!G.map || !G.pins || !G.map._loaded) return;
   const OFF = [[0, 0], [24, 0], [-24, 0], [0, -24], [0, 24], [18, -18], [-18, -18], [18, 18], [-18, 18], [44, 0], [-44, 0]], placed = [];
   const order = [...G.pins].sort((a, b) => b.now - a.now);
   for(const p of order){
-    const c = G.map.latLngToLayerPoint(p.ll);
-    const o = OFF.find(([dx, dy]) => placed.every(q => Math.hypot(c.x + dx - q.x, c.y + dy - q.y) >= (p.w + q.w) / 2 + 2)) || [0, 0];
-    placed.push({ x: c.x + o[0], y: c.y + o[1], w: p.w });
+    const c = G.map.latLngToLayerPoint(p.ll), k = llK(p.ll), tw = placed.filter(q => q.k === k).at(-1);
+    const o = tw ? [tw.x - c.x + (tw.w + p.w) / 2 - 3, tw.y - c.y] : OFF.find(([dx, dy]) => placed.every(q => Math.hypot(c.x + dx - q.x, c.y + dy - q.y) >= (p.w + q.w) / 2 + 2)) || [0, 0];
+    placed.push({ x: c.x + o[0], y: c.y + o[1], w: p.w, k });
     p.m.setIcon(G.L.divIcon({ className: '', html: p.html, iconSize: [p.w, p.w], iconAnchor: [p.w / 2 - o[0], p.w / 2 - o[1]] }));
   }
 }
