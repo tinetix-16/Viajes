@@ -1089,6 +1089,11 @@
   .mdh{width:30px;height:30px;border-radius:9px;background:#0f6e6e;color:#fff;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px #0006}.mdh svg{width:17px;height:17px}
   #map.mdon .leaflet-marker-pane>div:not(:has(.mdp,.mdh)){opacity:.35}#map.mdon path.leaflet-interactive:not([stroke="#e8611e"]){opacity:.25}
   .mdbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin:8px 0}.mdbar .grow{display:flex;flex-direction:column;min-width:0}.mdbar b{font-size:14px}.mdbar small{color:var(--muted);font-size:12.5px}.mdbar .link{flex:none;font-size:14px}
+  .stopw .stop{width:100%}.stopw .stch{margin-left:auto;flex:none;color:var(--muted);transition:transform .2s;width:18px;height:18px}.stopw.open .stch{transform:rotate(90deg)}
+  .mdays{padding:0 0 8px 40px;display:grid;gap:6px}.mdays[hidden]{display:none}
+  .mdrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit}
+  .mdrow .grow{display:flex;flex-direction:column;min-width:0}.mdrow b{font-size:14px}.mdrow small{color:var(--muted);font-size:12.5px}.mdrow svg{width:18px;height:18px;color:var(--accent);flex:none}
+  .mdrow.on{border-color:#e8611e;box-shadow:inset 0 0 0 1px #e8611e}
   .mpday{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
   .mph{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}.mph::-webkit-details-marker{display:none}.mph .grow{display:flex;flex-direction:column;gap:1px;min-width:0}.mph .ch{flex:none;color:var(--muted);transition:transform .2s}.mpday[open] .mph .ch{transform:rotate(90deg)}.mpday[open] .mph{margin-bottom:6px}
   .mpbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}.mpbtns .btn svg{width:16px;height:16px}.mph b{font-size:16px}.mph b::first-letter{text-transform:uppercase}.mph span{color:var(--muted);font-size:13px}
@@ -1712,9 +1717,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.66.5';
+const APP_VERSION = '5.67.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.67.0', d: '2026-12-29', items: ['Mapa: cada punto de la lista se despliega y muestra sus días; al tocar un día se dibujan en el mapa su ruta (los sitios en orden) y el hotel', 'Tocar un número del mapa abre su punto en la lista'] },
   { v: '5.66.5', d: '2026-12-29', items: ['Itinerario: «Plegar todo» pasa a llamarse «Colapsar todo» y ahora cierra también los mapas de «Ver la ruta» de los trayectos y los textos abiertos con «Ver todo»'] },
   { v: '5.66.4', d: '2026-12-29', items: ['Itinerario (iPhone y Android): al plegar «Trayectos», «Hotel» o «Sitios y ruta» ya no queda un hueco vacío debajo', 'El mapa de «Sitios y ruta» se dibuja entero al abrir la caja'] },
   { v: '5.66.3', d: '2026-12-29', items: ['Itinerario: vuelve a estar como antes (el mapa de «Sitios y ruta» se ve entero)', 'Mapa: dentro de cada día, «Ver los sitios en el mapa» pinta en este mismo mapa los sitios de esa ruta, numerados y desde el hotel; «Ver todo el viaje» vuelve a la vista completa'] },
@@ -2024,6 +2030,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['sin sitios','sense llocs','no places'],
 ['Colapsar todo','Replega-ho tot','Collapse all'],
 ["Ver los sitios en el mapa","Mostra els llocs al mapa","Show the places on the map"],["Ver todo el viaje","Veure tot el viatge","See the whole trip"],["sin ubicación","sense ubicació","no location"],["Abre el mapa primero","Obre el mapa primer","Open the map first"],
 ["Abrir la ruta del día","Obre la ruta del dia","Open the day's route"],["sitio","lloc","place"],["sitios","llocs","places"],["hotel","hotel","hotel"],
@@ -5746,12 +5753,12 @@ function mapShowDay(d){
   MAPDAY.el.parentNode.style.position = 'relative'; MAPDAY.el.after(bar);
   bar.querySelector('button').onclick = () => mapClearDay();
   MAPDAY.bar = bar;
-  MAPDAY.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  MAPDAY.el.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function mapClearDay(keepView){
   if(!MAPDAY) return;
   if(MAPDAY.layer){ MAPDAY.map.removeLayer(MAPDAY.layer); MAPDAY.layer = null; }
-  MAPDAY.bar?.remove(); MAPDAY.bar = null; MAPDAY.el.classList.remove('mdon');
+  MAPDAY.bar?.remove(); MAPDAY.bar = null; MAPDAY.el.classList.remove('mdon'); document.querySelectorAll('.mdrow.on').forEach(x => x.classList.remove('on'));
   if(!keepView && MAPDAY.all) MAPDAY.map.fitBounds(MAPDAY.all, { padding: [30, 30] });
 }
 /* ---------- mapa: al tocar un número, lo que hay asignado a ese punto, una caja por día ---------- */
@@ -5852,7 +5859,7 @@ async function mapSheet(){
       const icon = isHere
         ? L.divIcon({ className:'', html:`<div class="here2"><div class="pulse"></div><div class="duo">${DUO_SVG}</div><div class="tag">HOY</div></div>`, iconSize:[60,60], iconAnchor:[30,54] })
         : L.divIcon({ className:'', html:`<div class="mk ${st==='past'?'done':(hotel && hotel.hotel_status==='pendiente'?'pend':'')}">${st==='past'?'✓':k+1}</div>`, iconSize:[26,26], iconAnchor:[13,13] });
-      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).on('click', () => mapPointSheet(k, s));
+      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).on('click', () => { if(MAPDAY?.openStop) MAPDAY.openStop(k); else mapPointSheet(k, s); });
       MK.push({ m: mk, ll: [s.lat, s.lng], o: icon.options, here: isHere }); return mk;
     });
     // vista: durante el viaje, centrado en hoy; si no, todo el recorrido
@@ -5874,9 +5881,15 @@ async function mapSheet(){
     sh.querySelector('#m_list').innerHTML = seq.map((s, k) => {
       const dayTxt = (() => { const a = state.days[s.days[0]]?.day_date, b = state.days[s.days[s.days.length-1]]?.day_date; return a ? fmtDay(a) + (s.days.length > 1 && b ? ' – ' + fmtDay(b) : '') : ''; })();
       const d0 = state.days[s.days[0]], st = stateOf(k), isHere = phase==='during' && k===curK;
-      return `<button class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?duoBadge(24):k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}</span></span></button>`;
+      const head = `<button type="button" class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?duoBadge(24):k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}</span></span>${ico('chev', 'i stch')}</button>`;
+      const rows = s.days.map(i => state.days[i]).filter(Boolean).map(d => { const n = (typeof dayPlaces === 'function' ? dayPlaces(d) : []).length, h = d.hotel_status !== 'no_necesario' && d.hotel_name ? d.hotel_name : '';
+        return `<button type="button" class="mdrow" data-mday="${esc(d.id)}"><span class="grow"><b>${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</b><small>${esc([n ? n + ' ' + tr(n === 1 ? 'sitio' : 'sitios') : tr('sin sitios'), h].filter(Boolean).join(' · '))}</small></span>${ico('map', 'i')}</button>`; }).join('');
+      return `<div class="stopw" data-k="${k}">${head}<div class="mdays" hidden>${rows}</div></div>`;
     }).join('');
-    sh.querySelectorAll('.stop').forEach(b => b.onclick = () => { const m = markers[+b.dataset.k]; map.setView(m.getLatLng(), 11); m.openPopup(); sh.scrollTo({ top: 0, behavior: 'smooth' }); });
+    const openStop = (k, scroll) => { const w = sh.querySelector(`.stopw[data-k="${k}"]`); if(!w) return; const open = !w.classList.contains('open'); w.classList.toggle('open', open); w.querySelector('.mdays').hidden = !open; if(open && scroll) w.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    sh.querySelectorAll('.stopw > .stop').forEach(b => b.onclick = () => openStop(+b.closest('.stopw').dataset.k));
+    sh.querySelectorAll('[data-mday]').forEach(b => b.onclick = () => { const d = state.days.find(x => x.id === b.dataset.mday); if(!d) return; sh.querySelectorAll('.mdrow.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); mapShowDay(d); });
+    MAPDAY && (MAPDAY.openStop = k => { const w = sh.querySelector(`.stopw[data-k="${k}"]`); if(w && !w.classList.contains('open')) openStop(k, true); else w?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     return seq;
   };
   sh.querySelector('#m_gps').onclick = () => {
