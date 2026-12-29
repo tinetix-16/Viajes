@@ -1720,9 +1720,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.68.2';
+const APP_VERSION = '5.68.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.68.3', d: '2026-12-29', items: ['Mapa: las líneas entre puntos se ven mucho más', 'Con «Reales» solo sale el recorrido del tren o del bus, sin tramos rectos añadidos; si un tramo no tiene ruta, se dibuja recto'] },
   { v: '5.68.2', d: '2026-12-29', items: ['Mapa: el interruptor «Rectas / Reales» va a la derecha, en la misma línea que el título'] },
   { v: '5.68.1', d: '2026-12-29', items: ['Mapa: las cajas de los días ocupan todo el ancho, sin sangría'] },
   { v: '5.68.0', d: '2026-12-29', items: ['Mapa: entre dos puntos, si hay un trayecto con su ruta, la línea sigue las vías del tren o la carretera del bus; si no, sigue siendo una línea recta', 'Arriba del mapa, un interruptor para elegir entre líneas rectas y rutas reales'] },
@@ -5747,10 +5748,16 @@ function segPath(A, B){
     .filter(o => o.g && o.g.length > 1 && inBox(o.dep) && inBox(o.arr) && distKmF(o.dep, o.arr) > 3 && distKmF(o.arr, b) < distKmF(o.dep, b))
     .sort((x, y) => (dayIx.get(x.t.day_id) - dayIx.get(y.t.day_id)) || String(x.t.dep_time || '99').localeCompare(String(y.t.dep_time || '99')));
   if(!legs.length) return null;
-  const path = [[a.lat, a.lng]];
-  legs.forEach(o => { const g = o.g.map(q => Array.isArray(q) ? q : [q.lat ?? q[0], q.lng ?? q[1]]); path.push(...g); });
-  path.push([b.lat, b.lng]);
-  return { path, kinds: [...new Set(legs.map(o => o.t.kind))] };
+  // cadena: empieza por el trayecto que sale más cerca de A y sigue con el que sale donde acaba el anterior
+  const chain = [], used = new Set(); let cur = a;
+  for(let n = 0; n < 6; n++){
+    const nx = legs.filter(o => !used.has(o)).map(o => ({ o, d: distKmF(cur, o.dep) })).filter(x => x.d < (n ? 25 : 40)).sort((x, y) => x.d - y.d)[0];
+    if(!nx) break; chain.push(nx.o); used.add(nx.o); cur = nx.o.arr; if(distKmF(cur, b) < 25) break;
+  }
+  if(!chain.length || distKmF(cur, b) > 40) return null;
+  const path = [];
+  chain.forEach(o => path.push(...o.g));
+  return { path, kinds: [...new Set(chain.map(o => o.t.kind))] };
 }
 /* ---------- mapa: los sitios de la ruta de un día, pintados en el mapa del menú Mapa ---------- */
 let MAPDAY = null;
@@ -5875,9 +5882,9 @@ async function mapSheet(){
       const to = stateOf(k+1), from = stateOf(k);
       const style = to==='past' || (phase==='after') ? { color:'#1f7a3f', weight:4, opacity:.85 }
                   : to==='now' && from!=='next' ? { color:'#e8611e', weight:5, opacity:.95 }
-                  : { color:'#0f6e6e', weight:3, opacity:.6, dashArray:'6 7' };
+                  : { color:'#14b8a6', weight:4, opacity:.95, dashArray:'7 7' };
       let sp = null; try{ sp = segPath(seq[k], seq[k+1]); }catch(_){ }
-      const straight = [[seq[k].lat,seq[k].lng],[seq[k+1].lat,seq[k+1].lng]], realSt = { ...style, dashArray: style.dashArray ? '1 7' : null, lineCap: 'round' }, useReal = sp && (LS.get('mapRoute') || 'real') === 'real';
+      const straight = [[seq[k].lat,seq[k].lng],[seq[k+1].lat,seq[k+1].lng]], realSt = { ...style, weight: 4.5, opacity: 1, dashArray: null, lineCap: 'round', lineJoin: 'round' }, useReal = sp && (LS.get('mapRoute') || 'real') === 'real';
       const ln = L.polyline(useReal ? sp.path : straight, useReal ? realSt : style).addTo(map);
       if(MAPDAY){ (MAPDAY.segs ||= []).push({ ln, straight, sp, style, realSt }); }
     }
