@@ -1090,7 +1090,7 @@
   #map.mdon .leaflet-marker-pane>div:not(:has(.mdp,.mdh)){opacity:.35}#map.mdon path.leaflet-interactive:not([stroke="#e8611e"]){opacity:.25}
   .mdbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin:8px 0}.mdbar .grow{display:flex;flex-direction:column;min-width:0}.mdbar b{font-size:14px}.mdbar small{color:var(--muted);font-size:12.5px}.mdbar .link{flex:none;font-size:14px}
   .stopw .stop{width:100%}.stopw .stch{margin-left:auto;flex:none;color:var(--muted);transition:transform .2s;width:18px;height:18px}.stopw.open .stch{transform:rotate(90deg)}
-  .mdays{padding:0 0 8px 40px;display:grid;gap:6px}.mdays[hidden]{display:none}
+  .mdays{padding:0 0 8px;display:grid;gap:6px}.mdays[hidden]{display:none}
   .mdrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit}
   .mdrow .grow{display:flex;flex-direction:column;min-width:0}.mdrow b{font-size:14px}.mdrow small{color:var(--muted);font-size:12.5px}.mdrow svg{width:18px;height:18px;color:var(--accent);flex:none}
   .mdrow.on{border-color:#e8611e;box-shadow:inset 0 0 0 1px #e8611e}
@@ -1718,9 +1718,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.68.0';
+const APP_VERSION = '5.68.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.68.1', d: '2026-12-29', items: ['Mapa: las cajas de los días ocupan todo el ancho, sin sangría'] },
   { v: '5.68.0', d: '2026-12-29', items: ['Mapa: entre dos puntos, si hay un trayecto con su ruta, la línea sigue las vías del tren o la carretera del bus; si no, sigue siendo una línea recta', 'Arriba del mapa, un interruptor para elegir entre líneas rectas y rutas reales'] },
   { v: '5.67.0', d: '2026-12-29', items: ['Mapa: cada punto de la lista se despliega y muestra sus días; al tocar un día se dibujan en el mapa su ruta (los sitios en orden) y el hotel', 'Tocar un número del mapa abre su punto en la lista'] },
   { v: '5.66.5', d: '2026-12-29', items: ['Itinerario: «Plegar todo» pasa a llamarse «Colapsar todo» y ahora cierra también los mapas de «Ver la ruta» de los trayectos y los textos abiertos con «Ver todo»'] },
