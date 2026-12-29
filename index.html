@@ -1692,9 +1692,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.3';
+const APP_VERSION = '5.64.4';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.4', d: '2026-12-29', items: ['Página de la familia: mientras volamos, «Ahora mismo» dice hacia dónde vamos y cuándo aterrizamos, no la ciudad del día', 'Itinerario: los filtros «Hotel pendiente» y «Transporte pendiente» solo salen si hay algo pendiente; si no hay nada, desaparece la fila'] },
   { v: '5.64.3', d: '2026-12-29', items: ['«Plegar todo» cierra cada día y también todas las cajas de dentro (hotel, trayectos, sitios…); «Desplegar todo» abre los días con sus apartados'] },
   { v: '5.64.2', d: '2026-12-29', items: ['Hoteles se abre solo desde la barra de abajo: fuera el botón repetido de «Más», que no hacía nada'] },
   { v: '5.64.1', d: '2026-12-29', items: ['Tarjeta para el taxista: la letra vuelve a verse negra sobre blanco también en modo oscuro'] },
@@ -1992,6 +1993,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Volando a','Volant cap a','Flying to'],['Están en el aire','Són a l\'aire','They\'re in the air'],['aterrizan en','aterren d\'aquí a','landing in'],
 ['Hoteles','Hotels','Hotels'],['Plataforma sin indicar','Plataforma sense indicar','Platform not set'],['Pago sin indicar','Pagament sense indicar','Payment not set'],['antes del','abans del','by'],['Cancela gratis hasta el','Cancel·la gratis fins al','Free cancellation until'],['Importe sin indicar','Import sense indicar','Amount not set'],['Hotel por reservar','Hotel per reservar','Hotel to book'],['Reservó','Va reservar','Booked by'],['Reservadas','Reservades','Booked'],['Por pagar','Per pagar','To pay'],['estancia sin importe: no entra en los totales','estada sense import: no entra als totals','stay without an amount: not in the totals'],['estancias sin importe: no entran en los totales','estades sense import: no entren als totals','stays without an amount: not in the totals'],['Pasados','Passats','Past'],['Entrada','Entrada','Check-in'],['Salida','Sortida','Check-out'],['Noches','Nits','Nights'],['Importe','Import','Amount'],['Reservado en','Reservat a','Booked on'],['Localizador','Localitzador','Reference'],['sin indicar','sense indicar','not set'],['Abrir en','Obre a','Open in'],['Abrir la reserva','Obre la reserva','Open the booking'],['plataforma, pagado, importe, cancelación…','plataforma, pagat, import, cancel·lació…','platform, paid, amount, cancellation…'],['Tarjeta para el taxista','Targeta per al taxista','Card for the taxi driver'],['Buscar hotel','Cerca hotel','Find a hotel'],
   ['Plano','Pla','Flat'],
   ['Globo','Globus','Globe'],
@@ -10093,6 +10095,8 @@ function drawTrip(){
   if(state.view === 'map'){ drawTabbar(); if(app.querySelector(`.pagev[data-pv="map:${state.trip?.id}"]`)) return; return mapSheet(); }
   if(state.view === 'hotels'){ drawTabbar(); if(app.querySelector(`.pagev[data-pv="hotels:${state.trip?.id}"]`)) return; return hotelsSheet(); }
   if(state.view === 'fly'){ drawTabbar(); if(app.querySelector(state.flyIdx != null ? `.fpage[data-pv="flyd:${state.trip?.id}:${state.flyIdx}"]` : `.pagev[data-pv="fly:${state.trip?.id}"]`)) return; return flightsSheet(); }
+  { const hp = state.days.some(d => d.hotel_status === 'pendiente'), tp = (state.transports || []).some(t => t.status === 'pendiente');
+    if((state.filter === 'hotel' && !hp) || (state.filter === 'transporte' && !tp) || (state.filter === 'pendiente' && !hp && !tp)) state.filter = 'todo'; }
   const { trip, days, transports, filter } = state;
   const today = todayISO();
   const hotels = days.filter(d => d.hotel_status !== 'no_necesario');
@@ -10168,10 +10172,10 @@ function drawTrip(){
     <div class="statrow one"><span style="color:var(--ok)" title="${esc(tr('Hoteles'))}" aria-label="${esc(tr('Hoteles'))} ${hOk}/${hotels.length}">${ico('hotel')}${hOk}/${hotels.length}</span><span style="color:var(--ok)" title="${esc(tr('Transportes'))}" aria-label="${esc(tr('Transportes'))} ${tOk}/${trs.length}">${ico('tren')}${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}" aria-label="${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}">${ico(pend ? 'alert' : 'check')}${pend}</span><button type="button" class="anbtn" id="tripAudit">${ico('spark', 'si')} ${esc(tr('Analizar viaje'))}</button></div>
     ${trip.notes ? `<div class="tripnotes">${esc(trip.notes)}</div>` : ''}
     <div class="dgall"><button class="link small" id="grpOpenAll" type="button">${esc(tr('Desplegar todo'))}</button><button class="link small" id="grpCloseAll" type="button">${esc(tr('Plegar todo'))}</button></div>
-    <div class="tabs">
-      ${[['todo', 'Todos los días'], ['pendiente', 'Con pendientes'], ['hotel', 'Hotel pendiente'], ['transporte', 'Transporte pendiente']]
-        .map(([k, l]) => `<button class="tab ${filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}
-    </div>
+    ${(() => { const hp = days.some(d => d.hotel_status === 'pendiente'), tp = transports.some(t => t.status === 'pendiente'); return hp || tp ? `<div class="tabs">
+      ${[['todo', 'Todos los días'], ['pendiente', 'Con pendientes'], ['hotel', 'Hotel pendiente', hp], ['transporte', 'Transporte pendiente', tp]].filter(x => x[2] !== false)
+        .map(([k, l]) => `<button class="tab ${filter === k ? 'on' : ''}" data-f="${k}">${esc(tr(l))}</button>`).join('')}
+    </div>` : ''; })()}
     ${visible.length ? visible.map(dayHTML).join('') : '<div class="empty">Nada pendiente aquí 🎉</div>'}
     <button class="btn ghost block" id="addDay" style="margin-top:6px">${ico('plus')} ${esc(tr('Añadir día'))}</button></div>`;
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { state.filter = b.dataset.f; drawTrip(); });
@@ -10555,16 +10559,17 @@ function gNowStop(idx){
 function gNowHTML(d, P, nDays, pct){
   const seq = buildRoute(), idx = P.idx, DS = gDayState(idx);
   const there = seq.find(s => s.days.includes(idx)), here = seq.filter(s => Math.min(...s.days) < idx).at(-1);
-  const cur = gNowStop(idx) || there || here, city = cur?.name || d?.title || '';
+  const cur = gNowStop(idx) || there || here; let city = cur?.name || d?.title || '';
   const h = gLocalH(); let [emo, txt, tone] = gMood(h, city);
-  const mv = gMoving();
-  if(mv){ emo = ico(mv.kind); txt = tr('Ahora van en') + ' ' + tr(KIND_LABEL[mv.kind]?.split(' / ')[0] || 'Trayecto').toLowerCase() + (mv.to ? ' ' + tr('hacia') + ' ' + mv.to : '') + '.'; }
+  const mv = gMoving(), FA = gFlightNow().air;
+  if(FA){ city = tr('Volando a') + ' ' + (FA.toName || FA.to || ''); emo = '✈️'; txt = tr('Están en el aire') + (FA.arrT ? ' · ' + tr('aterrizan en') + ' ' + fmtDur(Math.max(0, FA.arrT - nowDate().getTime())) : '') + '.'; }
+  else if(mv){ emo = ico(mv.kind); txt = tr('Ahora van en') + ' ' + tr(KIND_LABEL[mv.kind]?.split(' / ')[0] || 'Trayecto').toLowerCase() + (mv.to ? ' ' + tr('hacia') + ' ' + mv.to : '') + '.'; }
   else if(DS.before && here && there && here !== there) txt = '🧳 ' + tr('Hoy cambian de ciudad: salen hacia') + ' ' + there.name + ' ' + tr('a las') + ' ' + new Date(DS.first).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() }) + '.';
   const diff = Math.round((tzOffsetMin(gTz(), nowDate()) + nowDate().getTimezoneOffset()) / 60);
   const ICON = { night: '🌙', morning: '☀️', noon: '🌤️', evening: '🌆' };
   return `<div class="gnowc t-${tone}"><div class="gsun">${ICON[tone]}</div>
     <div class="ey">${esc(tr('Ahora mismo'))} · ${esc(fmtDay(state.days[idx]?.day_date))}</div>
-    <div class="big">📍 ${esc(city)}</div>
+    <div class="big">${FA ? '✈️' : '📍'} ${esc(city)}</div>
     <div class="mood"><span>${mv ? emo : esc(emo)}</span><span>${esc(txt)}</span></div>
     <div class="row"><div><b>${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() })}</b>${esc(tr('hora allí'))}</div>
       ${diff ? `<div><b>${diff > 0 ? '+' : ''}${diff} h</b>${esc(tr(diff > 0 ? 'más que aquí' : 'menos que aquí'))}</div>` : ''}<div><b>${pct}%</b>${esc(tr('del viaje'))}</div></div></div>`;
@@ -11665,7 +11670,7 @@ function gLegTimes(g, iso, tz){
   return [t0, t1, !b];
 }
 function gNowLine(d){
-  if(!d || G.data?.link?.show?.map === false) return '';
+  if(!d || G.data?.link?.show?.map === false || gFlightNow().air) return '';
   const idx = state.days.indexOf(d), DS = gDayState(idx); if(!DS.before) return '';
   const seq = buildRoute(), here = seq.filter(s => Math.min(...s.days) < idx).at(-1), there = seq.find(s => s.days.includes(idx));
   if(!here || !there || here === there) return '';
