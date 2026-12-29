@@ -76,6 +76,29 @@
   .pcrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
   .pcpaid{display:flex;align-items:center;gap:10px;font-weight:600;height:48px;margin-bottom:12px}
   .pcrow .pcpay{flex:1;min-width:150px}
+  .hsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.hsum.two{grid-template-columns:1fr 1fr}
+  .hsum>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 11px;min-width:0}
+  .hsum small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.hsum b{font-size:16px;display:block;overflow-wrap:anywhere}
+  .hcard{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:11px;margin:0 0 10px;color:var(--ink);font:inherit}
+  .hcard.nob{border-color:var(--warn)}.hcard.past{opacity:.6}
+  .hth{position:relative;flex:none;width:92px;height:108px;border-radius:16px;overflow:hidden;background:var(--line);display:block}
+  .hth.big{width:100%;height:170px;border-radius:20px;margin-bottom:12px}
+  .hth.none{display:grid;place-items:center;color:var(--muted)}.hth.none svg{width:34px;height:34px}
+  .hthm{position:absolute;width:480px;height:480px}.hthm img{position:absolute;width:160px;height:160px;max-width:none}
+  html[data-theme=dark] .hthm{filter:brightness(.75) contrast(1.05)}
+  .hpin{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-22px 0 0 -10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:2px solid #fff;box-shadow:0 2px 6px #0005}
+  .hthc{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 6px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(transparent,#000a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hth.none .hthc{color:var(--muted);background:none}
+  .hbd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .hnm{font-size:16px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.hdt{color:var(--muted);font-size:13px}
+  .hchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+  .hchip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+  .hchip.ok{background:var(--ok-bg);color:var(--ok)}.hchip.wr{background:var(--warn-bg);color:var(--warn)}.hchip.no{background:var(--danger-bg,#fde2e2);color:var(--danger)}
+  .hchip.pl{background:#E8E2FF;color:#4C2FB0}.hchip.pl[data-pl=booking]{background:#DCE8FF;color:#003580}.hchip.pl[data-pl=airbnb]{background:#FFE1E6;color:#C1123A}
+  html[data-theme=dark] .hchip.pl{background:#2E2552;color:#CFC4FF}html[data-theme=dark] .hchip.pl[data-pl=booking]{background:#10284d;color:#BFD6FF}html[data-theme=dark] .hchip.pl[data-pl=airbnb]{background:#45161f;color:#FFB3C0}
+  .hpr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:auto;padding-top:4px}.hpr b{font-size:17px;white-space:nowrap}.hpr>.small{text-align:right}
+  .hcard+.hdate{margin-top:6px}a.lrow{text-decoration:none;color:var(--ink)}
+  .hsearch{color:var(--accent);font-weight:700;font-size:14px}.hdh{margin:0 4px;font-size:22px}
   .canrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:11px 2px;color:var(--ink)}
   .canrow:first-child{border-top:none}
   .canrow .ri{font-size:22px;width:28px;text-align:center}
@@ -598,6 +621,7 @@
   #tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   #tabbar button>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   #tabbar .in:has(>button:nth-child(6)) .tw{padding:3px 10px}
+  #tabbar .in:has(>button:nth-child(7)) .tw{padding:3px 7px}#tabbar .in:has(>button:nth-child(7)) button{font-size:10.5px}#tabbar .in:has(>button:nth-child(7)) button svg{width:22px;height:22px}
   #tabbar button{position:relative;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:500;min-height:48px;justify-content:center;padding:2px 0}
   #tabbar button .tw{display:flex;align-items:center;justify-content:center;border-radius:999px;padding:3px 14px}
   #tabbar button svg{width:24px;height:24px}
@@ -1667,9 +1691,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.63.0';
+const APP_VERSION = '5.64.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.0', d: '2026-12-29', items: ['Nueva sección Hoteles (también en la barra de abajo): cada estancia con el mapa de la zona, fechas, noches, dónde está reservado, si está pagado y el importe', 'Resumen arriba con las noches reservadas, lo pagado y lo que queda por pagar', 'Al tocar un hotel: abrir la reserva, cómo llegar, tarjeta para el taxista y editar'] },
   { v: '5.63.0', d: '2026-12-29', items: ['Fuera los «Día 1, Día 2…»: en toda la app los días se identifican solo por la fecha', 'En Inicio, el viaje en curso muestra la fecha de hoy en lugar del número de día'] },
   { v: '5.62.2', d: '2026-12-29', items: ['Vuelos: interruptor de dos lados para cambiar entre el mapa plano y el globo, cada uno con su icono'] },
   { v: '5.62.1', d: '2026-12-28', items: ['Vuelos: el botón del globo pasa a la misma línea que las capas, después de «Altura»'] },
@@ -1963,6 +1988,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Hoteles','Hotels','Hotels'],['Plataforma sin indicar','Plataforma sense indicar','Platform not set'],['Pago sin indicar','Pagament sense indicar','Payment not set'],['antes del','abans del','by'],['Cancela gratis hasta el','Cancel·la gratis fins al','Free cancellation until'],['Importe sin indicar','Import sense indicar','Amount not set'],['Hotel por reservar','Hotel per reservar','Hotel to book'],['Reservó','Va reservar','Booked by'],['Reservadas','Reservades','Booked'],['Por pagar','Per pagar','To pay'],['estancia sin importe: no entra en los totales','estada sense import: no entra als totals','stay without an amount: not in the totals'],['estancias sin importe: no entran en los totales','estades sense import: no entren als totals','stays without an amount: not in the totals'],['Pasados','Passats','Past'],['Entrada','Entrada','Check-in'],['Salida','Sortida','Check-out'],['Noches','Nits','Nights'],['Importe','Import','Amount'],['Reservado en','Reservat a','Booked on'],['Localizador','Localitzador','Reference'],['sin indicar','sense indicar','not set'],['Abrir en','Obre a','Open in'],['Abrir la reserva','Obre la reserva','Open the booking'],['plataforma, pagado, importe, cancelación…','plataforma, pagat, import, cancel·lació…','platform, paid, amount, cancellation…'],['Tarjeta para el taxista','Targeta per al taxista','Card for the taxi driver'],['Buscar hotel','Cerca hotel','Find a hotel'],
   ['Plano','Pla','Flat'],
   ['Globo','Globus','Globe'],
   ['Cargando el mapa del mundo…','Carregant el mapa del món…','Loading the world map…'],
@@ -3672,8 +3698,8 @@ async function render(){
     if(pick){ location.replace('#/viaje/' + pick.id); return; }
     location.replace('#'); return;
   }
-  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)(\/hoy|\/mapa|\/vuelos)?(?:\/(\d+))?/);
-  state.view = !m || !m[2] ? 'itin' : m[2] === '/hoy' ? 'hoy' : m[2] === '/mapa' ? 'map' : 'fly';
+  const m = location.hash.match(/^#\/viaje\/([0-9a-f-]+)(\/hoy|\/mapa|\/vuelos|\/hoteles)?(?:\/(\d+))?/);
+  state.view = !m || !m[2] ? 'itin' : m[2] === '/hoy' ? 'hoy' : m[2] === '/mapa' ? 'map' : m[2] === '/hoteles' ? 'hotels' : 'fly';
   state.flyIdx = m && m[2] === '/vuelos' && m[3] != null ? +m[3] : null;
   if(state.view !== 'fly' || state.flyIdx == null) document.body.classList.remove('fpmode');
   if(!m && firstRender){
@@ -3902,6 +3928,106 @@ function payCancelTags(paid, cancel, until, status){
     else out.push(tr('Cancelación gratis'));
   } else if(cancel) out.push(CANCEL[cancel].replace(/^\S+\s/, ''));
   return out;
+}
+
+/* ---------- 🏨 Hoteles: todas las estancias del viaje, estilo «Mis viajes» de Agoda ---------- */
+function hotelStays(){
+  const days = [...(state.days || [])].sort((a, b) => a.day_date.localeCompare(b.day_date));
+  const out = [];
+  for(let i = 0; i < days.length; i++){
+    const d = days[i];
+    if(d.hotel_status === 'no_necesario') continue;
+    let j = i;
+    if(d.hotel_name) while(j + 1 < days.length && days[j+1].hotel_name === d.hotel_name && days[j+1].hotel_status === d.hotel_status) j++;
+    const stay = days.slice(i, j + 1), h = stay[0];
+    const g = k => stay.map(x => x[k]).find(v => v != null && v !== '');
+    let platform = g('hotel_platform') || '';
+    if(!platform && g('hotel_link')){ try{ const host = new URL(g('hotel_link')).hostname.replace(/^www\./, ''); for(const [re, name] of PLATFORMS) if(re.test(host) && name !== 'Google'){ platform = name; break; } }catch(_){} }
+    out.push({ d: h, stay, ci: h.day_date, co: addDays(days[j].day_date, 1), n: stay.length, booked: h.hotel_status === 'reservado' && !!h.hotel_name,
+      name: h.hotel_name || '', city: hotelCityOf(h), platform, paid: h.hotel_paid, price: h.hotel_price, cur: h.hotel_price_cur || 'EUR', by: g('hotel_booked_by') || '',
+      ref: g('hotel_ref') || '', link: g('hotel_link') || '', addr: g('hotel_address') || '', cancel: g('hotel_cancel'), until: g('hotel_cancel_until'), payBy: h.hotel_pay_by,
+      lat: g('hotel_lat'), lng: g('hotel_lng') });
+    i = j;
+  }
+  return out;
+}
+function hotelCityOf(d){
+  const t = String(d.title || '').split(/→|->/).at(-1).split('/').at(-1).replace(/\(.*?\)/g, '').trim();
+  return t || (typeof dayCity === 'function' ? dayCity(d) : '');
+}
+function hotelMoney(v, cur){
+  if(v == null || v === '') return '';
+  const n = (+v).toLocaleString(LOCALE, { maximumFractionDigits: 2 });
+  return cur && cur !== 'EUR' ? `${n} ${cur}` : `${n} €`;
+}
+// miniatura: el mapa de la zona del hotel (las mismas teselas que se guardan para sin conexión)
+function hotelThumb(s, big){
+  const lbl = `<span class="hthc">${esc(s.city || '')}</span>`;
+  if(s.lat == null || s.lng == null) return `<span class="hth none${big ? ' big' : ''}">${ico('hotel')}${lbl}</span>`;
+  const z = 15, N = 2 ** z, fx = (s.lng + 180) / 360 * N, la = s.lat * Math.PI / 180, fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * N;
+  const T = 160, tx = Math.floor(fx) - 1, ty = Math.floor(fy) - 1, px = (fx - tx) * T, py = (fy - ty) * T;
+  let im = '';
+  for(let a = 0; a < 3; a++) for(let b = 0; b < 3; b++) im += `<img alt="" loading="lazy" src="https://tile.openstreetmap.org/${z}/${tx + a}/${ty + b}.png" style="left:${a * T}px;top:${b * T}px">`;
+  return `<span class="hth${big ? ' big' : ''}"><span class="hthm" style="left:calc(50% - ${px.toFixed(1)}px);top:calc(50% - ${py.toFixed(1)}px)">${im}</span><span class="hpin"></span>${lbl}</span>`;
+}
+function hotelChips(s, today){
+  const c = [];
+  if(!s.booked) c.push(`<span class="hchip no">${esc(tr('Sin reservar'))}</span>`);
+  else {
+    c.push(s.platform ? `<span class="hchip pl" data-pl="${esc(s.platform.toLowerCase())}">${esc(s.platform)}</span>` : `<span class="hchip">${esc(tr('Plataforma sin indicar'))}</span>`);
+    if(s.paid === true) c.push(`<span class="hchip ok">✓ ${esc(tr('Pagado'))}</span>`);
+    else if(s.paid === false) c.push(`<span class="hchip wr">${esc(tr('Sin pagar'))}${s.payBy ? ' · ' + esc(tr('antes del')) + ' ' + esc(fmtDay(s.payBy)) : ''}</span>`);
+    else c.push(`<span class="hchip">${esc(tr('Pago sin indicar'))}</span>`);
+    if(s.cancel === 'gratis' && s.until && s.until >= today) c.push(`<span class="hchip">${esc(tr('Cancela gratis hasta el'))} ${esc(fmtDay(s.until))}</span>`);
+  }
+  return c.join('');
+}
+function hotelPriceHTML(s){
+  if(s.price == null || s.price === '') return `<span class="muted small">${esc(s.booked ? tr('Importe sin indicar') : '')}</span>`;
+  const eur = s.cur !== 'EUR' ? toEurSync(s.price, s.cur) : null;
+  return `<b>${esc(hotelMoney(s.price, s.cur))}</b>${eur != null ? ` <span class="muted small">≈ ${esc(hotelMoney(Math.round(eur), 'EUR'))}</span>` : ''}`;
+}
+function hotelsSheet(){
+  const today = todayISO(), list = hotelStays();
+  const nights = list.reduce((a, s) => a + s.n, 0), booked = list.filter(s => s.booked).reduce((a, s) => a + s.n, 0);
+  const sum = (f) => { const m = {}; list.filter(f).forEach(s => { if(s.price != null && s.price !== '') m[s.cur] = (m[s.cur] || 0) + +s.price; }); const ks = Object.keys(m).sort((a, b) => a === 'EUR' ? -1 : b === 'EUR' ? 1 : a.localeCompare(b)); return ks.length ? ks.map(k => hotelMoney(Math.round(m[k] * 100) / 100, k)).join(' + ') : '—'; };
+  const paid = sum(s => s.booked && s.paid === true), due = sum(s => s.booked && s.paid !== true);
+  const nPrice = list.filter(s => s.booked && (s.price == null || s.price === '')).length;
+  const card = s => `<button type="button" class="hcard${s.booked ? '' : ' nob'}${s.co <= today ? ' past' : ''}" data-hst="${esc(s.d.id)}">${hotelThumb(s)}
+    <span class="hbd"><span class="hnm">${esc(s.name || tr('Hotel por reservar'))}</span>
+    <span class="hdt">${esc(fmtDay(s.ci))} – ${esc(fmtDay(s.co))} · ${s.n} ${esc(tr(s.n === 1 ? 'noche' : 'noches'))}</span>
+    <span class="hchips">${hotelChips(s, today)}</span>
+    <span class="hpr">${s.booked ? hotelPriceHTML(s) : `<span class="hsearch">${esc(tr('Buscar hotel'))} ›</span>`}${s.by ? `<span class="muted small">${esc(tr('Reservó'))} ${esc(s.by)}</span>` : ''}</span></span></button>`;
+  const next = list.filter(s => s.co > today), past = list.filter(s => s.co <= today);
+  const sh = (state.view === 'hotels' ? pageHost('Hoteles') : openSheet)(`<div class="sheethead"><span></span><b>${esc(tr('Hoteles'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="hsum"><div><small>${esc(tr('Reservadas'))}</small><b>${booked} / ${nights}</b><small>${esc(tr('noches'))}</small></div><div><small>${esc(tr('Pagado'))}</small><b>${esc(paid)}</b></div><div><small>${esc(tr('Por pagar'))}</small><b>${esc(due)}</b></div></div>
+    ${nPrice ? `<p class="muted small" style="margin:-4px 4px 8px">${nPrice} ${esc(tr(nPrice === 1 ? 'estancia sin importe: no entra en los totales' : 'estancias sin importe: no entran en los totales'))}</p>` : ''}
+    ${list.length ? '' : `<div class="box muted small">${esc(tr('Todavía no hay hoteles.'))}</div>`}
+    ${next.map(card).join('')}
+    ${past.length ? `<div class="hdate mogh">${esc(tr('Pasados'))}</div>${past.map(card).join('')}` : ''}`);
+  sh.querySelectorAll('[data-hst]').forEach(b => b.onclick = () => {
+    const s = hotelStays().find(x => x.d.id === b.dataset.hst); if(!s) return;
+    if(!s.booked){ closeAllSheets(); hotelSearchSheet(s.d); return; }
+    if(state.view === 'hotels') hotelDetailSheet(s.d.id); else openFromMenu(hotelsSheet, () => hotelDetailSheet(s.d.id));
+  });
+}
+function hotelDetailSheet(id){
+  const s = hotelStays().find(x => x.d.id === id); if(!s) return hotelsSheet();
+  const today = todayISO(), maps = hotelMapsUrl(s.d);
+  const kv = (k, v) => v ? `<div><small>${esc(tr(k))}</small><b>${v}</b></div>` : '';
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Hotel'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    ${hotelThumb(s, true)}
+    <h3 class="hdh">${esc(s.name)}</h3>${s.addr ? `<div class="muted small" style="margin:0 4px">${esc(s.addr)}</div>` : ''}
+    <div class="hchips" style="margin:10px 2px">${hotelChips(s, today)}</div>
+    <div class="hsum two">${kv('Entrada', esc(fmtDay(s.ci)))}${kv('Salida', esc(fmtDay(s.co)))}${kv('Noches', String(s.n))}${kv('Importe', s.price != null && s.price !== '' ? hotelPriceHTML(s) : esc(tr('sin indicar')))}${kv('Reservado en', esc(s.platform || tr('sin indicar')))}${kv('Reservó', esc(s.by))}${kv('Localizador', esc(s.ref))}</div>
+    <div class="card">
+      ${s.link && !isGmaps(s.link) ? `<a class="lrow" target="_blank" rel="noopener" href="${esc(s.link)}"><span class="ic s c-violet">${ico('link')}</span><span class="grow"><span class="t">${esc(s.platform ? tr('Abrir en') + ' ' + s.platform : tr('Abrir la reserva'))}</span></span>${ico('chev', 'i ch')}</a>` : ''}
+      ${maps ? `<a class="lrow" target="_blank" rel="noopener" href="${esc(maps)}"><span class="ic s c-sky">${ico('map')}</span><span class="grow"><span class="t">${esc(tr('Cómo llegar'))}</span></span>${ico('chev', 'i ch')}</a>` : ''}
+      <button type="button" class="lrow" id="hd_taxi"><span class="ic s c-amber">${ico('taxi')}</span><span class="grow"><span class="t">${esc(tr('Tarjeta para el taxista'))}</span></span>${ico('chev', 'i ch')}</button>
+      <button type="button" class="lrow" id="hd_edit"><span class="ic s c-gray">${ico('pencil')}</span><span class="grow"><span class="t">${esc(tr('Editar'))}</span><br><span class="s">${esc(tr('plataforma, pagado, importe, cancelación…'))}</span></span>${ico('chev', 'i ch')}</button>
+    </div>`);
+  sh.querySelector('#hd_taxi').onclick = () => { closeAllSheets(); taxiMode(s.d); };
+  sh.querySelector('#hd_edit').onclick = () => { closeAllSheets(); hotelSheet(s.d); };
 }
 
 /* ---------- 🔓 reservas que se pueden cancelar ---------- */
@@ -9582,12 +9708,12 @@ function drawTabbar(){
   if(!tb){ tb = document.createElement('nav'); tb.id = 'tabbar'; tb.setAttribute('aria-label', 'Secciones'); document.body.appendChild(tb); }
   const tid = ctxTripId();
   const h = location.hash;
-  const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : /\/mapa$/.test(h) ? 'map' : /\/vuelos(\/\d+)?$/.test(h) ? 'fly' : 'itin';
+  const cur = !/^#\/viaje\//.test(h) ? 'home' : /\/hoy$/.test(h) ? 'hoy' : /\/mapa$/.test(h) ? 'map' : /\/vuelos(\/\d+)?$/.test(h) ? 'fly' : /\/hoteles$/.test(h) ? 'hotels' : 'itin';
   const loaded = state.trip?.id && state.trip.id === tid;
   let badge = 0, bErr = false;
   if(loaded){ try{ const r = reviewBadge(); badge = (featOn('review') ? r.n : 0) + (featOn('tasks') ? (state.tasks || []).filter(t => !t.done).length : 0) + (featOn('cancel') ? cancelBadge() : 0); bErr = r.err && featOn('review'); }catch(_){} }
   const B = (k, icon, label, extra = '') => `<button type="button" data-tab="${k}" class="${cur === k ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} ${!tid && k !== 'home' && k !== 'more' ? 'disabled style="opacity:.4"' : ''}><span class="tw">${ico(icon)}</span><span>${esc(tr(label))}</span>${extra}</button>`;
-  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('fly', 'vuelo', 'Vuelos')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
+  tb.innerHTML = `<div class="in" data-notr>${B('home', 'home', 'Inicio')}${B('itin', 'cal', 'Itinerario')}${B('hoy', 'clock', 'Hoy')}${B('map', 'map', 'Mapa')}${B('fly', 'vuelo', 'Vuelos')}${B('hotels', 'hotel', 'Hoteles')}${B('more', 'more', 'Más', badge ? `<span class="n"${bErr ? '' : ''}>${badge}</span>` : '')}</div>`;
   tb.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     const k = b.dataset.tab, id = ctxTripId();
     if(navMode && k !== 'more') closeAllSheets();
@@ -9596,12 +9722,13 @@ function drawTabbar(){
     else if(k === 'hoy'){ if(id) location.hash = '#/viaje/' + id + '/hoy'; }
     else if(k === 'map'){ if(id) location.hash = '#/viaje/' + id + '/mapa'; }
     else if(k === 'fly'){ if(id) location.hash = '#/viaje/' + id + '/vuelos'; }
+    else if(k === 'hotels'){ if(id) location.hash = '#/viaje/' + id + '/hoteles'; }
     else if(k === 'more') moreSheet();
   });
 }
 const TRIP_ACTIONS = {
   map: () => { location.hash = '#/viaje/' + state.trip.id + '/mapa'; }, fly: () => { location.hash = '#/viaje/' + state.trip.id + '/vuelos'; }, import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
-  pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
+  hotels: () => hotelsSheet(), pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
   settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(), planimp: () => planImportSheet(state.trip),
 };
@@ -9624,7 +9751,7 @@ function moreSheet(){
   const tname = tobj?.name;
   // [acción, icono, texto, color, insignia, palabras para el buscador]
   const groups = id ? [
-    ['Preparar el viaje', [['addres', 'aidoc', 'Añadir reservas', 'c-teal', '', 'leer ia importar google maps reserva billete correo captura pdf'], ['review', 'review', 'Revisar', 'c-coral', B(r.n), 'revisar problemas fallos'], ['tasks', 'tasks', 'Tareas', 'c-sky', B(nt), 'pendientes lista'],
+    ['Preparar el viaje', [['addres', 'aidoc', 'Añadir reservas', 'c-teal', '', 'leer ia importar google maps reserva billete correo captura pdf'], ['hotels', 'hotel', 'Hoteles', 'c-sky', '', 'hotel alojamiento agoda booking pagado importe noches'], ['review', 'review', 'Revisar', 'c-coral', B(r.n), 'revisar problemas fallos'], ['tasks', 'tasks', 'Tareas', 'c-sky', B(nt), 'pendientes lista'],
       ['pack', 'pack', 'Equipaje', 'c-violet', B(pk), 'maleta ropa'], ['docs', 'shield', 'Documentos', 'c-coral', B(dI), 'pasaporte pin cifrado visado seguro'], ['cancel', 'unlock', 'Cancelables', 'c-amber', B(nc), 'cancelar cancelacion gratis']]],
     ['Durante el viaje', [['live', 'live', 'En vivo', 'c-indigo', '', 'vuelo tiempo real donde esta'], ['journal', 'book', 'Diario', 'c-pink', '', 'fotos postal'], ['phrases', 'translate', 'Traducir', 'c-violet', '', 'frases chino idioma foto voz taxi'],
       ['fx', 'fx', 'Cambio', 'c-yellow', '', 'moneda divisa euros'], ['offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '', 'sin conexion offline mapas descargar']]],
@@ -9960,6 +10087,7 @@ function drawTrip(){
   setTimeout(() => bootDone('viaje'), 0);
   if(state.view === 'hoy') return drawHoyView();
   if(state.view === 'map'){ drawTabbar(); if(app.querySelector(`.pagev[data-pv="map:${state.trip?.id}"]`)) return; return mapSheet(); }
+  if(state.view === 'hotels'){ drawTabbar(); if(app.querySelector(`.pagev[data-pv="hotels:${state.trip?.id}"]`)) return; return hotelsSheet(); }
   if(state.view === 'fly'){ drawTabbar(); if(app.querySelector(state.flyIdx != null ? `.fpage[data-pv="flyd:${state.trip?.id}:${state.flyIdx}"]` : `.pagev[data-pv="fly:${state.trip?.id}"]`)) return; return flightsSheet(); }
   const { trip, days, transports, filter } = state;
   const today = todayISO();
