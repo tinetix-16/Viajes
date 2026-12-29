@@ -1692,9 +1692,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.2';
+const APP_VERSION = '5.64.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.3', d: '2026-12-29', items: ['«Plegar todo» cierra cada día y también todas las cajas de dentro (hotel, trayectos, sitios…); «Desplegar todo» abre los días con sus apartados'] },
   { v: '5.64.2', d: '2026-12-29', items: ['Hoteles se abre solo desde la barra de abajo: fuera el botón repetido de «Más», que no hacía nada'] },
   { v: '5.64.1', d: '2026-12-29', items: ['Tarjeta para el taxista: la letra vuelve a verse negra sobre blanco también en modo oscuro'] },
   { v: '5.64.0', d: '2026-12-29', items: ['Nueva sección Hoteles (también en la barra de abajo): cada estancia con el mapa de la zona, fechas, noches, dónde está reservado, si está pagado y el importe', 'Resumen arriba con las noches reservadas, lo pagado y lo que queda por pagar', 'Al tocar un hotel: abrir la reserva, cómo llegar, tarjeta para el taxista y editar'] },
@@ -10184,7 +10185,7 @@ function drawTrip(){
   app.querySelectorAll('[data-addtr]').forEach(b => b.onclick = () => newTransportSheet(state.days.find(d => d.id === b.dataset.addtr)));
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => dayPlanSheet(state.days.find(d => d.id === b.dataset.plan)));
   app.querySelectorAll('details.dgrp, details.dcard').forEach(g => g.addEventListener('toggle', () => { const m = LS.get('dgOpen') || {}; m[g.dataset.g] = g.open; LS.set('dgOpen', m); }));
-  const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll('details.dcard').forEach(g => { g.open = open; m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
+  const setAll = open => { const m = LS.get('dgOpen') || {}; app.querySelectorAll(open ? 'details.dcard, details.dgrp' : 'details.dcard, details.dcard details').forEach(g => { g.open = open; if(g.dataset.g) m[g.dataset.g] = open; }); LS.set('dgOpen', m); };
   $('#grpOpenAll') && ($('#grpOpenAll').onclick = () => setAll(true)); $('#grpCloseAll') && ($('#grpCloseAll').onclick = () => setAll(false));
   $('#addDay').onclick = () => daySheet(null);
   $('#openImport').onclick = () => importSheet({ all: true });
