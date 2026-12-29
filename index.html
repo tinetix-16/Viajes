@@ -238,8 +238,9 @@
 
 
 
-  .taxi{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 22px}
-  .taxi .close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;border:none;background:#eee;border-radius:50%;width:44px;height:44px;font-size:20px}
+  .taxi{position:fixed;inset:0;background:#fff;color:#111;color-scheme:light;z-index:60;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 22px}
+  .taxi .close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;border:none;background:#eee;color:#111;border-radius:50%;width:44px;height:44px;font-size:20px}
+  .taxi .btn.ghost{color:#111;border-color:#ccc;background:#f4f4f4}
   .taxi .phrase{font-size:22px;color:#555;margin-bottom:22px}
   .taxi .taddr{font-size:clamp(28px,8.5vw,46px);font-weight:800;line-height:1.25;word-break:break-word}
   .taxi .tname{font-size:22px;margin-top:20px;font-weight:600}
@@ -1691,9 +1692,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.0';
+const APP_VERSION = '5.64.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.1', d: '2026-12-29', items: ['Tarjeta para el taxista: la letra vuelve a verse negra sobre blanco también en modo oscuro'] },
   { v: '5.64.0', d: '2026-12-29', items: ['Nueva sección Hoteles (también en la barra de abajo): cada estancia con el mapa de la zona, fechas, noches, dónde está reservado, si está pagado y el importe', 'Resumen arriba con las noches reservadas, lo pagado y lo que queda por pagar', 'Al tocar un hotel: abrir la reserva, cómo llegar, tarjeta para el taxista y editar'] },
   { v: '5.63.0', d: '2026-12-29', items: ['Fuera los «Día 1, Día 2…»: en toda la app los días se identifican solo por la fecha', 'En Inicio, el viaje en curso muestra la fecha de hoy en lugar del número de día'] },
   { v: '5.62.2', d: '2026-12-29', items: ['Vuelos: interruptor de dos lados para cambiar entre el mapa plano y el globo, cada uno con su icono'] },
