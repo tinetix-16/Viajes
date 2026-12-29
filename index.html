@@ -1085,6 +1085,15 @@
 
   .gmbtn{display:block;text-align:center;text-decoration:none;background:#1A73E8!important;color:#fff!important;margin-top:8px}
   details:not([open])>:not(summary){display:none!important}
+  .mpday{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+  .mph{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}.mph b{font-size:16px}.mph b::first-letter{text-transform:uppercase}.mph span{color:var(--muted);font-size:13px}
+  .mpsec{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+  .mprow{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.mprow .grow{min-width:0;display:flex;flex-direction:column;gap:1px}.mprow b{font-size:14px;line-height:1.25}.mprow small{color:var(--muted);font-size:12.5px}
+  .mpi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.mpi svg{width:17px;height:17px}
+  .mpst{font-size:12px;font-weight:700}.mpst.ok{color:var(--ok)}.mpst.pend{color:var(--warn)}
+  .mpr{list-style:none;margin:0;padding:0}.mpr li{display:flex;gap:10px;align-items:center;padding:5px 0}.mpr b{font-size:14px}.mpr small{color:var(--muted)}
+  .mpn{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}.mpk{flex:none}
+  .mpgo{margin-top:8px;font-size:14px;padding:4px 0}
   .dgrp{margin:0 16px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
   .dgrp>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;list-style:none;cursor:pointer}
   .dgrp>summary::-webkit-details-marker{display:none}
@@ -1695,9 +1704,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.65.1';
+const APP_VERSION = '5.66.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.66.0', d: '2026-12-29', items: ['Mapa: al tocar un número se abre una ficha con una caja por cada día de ese punto, con los sitios de la ruta en orden y el hotel', 'Desde cada caja se salta a ese día del itinerario'] },
   { v: '5.65.1', d: '2026-12-29', items: ['Mapa: fuera el «Simular el recorrido»'] },
   { v: '5.65.0', d: '2026-12-29', items: ['«Vuelos» pasa a ser «Transportes»: los vuelos de siempre y además trenes, buses, metro, ferry, coche y taxi', 'Todos ordenados por la hora de salida; los ya hechos, al final', 'Cada transporte con fecha, hora, de dónde a dónde y si está reservado; al tocarlo se abre para editarlo'] },
   { v: '5.64.7', d: '2026-12-29', items: ['Mapas: cuando un sitio se repite (Taipéi al llegar y al volver), sus números salen pegados uno al lado del otro'] },
@@ -2001,6 +2011,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+["Ruta del día","Ruta del dia","Day route"],["Nada asignado este día","Res assignat aquest dia","Nothing assigned this day"],["Ver el día en el itinerario","Veure el dia a l'itinerari","See the day in the itinerary"],
 ["Transportes","Transports","Transport"],["Próximos transportes","Propers transports","Upcoming transport"],["Hechos","Fets","Done"],["sin hora","sense hora","no time"],["Por reservar","Per reservar","To book"],["Sin reserva","Sense reserva","No booking"],["Reservado","Reservat","Booked"],
 ['Volando a','Volant cap a','Flying to'],['Están en el aire','Són a l\'aire','They\'re in the air'],['aterrizan en','aterren d\'aquí a','landing in'],
 ['Hoteles','Hotels','Hotels'],['Plataforma sin indicar','Plataforma sense indicar','Platform not set'],['Pago sin indicar','Pagament sense indicar','Payment not set'],['antes del','abans del','by'],['Cancela gratis hasta el','Cancel·la gratis fins al','Free cancellation until'],['Importe sin indicar','Import sense indicar','Amount not set'],['Hotel por reservar','Hotel per reservar','Hotel to book'],['Reservó','Va reservar','Booked by'],['Reservadas','Reservades','Booked'],['Por pagar','Per pagar','To pay'],['estancia sin importe: no entra en los totales','estada sense import: no entra als totals','stay without an amount: not in the totals'],['estancias sin importe: no entran en los totales','estades sense import: no entren als totals','stays without an amount: not in the totals'],['Pasados','Passats','Past'],['Entrada','Entrada','Check-in'],['Salida','Sortida','Check-out'],['Noches','Nits','Nights'],['Importe','Import','Amount'],['Reservado en','Reservat a','Booked on'],['Localizador','Localitzador','Reference'],['sin indicar','sense indicar','not set'],['Abrir en','Obre a','Open in'],['Abrir la reserva','Obre la reserva','Open the booking'],['plataforma, pagado, importe, cancelación…','plataforma, pagat, import, cancel·lació…','platform, paid, amount, cancellation…'],['Tarjeta para el taxista','Targeta per al taxista','Card for the taxi driver'],['Buscar hotel','Cerca hotel','Find a hotel'],
@@ -5690,6 +5701,30 @@ function pageHost(title){
     const b = app.querySelector('.pvbody'); const hd = b.querySelector(':scope > .sheethead'); if(hd) hd.style.display = 'none'; return b;
   };
 }
+
+/* ---------- mapa: al tocar un número, lo que hay asignado a ese punto, una caja por día ---------- */
+function mapPointSheet(k, s){
+  const days = (s.days || []).map(i => state.days[i]).filter(Boolean);
+  const shortPl = x => String(x || '').replace(/\s*[（(][^)）]*[)）]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const box = d => {
+    const trs = (state.transports || []).filter(t => t.day_id === d.id).sort((a, b) => (a.dep_time || '99') < (b.dep_time || '99') ? -1 : 1);
+    const pls = typeof dayPlaces === 'function' ? dayPlaces(d) : (state.places || []).filter(x => x.day_id === d.id);
+    const hotel = d.hotel_status !== 'no_necesario' && d.hotel_name ? d : null;
+    const st = t => t.status === 'reservado' ? `<span class="mpst ok">${esc(tr('Reservado'))}</span>` : t.status === 'pendiente' ? `<span class="mpst pend">${esc(tr('Por reservar'))}</span>` : '';
+    const tRows = trs.map(t => `<div class="mprow"><span class="mpi">${ico(t.kind)}</span><span class="grow"><b>${esc(t.description || tr(KIND_LABEL[t.kind]?.split(' / ')[0] || 'Trayecto'))}</b><small>${esc(t.dep_time ? String(t.dep_time).slice(0, 5) + (t.arr_time ? ' → ' + t.arr_time : '') : tr('sin hora'))}${t.dep_place && t.arr_place && shortPl(t.dep_place) !== shortPl(t.arr_place) ? ' · ' + esc(shortPl(t.dep_place)) + ' → ' + esc(shortPl(t.arr_place)) : ''}</small>${st(t)}</span></div>`).join('');
+    const pRows = pls.map((x, i) => `<li><span class="mpn" style="background:${PK_COLOR[x.kind] || PK_COLOR.otro}">${i + 1}</span><span class="grow"><b>${esc(x.name)}</b>${x.name_local ? ` <small>${esc(x.name_local)}</small>` : ''}</span><span class="mpk" style="color:${PK_COLOR[x.kind] || PK_COLOR.otro}">${pkSvg(x.kind, 14)}</span></li>`).join('');
+    const empty = !pls.length && !hotel;
+    return `<div class="mpday"><div class="mph"><b>${esc(longDay(d.day_date) || fmtDay(d.day_date))}</b>${d.title ? `<span>${esc(d.title)}</span>` : ''}</div>
+      ${pls.length ? `<div class="mpsec">${esc(tr('Ruta del día'))}</div><ol class="mpr">${pRows}</ol>` : ''}
+      ${hotel ? `<div class="mpsec">${esc(tr('Hotel'))}</div><div class="mprow"><span class="mpi">${ico('hotel')}</span><span class="grow"><b>${esc(d.hotel_name)}</b><small>${esc(tr(STATUS[d.hotel_status]?.label || ''))}</small></span></div>` : ''}
+      ${empty ? `<div class="small muted">${esc(tr('Nada asignado este día'))}</div>` : ''}
+      <button type="button" class="link mpgo" data-mpday="${esc(d.id)}">${esc(tr('Ver el día en el itinerario'))} ›</button></div>`;
+  };
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${k + 1}. ${esc(s.name)}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="small muted" style="margin:0 4px 10px">${days.length} ${esc(tr(days.length === 1 ? 'día' : 'días'))}</div>
+    ${days.map(box).join('')}`, { sub: true });
+  sh.querySelectorAll('[data-mpday]').forEach(b => b.onclick = () => { closeAllSheets(); sessionStorage.setItem('scrollDay', b.dataset.mpday); location.hash = '#/viaje/' + state.trip.id; });
+}
 async function mapSheet(){
   const sh = (state.view === 'map' ? pageHost('Mapa') : openSheet)(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
@@ -5762,7 +5797,7 @@ async function mapSheet(){
       const icon = isHere
         ? L.divIcon({ className:'', html:`<div class="here2"><div class="pulse"></div><div class="duo">${DUO_SVG}</div><div class="tag">HOY</div></div>`, iconSize:[60,60], iconAnchor:[30,54] })
         : L.divIcon({ className:'', html:`<div class="mk ${st==='past'?'done':(hotel && hotel.hotel_status==='pendiente'?'pend':'')}">${st==='past'?'✓':k+1}</div>`, iconSize:[26,26], iconAnchor:[13,13] });
-      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).bindPopup(html);
+      const mk = L.marker([s.lat, s.lng], { icon, zIndexOffset: isHere ? 1000 : st==='past' ? -100 : 0 }).addTo(map).on('click', () => mapPointSheet(k, s));
       MK.push({ m: mk, ll: [s.lat, s.lng], o: icon.options, here: isHere }); return mk;
     });
     // vista: durante el viaje, centrado en hoy; si no, todo el recorrido
