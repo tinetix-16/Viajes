@@ -1720,9 +1720,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.68.3';
+const APP_VERSION = '5.68.4';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.68.4', d: '2026-12-29', items: ['Mapa: el interruptor pasa a «Simple / Compleja»', 'En «Compleja» cada tramo sale una sola vez: el recorrido real del tren o bus si lo hay, y si no, la línea recta'] },
   { v: '5.68.3', d: '2026-12-29', items: ['Mapa: las líneas entre puntos se ven mucho más', 'Con «Reales» solo sale el recorrido del tren o del bus, sin tramos rectos añadidos; si un tramo no tiene ruta, se dibuja recto'] },
   { v: '5.68.2', d: '2026-12-29', items: ['Mapa: el interruptor «Rectas / Reales» va a la derecha, en la misma línea que el título'] },
   { v: '5.68.1', d: '2026-12-29', items: ['Mapa: las cajas de los días ocupan todo el ancho, sin sangría'] },
@@ -2037,6 +2038,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Simple','Simple','Simple'],['Compleja','Complexa','Detailed'],['Ruta simple','Ruta simple','Simple route'],['Ruta compleja','Ruta complexa','Detailed route'],
 ['Rectas','Rectes','Straight'],['Reales','Reals','Real'],
 ['Líneas rectas','Línies rectes','Straight lines'],['Rutas reales','Rutes reals','Real routes'],
 ['sin sitios','sense llocs','no places'],
@@ -5822,7 +5824,7 @@ function mapPointSheet(k, s){
 async function mapSheet(){
   const sh = (state.view === 'map' ? pageHost('Mapa') : openSheet)(`
     <div class="sheethead"><span></span><b>🗺️ Ruta del viaje</b><button class="link" data-close>Cerrar</button></div>
-    <div class="mrsw" id="m_rsw" role="group"><button type="button" data-rv="line">${ico('minus')} <span class="lg">${esc(tr('Líneas rectas'))}</span><span class="st">${esc(tr('Rectas'))}</span></button><button type="button" data-rv="real">${ico('route')} <span class="lg">${esc(tr('Rutas reales'))}</span><span class="st">${esc(tr('Reales'))}</span></button></div>
+    <div class="mrsw" id="m_rsw" role="group"><button type="button" data-rv="line">${ico('minus')} <span class="lg">${esc(tr('Ruta simple'))}</span><span class="st">${esc(tr('Simple'))}</span></button><button type="button" data-rv="real">${ico('route')} <span class="lg">${esc(tr('Ruta compleja'))}</span><span class="st">${esc(tr('Compleja'))}</span></button></div>
     <div class="mapbox" id="map"></div>
     ${false ? `<div class="box simbox" id="m_sim">
       <h4 style="margin-bottom:6px">🧪 Simular el recorrido <span class="simtag">SOLO ADMIN</span></h4>
@@ -5841,7 +5843,7 @@ async function mapSheet(){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.setView([20, 0], 2);
   MAPDAY = { map, L, layer: null, el: sh.querySelector('#map'), segs: [] };
-  const rsw = sh.querySelector('#m_rsw'), rswSet = () => { const v = LS.get('mapRoute') || 'real'; rsw.querySelectorAll('[data-rv]').forEach(b => b.classList.toggle('on', b.dataset.rv === v)); (MAPDAY.segs || []).forEach(o => { const r = v === 'real' && o.sp; o.ln.setLatLngs(r ? o.sp.path : o.straight); o.ln.setStyle(r ? o.realSt : { ...o.style, dashArray: o.style.dashArray || null, lineCap: 'round' }); }); };
+  const rsw = sh.querySelector('#m_rsw'), rswSet = () => { const v = LS.get('mapRoute') || 'real'; rsw.querySelectorAll('[data-rv]').forEach(b => b.classList.toggle('on', b.dataset.rv === v)); const live = new Set((MAPDAY.segs || []).map(o => o.ln)); map.eachLayer(l => { if(l._seg && !live.has(l)) map.removeLayer(l); }); (MAPDAY.segs || []).forEach(o => { const r = v === 'real' && o.sp; o.ln.setLatLngs(r ? o.sp.path : o.straight); o.ln.setStyle(r ? o.realSt : { ...o.style, dashArray: o.style.dashArray || null, lineCap: 'round' }); }); };
   rsw.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { LS.set('mapRoute', b.dataset.rv); rswSet(); }); rswSet(); MAPDAY.rswSet = rswSet;
   { const h1 = state.view === 'map' ? app.querySelector('.pagev > div > h1') : null; if(h1){ h1.parentNode.classList.add('mphead'); rsw.classList.add('sm'); h1.after(rsw); } }
   let gpsMarker = null, MK = [];
@@ -5860,7 +5862,7 @@ async function mapSheet(){
   };
   map.on('zoomend', mDecl);
   const draw = (simDay) => {
-    const seq = buildRoute(); MK = []; if(MAPDAY) MAPDAY.segs = [];
+    const seq = buildRoute(); MK = []; if(MAPDAY){ MAPDAY.segs = []; }
     map.eachLayer(l => { if(!(l instanceof L.TileLayer) && l !== gpsMarker) map.removeLayer(l); });
     if(!seq.length){ sh.querySelector('#m_list').innerHTML = '<div class="muted small" style="padding:8px 0">Todavía no hay lugares que mostrar.</div>'; return []; }
     // ¿en qué punto del viaje estamos? (o el día simulado)
@@ -5885,7 +5887,7 @@ async function mapSheet(){
                   : { color:'#14b8a6', weight:4, opacity:.95, dashArray:'7 7' };
       let sp = null; try{ sp = segPath(seq[k], seq[k+1]); }catch(_){ }
       const straight = [[seq[k].lat,seq[k].lng],[seq[k+1].lat,seq[k+1].lng]], realSt = { ...style, weight: 4.5, opacity: 1, dashArray: null, lineCap: 'round', lineJoin: 'round' }, useReal = sp && (LS.get('mapRoute') || 'real') === 'real';
-      const ln = L.polyline(useReal ? sp.path : straight, useReal ? realSt : style).addTo(map);
+      const ln = L.polyline(useReal ? sp.path : straight, useReal ? realSt : style).addTo(map); ln._seg = true;
       if(MAPDAY){ (MAPDAY.segs ||= []).push({ ln, straight, sp, style, realSt }); }
     }
     // marcadores
