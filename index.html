@@ -1667,9 +1667,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.62.2';
+const APP_VERSION = '5.63.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.63.0', d: '2026-12-29', items: ['Fuera los «Día 1, Día 2…»: en toda la app los días se identifican solo por la fecha', 'En Inicio, el viaje en curso muestra la fecha de hoy en lugar del número de día'] },
   { v: '5.62.2', d: '2026-12-29', items: ['Vuelos: interruptor de dos lados para cambiar entre el mapa plano y el globo, cada uno con su icono'] },
   { v: '5.62.1', d: '2026-12-28', items: ['Vuelos: el botón del globo pasa a la misma línea que las capas, después de «Altura»'] },
   { v: '5.62.0', d: '2026-12-28', items: ['Vuelos: interruptor Plano / Globo en el mapa del vuelo. El globo muestra la Tierra sin deformar, se gira con el dedo y lleva la ruta, las capas y el avión; funciona sin conexión'] },
@@ -3368,7 +3369,7 @@ function wireLongPress(el, fn){
 }
 function dayQuickMenu(d){
   const i = state.days.indexOf(d);
-  const sh = openSheet(`<div class="dqm"><div class="dqmh">${esc(tr('Día'))} ${i + 1} · ${esc(d.title || '')}</div>
+  const sh = openSheet(`<div class="dqm"><div class="dqmh">${esc(fmtDay(d.day_date))} · ${esc(d.title || '')}</div>
     <button type="button" class="dqmi ai" data-a="ai"><i>${ico('aidoc')}</i>${esc(tr('Leer con IA'))}</button>
     <button type="button" class="dqmi" data-a="ed"><i>${ico('pencil')}</i>${esc(tr('Editar día'))}</button>
     <button type="button" class="dqmi" data-a="rt"><i>${ico('map')}</i>${esc(tr('Ruta del día'))}</button></div>`);
@@ -4121,7 +4122,7 @@ function placeSheet(p, back, sub){
     <div class="box">
       <div class="ntk">${Object.keys(PK_COLOR).map(k => `<button type="button" data-pk="${k}" class="${k === kind ? 'on' : ''}" style="--kc:${PK_COLOR[k]}">${pkSvg(k, 20)}<span>${esc(tr(PK_NAME[k]))}</span></button>`).join('')}</div>
       <label class="ntf"><small>${esc(tr('Nombre'))}</small><input id="pe_name" value="${esc(p.name)}"></label>
-      <label class="ntf"><small>${esc(tr('Día'))}</small><select id="pe_day" style="border:none;background:none;font-size:16px;width:100%;padding:2px 0;color:var(--ink)">${state.days.map((d, i) => `<option value="${d.id}" ${d.id === p.day_id ? 'selected' : ''}>${i + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></label>
+      <label class="ntf"><small>${esc(tr('Día'))}</small><select id="pe_day" style="border:none;background:none;font-size:16px;width:100%;padding:2px 0;color:var(--ink)">${state.days.map((d, i) => `<option value="${d.id}" ${d.id === p.day_id ? 'selected' : ''}>${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></label>
       <label class="pcpaid" style="margin:12px 0 0;height:auto"><input type="checkbox" class="sw" id="pe_done" ${p.done ? 'checked' : ''}><span>${esc(tr('Ya visitado'))}</span></label>
     </div>
     <a class="btn ghost block" href="${esc(placeMapUrl(p))}" target="_blank" rel="noopener">🗺️ ${esc(tr('Ver en Google Maps'))}</a>
@@ -4364,7 +4365,7 @@ async function hotelFromLink(url, cur){
 function newTransportSheet(d, t = null){
   let cur = { ...(t || { kind: 'tren', status: 'pendiente' }) }; const files = [];
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(t ? 'Editar trayecto' : 'Nuevo trayecto'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
-    <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
+    <div class="small muted" style="margin:0 4px 8px">${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
     ${aiBannerHTML('nt_ai', 'Captura, PDF o email del billete: lo relleno yo')}
     <div id="ntForm"></div>${peopleDatalist()}`);
   const form = sh.querySelector('#ntForm');
@@ -4396,7 +4397,7 @@ function newTransportSheet(d, t = null){
 function hotelSheet(d){
   const { stay } = hotelState(d); let { cur } = hotelState(d); const files = [];
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>${esc(tr(d.hotel_name ? 'Editar hotel' : 'Hotel'))}</b><button class="link" id="save">${esc(tr('Guardar'))}</button></div>
-    <div class="small muted" style="margin:0 4px 8px">${esc(tr('Día'))} ${state.days.indexOf(d) + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
+    <div class="small muted" style="margin:0 4px 8px">${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</div>
     ${aiBannerHTML('hs_ai', 'Captura, PDF, email o enlace (Google Maps, Booking…)')}
     <div id="hsForm"></div>${peopleDatalist()}`);
   const form = sh.querySelector('#hsForm');
@@ -5596,11 +5597,11 @@ async function mapSheet(){
     // marcadores
     const markers = seq.map((s, k) => {
       const ds = s.days.map(i => state.days[i]);
-      const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
+      const dayTxt = (() => { const a = state.days[s.days[0]]?.day_date, b = state.days[s.days[s.days.length-1]]?.day_date; return a ? fmtDay(a) + (s.days.length > 1 && b ? ' – ' + fmtDay(b) : '') : ''; })();
       const dateTxt = ds[0].day_date ? fmtDay(ds[0].day_date) + (ds.length>1 && ds[ds.length-1].day_date ? ' – ' + fmtDay(ds[ds.length-1].day_date) : '') : '';
       const hotel = ds.find(d => d.hotel_status !== 'no_necesario' && d.hotel_name && d.map_stops.stops.at(-1)?.name === s.name);
       const st = stateOf(k), isHere = phase==='during' && k===curK;
-      const html = `${isHere?`<b style="color:#e8611e;display:flex;align-items:center;gap:6px">${duoBadge(26)} Estáis aquí</b>`:''}<b>${k+1}. ${esc(s.name)}</b><br>${esc(dayTxt)} · ${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
+      const html = `${isHere?`<b style="color:#e8611e;display:flex;align-items:center;gap:6px">${duoBadge(26)} Estáis aquí</b>`:''}<b>${k+1}. ${esc(s.name)}</b><br>${esc(dateTxt)}` + (hotel ? `<br>🏨 ${esc(hotel.hotel_name)} · ${esc(STATUS[hotel.hotel_status].label)}` : '');
       const icon = isHere
         ? L.divIcon({ className:'', html:`<div class="here2"><div class="pulse"></div><div class="duo">${DUO_SVG}</div><div class="tag">HOY</div></div>`, iconSize:[60,60], iconAnchor:[30,54] })
         : L.divIcon({ className:'', html:`<div class="mk ${st==='past'?'done':(hotel && hotel.hotel_status==='pendiente'?'pend':'')}">${st==='past'?'✓':k+1}</div>`, iconSize:[26,26], iconAnchor:[13,13] });
@@ -5621,12 +5622,12 @@ async function mapSheet(){
     const left = first ? daysBetween(today, first) : 0;
     sh.querySelector('#m_msg').innerHTML = phase==='before' ? `El viaje empieza en <b>${left} día${left===1?'':'s'}</b>. Cuando empiece, la ruta se irá coloreando cada día.`
       : phase==='after' ? '✓ Viaje completado.'
-      : phase==='during' ? `Día ${tIdx+1} de ${state.days.length} · ${esc(fmtDay(today))}` : '';
+      : phase==='during' ? `${esc(fmtDay(today))}` : '';
     // lista
     sh.querySelector('#m_list').innerHTML = seq.map((s, k) => {
-      const dayTxt = s.days.length > 1 ? `Días ${s.days[0]+1}–${s.days[s.days.length-1]+1}` : `Día ${s.days[0]+1}`;
+      const dayTxt = (() => { const a = state.days[s.days[0]]?.day_date, b = state.days[s.days[s.days.length-1]]?.day_date; return a ? fmtDay(a) + (s.days.length > 1 && b ? ' – ' + fmtDay(b) : '') : ''; })();
       const d0 = state.days[s.days[0]], st = stateOf(k), isHere = phase==='during' && k===curK;
-      return `<button class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?duoBadge(24):k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}${d0.day_date?' · '+esc(fmtDay(d0.day_date)):''}</span></span></button>`;
+      return `<button class="stop ${st==='past'?'past':''} ${isHere?'now':''}" data-k="${k}"><span class="n" style="${st==='past'?'background:#9bb8a5':isHere?'background:#e8611e':''}">${st==='past'?'✓':isHere?duoBadge(24):k+1}</span><span><b>${esc(s.name)}</b>${isHere?' <span style="color:#e8611e;font-weight:700;font-size:12px">HOY</span>':''}<br><span class="muted small">${esc(dayTxt)}</span></span></button>`;
     }).join('');
     sh.querySelectorAll('.stop').forEach(b => b.onclick = () => { const m = markers[+b.dataset.k]; map.setView(m.getLatLng(), 11); m.openPopup(); sh.scrollTo({ top: 0, behavior: 'smooth' }); });
     return seq;
@@ -5656,7 +5657,7 @@ async function mapSheet(){
     const show = () => {
       const v = +sl.value, d = dateFor(v);
       draw(d);
-      lbl.innerHTML = `🧪 Simulando: <b>${v<=0 ? 'antes de salir' : v>N ? 'viaje terminado' : `Día ${v} · ${esc(fmtDay(d))} · ${esc(state.days[v-1].title||'')}`}</b>`;
+      lbl.innerHTML = `🧪 Simulando: <b>${v<=0 ? 'antes de salir' : v>N ? 'viaje terminado' : `${esc(fmtDay(d))} · ${esc(state.days[v-1].title||'')}`}</b>`;
       off.classList.remove('hidden');
     };
     let timer = null;
@@ -6801,7 +6802,7 @@ const AUD_PR = { alta: ['Alta', '#DC2626'], media: ['Media', '#EA580C'], baja: [
 function auditSheet(){
   const key = 'audit:' + state.trip.id, saved = LS.get(key);
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Análisis de la ruta'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div><div id="au_body"></div>`);
-  const dayBtns = ds => (ds || []).filter(n => state.days[n - 1]).map(n => `<button type="button" class="audd" data-n="${n}">${esc(tr('Día'))} ${n}</button>`).join('');
+  const dayBtns = ds => (ds || []).filter(n => state.days[n - 1]).map(n => `<button type="button" class="audd" data-n="${n}">${esc(fmtDay(state.days[n - 1].day_date))}</button>`).join('');
   const show = (r, at, prov) => {
     const iss = r.issues || [], todo = r.todo || [], ok = r.ok || [];
     sh.querySelector('#au_body').innerHTML = `
@@ -8350,7 +8351,7 @@ function importSheet(opts = {}){
         <input type="checkbox" data-k="on" ${r.dup ? '' : 'checked'} style="width:20px;height:20px;flex:none">
         <select data-k="kind" style="width:58px;flex:none">${Object.entries(PLACE_KINDS).map(([k, e]) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${e}</option>`).join('')}</select>
         <input data-k="name" value="${esc(r.name)}" style="flex:1;min-width:0"></div>
-        <div class="inrow" style="margin-top:6px;gap:8px;align-items:center"><span class="small muted">${esc(tr('Día'))}</span><select data-k="di" style="flex:1">${state.days.map((d, k) => `<option value="${k + 1}" ${r.di === k + 1 ? 'selected' : ''}>${k + 1} · ${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></div>
+        <div class="inrow" style="margin-top:6px;gap:8px;align-items:center"><span class="small muted">${esc(tr('Día'))}</span><select data-k="di" style="flex:1">${state.days.map((d, k) => `<option value="${k + 1}" ${r.di === k + 1 ? 'selected' : ''}>${esc(fmtDay(d.day_date))}${d.title ? ' · ' + esc(d.title) : ''}</option>`).join('')}</select></div>
         ${r.note ? `<div class="small muted" style="margin-top:6px">${esc(r.note)}</div>` : ''}</div>`;
     let lastT = null;
     const html = rows.map(r => { const h = r.type !== lastT && new Set(rows.map(x => x.type)).size > 1 ? `<h4 class="imgh">${esc(GH[r.type] || '')}</h4>` : ''; lastT = r.type; return h + (r.type === 'place' ? placeHTML(r) : rowHTML(r)); }).join('');
@@ -8473,7 +8474,7 @@ function itineraryHTML(trip, days, trs, opts={}){
     <h1>${esc(trip.name)}</h1>
     <div class="muted">${esc(fmtRange(trip.start_date, trip.end_date))}${trip.destination?' · '+esc(trip.destination):''} · ${days.length} días</div>
     ${days.map((d,i) => `<div class="iday">
-      <div class="ihead"><b>Día ${i+1}</b> · ${esc(fmtDay(d.day_date))} · <b>${esc(d.title||'')}</b></div>
+      <div class="ihead"><b>${esc(fmtDay(d.day_date))}</b> · <b>${esc(d.title||'')}</b></div>
       ${d.activities?`<div>${esc(d.activities)}</div>`:''}
       ${(byDay[d.id]||[]).sort((a,b)=>a.position-b.position).map(t=>`<div class="iline">${KINDS[t.kind]||'📍'} ${t.dep_time?`<b>${esc(t.dep_time)}${t.arr_time?'–'+esc(t.arr_time):''}</b> `:''}${esc(t.description||KIND_LABEL[t.kind])}${opts.refs&&t.ref?` · Ref. ${esc(t.ref)}`:''}${opts.refs&&seatsText(t.seats)?` · 🎫 ${esc(seatsText(t.seats))}`:''}${t.status==='pendiente'?' · <i>pendiente</i>':''}</div>`).join('')}
       ${d.hotel_status!=='no_necesario' && d.hotel_name ? `<div class="iline">🏨 ${esc(d.hotel_name)}${d.hotel_address?` · ${esc(d.hotel_address)}`:''}${opts.refs&&d.hotel_ref?` · Ref. ${esc(d.hotel_ref)}`:''}${d.hotel_status==='pendiente'?' · <i>pendiente</i>':''}</div>`:''}
@@ -9867,7 +9868,7 @@ async function showTrips(bg){
       <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
         <div style="min-width:0"><div class="ey">${esc(tr(during ? 'Viaje en curso' : 'Próximo viaje'))}</div><h2>${esc(ft.name)}</h2>
           <div class="sub">${esc(fmtRange(ft.start_date, ft.end_date))}${nDays ? ' · ' + nDays + ' ' + esc(tr('días')) : ''}</div></div>
-        ${left != null ? `<div class="cnt"><b>${left}</b><span>${esc(tr(left === 1 ? 'día' : 'días'))}</span></div>` : during ? `<div class="cnt"><b>${dayNo}</b><span>${esc(tr('de'))} ${fd.length}</span></div>` : ''}
+        ${left != null ? `<div class="cnt"><b>${left}</b><span>${esc(tr(left === 1 ? 'día' : 'días'))}</span></div>` : during ? `<div class="cnt"><b>${parseDate(today).getDate()}</b><span>${esc(parseDate(today).toLocaleDateString(LOCALE, { month: 'short' }).replace('.', ''))}</span></div>` : ''}
       </div>
       <div class="hb">
         <div><label><span>${esc(tr('Hoteles'))}</span><b>${s.h} ${esc(tr('de'))} ${s.ht}</b></label><div class="tk"><i style="width:${pct(s.h, s.ht)}%;background:#FFB38A"></i></div></div>
@@ -9894,7 +9895,7 @@ async function showTrips(bg){
     if(pl.length) pend = `<section class="sec"><div class="sech"><h2>${esc(tr('Falta reservar'))}</h2><button class="link" id="seePend">${esc(tr('Ver todo'))} (${pl.length})</button></div>
       <div class="card">${pl.slice(0, 3).map(x => `<button class="lrow" data-goday="${x.day}">${kTile(x.kind, true)}<span class="grow"><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.sub)} · <span class="pendtxt">${esc(tr('sin reservar'))}</span></span></span><span class="chev">${ico('chev')}</span></button>`).join('')}</div></section>`;
     if(during){
-      before = `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc(tr('Día'))} ${dayNo} · ${esc((fd.find(d => d.day_date === today) || {}).title || '')}</span>${ico('chev')}</button>`;
+      before = `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc((fd.find(d => d.day_date === today) || {}).title || '')}</span>${ico('chev')}</button>`;
     } else if(left != null){
       const pk = LS.get('cache:pack:' + ft.id) || []; const pkLeft = pk.filter(x => !x.done).length;
       const dc = LS.get('cache:docs:' + ft.id) || [];
@@ -10007,7 +10008,7 @@ function drawTrip(){
     return `<article class="day dayb ${dayColor(d)}x ${isToday ? 'today' : ''}" id="d-${d.id}">
       <details class="dcard" data-g="${d.id}:d" ${grpOpen(d.id + ':d', isToday || filter !== 'todo') ? 'open' : ''}>
       <summary class="dbh">
-        <div class="r1"><span class="dlbl" data-notr>${esc(tr('DÍA'))} ${i + 1}${d.day_date ? ' · ' + esc(shortDay(d.day_date)) : ''}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}<span class="dqa"><button type="button" class="ai" data-qai="${d.id}" aria-label="${esc(tr('Leer con IA'))}">${ico('aidoc')}</button><button type="button" data-qed="${d.id}" aria-label="${esc(tr('Editar día'))}">${ico('pencil')}</button></span></div>
+        <div class="r1"><span class="dlbl" data-notr>${d.day_date ? esc(shortDay(d.day_date)) : esc(tr('Sin fecha'))}</span>${isToday ? `<span class="hoyt">${esc(tr('HOY'))}</span>` : ''}<span class="grow"></span>${wxChip(state.wx?.[d.id], d)}<span class="dqa"><button type="button" class="ai" data-qai="${d.id}" aria-label="${esc(tr('Leer con IA'))}">${ico('aidoc')}</button><button type="button" data-qed="${d.id}" aria-label="${esc(tr('Editar día'))}">${ico('pencil')}</button></span></div>
         <div class="r2"><h3>${d.title ? txs(d.title) : esc(tr('Sin título'))}</h3>${dayChecks(d, list, nPend)}</div>
       </summary>
       <div class="dbody">
@@ -10030,7 +10031,7 @@ function drawTrip(){
     </div>
     <div class="titlerow"><div style="min-width:0"><div class="hdate">${esc(fmtRange(trip.start_date, trip.end_date))} · ${days.length} ${esc(tr('días'))}</div><h1>${esc(trip.name)}</h1></div>
       <button class="btn sm" id="openImport" style="flex:none">${ico('aidoc')} ${esc(tr('Leer con IA'))}</button></div>
-    ${curDay ? `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc(tr('Día'))} ${P.idx + 1} · ${esc(curDay.title || '')}</span>${ico('chev')}</button>` : ''}
+    ${curDay ? `<button class="hoylink" id="goHoy">${ico('clock')}<span class="grow">${esc(tr('Hoy'))} · ${esc(curDay.title || '')}</span>${ico('chev')}</button>` : ''}
     ${(() => { const r = reviewTrip().filter(x => x.lvl === 'err'); return r.length ? `<button class="revbanner" id="revBanner">⛔ <b>${r.length === 1 ? '1 problema' : r.length + ' problemas'}</b> <span>en el itinerario</span>: ${esc(tr(r[0].title).toLowerCase())}… <u>Revisar</u></button>` : ''; })()}
     <div class="statrow one"><span style="color:var(--ok)" title="${esc(tr('Hoteles'))}" aria-label="${esc(tr('Hoteles'))} ${hOk}/${hotels.length}">${ico('hotel')}${hOk}/${hotels.length}</span><span style="color:var(--ok)" title="${esc(tr('Transportes'))}" aria-label="${esc(tr('Transportes'))} ${tOk}/${trs.length}">${ico('tren')}${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}" aria-label="${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}">${ico(pend ? 'alert' : 'check')}${pend}</span><button type="button" class="anbtn" id="tripAudit">${ico('spark', 'si')} ${esc(tr('Analizar viaje'))}</button></div>
     ${trip.notes ? `<div class="tripnotes">${esc(trip.notes)}</div>` : ''}
@@ -10241,7 +10242,7 @@ function drawHoyView(){
         ${t.kind === 'vuelo' ? `<button id="hv_live">${esc(tr('Seguir el vuelo'))}</button>` : `<button id="hv_map">${esc(tr('Mapa del día'))}</button>`}</div>
     </div>`;
   }
-  const head = P.phase === 'during' ? `${esc(longDay(d.day_date))} · ${esc(tr('Día'))} ${P.idx + 1} ${esc(tr('de'))} ${state.days.length}`
+  const head = P.phase === 'during' ? `${esc(longDay(d.day_date))}`
     : P.phase === 'before' ? `${esc(tr('Faltan'))} ${daysBetween(todayISO(), P.first)} ${esc(tr('días para el viaje'))}` : esc(tr('El viaje ha terminado'));
   const title = P.phase === 'during' ? tr('Hoy en') + ' ' + (d.title || '') : P.phase === 'before' ? tr('Primer día') + ': ' + (d?.title || '') : trip.name;
   const hotelD = d && d.hotel_status !== 'no_necesario' && d.hotel_name ? d : null;
@@ -10430,7 +10431,7 @@ function gNowHTML(d, P, nDays, pct){
   const diff = Math.round((tzOffsetMin(gTz(), nowDate()) + nowDate().getTimezoneOffset()) / 60);
   const ICON = { night: '🌙', morning: '☀️', noon: '🌤️', evening: '🌆' };
   return `<div class="gnowc t-${tone}"><div class="gsun">${ICON[tone]}</div>
-    <div class="ey">${esc(tr('Ahora mismo'))} · ${esc(tr('Día'))} ${idx + 1} ${esc(tr('de'))} ${nDays}</div>
+    <div class="ey">${esc(tr('Ahora mismo'))} · ${esc(fmtDay(state.days[idx]?.day_date))}</div>
     <div class="big">📍 ${esc(city)}</div>
     <div class="mood"><span>${mv ? emo : esc(emo)}</span><span>${esc(txt)}</span></div>
     <div class="row"><div><b>${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() })}</b>${esc(tr('hora allí'))}</div>
@@ -10505,7 +10506,7 @@ function gPostcardsHTML(J){
   if(!ids.length) return '';
   return `<section class="sec"><div class="sech"><h2>📮 ${esc(tr('Postales del viaje'))}</h2></div><div class="gpcrow">${ids.map(id => {
     const i = state.days.findIndex(d => d.id === id), d = state.days[i]; const ph = by[id].flatMap(j => j.photos || [])[0];
-    return `<button type="button" class="pcmini" data-postal="${id}"><span class="pcph" style="${ph ? `background-image:url('${esc(ph.url)}')` : ''}">${ph ? '' : '📝'}</span><span class="pct"><small>${esc(tr('Día'))} ${i + 1}</small><b>${esc(d.title || '')}</b></span></button>`; }).join('')}</div></section>`;
+    return `<button type="button" class="pcmini" data-postal="${id}"><span class="pcph" style="${ph ? `background-image:url('${esc(ph.url)}')` : ''}">${ph ? '' : '📝'}</span><span class="pct"><small>${esc(fmtDay(d.day_date))}</small><b>${esc(d.title || '')}</b></span></button>`; }).join('')}</div></section>`;
 }
 function gOpenPostcard(dayId){
   const i = state.days.findIndex(d => d.id === dayId); if(i < 0) return; const d = state.days[i];
@@ -10514,7 +10515,7 @@ function gOpenPostcard(dayId){
   const km = kmOfDay(seq, i); let tot = 0; for(let k = 0; k <= i; k++) tot += kmOfDay(seq, k);
   const ov = document.createElement('div'); ov.className = 'pcfull';
   ov.innerHTML = `<div class="pccard"><button class="pcx" type="button" aria-label="${esc(tr('Cerrar'))}">✕</button>
-    <div class="pcstamp">${esc(tr('Día'))} ${i + 1}<br><small>${esc(fmtDay(d.day_date))}</small></div>
+    <div class="pcstamp">${esc(fmtDay(d.day_date))}</div>
     ${photoGrid(photos, 'data-pcp')}
     <div class="pcbody"><div class="ey">📮 ${esc(tr('Postal desde'))}</div><h2>${esc(d.title || '')}</h2>
       ${km || tot ? `<div class="pckm">${km ? `🚆 ${km.toLocaleString(LOCALE)} km ${esc(tr('hoy'))} · ` : ''}🧭 ${tot.toLocaleString(LOCALE)} km ${esc(tr('desde el inicio'))}</div>` : ''}
@@ -10921,9 +10922,9 @@ async function gmImportSheet(opts = {}){
       const dup = (state.places || []).find(x => norm(x.name) === norm(p.name) || (x.lat != null && p.lat != null && distKmF(x, p) < 0.08));
       p.dup = !!dup; p.on = !dup && p.day > 0;
     });
-    const dayOpts = sel => `<option value="0" ${!sel ? 'selected' : ''}>${esc(tr('Sin día'))}</option>` + state.days.map((d, i) => `<option value="${i + 1}" ${sel === i + 1 ? 'selected' : ''}>${esc(tr('Día'))} ${i + 1} · ${esc(dayCity(d) || d.title || '')}</option>`).join('');
+    const dayOpts = sel => `<option value="0" ${!sel ? 'selected' : ''}>${esc(tr('Sin día'))}</option>` + state.days.map((d, i) => `<option value="${i + 1}" ${sel === i + 1 ? 'selected' : ''}>${esc(fmtDay(d.day_date))} · ${esc(dayCity(d) || d.title || '')}</option>`).join('');
     const draw = () => {
-      const groups = [...state.days.map((d, i) => [i + 1, `${tr('Día')} ${i + 1} · ${d.title || ''}`]), [0, tr('Sin día asignado')]];
+      const groups = [...state.days.map((d, i) => [i + 1, `${fmtDay(d.day_date)} · ${d.title || ''}`]), [0, tr('Sin día asignado')]];
       const n = res.filter(p => p.on).length;
       body.innerHTML = `<div class="box"><b>${res.length} ${esc(tr('puntos'))}</b>${title ? ' · ' + esc(title) : ''}<div class="small muted" style="margin-top:4px">${esc(tr('Revisa el día y el tipo de cada uno. Los que ya tenías guardados salen desmarcados.'))}</div></div>
         ${groups.map(([g, lbl]) => { const ps = res.map((p, k) => [p, k]).filter(([p]) => (+p.day || 0) === g); if(!ps.length) return '';
@@ -11128,7 +11129,7 @@ async function dayPlanSheet(d, opts = {}){
   nextResume = { k: 'route', day: d.id };
   const sh = openSheet(`<div class="dpf">
       <div class="dpf-map" id="dp_map"></div>
-      <div class="dpf-top"><div class="dpf-t"><b>${esc(tr('Día'))} ${i + 1}${d.title ? ' · ' + txs(d.title) : ''}</b></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="dpf-top"><div class="dpf-t"><b>${esc(fmtDay(d.day_date))}${d.title ? ' · ' + txs(d.title) : ''}</b></div><button class="dpf-x" data-close aria-label="${esc(tr('Cerrar'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <button type="button" class="dpf-ideas" id="dp_ideas">${ico('spark','si')} ${esc(tr('Ideas'))}</button>
       <div class="dpf-dr" id="dp_dr">
         <div class="dpf-hd" id="dp_grab" role="button" aria-label="${esc(tr('Subir o bajar'))}"><span class="grab"></span></div>
@@ -11365,7 +11366,7 @@ async function journalSheet(){
   const box = sh.querySelector('#jn_list');
   let RX = {}; try{ const { data: rs } = await sb.from('journal_reactions').select('*').eq('trip_id', state.trip.id).order('created_at'); (rs || []).forEach(r => (RX[r.journal_id] ||= []).push(r)); }catch(_){}
   box.innerHTML = list.length ? list.map(j => { const d = dayOf(j.day_id); return `<div class="jcard">
-      <div class="jh"><b>${esc(j.author || '')}</b><span class="muted small">${d ? esc(tr('Día')) + ' ' + (state.days.indexOf(d) + 1) + ' · ' + esc(d.title || '') : esc(fmtDay(j.created_at.slice(0, 10)))}</span>
+      <div class="jh"><b>${esc(j.author || '')}</b><span class="muted small">${d ? esc(fmtDay(d.day_date)) + ' · ' + esc(d.title || '') : esc(fmtDay(j.created_at.slice(0, 10)))}</span>
         ${j.user_id === session.user.id || tripAdm() ? `<button class="hbtn" data-jdel="${j.id}" aria-label="${esc(tr('Borrar'))}">🗑️</button>` : ''}</div>
       ${j.text ? `<p>${txs(j.text)}</p>` : ''}${photoGrid(j.photos, 'data-jp-' + j.id.slice(0, 8))}${rxHTML(RX[j.id], j.id, false)}
       ${TXON() ? `<button type="button" class="link small" data-orig>${esc(tr('Ver original'))}</button>` : ''}</div>`; }).join('')
@@ -11390,7 +11391,7 @@ function journalForm(dayId){
   let files = [];
   const sh = openSheet(`<div class="sheethead"><button class="link" data-close>${esc(tr('Cancelar'))}</button><b>📔 ${esc(tr('Nueva entrada'))}</b><button class="link" id="jf_save">${esc(tr('Publicar'))}</button></div>
     <div class="box">
-      <label class="field"><span>${esc(tr('Día'))}</span><select id="jf_day">${state.days.map((d, i) => `<option value="${d.id}" ${d.id === def ? 'selected' : ''}>${esc(tr('Día'))} ${i + 1} · ${esc(d.title || '')}</option>`).join('')}</select></label>
+      <label class="field"><span>${esc(tr('Día'))}</span><select id="jf_day">${state.days.map((d, i) => `<option value="${d.id}" ${d.id === def ? 'selected' : ''}>${esc(fmtDay(d.day_date))} · ${esc(d.title || '')}</option>`).join('')}</select></label>
       <label class="field"><span>${esc(tr('Qué tal el día'))}</span><textarea id="jf_text" rows="3" placeholder="${esc(tr('Hoy hemos subido a Elephant Mountain al atardecer…'))}"></textarea></label>
       <div class="field"><span>${esc(tr('Fotos (hasta 6)'))}</span><div id="jf_prev" class="jprev"></div>
         <button class="btn ghost block" id="jf_pick" type="button">📷 ${esc(tr('Elegir fotos'))}</button></div>
@@ -11478,7 +11479,7 @@ async function gDrawMap(){
   legs.forEach(g => { pts.push(...[g.path[0], g.path[g.path.length - 1]]);
     L.polyline(g.path, { color: '#fff', weight: g.done ? 7 : 5, opacity: .85 }).addTo(G.layers);
     L.polyline(g.path, { color: g.simple ? (g.done ? '#0D9488' : '#94A3B8') : TR_COLOR[g.kind] || TR_COLOR.otro, weight: g.done ? 4 : 3, opacity: g.done ? 1 : g.simple ? .9 : .55, dashArray: g.kind === 'vuelo' || (g.simple && !g.done) ? '6 7' : null }).addTo(G.layers)
-      .bindPopup(`${esc(tr(KIND_LABEL[g.kind]?.split(' / ')[0] || 'Trayecto'))}${g.day >= 0 ? ' · ' + esc(tr('Día')) + ' ' + (g.day + 1) : ''}`); });
+      .bindPopup(`${esc(tr(KIND_LABEL[g.kind]?.split(' / ')[0] || 'Trayecto'))}${g.day >= 0 && state.days[g.day] ? ' · ' + esc(fmtDay(state.days[g.day].day_date)) : ''}`); });
   if(legs.length && !legs[0].simple) gLegend(legs);
   // la parada «ahora»: la de esta noche, o la de anoche si todavía no han salido / siguen de camino
   const DS = todayIdx >= 0 && todayIdx < 1e9 ? gDayState(todayIdx) : { arrived: true };
@@ -11495,7 +11496,7 @@ async function gDrawMap(){
     const w = now ? 34 : 26, html = `<div class="gpin${done ? ' done' : ''}${now ? ' now' : ''}">${lab}</div>`;
     G.pins.push({ ll: [s.lat, s.lng], w, html, now });
     G.pins.at(-1).m = L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html, iconSize: [w, w], iconAnchor: [w / 2, w / 2] }), zIndexOffset: now ? 1000 : 0 })
-      .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(tr('Día'))} ${s.days.map(x => x + 1).join(', ')}`);
+      .addTo(G.layers).bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.days.map(x => fmtDay(state.days[x]?.day_date)).filter(Boolean).join(' · '))}`);
   }
   gDeclutter(); if(!G.dcl){ G.dcl = true; G.map.on('zoomend load viewreset', gDeclutter); }
   drawGuestPeople(L, G.layers);
@@ -11725,14 +11726,14 @@ async function showLiveGuest(tok, quiet){
   }
   const ago = iso => { const m = Math.max(0, Math.round((nowDate().getTime() - new Date(iso)) / 60000)); return m < 1 ? tr('ahora mismo') : m < 60 ? tr('hace') + ' ' + m + ' min' : tr('hace') + ' ' + Math.round(m / 60) + ' h'; };
   const people = state.guestMode !== 'off' && state.guestLocs.length ? `<div class="card" style="margin-bottom:14px">${state.guestLocs.map(p => { const near = nearestStopName(p.lat, p.lng); return `<div class="lrow"><span class="ic s c-coral">${ico('pin')}</span><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s">${near ? (state.guestMode === 'exact' ? esc(tr('En')) : esc(tr('Por la zona de'))) + ' ' + esc(near) + ' · ' : ''}${esc(ago(p.updated_at))}</span></span></div>`; }).join('')}</div>` : '';
-  const head = P.phase === 'before' ? `${esc(tr('Faltan'))} ${daysBetween(todayISO(), P.first)} ${esc(tr('días para el viaje'))}` : P.phase === 'during' ? `${esc(tr('Día'))} ${P.idx + 1} ${esc(tr('de'))} ${nDays}` : esc(tr('El viaje ha terminado'));
+  const head = P.phase === 'before' ? `${esc(tr('Faltan'))} ${daysBetween(todayISO(), P.first)} ${esc(tr('días para el viaje'))}` : P.phase === 'during' ? `${esc(longDay(state.days[P.idx]?.day_date))}` : esc(tr('El viaje ha terminado'));
   const LOh = !F.air && gLayover();
   const heroTitle = LOh ? `${tr('En escala en')} ${LOh.name}` : (d ? d.title : P.phase === 'before' ? state.days.find(x => x.day_date === P.first)?.title : '') || state.trip.destination || state.trip.name || '';
   const upcoming = SH.days ? state.days.filter(x => x.day_date && x.day_date > todayISO()).slice(0, 4) : [];
   const todayTr = SH.transports && d ? state.transports.filter(x => x.day_id === d.id && x.kind !== 'vuelo') : [];
   const tonight = SH.hotels && d && d.hotel_name && d.hotel_status !== 'no_necesario' ? d.hotel_name : '';
   const J = data.link.journal ? (data.journal || []) : [];
-  const dayName = id => { const x = state.days.find(y => y.id === id); return x ? `${tr('Día')} ${state.days.indexOf(x) + 1} · ${x.title || ''}` : ''; };
+  const dayName = id => { const x = state.days.find(y => y.id === id); return x ? `${fmtDay(x.day_date)} · ${x.title || ''}` : ''; };
   const pushState = IS_DEMO() ? null : LS.get('guestPush:' + tok);
   const canPush = 'serviceWorker' in navigator && 'PushManager' in window;
   const needInstall = !canPush && /iPhone|iPad/.test(navigator.userAgent) && !isStandalone();
