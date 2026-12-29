@@ -1692,9 +1692,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.4';
+const APP_VERSION = '5.64.5';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.5', d: '2026-12-29', items: ['Itinerario: fuera el botón «Desplegar todo»; queda solo «Plegar todo»'] },
   { v: '5.64.4', d: '2026-12-29', items: ['Página de la familia: mientras volamos, «Ahora mismo» dice hacia dónde vamos y cuándo aterrizamos, no la ciudad del día', 'Itinerario: los filtros «Hotel pendiente» y «Transporte pendiente» solo salen si hay algo pendiente; si no hay nada, desaparece la fila'] },
   { v: '5.64.3', d: '2026-12-29', items: ['«Plegar todo» cierra cada día y también todas las cajas de dentro (hotel, trayectos, sitios…); «Desplegar todo» abre los días con sus apartados'] },
   { v: '5.64.2', d: '2026-12-29', items: ['Hoteles se abre solo desde la barra de abajo: fuera el botón repetido de «Más», que no hacía nada'] },
@@ -10171,7 +10172,7 @@ function drawTrip(){
     ${(() => { const r = reviewTrip().filter(x => x.lvl === 'err'); return r.length ? `<button class="revbanner" id="revBanner">⛔ <b>${r.length === 1 ? '1 problema' : r.length + ' problemas'}</b> <span>en el itinerario</span>: ${esc(tr(r[0].title).toLowerCase())}… <u>Revisar</u></button>` : ''; })()}
     <div class="statrow one"><span style="color:var(--ok)" title="${esc(tr('Hoteles'))}" aria-label="${esc(tr('Hoteles'))} ${hOk}/${hotels.length}">${ico('hotel')}${hOk}/${hotels.length}</span><span style="color:var(--ok)" title="${esc(tr('Transportes'))}" aria-label="${esc(tr('Transportes'))} ${tOk}/${trs.length}">${ico('tren')}${tOk}/${trs.length}</span><span style="color:${pend ? 'var(--warn)' : 'var(--ok)'}" aria-label="${pend} ${esc(tr(pend === 1 ? 'pendiente' : 'pendientes'))}">${ico(pend ? 'alert' : 'check')}${pend}</span><button type="button" class="anbtn" id="tripAudit">${ico('spark', 'si')} ${esc(tr('Analizar viaje'))}</button></div>
     ${trip.notes ? `<div class="tripnotes">${esc(trip.notes)}</div>` : ''}
-    <div class="dgall"><button class="link small" id="grpOpenAll" type="button">${esc(tr('Desplegar todo'))}</button><button class="link small" id="grpCloseAll" type="button">${esc(tr('Plegar todo'))}</button></div>
+    <div class="dgall"><button class="link small" id="grpCloseAll" type="button">${esc(tr('Plegar todo'))}</button></div>
     ${(() => { const hp = days.some(d => d.hotel_status === 'pendiente'), tp = transports.some(t => t.status === 'pendiente'); return hp || tp ? `<div class="tabs">
       ${[['todo', 'Todos los días'], ['pendiente', 'Con pendientes'], ['hotel', 'Hotel pendiente', hp], ['transporte', 'Transporte pendiente', tp]].filter(x => x[2] !== false)
         .map(([k, l]) => `<button class="tab ${filter === k ? 'on' : ''}" data-f="${k}">${esc(tr(l))}</button>`).join('')}
