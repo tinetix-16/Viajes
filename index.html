@@ -1692,9 +1692,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.64.1';
+const APP_VERSION = '5.64.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.64.2', d: '2026-12-29', items: ['Hoteles se abre solo desde la barra de abajo: fuera el botón repetido de «Más», que no hacía nada'] },
   { v: '5.64.1', d: '2026-12-29', items: ['Tarjeta para el taxista: la letra vuelve a verse negra sobre blanco también en modo oscuro'] },
   { v: '5.64.0', d: '2026-12-29', items: ['Nueva sección Hoteles (también en la barra de abajo): cada estancia con el mapa de la zona, fechas, noches, dónde está reservado, si está pagado y el importe', 'Resumen arriba con las noches reservadas, lo pagado y lo que queda por pagar', 'Al tocar un hotel: abrir la reserva, cómo llegar, tarjeta para el taxista y editar'] },
   { v: '5.63.0', d: '2026-12-29', items: ['Fuera los «Día 1, Día 2…»: en toda la app los días se identifican solo por la fecha', 'En Inicio, el viaje en curso muestra la fecha de hoy en lugar del número de día'] },
@@ -9753,7 +9754,7 @@ function moreSheet(){
   const tname = tobj?.name;
   // [acción, icono, texto, color, insignia, palabras para el buscador]
   const groups = id ? [
-    ['Preparar el viaje', [['addres', 'aidoc', 'Añadir reservas', 'c-teal', '', 'leer ia importar google maps reserva billete correo captura pdf'], ['hotels', 'hotel', 'Hoteles', 'c-sky', '', 'hotel alojamiento agoda booking pagado importe noches'], ['review', 'review', 'Revisar', 'c-coral', B(r.n), 'revisar problemas fallos'], ['tasks', 'tasks', 'Tareas', 'c-sky', B(nt), 'pendientes lista'],
+    ['Preparar el viaje', [['addres', 'aidoc', 'Añadir reservas', 'c-teal', '', 'leer ia importar google maps reserva billete correo captura pdf'], ['review', 'review', 'Revisar', 'c-coral', B(r.n), 'revisar problemas fallos'], ['tasks', 'tasks', 'Tareas', 'c-sky', B(nt), 'pendientes lista'],
       ['pack', 'pack', 'Equipaje', 'c-violet', B(pk), 'maleta ropa'], ['docs', 'shield', 'Documentos', 'c-coral', B(dI), 'pasaporte pin cifrado visado seguro'], ['cancel', 'unlock', 'Cancelables', 'c-amber', B(nc), 'cancelar cancelacion gratis']]],
     ['Durante el viaje', [['live', 'live', 'En vivo', 'c-indigo', '', 'vuelo tiempo real donde esta'], ['journal', 'book', 'Diario', 'c-pink', '', 'fotos postal'], ['phrases', 'translate', 'Traducir', 'c-violet', '', 'frases chino idioma foto voz taxi'],
       ['fx', 'fx', 'Cambio', 'c-yellow', '', 'moneda divisa euros'], ['offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '', 'sin conexion offline mapas descargar']]],
