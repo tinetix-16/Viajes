@@ -513,6 +513,10 @@
   .flaibtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;border-radius:14px;padding:12px 14px;margin-top:10px;color:#fff;background:linear-gradient(135deg,#6366F1,#8B5CF6);font:inherit;cursor:pointer}.flaibtn>.i{width:24px;height:24px;flex:none}.flaibtn b{display:block;font-size:15px}.flaibtn small{display:block;font-size:12.5px;opacity:.85;margin-top:1px}.flaibtn:disabled{opacity:.75}
   .flx.flai{margin:10px 0 0;border:1px solid color-mix(in srgb,#8B5CF6 45%,transparent)}.flx.flai>summary>.i{color:#8B5CF6}.flx .tg.mut{background:var(--card);color:var(--muted)}.flx .aitl{display:grid;gap:8px;border-left:2px solid color-mix(in srgb,#8B5CF6 50%,transparent);padding-left:10px}.flx .aitl b{font-size:12.5px;color:#8B8CF8}.flx .aitl p{margin:1px 0 0;line-height:1.4}
   .flprep{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}.flprep>.i{width:22px;height:22px;color:var(--accent);flex:none;margin-top:2px}.flprep>div{flex:1;min-width:0;display:grid;gap:2px}.flprep b{font-size:15px}.flprep small{font-size:12.5px;color:var(--muted);line-height:1.35}.flprep small.ok{color:var(--ok)}.flprep small.warn{color:var(--warn)}.flprep .btn{flex:none;align-self:center}.flprep .bbar{margin:4px 0 0}
+  .flman{background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:grid;gap:6px}
+  .flmr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.flmr span{color:var(--muted)}.flmr b{text-align:right}.flmr small{color:var(--muted);font-weight:500;font-size:12px}
+  .flmb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.flmb:empty{display:none}
+  .flmg{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:8px;font-size:14px}.flmg input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}.flmg span{display:flex;flex-direction:column;gap:1px}.flmg small{color:var(--muted);font-size:12.5px}
   .flx{background:var(--bg);border-radius:12px;margin-top:8px}.flx>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.flx>summary::-webkit-details-marker{display:none}.flx>summary>.i{width:20px;height:20px;color:var(--accent);flex:none}.flx>summary>span{flex:1;min-width:0}.flx>summary b{display:block;font-size:15px}.flx>summary small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}.flx>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:0 4px 4px 0;transition:transform .15s}.flx[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 0}
   .flx .xb{padding:0 12px 12px 42px;font-size:14px;display:grid;gap:8px}.flx .xr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.flx .xr>span:first-child{color:var(--muted)}.flx .xr>b{text-align:right;font-weight:600}.flx .xr.now{background:var(--card);margin:0 -8px;padding:4px 8px;border-radius:8px}.flx .xr.now>span:first-child{color:var(--ink);font-weight:600}.flx ul{margin:0;padding-left:18px;display:grid;gap:5px;line-height:1.4}.flx .btn.ghost{background:var(--card);justify-self:start}.flx .row2{display:flex;flex-wrap:wrap;gap:8px}.flx .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}.flx .okc{color:var(--ok)}.flx .warnc{color:var(--warn)}.flx .jl{display:grid;gap:1px}.flx .aopt{display:grid;gap:1px}.flx .aopt small{color:var(--muted);font-size:12.5px;line-height:1.35}.flx a.btn{text-decoration:none}.flx .jl span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.flx .jl p{margin:0;line-height:1.4}
   .flx .tg{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin-right:2px}.flx .tg.ok{background:var(--ok-bg);color:var(--ok)}.flx .tg.warn{background:var(--warn-bg);color:var(--warn)}.flx .tg.bad{background:var(--warn-bg);color:var(--danger)}
@@ -1723,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.69.1';
+const APP_VERSION = '5.70.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.70.0', d: '2026-12-30', items: ['Vuelos: botones «Hemos despegado» y «Hemos aterrizado» que funcionan sin internet; todo (mapa, barra de tiempo, comidas y sueño) se recalcula desde ese momento', 'Opción «Detectar con el GPS del móvil»: en modo avión, cuando hay señal GPS detecta solo el despegue y el aterrizaje y marca en el mapa dónde estáis', 'Si después hay conexión, manda la hora real del servidor'] },
   { v: '5.69.1', d: '2026-12-30', items: ['Comidas y sueño a bordo: cada vuelo muestra solo su propia lista (fuera el planning de todo el trayecto repetido)'] },
   { v: '5.69.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Comidas y sueño a bordo»: horario aproximado de cada comida y la franja para dormir según la noche del destino; con escala, el planning de todo el trayecto hasta la primera noche'] },
   { v: '5.68.4', d: '2026-12-29', items: ['Mapa: el interruptor pasa a «Simple / Compleja»', 'En «Compleja» cada tramo sale una sola vez: el recorrido real del tren o bus si lo hay, y si no, la línea recta'] },
@@ -2043,6 +2048,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+["Despegue","Enlairament","Take-off"],["Aterrizaje","Aterratge","Landing"],["previsto","previst","scheduled"],["estimado","estimat","estimated"],["dato real","dada real","actual"],["marcado a mano","marcat a mà","set by hand"],["detectado con el GPS","detectat amb el GPS","detected by GPS"],["Hemos despegado","Hem enlairat","We've taken off"],["Hemos aterrizado","Hem aterrat","We've landed"],["Deshacer","Desfés","Undo"],["Detectar con el GPS del móvil","Detectar amb el GPS del mòbil","Detect with the phone's GPS"],["Buscando señal…","Buscant senyal…","Looking for signal…"],["Funciona en modo avión, sin internet; mejor junto a la ventanilla. Si no hay señal, usa los botones.","Funciona en mode avió, sense internet; millor a la finestreta. Si no hi ha senyal, fes servir els botons.","Works in airplane mode, without internet; best by the window. If there is no signal, use the buttons."],["GPS con señal","GPS amb senyal","GPS signal"],["Despegue marcado: todo se recalcula desde ahora","Enlairament marcat: tot es recalcula des d'ara","Take-off set: everything is recalculated from now"],["Aterrizaje marcado","Aterratge marcat","Landing set"],["Hecho","Fet","Done"],["El GPS ha detectado el despegue: todo se recalcula","El GPS ha detectat l'enlairament: tot es recalcula","GPS detected take-off: everything is recalculated"],["El GPS ha detectado el aterrizaje","El GPS ha detectat l'aterratge","GPS detected the landing"],["Sin permiso de ubicación: actívalo en Ajustes o usa los botones","Sense permís d'ubicació: activa'l a Configuració o fes servir els botons","No location permission: turn it on in Settings or use the buttons"],["Sin señal GPS ahora mismo; usa los botones si hace falta","Sense senyal GPS ara mateix; fes servir els botons si cal","No GPS signal right now; use the buttons if needed"],["Estás aquí (GPS)","Ets aquí (GPS)","You are here (GPS)"],["Posición poco precisa (wifi o red): esperando señal GPS","Posició poc precisa (wifi o xarxa): esperant senyal GPS","Imprecise position (Wi-Fi or network): waiting for GPS"],
 ["Comidas a bordo","Àpats a bord","Meals on board"],["en destino","a destinació","at destination"],["hora del móvil","hora del mòbil","phone time"],["Primera comida (comida o cena)","Primer àpat (dinar o sopar)","First meal (lunch or dinner)"],["Tentempié y agua (zona de la cocina, toda la noche)","Pica-pica i aigua (zona de la cuina, tota la nit)","Snacks and water (galley, all night)"],["Segunda comida (desayuno)","Segon àpat (esmorzar)","Second meal (breakfast)"],["Comida caliente","Àpat calent","Hot meal"],["Comidas y sueño a bordo","Àpats i son a bord","Meals and sleep on board"],["A dormir: es de noche en destino","A dormir: és de nit a destinació","Sleep: it is night at destination"],["Despertarse","Despertar-se","Wake up"],["Para el jet lag: dormid en esa franja aunque no tengáis sueño (antifaz, tapones y sin pantallas); fuera de ella, mejor despiertos, con luz y agua.","Per al jet lag: dormiu en aquesta franja encara que no tingueu son (antifaç, taps i sense pantalles); fora, millor desperts, amb llum i aigua.","For jet lag: sleep in that window even if you are not tired (mask, earplugs, no screens); outside it, stay awake with light and water."],["El vuelo es de día en destino: mejor no dormir, como mucho una siesta de 20–30 minutos, para llegar con sueño a la noche.","El vol és de dia a destinació: millor no dormir, com a molt una migdiada de 20–30 minuts, per arribar amb son a la nit.","It is daytime at destination: better not to sleep, at most a 20–30 minute nap, so you are tired at night."],["Vuelo corto: mejor despiertos para llegar con sueño a la noche.","Vol curt: millor desperts per arribar amb son a la nit.","Short flight: stay awake so you are tired at night."],["Despega el","Surt el","Departs"],["Llegada a","Arribada a","Arrival in"],["Escala de","Escala de","Layover of"],["embarque hacia","embarcament cap a","boarding around"],["hora local","hora local","local time"],["A dormir","A dormir","Sleep"],["Primera noche: aguantad despiertos hasta esta hora y a dormir","Primera nit: aguanteu desperts fins a aquesta hora i a dormir","First night: stay awake until this time, then sleep"],["Primera noche: a dormir","Primera nit: a dormir","First night: sleep"],["Planning de todo el trayecto","Planning de tot el trajecte","Plan for the whole journey"],["hora de","hora de","time in"],["Calculado con la hora real de despegue.","Calculat amb l'hora real d'enlairament.","Based on the actual take-off time."],["Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».","Calculat amb l'horari previst; es recalcula en prémer «Actualitzar-ho tot».","Based on the scheduled times; recalculated when you tap “Update all”."],["Bebida antes de aterrizar","Beguda abans d'aterrar","Drink before landing"],["Comida ligera o tentempié","Àpat lleuger o pica-pica","Light meal or snack"],["Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).","Horari aproximat: l'aerolínia no el publica i depèn de l'enlairament real. Si voleu menjar especial (vegetarià, sense gluten…) cal demanar-lo a «Gestionar reserva» de ceair.com almenys 24 h abans (millor 48 h).","Approximate times: the airline does not publish them and they depend on the actual take-off. Special meals (vegetarian, gluten-free…) must be requested in “Manage booking” on ceair.com at least 24 h before (48 h is safer)."],
 ['Simple','Simple','Simple'],['Compleja','Complexa','Detailed'],['Ruta simple','Ruta simple','Simple route'],['Ruta compleja','Ruta complexa','Detailed route'],
 ['Rectas','Rectes','Straight'],['Reales','Reals','Real'],
@@ -5055,7 +5061,12 @@ function turbPanel(f, fc){
 const FL_HM = (d, tz) => d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: tz });
 const FL_DAY = (d, tz) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 const FL_DUR = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
-const flRec = (f, list) => (list || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3) || null;
+const flManKey = f => (f.no || '') + '|' + (+f.depAt);
+const flManGet = f => (LS.get('flMan:' + state.trip?.id) || {})[flManKey(f)] || null;
+const flManSet = (f, v) => { const k = 'flMan:' + state.trip?.id, m = LS.get(k) || {}; if(v) m[flManKey(f)] = { ...(m[flManKey(f)] || {}), ...v }; else delete m[flManKey(f)]; LS.set(k, m); };
+const flRec = (f, list) => { const r = (list || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3) || null, m = flManGet(f);
+  if(!m || r?.took_off_at && (r?.landed_at || !m.landed_at)) return r;
+  return { ...(r || { no: f.no, dep: f.depAt.toISOString() }), took_off_at: r?.took_off_at || m.took_off_at || null, landed_at: r?.landed_at || m.landed_at || null, man: m.src || 'manual' }; };
 const flEff = (f, list) => { const r = flRec(f, list), dep = r?.took_off_at ? new Date(r.took_off_at) : f.depAt, arr = r?.landed_at ? new Date(r.landed_at) : new Date(+dep + (f.arrAt - f.depAt)); return { dep, arr, real: !!r?.took_off_at, landed: !!r?.landed_at }; };
 const flSt = (f, list) => { const now = nowDate(), e = flEff(f, list || LS.get('flReal:' + state.trip?.id)); return e.landed || now > e.arr ? 'done' : now >= e.dep ? 'air' : 'next'; };
 const flRealOf = (f, list) => { const r = (list || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3); return r && r.lat != null && r.seen_at && Date.now() - new Date(r.seen_at) < 20 * 60e3 && !r.landed_at ? r : null; };
@@ -5289,6 +5300,56 @@ function flMealsBox(f, E, open, fs, i){
   return flX('meal', open, 'meal', tr('Comidas y sueño a bordo'), `${esc(sub)}${sl && !sl.none ? ` · 😴 ${FL_HM(sl.a, ph)}–${FL_HM(sl.b, ph)}` : ''} · ${esc(tr('hora del móvil'))}`, `${rows}
     <p class="small" style="margin:6px 0 0">${esc(tip)}</p>
     <p class="small muted" style="margin:6px 0 0">${esc(E.real ? tr('Calculado con la hora real de despegue.') : tr('Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».'))} ${esc(tr('Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).'))}</p>`);
+}
+
+/* ---------- vuelo: marcar despegue y aterrizaje (a mano o con el GPS del móvil, sin internet) ---------- */
+let FL_GPS = null;
+function flManBox(f, s, E){
+  if(s === 'done' && !flManGet(f)) return '';
+  const m = flManGet(f), src = E.real ? (m?.took_off_at && !(LS.get('flReal:' + state.trip?.id) || []).some(y => y.no === f.no && y.took_off_at) ? (m.src === 'gps' ? tr('detectado con el GPS') : tr('marcado a mano')) : tr('dato real')) : '';
+  const gpsOn = !!LS.get('flGps'), soon = +nowDate() > +f.depAt - 3 * 3600e3;
+  return `<div class="flman">
+    <div class="flmr"><span>🛫 ${esc(tr('Despegue'))}</span><b>${E.real ? `${FL_HM(E.dep, f.from.tz)} <small>${esc(src)}</small>` : `${esc(tr('previsto'))} ${FL_HM(f.depAt, f.from.tz)}`}</b></div>
+    <div class="flmr"><span>🛬 ${esc(tr('Aterrizaje'))}</span><b>${E.landed ? `${FL_HM(E.arr, f.to.tz)} <small>${esc(m?.landed_at ? (m.src === 'gps' ? tr('detectado con el GPS') : tr('marcado a mano')) : tr('dato real'))}</small>` : `${esc(tr('estimado'))} ${FL_HM(E.arr, f.to.tz)}`}</b></div>
+    <div class="flmb">${!E.real && soon ? `<button type="button" class="btn sm" data-fm="up">🛫 ${esc(tr('Hemos despegado'))}</button>` : ''}${E.real && !E.landed ? `<button type="button" class="btn sm" data-fm="down">🛬 ${esc(tr('Hemos aterrizado'))}</button>` : ''}${m ? `<button type="button" class="link" data-fm="undo">${esc(tr('Deshacer'))}</button>` : ''}</div>
+    ${s !== 'done' ? `<label class="flmg"><input type="checkbox" data-fm="gps"${gpsOn ? ' checked' : ''}><span><b>${esc(tr('Detectar con el GPS del móvil'))}</b><small class="flgs">${esc(gpsOn ? (FL_GPS?.txt || tr('Buscando señal…')) : tr('Funciona en modo avión, sin internet; mejor junto a la ventanilla. Si no hay señal, usa los botones.'))}</small></span></label>` : ''}
+  </div>`;
+}
+function flManWire(el, f, redraw, onPos){
+  el.querySelectorAll('[data-fm]').forEach(b => {
+    const k = b.dataset.fm;
+    if(k === 'gps'){ b.onchange = () => { LS.set('flGps', b.checked ? 1 : 0); flGpsSet(f, b.checked, redraw, onPos); redraw(); }; return; }
+    b.onclick = () => {
+      if(k === 'up') flManSet(f, { took_off_at: nowDate().toISOString(), src: 'manual' });
+      if(k === 'down') flManSet(f, { landed_at: nowDate().toISOString(), src: flManGet(f)?.src || 'manual' });
+      if(k === 'undo'){ const m = flManGet(f); if(m?.landed_at) flManSet(f, { landed_at: null }); else flManSet(f, null); }
+      toast(k === 'up' ? tr('Despegue marcado: todo se recalcula desde ahora') : k === 'down' ? tr('Aterrizaje marcado') : tr('Hecho')); redraw();
+    };
+  });
+  if(LS.get('flGps')) flGpsSet(f, true, redraw, onPos);
+}
+function flGpsSet(f, on, redraw, onPos){
+  if(FL_GPS?.f !== flManKey(f) || !on){ if(FL_GPS?.id != null) navigator.geolocation?.clearWatch(FL_GPS.id); FL_GPS = null; }
+  if(!on || FL_GPS || !navigator.geolocation) return;
+  const path = flPathLL(f), end = path[path.length - 1], G = FL_GPS = { f: flManKey(f), id: null, last: null, slow: 0, txt: '' };
+  const say = t => { G.txt = t; document.querySelectorAll('.flgs').forEach(x => x.textContent = t); };
+  G.id = navigator.geolocation.watchPosition(pos => {
+    if(FL_GPS !== G) return;
+    const c = pos.coords, pt = pos.timestamp || Date.now(), now = +nowDate(), here = { lat: c.latitude, lng: c.longitude };
+    // con la wifi del avión el móvil puede dar una posición falsa (la de la antena en tierra): solo vale la del GPS, precisa
+    if(!(c.accuracy <= 500)){ say(tr('Posición poco precisa (wifi o red): esperando señal GPS')); return; }
+    let v = c.speed != null && c.speed >= 0 ? c.speed : null;   // m/s
+    if(v == null && G.last){ const dt = (pt - G.last.t) / 1000; if(dt > 5) v = distKmF(G.last.p, here) * 1000 / dt; }
+    G.last = { t: pt, p: here };
+    const kmh = v != null ? Math.round(v * 3.6) : null, alt = c.altitude != null ? Math.round(c.altitude) : null;
+    say(`${tr('GPS con señal')}${kmh != null ? ` · ${kmh.toLocaleString(LOCALE)} km/h` : ''}${alt != null ? ` · ${alt.toLocaleString(LOCALE)} m` : ''} · ±${Math.round(c.accuracy)} m`);
+    try{ onPos && onPos(here); }catch(_){ }
+    const m = flManGet(f), E = flEff(f, LS.get('flReal:' + state.trip?.id)), t0 = +f.depAt;
+    // despegue: más de 250 km/h cerca de la hora prevista
+    if(!E.real && kmh != null && kmh > 250 && now > t0 - 3 * 3600e3 && now < t0 + 8 * 3600e3){ flManSet(f, { took_off_at: new Date(now - 60e3).toISOString(), src: 'gps' }); toast(tr('El GPS ha detectado el despegue: todo se recalcula')); redraw(); return; }
+    // aterrizaje: lento (< 60 km/h) y a menos de 25 km del aeropuerto, dos veces seguidas
+    if(E.real && !E.landed && kmh != null && kmh < 60 && distKmF(here, { lat: end[0], lng: end[1] }) < 25){ if(++G.slow >= 2){ flManSet(f, { landed_at: new Date(now).toISOString(), src: m?.src || 'gps' }); toast(tr('El GPS ha detectado el aterrizaje')); redraw(); } } else G.slow = 0;
+  }, e => { if(FL_GPS === G) say(e.code === 1 ? tr('Sin permiso de ubicación: actívalo en Ajustes o usa los botones') : tr('Sin señal GPS ahora mismo; usa los botones si hace falta')); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
 }
 function flExtrasHTML(fs, i, f, s, flReal, openX){
   const out = [], E = flEff(f, flReal), n = flConn(fs, i), pv = i > 0 && flConn(fs, i - 1) ? fs[i - 1] : null, PL = fs.flatMap(x => [x.from, x.to]);
@@ -5729,7 +5790,7 @@ async function flightPage(i){
     const timeBox = s === 'done' ? '' : `<div class="fltl"><div class="r"><span>${esc(tr('Previsión para el paso del avión'))}</span><b class="fltlab"></b></div><div class="flrw"><input type="range" class="flrng" min="0" max="${Math.round(dur / 60e3)}" step="5"><div class="flmk">${flDayMarks(fs, i, f)}</div></div><div class="r"><span>${FL_HM(f.depAt, f.from.tz)} ${esc(f.from.code)}</span><span>${FL_HM(f.arrAt, f.to.tz)} ${esc(f.to.code)}</span></div><div class="flbts"><button type="button" class="flanim">▶︎ ${esc(tr('Animar el vuelo'))}</button><button type="button" class="flreset">${esc(tr('Restablecer'))}</button></div><div class="flnow"></div><div class="flbelow"></div>${flDayEvHTML(fs, i, f)}</div>`;
     let tp = s === 'done' ? '' : turbPanel(f, fc);
     if(tp){ const k = tp.indexOf('<div class="tbleg">'); tp = k > 0 ? tp.slice(0, k) + timeBox + tp.slice(k) : tp + timeBox; }
-    bodyEl.innerHTML = `${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}${esc(flOverLbl(f, +f.depAt + dur * pr / 100))}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
+    bodyEl.innerHTML = `${flManBox(f, s, E)}${s === 'air' ? `<div class="flair"><b>${esc(tr('En el aire'))} · ${pr}%</b><span>${esc(posTxt)}${esc(flOverLbl(f, +f.depAt + dur * pr / 100))}</span><div class="flbar"><i style="width:${pr}%"></i></div></div><button type="button" class="btn block fllive" data-live>${ico('live')} ${esc(tr('Seguir el vuelo'))}</button>` : ''}
       ${ly === 'alt' && s !== 'done' ? `<div class="flprof">${fc ? '' : `<p class="small muted" style="margin:0">${esc(tr('Sin previsión todavía'))}</p>`}</div>` : ''}
       ${s !== 'done' && ly !== 'alt' && ly !== 'turb' ? `<div class="tbleg">${legFor(ly)}</div>` : ''}
       ${tp}
@@ -5741,6 +5802,7 @@ async function flightPage(i){
         ${tzd ? `<div class="half"><span>${esc(tr('Diferencia horaria'))}</span><b>${tzd > 0 ? '+' : ''}${String(tzd).replace('.', ',')} h</b></div>` : ''}
         ${f.t?.booked_by ? `<div class="half"><span>${esc(tr('Reservado por'))}</span><b>${esc(f.t.booked_by)}</b></div>` : ''}
       </div>${flExtrasHTML(fs, i, f, s, flReal, openX)}${s !== 'done' ? flAIBox(f, fc) + flPrepBox(fs, i, f) : ''}`;
+    flManWire(bodyEl, f, () => { drawBody(); try{ drawMap(); }catch(_){ } }, here => { try{ if(!map || !Lf) return; if(!root.isConnected){ flGpsSet(f, false); return; } if(!FL_GPS.mk) FL_GPS.mk = Lf.circleMarker([here.lat, here.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map).bindTooltip(tr('Estás aquí (GPS)')); else { if(!map.hasLayer(FL_GPS.mk)) FL_GPS.mk.addTo(map); FL_GPS.mk.setLatLng([here.lat, here.lng]); } }catch(_){ } });
     flExtrasWire(bodyEl, fs, i, f, () => { flReal = LS.get(FLK) || flReal; loadAll(false); drawBody(); }); flAIWire(bodyEl, fs, i, f, () => fc, () => drawBody()); bodyEl.scrollTop = st0;
     bodyEl.querySelector('[data-live]') && (bodyEl.querySelector('[data-live]').onclick = () => liveSheet());
     if(s !== 'done'){
