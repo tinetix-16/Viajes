@@ -1723,9 +1723,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.69.0';
+const APP_VERSION = '5.69.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.69.1', d: '2026-12-30', items: ['Comidas y sueño a bordo: cada vuelo muestra solo su propia lista (fuera el planning de todo el trayecto repetido)'] },
   { v: '5.69.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Comidas y sueño a bordo»: horario aproximado de cada comida y la franja para dormir según la noche del destino; con escala, el planning de todo el trayecto hasta la primera noche'] },
   { v: '5.68.4', d: '2026-12-29', items: ['Mapa: el interruptor pasa a «Simple / Compleja»', 'En «Compleja» cada tramo sale una sola vez: el recorrido real del tren o bus si lo hay, y si no, la línea recta'] },
   { v: '5.68.3', d: '2026-12-29', items: ['Mapa: las líneas entre puntos se ven mucho más', 'Con «Reales» solo sale el recorrido del tren o del bus, sin tramos rectos añadidos; si un tramo no tiene ruta, se dibuja recto'] },
@@ -5287,7 +5288,6 @@ function flMealsBox(f, E, open, fs, i){
   const tip = sl && !sl.none ? tr('Para el jet lag: dormid en esa franja aunque no tengáis sueño (antifaz, tapones y sin pantallas); fuera de ella, mejor despiertos, con luz y agua.') : sl?.none ? tr('El vuelo es de día en destino: mejor no dormir, como mucho una siesta de 20–30 minutos, para llegar con sueño a la noche.') : tr('Vuelo corto: mejor despiertos para llegar con sueño a la noche.');
   return flX('meal', open, 'meal', tr('Comidas y sueño a bordo'), `${esc(sub)}${sl && !sl.none ? ` · 😴 ${FL_HM(sl.a, ph)}–${FL_HM(sl.b, ph)}` : ''} · ${esc(tr('hora del móvil'))}`, `${rows}
     <p class="small" style="margin:6px 0 0">${esc(tip)}</p>
-    ${fs ? flPlanHTML(fs, i) : ''}
     <p class="small muted" style="margin:6px 0 0">${esc(E.real ? tr('Calculado con la hora real de despegue.') : tr('Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».'))} ${esc(tr('Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).'))}</p>`);
 }
 function flExtrasHTML(fs, i, f, s, flReal, openX){
