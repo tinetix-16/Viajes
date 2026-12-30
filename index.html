@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.70.1';
+const APP_VERSION = '5.71.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.71.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Pronóstico oficial revisado» con la turbulencia por tramos según el pronóstico mundial oficial (aviationweather.gov), con la fecha de la revisión y un botón a la web; se guarda para verla sin conexión'] },
   { v: '5.70.1', d: '2026-12-30', items: ['Vuelos: si al actualizar el servidor no responde o le falta algún dato, se conserva la copia guardada en el móvil (nunca se borra lo que ya teníamos)'] },
   { v: '5.70.0', d: '2026-12-30', items: ['Vuelos: botones «Hemos despegado» y «Hemos aterrizado» que funcionan sin internet; todo (mapa, barra de tiempo, comidas y sueño) se recalcula desde ese momento', 'Opción «Detectar con el GPS del móvil»: en modo avión, cuando hay señal GPS detecta solo el despegue y el aterrizaje y marca en el mapa dónde estáis', 'Si después hay conexión, manda la hora real del servidor'] },
   { v: '5.69.1', d: '2026-12-30', items: ['Comidas y sueño a bordo: cada vuelo muestra solo su propia lista (fuera el planning de todo el trayecto repetido)'] },
@@ -2049,6 +2050,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+["Pronóstico oficial revisado","Pronòstic oficial revisat","Official forecast checked"],["Nada","Res","None"],["Ligera","Lleugera","Light"],["Moderada","Moderada","Moderate"],["Fuerte","Forta","Severe"],["Revisado en el pronóstico mundial de turbulencia (WAFS, aviationweather.gov) a altura de crucero el","Revisat al pronòstic mundial de turbulència (WAFS, aviationweather.gov) a altura de creuer el","Checked on the global turbulence forecast (WAFS, aviationweather.gov) at cruise altitude on"],["Horas del móvil. Es un pronóstico: puede cambiar.","Hores del mòbil. És un pronòstic: pot canviar.","Phone times. It is a forecast: it may change."],["Ver en la web oficial","Veure al web oficial","Open the official site"],
 ["Despegue","Enlairament","Take-off"],["Aterrizaje","Aterratge","Landing"],["previsto","previst","scheduled"],["estimado","estimat","estimated"],["dato real","dada real","actual"],["marcado a mano","marcat a mà","set by hand"],["detectado con el GPS","detectat amb el GPS","detected by GPS"],["Hemos despegado","Hem enlairat","We've taken off"],["Hemos aterrizado","Hem aterrat","We've landed"],["Deshacer","Desfés","Undo"],["Detectar con el GPS del móvil","Detectar amb el GPS del mòbil","Detect with the phone's GPS"],["Buscando señal…","Buscant senyal…","Looking for signal…"],["Funciona en modo avión, sin internet; mejor junto a la ventanilla. Si no hay señal, usa los botones.","Funciona en mode avió, sense internet; millor a la finestreta. Si no hi ha senyal, fes servir els botons.","Works in airplane mode, without internet; best by the window. If there is no signal, use the buttons."],["GPS con señal","GPS amb senyal","GPS signal"],["Despegue marcado: todo se recalcula desde ahora","Enlairament marcat: tot es recalcula des d'ara","Take-off set: everything is recalculated from now"],["Aterrizaje marcado","Aterratge marcat","Landing set"],["Hecho","Fet","Done"],["El GPS ha detectado el despegue: todo se recalcula","El GPS ha detectat l'enlairament: tot es recalcula","GPS detected take-off: everything is recalculated"],["El GPS ha detectado el aterrizaje","El GPS ha detectat l'aterratge","GPS detected the landing"],["Sin permiso de ubicación: actívalo en Ajustes o usa los botones","Sense permís d'ubicació: activa'l a Configuració o fes servir els botons","No location permission: turn it on in Settings or use the buttons"],["Sin señal GPS ahora mismo; usa los botones si hace falta","Sense senyal GPS ara mateix; fes servir els botons si cal","No GPS signal right now; use the buttons if needed"],["Estás aquí (GPS)","Ets aquí (GPS)","You are here (GPS)"],["Posición poco precisa (wifi o red): esperando señal GPS","Posició poc precisa (wifi o xarxa): esperant senyal GPS","Imprecise position (Wi-Fi or network): waiting for GPS"],
 ["Comidas a bordo","Àpats a bord","Meals on board"],["en destino","a destinació","at destination"],["hora del móvil","hora del mòbil","phone time"],["Primera comida (comida o cena)","Primer àpat (dinar o sopar)","First meal (lunch or dinner)"],["Tentempié y agua (zona de la cocina, toda la noche)","Pica-pica i aigua (zona de la cuina, tota la nit)","Snacks and water (galley, all night)"],["Segunda comida (desayuno)","Segon àpat (esmorzar)","Second meal (breakfast)"],["Comida caliente","Àpat calent","Hot meal"],["Comidas y sueño a bordo","Àpats i son a bord","Meals and sleep on board"],["A dormir: es de noche en destino","A dormir: és de nit a destinació","Sleep: it is night at destination"],["Despertarse","Despertar-se","Wake up"],["Para el jet lag: dormid en esa franja aunque no tengáis sueño (antifaz, tapones y sin pantallas); fuera de ella, mejor despiertos, con luz y agua.","Per al jet lag: dormiu en aquesta franja encara que no tingueu son (antifaç, taps i sense pantalles); fora, millor desperts, amb llum i aigua.","For jet lag: sleep in that window even if you are not tired (mask, earplugs, no screens); outside it, stay awake with light and water."],["El vuelo es de día en destino: mejor no dormir, como mucho una siesta de 20–30 minutos, para llegar con sueño a la noche.","El vol és de dia a destinació: millor no dormir, com a molt una migdiada de 20–30 minuts, per arribar amb son a la nit.","It is daytime at destination: better not to sleep, at most a 20–30 minute nap, so you are tired at night."],["Vuelo corto: mejor despiertos para llegar con sueño a la noche.","Vol curt: millor desperts per arribar amb son a la nit.","Short flight: stay awake so you are tired at night."],["Despega el","Surt el","Departs"],["Llegada a","Arribada a","Arrival in"],["Escala de","Escala de","Layover of"],["embarque hacia","embarcament cap a","boarding around"],["hora local","hora local","local time"],["A dormir","A dormir","Sleep"],["Primera noche: aguantad despiertos hasta esta hora y a dormir","Primera nit: aguanteu desperts fins a aquesta hora i a dormir","First night: stay awake until this time, then sleep"],["Primera noche: a dormir","Primera nit: a dormir","First night: sleep"],["Planning de todo el trayecto","Planning de tot el trajecte","Plan for the whole journey"],["hora de","hora de","time in"],["Calculado con la hora real de despegue.","Calculat amb l'hora real d'enlairament.","Based on the actual take-off time."],["Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».","Calculat amb l'horari previst; es recalcula en prémer «Actualitzar-ho tot».","Based on the scheduled times; recalculated when you tap “Update all”."],["Bebida antes de aterrizar","Beguda abans d'aterrar","Drink before landing"],["Comida ligera o tentempié","Àpat lleuger o pica-pica","Light meal or snack"],["Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).","Horari aproximat: l'aerolínia no el publica i depèn de l'enlairament real. Si voleu menjar especial (vegetarià, sense gluten…) cal demanar-lo a «Gestionar reserva» de ceair.com almenys 24 h abans (millor 48 h).","Approximate times: the airline does not publish them and they depend on the actual take-off. Special meals (vegetarian, gluten-free…) must be requested in “Manage booking” on ceair.com at least 24 h before (48 h is safer)."],
 ['Simple','Simple','Simple'],['Compleja','Complexa','Detailed'],['Ruta simple','Ruta simple','Simple route'],['Ruta compleja','Ruta complexa','Detailed route'],
@@ -5361,6 +5363,28 @@ function flGpsSet(f, on, redraw, onPos){
     if(E.real && !E.landed && kmh != null && kmh < 60 && distKmF(here, { lat: end[0], lng: end[1] }) < 25){ if(++G.slow >= 2){ flManSet(f, { landed_at: new Date(now).toISOString(), src: m?.src || 'gps' }); toast(tr('El GPS ha detectado el aterrizaje')); redraw(); } } else G.slow = 0;
   }, e => { if(FL_GPS === G) say(e.code === 1 ? tr('Sin permiso de ubicación: actívalo en Ajustes o usa los botones') : tr('Sin señal GPS ahora mismo; usa los botones si hace falta')); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
 }
+
+/* ---------- pronóstico oficial revisado (aviationweather.gov/wafs): caja aparte, solo lectura; si no hay datos o falla, no aparece ---------- */
+async function flOffLoad(){
+  try{
+    if(!state.trip?.id || !navigator.onLine) return false;
+    const { data, error } = await sb.from('flight_official_turb').select('transport_id,checked_at,source,level,summary,rows').eq('trip_id', state.trip.id);
+    if(error || !Array.isArray(data)) return false;
+    const k = 'flOff:' + state.trip.id, old = JSON.stringify(LS.get(k) || []);
+    LS.set(k, data); return JSON.stringify(data) !== old;
+  }catch(_){ return false; }
+}
+function flOffBox(f, open){
+  try{
+    const o = (LS.get('flOff:' + state.trip?.id) || []).find(x => x.transport_id === f.t?.id); if(!o || !Array.isArray(o.rows) || !o.rows.length) return '';
+    const ph = phoneTz(), col = { nada: 'var(--ok)', ligera: '#eab308', moderada: '#f97316', fuerte: 'var(--danger)' };
+    const ago = new Date(o.checked_at), day = ago.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', timeZone: ph });
+    const rows = o.rows.map(r => `<div class="plrow"><span class="pli" style="color:${col[r.lv] || 'var(--muted)'}">●</span><span class="grow"><b style="font-weight:600">${esc(r.zone || '')}</b>${r.note ? `<br><small style="width:auto;text-align:left">${esc(r.note)}</small>` : ''}</span><b>${FL_HM(new Date(r.a), ph)}–${FL_HM(new Date(r.b), ph)}</b><small style="width:62px;color:${col[r.lv] || 'var(--muted)'}">${esc(tr(r.lv === 'nada' ? 'Nada' : r.lv === 'ligera' ? 'Ligera' : r.lv === 'moderada' ? 'Moderada' : r.lv === 'fuerte' ? 'Fuerte' : r.lv || ''))}</small></div>`).join('');
+    return flX('off', open, 'globe', tr('Pronóstico oficial revisado'), `${esc(o.summary || '')}`, `${rows}
+      <p class="small muted" style="margin:6px 0 0">${esc(tr('Revisado en el pronóstico mundial de turbulencia (WAFS, aviationweather.gov) a altura de crucero el'))} ${esc(day)} ${FL_HM(ago, ph)}. ${esc(tr('Horas del móvil. Es un pronóstico: puede cambiar.'))}</p>
+      <a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://aviationweather.gov/wafs/">${esc(tr('Ver en la web oficial'))}</a>`);
+  }catch(_){ return ''; }
+}
 function flExtrasHTML(fs, i, f, s, flReal, openX){
   const out = [], E = flEff(f, flReal), n = flConn(fs, i), pv = i > 0 && flConn(fs, i - 1) ? fs[i - 1] : null, PL = fs.flatMap(x => [x.from, x.to]);
   const pz = `${esc(tr('horas del móvil'))} (${esc(phoneZoneName(f.depAt, PL))})`;
@@ -5403,6 +5427,7 @@ function flExtrasHTML(fs, i, f, s, flReal, openX){
     <div class="row2"><button type="button" class="btn ghost sm" data-atts>${ico('clip')} ${esc(atts.length ? `${tr('Billetes')} (${atts.length})` : tr('Añadir billete'))}</button><button type="button" class="btn ghost sm" data-docs>${ico('card')} ${esc(tr('Pasaportes y documentos'))}</button></div>`));
   // comidas a bordo
   out.push(flMealsBox(f, E, openX.has('meal'), fs, i));
+  if(s !== 'done') out.push(flOffBox(f, openX.has('off')));
   // 3) ventanilla y sol
   const sun = flSun(f), Ls = sun.L, Rs = sun.R, dayShare = (Ls + Rs) / sun.n;
   const evs = sun.ev.map(e => `<div class="xr"><span>${esc(e.kind === 'rise' ? tr('Amanecer') : tr('Atardecer'))} · ${flPHM(e.t)}</span><b>${esc(flSide(e.rel))}</b></div>`).join('');
@@ -5847,6 +5872,7 @@ async function flightPage(i){
     const z = await zoneFetch(f, force); if(z){ zn = z; if(document.body.contains(root)) drawMap(); }
   };
   if(s0 !== 'done') loadAll(false);
+  if(s0 !== 'done') flOffLoad().then(ch => { if(ch && document.body.contains(root)) drawBody(); }).catch(() => {});
   const pull = async () => {
     if(!document.body.contains(root)){ clearInterval(timer); return; }
     const now = nowDate(); if(!navigator.onLine || now < new Date(f.depAt - 3600e3) || now > new Date(+f.arrAt + 3600e3)) return;
