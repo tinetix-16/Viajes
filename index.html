@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.70.0';
+const APP_VERSION = '5.70.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.70.1', d: '2026-12-30', items: ['Vuelos: si al actualizar el servidor no responde o le falta algún dato, se conserva la copia guardada en el móvil (nunca se borra lo que ya teníamos)'] },
   { v: '5.70.0', d: '2026-12-30', items: ['Vuelos: botones «Hemos despegado» y «Hemos aterrizado» que funcionan sin internet; todo (mapa, barra de tiempo, comidas y sueño) se recalcula desde ese momento', 'Opción «Detectar con el GPS del móvil»: en modo avión, cuando hay señal GPS detecta solo el despegue y el aterrizaje y marca en el mapa dónde estáis', 'Si después hay conexión, manda la hora real del servidor'] },
   { v: '5.69.1', d: '2026-12-30', items: ['Comidas y sueño a bordo: cada vuelo muestra solo su propia lista (fuera el planning de todo el trayecto repetido)'] },
   { v: '5.69.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Comidas y sueño a bordo»: horario aproximado de cada comida y la franja para dormir según la noche del destino; con escala, el planning de todo el trayecto hasta la primera noche'] },
@@ -5061,6 +5062,15 @@ function turbPanel(f, fc){
 const FL_HM = (d, tz) => d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: tz });
 const FL_DAY = (d, tz) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 const FL_DUR = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+// guarda los datos reales de los vuelos sin perder lo que ya teníamos: si el servidor no responde o viene sin un dato, se conserva la copia local
+function flRealSave(tripId, list){
+  const k = 'flReal:' + tripId, old = LS.get(k) || [];
+  if(!Array.isArray(list)) return old;
+  const same = (a, b) => a.no === b.no && Math.abs(new Date(a.dep) - new Date(b.dep)) < 12 * 3600e3;
+  const out = list.map(n => { const o = old.find(x => same(x, n)); return o ? { ...o, ...Object.fromEntries(Object.entries(n).filter(([, v]) => v != null && v !== '')) } : n; });
+  old.forEach(o => { if(!out.some(n => same(n, o))) out.push(o); });
+  LS.set(k, out); return out;
+}
 const flManKey = f => (f.no || '') + '|' + (+f.depAt);
 const flManGet = f => (LS.get('flMan:' + state.trip?.id) || {})[flManKey(f)] || null;
 const flManSet = (f, v) => { const k = 'flMan:' + state.trip?.id, m = LS.get(k) || {}; if(v) m[flManKey(f)] = { ...(m[flManKey(f)] || {}), ...v }; else delete m[flManKey(f)]; LS.set(k, m); };
@@ -5124,7 +5134,7 @@ async function flightsSheet(){
     const sp = btn.querySelector('span'), lab = sp.textContent;
     rb.disabled = db.disabled = true; btn.classList.add('busy'); sp.textContent = prep ? tr('Descargando…') : tr('Actualizando…');
     try{
-      try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){ }
+      try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flRealSave(state.trip.id, j.flights_live); }catch(_){ }
       await loadFc(true);
       if(prep){ try{ await navigator.storage?.persist?.(); }catch(_){}
         for(const ch of chains){ try{ await flPrep(ch, { cached: true, msg: { set textContent(v){ ofl.textContent = v; } }, bar: { style: {} } }); }catch(_){ } } }
@@ -5217,7 +5227,7 @@ async function flPrep(chain, ui){
   const step = (txt, p) => { ui.msg.textContent = txt; ui.bar.style.width = Math.round(p) + '%'; };
   const live = chain.filter(g => +g.arrAt >= Date.now());
   step(tr('Datos del vuelo…'), 3);
-  if(!ui.cached) try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); LS.set('flReal:' + state.trip.id, j.flights_live || []); }catch(_){}
+  if(!ui.cached) try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flRealSave(state.trip.id, j.flights_live); }catch(_){}
   step(tr('Previsión de turbulencias…'), 8); let fcOk = 0;
   for(const g of live){ const a = await turbFetch(g, !ui.cached).catch(() => null); await zoneFetch(g, !ui.cached).catch(() => null); if(a) fcOk++; }
   step(tr('Países de la ruta…'), 20); await worldLoad();
@@ -5840,7 +5850,7 @@ async function flightPage(i){
   const pull = async () => {
     if(!document.body.contains(root)){ clearInterval(timer); return; }
     const now = nowDate(); if(!navigator.onLine || now < new Date(f.depAt - 3600e3) || now > new Date(+f.arrAt + 3600e3)) return;
-    try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = j.flights_live || []; LS.set(FLK, flReal); }catch(_){ }
+    try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = flRealSave(state.trip.id, j.flights_live); }catch(_){ }
     if(flSt(f) === 'air'){ drawMap(); }
   };
   pull(); timer = setInterval(pull, 60e3);
