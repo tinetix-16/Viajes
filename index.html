@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.71.0';
+const APP_VERSION = '5.71.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.71.1', d: '2026-12-30', items: ['«Actualizar todo» también descarga la última revisión del pronóstico oficial de turbulencia'] },
   { v: '5.71.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Pronóstico oficial revisado» con la turbulencia por tramos según el pronóstico mundial oficial (aviationweather.gov), con la fecha de la revisión y un botón a la web; se guarda para verla sin conexión'] },
   { v: '5.70.1', d: '2026-12-30', items: ['Vuelos: si al actualizar el servidor no responde o le falta algún dato, se conserva la copia guardada en el móvil (nunca se borra lo que ya teníamos)'] },
   { v: '5.70.0', d: '2026-12-30', items: ['Vuelos: botones «Hemos despegado» y «Hemos aterrizado» que funcionan sin internet; todo (mapa, barra de tiempo, comidas y sueño) se recalcula desde ese momento', 'Opción «Detectar con el GPS del móvil»: en modo avión, cuando hay señal GPS detecta solo el despegue y el aterrizaje y marca en el mapa dónde estáis', 'Si después hay conexión, manda la hora real del servidor'] },
@@ -5137,6 +5138,7 @@ async function flightsSheet(){
     rb.disabled = db.disabled = true; btn.classList.add('busy'); sp.textContent = prep ? tr('Descargando…') : tr('Actualizando…');
     try{
       try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flRealSave(state.trip.id, j.flights_live); }catch(_){ }
+      try{ await flOffLoad(); }catch(_){ }
       await loadFc(true);
       if(prep){ try{ await navigator.storage?.persist?.(); }catch(_){}
         for(const ch of chains){ try{ await flPrep(ch, { cached: true, msg: { set textContent(v){ ofl.textContent = v; } }, bar: { style: {} } }); }catch(_){ } } }
@@ -5877,6 +5879,7 @@ async function flightPage(i){
     if(!document.body.contains(root)){ clearInterval(timer); return; }
     const now = nowDate(); if(!navigator.onLine || now < new Date(f.depAt - 3600e3) || now > new Date(+f.arrAt + 3600e3)) return;
     try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flReal = flRealSave(state.trip.id, j.flights_live); }catch(_){ }
+    try{ await flOffLoad(); }catch(_){ }
     if(flSt(f) === 'air'){ drawMap(); }
   };
   pull(); timer = setInterval(pull, 60e3);
