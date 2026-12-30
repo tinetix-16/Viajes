@@ -1097,6 +1097,9 @@
   .mrsw{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 10px}.mrsw button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:none;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 6px;border-radius:999px}.mrsw button svg{width:17px;height:17px}.mrsw button.on{background:var(--accent);color:#fff}
   .mrsw .st{display:none}.mrsw.sm .lg{display:none}.mrsw.sm .st{display:inline}.mrsw.sm{margin:0;flex:none}.mrsw.sm button{flex:none;padding:7px 11px;font-size:13px;gap:5px}.mrsw.sm button svg{width:15px;height:15px}
   .mphead{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.mphead>.hdate{grid-column:1/-1}.mphead>h1{min-width:0}
+  .plan{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.plh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.plh span{color:var(--muted);font-size:12px;text-align:right}.plh i{font-style:normal;opacity:.75}
+  .plday{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:10px 0 2px}
+  .plrow{display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:13.5px}.plrow .pli{flex:none;width:20px}.plrow .grow{min-width:0}.plrow b{flex:none;font-variant-numeric:tabular-nums}.plrow small{flex:none;width:40px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
   .mpday{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
   .mph{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}.mph::-webkit-details-marker{display:none}.mph .grow{display:flex;flex-direction:column;gap:1px;min-width:0}.mph .ch{flex:none;color:var(--muted);transition:transform .2s}.mpday[open] .mph .ch{transform:rotate(90deg)}.mpday[open] .mph{margin-bottom:6px}
   .mpbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}.mpbtns .btn svg{width:16px;height:16px}.mph b{font-size:16px}.mph b::first-letter{text-transform:uppercase}.mph span{color:var(--muted);font-size:13px}
@@ -1720,9 +1723,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.68.4';
+const APP_VERSION = '5.69.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.69.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Comidas y sueño a bordo»: horario aproximado de cada comida y la franja para dormir según la noche del destino; con escala, el planning de todo el trayecto hasta la primera noche'] },
   { v: '5.68.4', d: '2026-12-29', items: ['Mapa: el interruptor pasa a «Simple / Compleja»', 'En «Compleja» cada tramo sale una sola vez: el recorrido real del tren o bus si lo hay, y si no, la línea recta'] },
   { v: '5.68.3', d: '2026-12-29', items: ['Mapa: las líneas entre puntos se ven mucho más', 'Con «Reales» solo sale el recorrido del tren o del bus, sin tramos rectos añadidos; si un tramo no tiene ruta, se dibuja recto'] },
   { v: '5.68.2', d: '2026-12-29', items: ['Mapa: el interruptor «Rectas / Reales» va a la derecha, en la misma línea que el título'] },
@@ -2038,6 +2042,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+["Comidas a bordo","Àpats a bord","Meals on board"],["en destino","a destinació","at destination"],["hora del móvil","hora del mòbil","phone time"],["Primera comida (comida o cena)","Primer àpat (dinar o sopar)","First meal (lunch or dinner)"],["Tentempié y agua (zona de la cocina, toda la noche)","Pica-pica i aigua (zona de la cuina, tota la nit)","Snacks and water (galley, all night)"],["Segunda comida (desayuno)","Segon àpat (esmorzar)","Second meal (breakfast)"],["Comida caliente","Àpat calent","Hot meal"],["Comidas y sueño a bordo","Àpats i son a bord","Meals and sleep on board"],["A dormir: es de noche en destino","A dormir: és de nit a destinació","Sleep: it is night at destination"],["Despertarse","Despertar-se","Wake up"],["Para el jet lag: dormid en esa franja aunque no tengáis sueño (antifaz, tapones y sin pantallas); fuera de ella, mejor despiertos, con luz y agua.","Per al jet lag: dormiu en aquesta franja encara que no tingueu son (antifaç, taps i sense pantalles); fora, millor desperts, amb llum i aigua.","For jet lag: sleep in that window even if you are not tired (mask, earplugs, no screens); outside it, stay awake with light and water."],["El vuelo es de día en destino: mejor no dormir, como mucho una siesta de 20–30 minutos, para llegar con sueño a la noche.","El vol és de dia a destinació: millor no dormir, com a molt una migdiada de 20–30 minuts, per arribar amb son a la nit.","It is daytime at destination: better not to sleep, at most a 20–30 minute nap, so you are tired at night."],["Vuelo corto: mejor despiertos para llegar con sueño a la noche.","Vol curt: millor desperts per arribar amb son a la nit.","Short flight: stay awake so you are tired at night."],["Despega el","Surt el","Departs"],["Llegada a","Arribada a","Arrival in"],["Escala de","Escala de","Layover of"],["embarque hacia","embarcament cap a","boarding around"],["hora local","hora local","local time"],["A dormir","A dormir","Sleep"],["Primera noche: aguantad despiertos hasta esta hora y a dormir","Primera nit: aguanteu desperts fins a aquesta hora i a dormir","First night: stay awake until this time, then sleep"],["Primera noche: a dormir","Primera nit: a dormir","First night: sleep"],["Planning de todo el trayecto","Planning de tot el trajecte","Plan for the whole journey"],["hora de","hora de","time in"],["Calculado con la hora real de despegue.","Calculat amb l'hora real d'enlairament.","Based on the actual take-off time."],["Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».","Calculat amb l'horari previst; es recalcula en prémer «Actualitzar-ho tot».","Based on the scheduled times; recalculated when you tap “Update all”."],["Bebida antes de aterrizar","Beguda abans d'aterrar","Drink before landing"],["Comida ligera o tentempié","Àpat lleuger o pica-pica","Light meal or snack"],["Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).","Horari aproximat: l'aerolínia no el publica i depèn de l'enlairament real. Si voleu menjar especial (vegetarià, sense gluten…) cal demanar-lo a «Gestionar reserva» de ceair.com almenys 24 h abans (millor 48 h).","Approximate times: the airline does not publish them and they depend on the actual take-off. Special meals (vegetarian, gluten-free…) must be requested in “Manage booking” on ceair.com at least 24 h before (48 h is safer)."],
 ['Simple','Simple','Simple'],['Compleja','Complexa','Detailed'],['Ruta simple','Ruta simple','Simple route'],['Ruta compleja','Ruta complexa','Detailed route'],
 ['Rectas','Rectes','Straight'],['Reales','Reals','Real'],
 ['Líneas rectas','Línies rectes','Straight lines'],['Rutas reales','Rutes reals','Real routes'],
@@ -5231,6 +5236,60 @@ function flPrepBox(fs, i, f){
   const tip = tooEarly ? tr('La previsión sale unos 15 días antes: vuelve a prepararlo cuando falte poco') : old ? tr('Vuelve a prepararlo el día del vuelo para tener la previsión más reciente') : '';
   return `<div class="flprep">${ico('offline')}<div><b>${esc(tr('Preparar para el vuelo'))}</b>${st}${tip ? `<small class="muted">${esc(tip)}</small>` : ''}<div class="bbar" hidden><i style="width:0;background:var(--accent)"></i></div><small class="fpmsg" hidden></small></div><button type="button" class="btn sm" data-prep>${esc(p ? tr('Actualizar') : tr('Preparar'))}</button></div>`;
 }
+
+// comidas a bordo: horario estimado (las aerolíneas no publican la hora exacta; en China Eastern la comida suele empezar ~1 h después de despegar)
+function flMeals(f, E){
+  const dep = +(E.dep || f.depAt), arr = +E.arr, dur = (arr - dep) / 60e3;
+  if(!(dur > 0)) return [];
+  const at = (m, k, nm) => ({ t: new Date(dep + m * 60e3), k, nm });
+  if(dur >= 360) return [at(60, 'meal', 'Primera comida (comida o cena)'), at(Math.round(dur / 2), 'snack', 'Tentempié y agua (zona de la cocina, toda la noche)'), at(Math.round(dur - 120), 'meal', 'Segunda comida (desayuno)')];
+  if(dur >= 180) return [at(60, 'meal', 'Comida caliente'), at(Math.round(dur - 50), 'snack', 'Bebida antes de aterrizar')];
+  return [at(Math.min(40, Math.round(dur / 3)), 'meal', 'Comida ligera o tentempié')];
+}
+// cuándo dormir: la parte del vuelo que cae en la noche del destino (22:00–06:00), después de la primera comida y antes del desayuno
+function flSleep(f, E){
+  const dep = +(E.dep || f.depAt), arr = +E.arr, dur = (arr - dep) / 60e3; if(!(dur >= 240)) return null;
+  const tz = f.to.tz, hOf = t => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)); return +p.find(x => x.type === 'hour').value + (+p.find(x => x.type === 'minute').value) / 60; };
+  const lo = dep + 90 * 60e3, hi = arr - (dur >= 360 ? 150 : 60) * 60e3; let best = null, cur = null;
+  for(let t = lo; t <= hi; t += 15 * 60e3){ const h = hOf(t), night = h >= 22 || h < 6.5; if(night){ cur ? cur.b = t : cur = { a: t, b: t }; } else if(cur){ if(!best || cur.b - cur.a > best.b - best.a) best = cur; cur = null; } }
+  if(cur && (!best || cur.b - cur.a > best.b - best.a)) best = cur;
+  if(best && best.b - best.a >= 90 * 60e3) return { a: new Date(best.a), b: new Date(best.b) };
+  return { none: true };
+}
+function flPlanHTML(fs, i){
+  const ch = flChain(fs, i); if(ch.length < 2) return '';
+  const ph = Intl.DateTimeFormat().resolvedOptions().timeZone, last = ch[ch.length - 1], dz = last.to.tz, ev = [];
+  ch.forEach((x, k) => {
+    const E2 = flEff(x, LS.get('flReal:' + state.trip?.id));
+    ev.push({ t: E2.dep, i: '🛫', nm: `${tr('Despega el')} ${x.no || ''} · ${flCity(x.from)} → ${flCity(x.to)}` });
+    flMeals(x, E2).forEach(m => ev.push({ t: m.t, i: m.k === 'meal' ? '🍽️' : '🥤', nm: tr(m.nm) }));
+    const sl = flSleep(x, E2); if(sl && !sl.none){ ev.push({ t: sl.a, i: '😴', nm: tr('A dormir') }); ev.push({ t: sl.b, i: '⏰', nm: tr('Despertarse') }); }
+    ev.push({ t: E2.arr, i: '🛬', nm: `${tr('Llegada a')} ${flCity(x.to)}` });
+    const n = ch[k + 1]; if(n){ const m = Math.round((n.depAt - E2.arr) / 60e3); ev.push({ t: new Date(+E2.arr + 60e3), i: '⏳', nm: `${tr('Escala de')} ${FL_DUR(m)} · ${tr('embarque hacia')} ${FL_HM(new Date(+n.depAt - 40 * 60e3), x.to.tz)} ${tr('hora local')}` }); }
+  });
+  // primera noche en destino: la siguiente 22:00 local tras aterrizar
+  const hOf = t => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: dz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)); return +p.find(x => x.type === 'hour').value * 60 + (+p.find(x => x.type === 'minute').value); };
+  const a = +flEff(last, LS.get('flReal:' + state.trip?.id)).arr, toNight = ((22 * 60 - hOf(a)) + 1440) % 1440, night = new Date(a + toNight * 60e3);
+  ev.push({ t: night, i: '🌙', nm: toNight > 30 ? tr('Primera noche: aguantad despiertos hasta esta hora y a dormir') : tr('Primera noche: a dormir') });
+  ev.sort((x, y) => x.t - y.t);
+  let lastDay = '';
+  const rows = ev.map(e => { const d = new Date(e.t).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: ph }); const hd = d !== lastDay ? `<div class="plday">${esc(d)}</div>` : ''; lastDay = d;
+    return `${hd}<div class="plrow"><span class="pli">${e.i}</span><span class="grow">${esc(e.nm)}</span><b>${FL_HM(new Date(e.t), ph)}</b>${ph !== dz ? `<small>${FL_HM(new Date(e.t), dz)}</small>` : ''}</div>`; }).join('');
+  return `<div class="plan"><div class="plh"><b>${esc(tr('Planning de todo el trayecto'))}</b><span>${esc(tr('hora del móvil'))}${ph !== dz ? ` · <i>${esc(tr('hora de'))} ${esc(flCity(last.to))}</i>` : ''}</span></div>${rows}</div>`;
+}
+function flMealsBox(f, E, open, fs, i){
+  const ms = flMeals(f, E); if(!ms.length) return '';
+  const sl = flSleep(f, E);
+  if(sl && !sl.none){ ms.push({ t: sl.a, k: 'sleep', nm: 'A dormir: es de noche en destino' }); ms.push({ t: sl.b, k: 'wake', nm: 'Despertarse' }); ms.sort((x, y) => x.t - y.t); }
+  const ph = Intl.DateTimeFormat().resolvedOptions().timeZone, sameTz = ph === f.to.tz;
+  const rows = `<div class="plh"><span></span><span>${esc(tr('hora del móvil'))}${sameTz ? '' : ` · <i>${esc(tr('hora de'))} ${esc(flCity(f.to))}</i>`}</span></div>` + ms.map(m => `<div class="plrow"><span class="pli">${{ meal: '🍽️', snack: '🥤', sleep: '😴', wake: '⏰' }[m.k]}</span><span class="grow">${esc(tr(m.nm))}</span><b>${FL_HM(m.t, ph)}</b>${sameTz ? '' : `<small>${FL_HM(m.t, f.to.tz)}</small>`}</div>`).join('');
+  const sub = ms.filter(m => m.k === 'meal').map(m => FL_HM(m.t, ph)).join(' · ');
+  const tip = sl && !sl.none ? tr('Para el jet lag: dormid en esa franja aunque no tengáis sueño (antifaz, tapones y sin pantallas); fuera de ella, mejor despiertos, con luz y agua.') : sl?.none ? tr('El vuelo es de día en destino: mejor no dormir, como mucho una siesta de 20–30 minutos, para llegar con sueño a la noche.') : tr('Vuelo corto: mejor despiertos para llegar con sueño a la noche.');
+  return flX('meal', open, 'meal', tr('Comidas y sueño a bordo'), `${esc(sub)}${sl && !sl.none ? ` · 😴 ${FL_HM(sl.a, ph)}–${FL_HM(sl.b, ph)}` : ''} · ${esc(tr('hora del móvil'))}`, `${rows}
+    <p class="small" style="margin:6px 0 0">${esc(tip)}</p>
+    ${fs ? flPlanHTML(fs, i) : ''}
+    <p class="small muted" style="margin:6px 0 0">${esc(E.real ? tr('Calculado con la hora real de despegue.') : tr('Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».'))} ${esc(tr('Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).'))}</p>`);
+}
 function flExtrasHTML(fs, i, f, s, flReal, openX){
   const out = [], E = flEff(f, flReal), n = flConn(fs, i), pv = i > 0 && flConn(fs, i - 1) ? fs[i - 1] : null, PL = fs.flatMap(x => [x.from, x.to]);
   const pz = `${esc(tr('horas del móvil'))} (${esc(phoneZoneName(f.depAt, PL))})`;
@@ -5271,6 +5330,8 @@ function flExtrasHTML(fs, i, f, s, flReal, openX){
         ${ci.known && !t.checkin_done && now < ci.close ? `<p class="small muted" style="margin:0">${esc(ci.name)}: ${esc(tr('abre'))} ${ci.hours} h ${esc(tr('antes y cierra'))} ${ci.closeMin} min ${esc(tr(now < ci.open ? 'antes de salir. Te aviso al móvil cuando abra.' : 'antes de salir.'))}</p>` : ''}`; })()}
     <div class="xr"><span>${esc(tr('Equipaje facturado'))}</span><b>${esc(t.baggage || tr('Sin apuntar'))}</b></div>
     <div class="row2"><button type="button" class="btn ghost sm" data-atts>${ico('clip')} ${esc(atts.length ? `${tr('Billetes')} (${atts.length})` : tr('Añadir billete'))}</button><button type="button" class="btn ghost sm" data-docs>${ico('card')} ${esc(tr('Pasaportes y documentos'))}</button></div>`));
+  // comidas a bordo
+  out.push(flMealsBox(f, E, openX.has('meal'), fs, i));
   // 3) ventanilla y sol
   const sun = flSun(f), Ls = sun.L, Rs = sun.R, dayShare = (Ls + Rs) / sun.n;
   const evs = sun.ev.map(e => `<div class="xr"><span>${esc(e.kind === 'rise' ? tr('Amanecer') : tr('Atardecer'))} · ${flPHM(e.t)}</span><b>${esc(flSide(e.rel))}</b></div>`).join('');
@@ -9789,6 +9850,7 @@ session = s0; BOOT.ses = Math.round(performance.now()); bootStep(s0 ? 'sesion' :
 setTimeout(render, 0);
 /* ===================== Rediseño 5.0: iconos, barra inferior, Inicio, Itinerario, Hoy, Más ===================== */
 const ICP = {
+  meal:'<path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M11 3v8a2 2 0 0 1-2 2"/><path d="M9 3v6"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
   route:'<circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/>',
   chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
   alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
