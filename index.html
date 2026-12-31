@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.6';
+const APP_VERSION = '5.72.7';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.7', d: '2026-12-31', items: ['Hoy y «Seguir el vuelo» usan el estado real del vuelo: «A punto de despegar» hasta el despegue real, y la llegada se cuenta desde el despegue real'] },
   { v: '5.72.6', d: '2026-12-31', items: ['Vuelos con mucho retraso: invitados y Transportes siguen en «A punto de despegar» hasta el despegue real (solo se supone tras 4 h sin datos)'] },
   { v: '5.72.5', d: '2026-12-31', items: ['Turbulencias: con retraso, la previsión se calcula para la hora real de paso del avión (despegue real o, mientras se espera, desde ahora)'] },
   { v: '5.72.4', d: '2026-12-31', items: ['Vuelo: con conexión ya no se da por despegado sin el dato real, el botón o el GPS; sin conexión, a los 90 min. Invitados: margen de 2 h'] },
@@ -2059,6 +2060,8 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['aún en tierra','encara a terra','still on the ground'],
+['Aún no ha despegado: el avión sigue en el aeropuerto','Encara no s\'ha enlairat: l\'avió és a l\'aeroport','Not taken off yet: the plane is still at the airport'],
 ['Aún no consta el despegue. En cuanto despegue se verá aquí; si no hay conexión, pulsa «Hemos despegado» o activa el GPS.','Encara no consta l\'enlairament. Quan s\'enlairi es veurà aquí; si no hi ha connexió, prem «Ens hem enlairat» o activa el GPS.','Take-off not confirmed yet. It will show here as soon as it happens; if offline, tap «We\'ve taken off» or turn on GPS.'],
 ['A punto de despegar','A punt d\'enlairar-se','About to take off'],['Salida prevista','Sortida prevista','Scheduled departure'],['Aún en tierra','Encara a terra','Still on the ground'],['En cuanto despegue, aquí verás dónde está el avión en directo','Tan bon punt s\'enlairi, aquí veuràs on és l\'avió en directe','As soon as it takes off, you\'ll see the plane live here'],
 ['Ahora mismo','Ara mateix','Right now'],['Ahora','Ara','Now'],
@@ -9124,7 +9127,7 @@ function liveSheet(opts={}){
   liveTimers.forEach(clearInterval); liveTimers = [];
   const flights = allFlights();
   const now = nowDate();
-  const active = opts.sim ? null : flights.find(f => now >= new Date(f.depAt.getTime() - 3*3600e3) && now <= new Date(f.arrAt.getTime() + 30*60e3));
+  const active = opts.sim ? null : flights.find(f => { const st = flSt(f); return st === 'air' || st === 'wait' || (now >= new Date(f.depAt.getTime() - 3*3600e3) && now < f.depAt) || (st === 'done' && now <= new Date(flEff(f, LS.get('flReal:' + state.trip?.id)).arr.getTime() + 30*60e3)); });
   const sh = openSheet(`<div class="sheethead"><span></span><b>📡 En vivo</b><button class="link" data-close id="lv_close">Cerrar</button></div><div id="lv"></div>`);
   sh.querySelector('#lv_close').addEventListener('click', () => { liveTimers.forEach(clearInterval); liveTimers = []; });
   const fail = e => { logClientError(e?.message || e, e?.stack, opts.sim ? 'sim' : 'live'); const box = sh.querySelector('#lv'); if(box) box.insertAdjacentHTML('afterbegin', `<div class="debt">⚠️ Algo ha fallado: ${esc(e?.message || e)}</div>`); };
@@ -9163,8 +9166,8 @@ async function flightView(sh, f, sim){
     el.innerHTML = real?.landed_at ? `🛬 <b>${esc(tr('Ha aterrizado'))}</b> · ${hm(real.landed_at)} (${esc(tr('hora local'))})`
       : fresh() ? `📡 <b>${esc(tr('Posición real del avión'))}</b>${real.alt ? ` · ${Math.round(real.alt).toLocaleString(LOCALE)} m` : ''}${real.speed ? ` · ${real.speed} km/h` : ''}`
       : real?.took_off_at ? `🛫 <b>${esc(tr('Ha despegado'))}</b> ${hm(real.took_off_at).replace(/^/, '')} · ${esc(tr('Posición estimada según el horario (sobre el mar no siempre hay señal)'))}`
-      : `🕒 ${esc(tr('Aún sin señal del avión: posición estimada según el horario'))}`; };
-  const pullReal = async () => { try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); real = (j.flights_live || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3) || null; }catch(_){ } paintReal(); try{ update(nowDate()); }catch(_){} };
+      : flSt(f) === 'wait' || flSt(f) === 'next' ? `🛫 ${esc(tr('Aún no ha despegado: el avión sigue en el aeropuerto'))}` : `🕒 ${esc(tr('Aún sin señal del avión: posición estimada según el horario'))}`; };
+  const pullReal = async () => { try{ const j = await memberCall({ action: 'member', trip: state.trip.id }); flRealSave(state.trip.id, j.flights_live || []); real = (j.flights_live || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3) || null; }catch(_){ } paintReal(); try{ update(nowDate()); }catch(_){} };
   let map, plane;
   if(L){
     map = L.map(sh.querySelector('#lv_map'), { zoomControl: true, worldCopyJump: true });
@@ -9180,10 +9183,12 @@ async function flightView(sh, f, sim){
     var pathRef = path;
   }
   const update = (t) => {
-    const p = Math.max(0, Math.min(1, (t - f.depAt) / total));
-    const state_ = !sim && real?.landed_at ? 'Aterrizado' : !sim && real?.took_off_at ? 'En vuelo' : t < f.depAt ? `Sale en ${fmtDur(f.depAt - t)}` : t > f.arrAt ? 'Aterrizado' : 'En vuelo';
+    // en directo manda el estado real (señal del avión, botón «Hemos despegado» o GPS); en la simulación, el horario
+    const LR = LS.get('flReal:' + state.trip?.id), st = sim ? null : flSt(f, LR), E = sim ? null : flEff(f, LR);
+    const p = sim ? Math.max(0, Math.min(1, (t - f.depAt) / total)) : st === 'air' ? Math.max(0, Math.min(1, (t - E.dep) / (E.arr - E.dep))) : st === 'done' ? 1 : 0;
+    const state_ = sim ? (t < f.depAt ? `Sale en ${fmtDur(f.depAt - t)}` : t > f.arrAt ? 'Aterrizado' : 'En vuelo') : st === 'done' ? tr('Aterrizado') : st === 'air' ? tr('En vuelo') : st === 'wait' ? tr('A punto de despegar') : `${tr('Sale en')} ${fmtDur(f.depAt - t)}`;
     sh.querySelector('#lv_state').textContent = state_;
-    sh.querySelector('#lv_left').textContent = t > f.arrAt ? '—' : t < f.depAt ? fmtDur(total) : fmtDur(f.arrAt - t);
+    sh.querySelector('#lv_left').textContent = sim ? (t > f.arrAt ? '—' : t < f.depAt ? fmtDur(total) : fmtDur(f.arrAt - t)) : st === 'done' ? '—' : st === 'air' ? fmtDur(E.arr - t) : fmtDur(total);
     sh.querySelector('#lv_fill').style.width = (p*100)+'%'; sh.querySelector('#lv_pl').style.left = `calc(${p*100}% - 9px)`;
     sh.querySelector('#lv_pct').textContent = `${Math.round(p*100)} %`;
     if(map){
@@ -10707,12 +10712,14 @@ function drawHoyView(){
   const nx = d ? state.days[state.days.indexOf(d) + 1] : null;
   const trsOf = day => state.transports.filter(t => t.day_id === day.id && t.status !== 'no_necesario').map(t => {
     const f = flightInfo(t, day); const hm = parseHM(t.dep_time); const hma = parseHM(t.arr_time);
-    const dep = f?.depAt || (hm ? localAt(day.day_date, hm) : null), arr = f?.arrAt || (hma ? localAt(day.day_date, hma) : null);
-    return { t, dep, arr, f, day };
+    // vuelos: estado real (despegue real, botón o GPS), no el horario
+    const fst = f ? flSt(f) : null, fE = f ? flEff(f, LS.get('flReal:' + state.trip?.id)) : null;
+    const dep = f?.depAt || (hm ? localAt(day.day_date, hm) : null), arr = f ? fE.arr : (hma ? localAt(day.day_date, hma) : null);
+    return { t, dep, arr, f, day, fst };
   }).sort((a, b) => (a.dep?.getTime() || 9e15) - (b.dep?.getTime() || 9e15));
   const todayL = d ? trsOf(d) : [], tomorrowL = nx ? trsOf(nx) : [];
   const pending = P.phase === 'during' ? todayL.filter(x => !x.dep || !x.arr || now <= x.arr) : todayL;
-  const flying = (() => { try{ return allFlights().find(f => now >= f.depAt && now <= f.arrAt); }catch(_){ return null; } })();
+  const flying = (() => { try{ return allFlights().find(f => flSt(f) === 'air'); }catch(_){ return null; } })();
   const main = pending[0] || (P.phase === 'during' ? tomorrowL[0] : null);
   const code = s => (String(s || '').match(/\b([A-Z]{3})\b/) || [])[1];
   let big = '';
@@ -10725,7 +10732,9 @@ function drawHoyView(){
     const from = main.f?.from?.code || (isF && code(parts[0])) || strip(parts[0]);
     const to = main.f?.to?.code || (isF && code(parts[1])) || strip(parts[1]);
     let cd = '';
-    if(main.dep){ if(main.arr && now >= main.dep && now <= main.arr) cd = tr('En curso') + ' · ' + tr('llega en') + ' ' + fmtDur(main.arr - now); else if(now < main.dep) cd = (main.day !== d ? tr('Mañana') + ' · ' : '') + tr('sale en') + ' ' + fmtDur(main.dep - now); }
+    if(main.f && main.fst === 'wait') cd = '🛫 ' + tr('A punto de despegar') + ' · ' + tr('aún en tierra');
+    else if(main.f && main.fst === 'next' && now >= main.dep) cd = tr('sale en') + ' —';
+    else if(main.dep){ if(main.arr && now >= main.dep && now <= main.arr) cd = tr('En curso') + ' · ' + tr('llega en') + ' ' + fmtDur(main.arr - now); else if(now < main.dep) cd = (main.day !== d ? tr('Mañana') + ' · ' : '') + tr('sale en') + ' ' + fmtDur(main.dep - now); }
     const lv = t.status === 'reservado' ? leaveAt(t) : null;
     const nAtt = (state.atts || []).filter(a => a.transport_id === t.id).length;
     big = `<div class="nextbig k-${ICP[t.kind] ? t.kind : 'otro'}">
@@ -10746,7 +10755,7 @@ function drawHoyView(){
   const restT = pending.slice(1);
   app.innerHTML = `<div id="tripRoot" class="hoyv">
     <div style="padding-top:8px"><div class="hdate">${head}</div><h1>${esc(title)}</h1></div>
-    ${flying ? `<button class="hoylink" id="goLive" style="background:#3730A3">${ico('vuelo')}<span class="grow">${esc(tr('En vuelo'))} · ${esc(flying.no || '')} ${esc(flying.from.code)} → ${esc(flying.to.code)} · ${esc(tr('aterriza en'))} ${fmtDur(flying.arrAt - now)}</span>${ico('chev')}</button>` : ''}
+    ${flying ? `<button class="hoylink" id="goLive" style="background:#3730A3">${ico('vuelo')}<span class="grow">${esc(tr('En vuelo'))} · ${esc(flying.no || '')} ${esc(flying.from.code)} → ${esc(flying.to.code)} · ${esc(tr('aterriza en'))} ${fmtDur(flEff(flying, LS.get('flReal:' + state.trip?.id)).arr - now)}</span>${ico('chev')}</button>` : ''}
     ${big}
     ${NX_ON() && P.phase === 'during' && d ? nextPlaceHTML(d) : ''}
     <section class="sec"><div class="sech"><h2>${esc(tr('A mano'))}</h2></div><div class="amano">
