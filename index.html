@@ -1057,7 +1057,7 @@
   .glnew summary small{display:block;color:var(--muted);font-size:13px;font-weight:400}.glnew summary>svg{width:18px;height:18px;color:var(--muted);transition:transform .2s}.glnew[open] summary>svg{transform:rotate(90deg)}
   .glbtns{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:6px;width:100%;margin-top:8px}.glbtns .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
   .gplay .gpl{display:flex;align-items:center;gap:8px;margin-top:8px}.gplay button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
-  .gplay button svg{width:18px;height:18px}.gplay .pp{width:46px;height:46px;background:#FACC15;color:#111827;font-size:16px;font-weight:800}.gplay .gsp{width:auto;padding:0 12px;border-radius:19px;font-weight:700}
+  .gplay button svg{width:18px;height:18px}.gplay .pp{width:46px;height:46px;background:#FACC15;color:#111827;font-size:16px;font-weight:800}.gplay .gsp{width:auto;padding:0 12px;border-radius:19px;font-weight:700}.gplay .gnow{width:auto;height:34px;padding:0 12px;border-radius:17px;font-weight:700;gap:5px;font-size:14px;margin-left:auto;margin-right:8px}.gplay .gnow svg{width:15px;height:15px}.gplay .gnow.on{background:#FACC15;color:#111827}
   .gplay .gpw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.gplay .gpw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gplay .gpw small{opacity:.7;font-size:11px}
   .gplay .gpr{width:100%;margin:10px 0 2px;accent-color:#FACC15}
   .demobar{position:sticky;top:0;z-index:50;margin:0 -16px 10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;background:#111827;color:#fff;font-size:14px}
@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.71.2';
+const APP_VERSION = '5.72.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.0', d: '2026-12-31', items: ['Simulación de invitados: botón «Ahora» para ver lo que ven en este momento'] },
   { v: '5.71.2', d: '2026-12-31', items: ['Arreglado: sin conexión (modo avión), al cambiar de pestaña se quedaba en «Cargando…»; ahora se abre al momento con los datos guardados'] },
   { v: '5.71.1', d: '2026-12-30', items: ['«Actualizar todo» también descarga la última revisión del pronóstico oficial de turbulencia'] },
   { v: '5.71.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Pronóstico oficial revisado» con la turbulencia por tramos según el pronóstico mundial oficial (aviationweather.gov), con la fecha de la revisión y un botón a la web; se guarda para verla sin conexión'] },
@@ -2052,6 +2053,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Ahora mismo','Ara mateix','Right now'],['Ahora','Ara','Now'],
 ["Pronóstico oficial revisado","Pronòstic oficial revisat","Official forecast checked"],["Nada","Res","None"],["Ligera","Lleugera","Light"],["Moderada","Moderada","Moderate"],["Fuerte","Forta","Severe"],["Revisado en el pronóstico mundial de turbulencia (WAFS, aviationweather.gov) a altura de crucero el","Revisat al pronòstic mundial de turbulència (WAFS, aviationweather.gov) a altura de creuer el","Checked on the global turbulence forecast (WAFS, aviationweather.gov) at cruise altitude on"],["Horas del móvil. Es un pronóstico: puede cambiar.","Hores del mòbil. És un pronòstic: pot canviar.","Phone times. It is a forecast: it may change."],["Ver en la web oficial","Veure al web oficial","Open the official site"],
 ["Despegue","Enlairament","Take-off"],["Aterrizaje","Aterratge","Landing"],["previsto","previst","scheduled"],["estimado","estimat","estimated"],["dato real","dada real","actual"],["marcado a mano","marcat a mà","set by hand"],["detectado con el GPS","detectat amb el GPS","detected by GPS"],["Hemos despegado","Hem enlairat","We've taken off"],["Hemos aterrizado","Hem aterrat","We've landed"],["Deshacer","Desfés","Undo"],["Detectar con el GPS del móvil","Detectar amb el GPS del mòbil","Detect with the phone's GPS"],["Buscando señal…","Buscant senyal…","Looking for signal…"],["Funciona en modo avión, sin internet; mejor junto a la ventanilla. Si no hay señal, usa los botones.","Funciona en mode avió, sense internet; millor a la finestreta. Si no hi ha senyal, fes servir els botons.","Works in airplane mode, without internet; best by the window. If there is no signal, use the buttons."],["GPS con señal","GPS amb senyal","GPS signal"],["Despegue marcado: todo se recalcula desde ahora","Enlairament marcat: tot es recalcula des d'ara","Take-off set: everything is recalculated from now"],["Aterrizaje marcado","Aterratge marcat","Landing set"],["Hecho","Fet","Done"],["El GPS ha detectado el despegue: todo se recalcula","El GPS ha detectat l'enlairament: tot es recalcula","GPS detected take-off: everything is recalculated"],["El GPS ha detectado el aterrizaje","El GPS ha detectat l'aterratge","GPS detected the landing"],["Sin permiso de ubicación: actívalo en Ajustes o usa los botones","Sense permís d'ubicació: activa'l a Configuració o fes servir els botons","No location permission: turn it on in Settings or use the buttons"],["Sin señal GPS ahora mismo; usa los botones si hace falta","Sense senyal GPS ara mateix; fes servir els botons si cal","No GPS signal right now; use the buttons if needed"],["Estás aquí (GPS)","Ets aquí (GPS)","You are here (GPS)"],["Posición poco precisa (wifi o red): esperando señal GPS","Posició poc precisa (wifi o xarxa): esperant senyal GPS","Imprecise position (Wi-Fi or network): waiting for GPS"],
 ["Comidas a bordo","Àpats a bord","Meals on board"],["en destino","a destinació","at destination"],["hora del móvil","hora del mòbil","phone time"],["Primera comida (comida o cena)","Primer àpat (dinar o sopar)","First meal (lunch or dinner)"],["Tentempié y agua (zona de la cocina, toda la noche)","Pica-pica i aigua (zona de la cuina, tota la nit)","Snacks and water (galley, all night)"],["Segunda comida (desayuno)","Segon àpat (esmorzar)","Second meal (breakfast)"],["Comida caliente","Àpat calent","Hot meal"],["Comidas y sueño a bordo","Àpats i son a bord","Meals and sleep on board"],["A dormir: es de noche en destino","A dormir: és de nit a destinació","Sleep: it is night at destination"],["Despertarse","Despertar-se","Wake up"],["Para el jet lag: dormid en esa franja aunque no tengáis sueño (antifaz, tapones y sin pantallas); fuera de ella, mejor despiertos, con luz y agua.","Per al jet lag: dormiu en aquesta franja encara que no tingueu son (antifaç, taps i sense pantalles); fora, millor desperts, amb llum i aigua.","For jet lag: sleep in that window even if you are not tired (mask, earplugs, no screens); outside it, stay awake with light and water."],["El vuelo es de día en destino: mejor no dormir, como mucho una siesta de 20–30 minutos, para llegar con sueño a la noche.","El vol és de dia a destinació: millor no dormir, com a molt una migdiada de 20–30 minuts, per arribar amb son a la nit.","It is daytime at destination: better not to sleep, at most a 20–30 minute nap, so you are tired at night."],["Vuelo corto: mejor despiertos para llegar con sueño a la noche.","Vol curt: millor desperts per arribar amb son a la nit.","Short flight: stay awake so you are tired at night."],["Despega el","Surt el","Departs"],["Llegada a","Arribada a","Arrival in"],["Escala de","Escala de","Layover of"],["embarque hacia","embarcament cap a","boarding around"],["hora local","hora local","local time"],["A dormir","A dormir","Sleep"],["Primera noche: aguantad despiertos hasta esta hora y a dormir","Primera nit: aguanteu desperts fins a aquesta hora i a dormir","First night: stay awake until this time, then sleep"],["Primera noche: a dormir","Primera nit: a dormir","First night: sleep"],["Planning de todo el trayecto","Planning de tot el trajecte","Plan for the whole journey"],["hora de","hora de","time in"],["Calculado con la hora real de despegue.","Calculat amb l'hora real d'enlairament.","Based on the actual take-off time."],["Calculado con el horario previsto; se recalcula al pulsar «Actualizar todo».","Calculat amb l'horari previst; es recalcula en prémer «Actualitzar-ho tot».","Based on the scheduled times; recalculated when you tap “Update all”."],["Bebida antes de aterrizar","Beguda abans d'aterrar","Drink before landing"],["Comida ligera o tentempié","Àpat lleuger o pica-pica","Light meal or snack"],["Horario aproximado: la aerolínea no lo publica y depende del despegue real. Si queréis comida especial (vegetariana, sin gluten…) hay que pedirla en «Gestionar reserva» de ceair.com al menos 24 h antes (mejor 48 h).","Horari aproximat: l'aerolínia no el publica i depèn de l'enlairament real. Si voleu menjar especial (vegetarià, sense gluten…) cal demanar-lo a «Gestionar reserva» de ceair.com almenys 24 h abans (millor 48 h).","Approximate times: the airline does not publish them and they depend on the actual take-off. Special meals (vegetarian, gluten-free…) must be requested in “Manage booking” on ceair.com at least 24 h before (48 h is safer)."],
@@ -11101,15 +11103,15 @@ function gSimSteps(){
 }
 function gPlayerHTML(){
   const S = G.sim; if(!S || !S.steps.length) return '';
-  const t = S.steps[S.i], tz = window.__tripTz;
+  const t = S.live ? Date.now() : S.steps[S.i], tz = window.__tripTz;
   const when = new Date(t).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
-  return `<div class="demobar gplay"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verán tus invitados'))}</span><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div>
+  return `<div class="demobar gplay"><div class="gph"><span><b>🎬 ${esc(tr('Simulación'))}</b> · ${esc(tr('así lo verán tus invitados'))}</span><button type="button" class="gnow${S.live ? ' on' : ''}" data-gp="now">${ico('clock')} ${esc(tr('Ahora'))}</button><button type="button" class="gpx" data-gpexit>${esc(tr('Salir'))}</button></div>
     <div class="gpl"><button type="button" data-gp="prev" aria-label="${esc(tr('Anterior'))}"><span style="display:flex;transform:rotate(180deg)">${ico('chev')}</span></button><button type="button" class="pp" data-gp="pp" aria-label="${esc(tr(S.playing ? 'Pausa' : 'Reproducir'))}">${S.playing ? '❚❚' : '▶'}</button><button type="button" data-gp="next" aria-label="${esc(tr('Siguiente'))}">${ico('chev')}</button>
-      <span class="gpw"><b>${esc(when)}</b>${tz ? `<small>${esc(tr('hora local'))}</small>` : ''}</span><button type="button" class="gsp" data-gp="speed">${S.speed}×</button></div>
-    <input type="range" class="gpr" min="0" max="${S.steps.length - 1}" value="${S.i}" aria-label="${esc(tr('Momento del viaje'))}"></div>`;
+      <span class="gpw"><b>${esc(when)}</b>${S.live ? `<small>${esc(tr('Ahora mismo'))}${tz ? ' · ' + esc(tr('hora local')) : ''}</small>` : tz ? `<small>${esc(tr('hora local'))}</small>` : ''}</span><button type="button" class="gsp" data-gp="speed">${S.speed}×</button></div>
+    <input type="range" class="gpr" min="0" max="${S.steps.length - 1}" value="${S.live ? Math.max(0, (S.steps.findIndex(x => x >= Date.now()) + 1 || S.steps.length) - 1) : S.i}" aria-label="${esc(tr('Momento del viaje'))}"></div>`;
 }
 function gPlayGo(i){
-  const S = G.sim; S.i = Math.max(0, Math.min(S.steps.length - 1, i)); window.__simNow = S.steps[S.i];
+  const S = G.sim; S.live = false; S.i = Math.max(0, Math.min(S.steps.length - 1, i)); window.__simNow = S.steps[S.i];
   const y = window.scrollY; return showLiveGuest(G.tok, true).then(() => window.scrollTo(0, y));
 }
 function gPlayTick(){
@@ -11123,11 +11125,15 @@ function gPlayWire(){
   app.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => {
     const k = b.dataset.gp;
     if(k === 'pp'){ S.playing = !S.playing; if(S.playing){ if(S.i >= S.steps.length - 1) S.i = 0; gPlayTick(); } else { clearTimeout(S.tm); gPlayGo(S.i); } }
-    else if(k === 'prev'){ S.playing = false; clearTimeout(S.tm); gPlayGo(S.i - 1); }
-    else if(k === 'next'){ S.playing = false; clearTimeout(S.tm); gPlayGo(S.i + 1); }
+    else if(k === 'prev' || k === 'next'){ S.playing = false; clearTimeout(S.tm);
+      // desde «Ahora», anterior/siguiente parten del momento actual
+      if(S.live){ let j = S.steps.findIndex(t => t >= Date.now()); if(j < 0) j = S.steps.length; gPlayGo(k === 'next' ? j : j - 1); }
+      else gPlayGo(S.i + (k === 'next' ? 1 : -1)); }
+    else if(k === 'now'){ S.playing = false; clearTimeout(S.tm); S.live = true; window.__simNow = null;
+      gFetch(G.tok).then(d => { G.raw = structuredClone(d); }, () => {}).finally(() => { const y = window.scrollY; showLiveGuest(G.tok, true).then(() => window.scrollTo(0, y)); }); }
     else if(k === 'speed'){ S.speed = S.speed >= 4 ? 1 : S.speed * 2; b.textContent = S.speed + '×'; }
   });
-  const r = app.querySelector('.gpr'); if(r){ r.oninput = () => { S.playing = false; clearTimeout(S.tm); const w = app.querySelector('.gpw b'); if(w){ const tz = window.__tripTz; w.textContent = new Date(S.steps[+r.value]).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) }); } }; r.onchange = () => gPlayGo(+r.value); }
+  const r = app.querySelector('.gpr'); if(r){ r.oninput = () => { S.playing = false; S.live = false; clearTimeout(S.tm); const w = app.querySelector('.gpw b'); if(w){ const tz = window.__tripTz; w.textContent = new Date(S.steps[+r.value]).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) }); } }; r.onchange = () => gPlayGo(+r.value); }
 }
 function demoBar(){
   if(G?.sim) return gPlayerHTML();
@@ -12161,7 +12167,7 @@ async function showLiveGuest(tok, quiet){
   if(!IS_DEMO()) gManifest(tok);
   if(!quiet){ G.map = null; app.innerHTML = `<div class="empty">${esc(tr('Cargando…'))}</div>`; }
   let data;
-  try{ if(G.play && G.raw) data = demoInject(structuredClone(G.raw)); else { data = await gFetch(tok); if(IS_DEMO()){ G.raw = structuredClone(data); data = demoInject(data); } else LS.set('cache:guest:' + tok, data); } }
+  try{ if(G.play && G.raw) data = G.sim?.live ? structuredClone(G.raw) : demoInject(structuredClone(G.raw)); else { data = await gFetch(tok); if(IS_DEMO()){ G.raw = structuredClone(data); data = demoInject(data); } else LS.set('cache:guest:' + tok, data); } }
   catch(e){
     data = LS.get('cache:guest:' + tok);
     if(e.gone || !data){ clearInterval(liveGuestTimer); try{ localStorage.removeItem('guestTok'); }catch(_){} app.innerHTML = `<div class="empty">${esc(tr('Este enlace ya no está disponible.'))}</div>`; return; }
