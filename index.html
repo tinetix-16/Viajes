@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.2';
+const APP_VERSION = '5.72.3';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.3', d: '2026-12-31', items: ['Vuelo: la barra de tiempo, el avión del gráfico y el mapa se quedan en el origen hasta el despegue real; después cuentan desde el despegue real'] },
   { v: '5.72.2', d: '2026-12-31', items: ['Transportes: el vuelo no sale «En el aire» a la hora prevista; espera al despegue real, al botón «Hemos despegado» o al GPS (o 45 min sin datos)'] },
   { v: '5.72.1', d: '2026-12-31', items: ['Invitados: si el avión aún no ha despegado sale «A punto de despegar» en vez de «En el aire»; con despegue real, la llegada se recalcula y se ve la posición en directo'] },
   { v: '5.72.0', d: '2026-12-31', items: ['Simulación de invitados: botón «Ahora» para ver lo que ven en este momento'] },
@@ -5715,14 +5716,15 @@ async function flightPage(i){
     g.addEventListener('touchstart', down, { passive: true }); g.addEventListener('touchmove', move, { passive: false }); g.addEventListener('touchend', up);
     g.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   }
-  const defT = () => { const now = nowDate(); return now >= f.depAt && now <= f.arrAt ? +now : +f.depAt; };
-  const tLabel = t => { const m = Math.round((t - f.depAt) / 60e3), d = new Date(t); return `${FL_DUR(Math.max(0, m))} ${tr('de vuelo')} · ${d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: phoneTz() })} ${tr('hora del móvil')} (${phoneZoneName(d, PLACES)})`; };
+  // momento por defecto: hasta el despegue real el avión sigue en el origen; después, el tiempo transcurrido desde el despegue real
+  const defT = () => { const now = +nowDate(), L0 = LS.get('flReal:' + state.trip?.id), st = flSt(f, L0); if(st !== 'air') return +f.depAt; const E0 = flEff(f, L0); return Math.max(+f.depAt, Math.min(+f.arrAt, +f.depAt + (now - E0.dep))); };
+  const tLabel = t => { const m = Math.round((t - f.depAt) / 60e3), E0 = flEff(f, LS.get('flReal:' + state.trip?.id)), d = new Date(t + (E0.real ? E0.dep - f.depAt : 0)); return `${FL_DUR(Math.max(0, m))} ${tr('de vuelo')} · ${d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: phoneTz() })} ${tr('hora del móvil')} (${phoneZoneName(d, PLACES)})`; };
   const legFor = v => (v === 'turb' || v === 'alt' ? TB_LV.map(([n, c]) => [tr(n), c]) : v === 'wind' ? [['< 90 km/h', TB_WIND(0)], ['90–180', TB_WIND(100)], ['180–270', TB_WIND(200)], ['> 270', TB_WIND(300)]] : [[tr('Posibles'), TB_CAPE(200)], [tr('Probables'), TB_CAPE(700)], [tr('Fuertes'), TB_CAPE(2000)]]).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')
     + `<span>· ${esc(tr(v === 'turb' ? 'zona coloreada y tu ruta encima' : v === 'wind' ? 'las flechas indican hacia dónde sopla' : v === 'storm' ? 'nubes de tormenta y rayos' : 'la línea blanca es la altura del avión'))}</span>`;
   const drawMap = () => {
     if(view === 'globe') return drawGlobe();
     if(!map || !layer) return; layer.clearLayers();
-    const now = nowDate(), s = flSt(f, flReal), path = flPathLL(f), t = tSel ?? +now, lyM = ly === 'alt' ? 'none' : ly, E = flEff(f, flReal), live = s === 'air' && (tSel == null || Math.abs(tSel - now) < 120e3);
+    const now = nowDate(), s = flSt(f, flReal), path = flPathLL(f), t = tSel ?? defT(), lyM = ly === 'alt' ? 'none' : ly, E = flEff(f, flReal), live = s === 'air' && (tSel == null || Math.abs(tSel - now) < 120e3);
     const frac = Math.min(1, Math.max(0, live ? (now - E.dep) / (E.arr - E.dep) : (t - f.depAt) / dur));
     if(zn && s !== 'done' && lyM !== 'none'){
       const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
@@ -5750,7 +5752,7 @@ async function flightPage(i){
   const GL = { lam: null, phi: null, k: 1 }, gcv = root.querySelector('#fp_globe');
   const glTop = () => (root.querySelector('.fptop')?.getBoundingClientRect().bottom || 150);
   const glGeom = () => { const w = gcv.clientWidth, h = gcv.clientHeight, top = glTop(), bot = h - (SNAP()[snap] || 0); return { w, h, cx: w / 2, cy: (top + bot) / 2, R: Math.max(60, Math.min(w * .46, (bot - top) * .48)) * GL.k }; };
-  const glCenter = () => { const t = tSel ?? +nowDate(), fr = Math.min(1, Math.max(0, (t - f.depAt) / dur)), m = flPt(f, .5), p = flPt(f, fr); GL.lam = (m[1] * .6 + p[1] * .4); GL.phi = Math.max(-60, Math.min(60, m[0] * .6 + p[0] * .4)); GL.k = 1; };
+  const glCenter = () => { const t = tSel ?? defT(), fr = Math.min(1, Math.max(0, (t - f.depAt) / dur)), m = flPt(f, .5), p = flPt(f, fr); GL.lam = (m[1] * .6 + p[1] * .4); GL.phi = Math.max(-60, Math.min(60, m[0] * .6 + p[0] * .4)); GL.k = 1; };
   const glProj = (g, lat, lng) => {
     const r = Math.PI / 180, ph = lat * r, dl = (lng - GL.lam) * r, p0 = GL.phi * r, cp = Math.cos(ph);
     const x = g.R * cp * Math.sin(dl), y = g.R * (Math.cos(p0) * Math.sin(ph) - Math.sin(p0) * cp * Math.cos(dl)), vis = Math.sin(p0) * Math.sin(ph) + Math.cos(p0) * cp * Math.cos(dl) > 0;
@@ -5780,7 +5782,7 @@ async function flightPage(i){
       for(const ct of WORLD) for(const pl of ct.P){ const ring = pl[0].map(([x, y]) => [y, x]); if(line(ring, true)){ c.fill(); c.stroke(); } }
     }
     // zonas de la capa elegida
-    const t = tSel ?? +nowDate(), s = flSt(f, flReal), lyM = ly === 'alt' ? 'none' : ly;
+    const t = tSel ?? defT(), s = flSt(f, flReal), lyM = ly === 'alt' ? 'none' : ly;
     if(zn && s !== 'done' && lyM !== 'none'){
       const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
       zn.cells.forEach(cl => { let col = null, a = 0;
