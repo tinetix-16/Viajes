@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.7';
+const APP_VERSION = '5.72.8';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.8', d: '2026-12-31', items: ['Invitados: «Ahora mismo» muestra dónde estáis de verdad: aeropuerto de salida con su hora, «Volando a» el destino final (con la escala) y en la escala; al pasar la llegada estimada ya no sigue «en el aire»'] },
   { v: '5.72.7', d: '2026-12-31', items: ['Hoy y «Seguir el vuelo» usan el estado real del vuelo: «A punto de despegar» hasta el despegue real, y la llegada se cuenta desde el despegue real'] },
   { v: '5.72.6', d: '2026-12-31', items: ['Vuelos con mucho retraso: invitados y Transportes siguen en «A punto de despegar» hasta el despegue real (solo se supone tras 4 h sin datos)'] },
   { v: '5.72.5', d: '2026-12-31', items: ['Turbulencias: con retraso, la previsión se calcula para la hora real de paso del avión (despegue real o, mientras se espera, desde ahora)'] },
@@ -2060,6 +2061,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['Aeropuerto de','Aeroport de','Airport of'],['Esperando para despegar hacia','Esperant per enlairar-se cap a','Waiting to take off for'],['escala en','escala a','stopover in'],['Siguiente vuelo hacia','Següent vol cap a','Next flight to'],
 ['aún en tierra','encara a terra','still on the ground'],
 ['Aún no ha despegado: el avión sigue en el aeropuerto','Encara no s\'ha enlairat: l\'avió és a l\'aeroport','Not taken off yet: the plane is still at the airport'],
 ['Aún no consta el despegue. En cuanto despegue se verá aquí; si no hay conexión, pulsa «Hemos despegado» o activa el GPS.','Encara no consta l\'enlairament. Quan s\'enlairi es veurà aquí; si no hi ha connexió, prem «Ens hem enlairat» o activa el GPS.','Take-off not confirmed yet. It will show here as soon as it happens; if offline, tap «We\'ve taken off» or turn on GPS.'],
@@ -10928,18 +10930,27 @@ function gNowHTML(d, P, nDays, pct){
   const seq = buildRoute(), idx = P.idx, DS = gDayState(idx);
   const there = seq.find(s => s.days.includes(idx)), here = seq.filter(s => Math.min(...s.days) < idx).at(-1);
   const cur = gNowStop(idx) || there || here; let city = cur?.name || d?.title || '';
-  const h = gLocalH(); let [emo, txt, tone] = gMood(h, city);
-  const mv = gMoving(), FA = gFlightNow().air;
-  if(FA){ city = tr('Volando a') + ' ' + (FA.toName || FA.to || ''); emo = '✈️'; txt = tr('Están en el aire') + (FA.arrT ? ' · ' + tr('aterrizan en') + ' ' + fmtDur(Math.max(0, FA.arrT - nowDate().getTime())) : '') + '.'; }
+  // con vuelos de por medio, lo que cuenta es dónde están de verdad: aeropuerto de salida, en el aire o en la escala, y el destino final
+  const GF = gFlightNow(), FA = GF.air, FW = GF.wait, LO = FA || FW ? null : gLayover();
+  const FL = (G.data?.flights_live || []).map(f => ({ ...f, d0: new Date(f.dep).getTime(), a0: new Date(f.arr).getTime() })).sort((a, b) => a.d0 - b.d0);
+  const finalOf = f => { let c = FL.find(x => x.no === f.no && x.dep === f.dep) || f; for(let n = 0; n < 4; n++){ const nx = FL.find(x => x.from === c.to && x.d0 > c.a0 && x.d0 - c.a0 < 864e5); if(!nx) break; c = nx; } return c; };
+  const fTz = c => AIRPORTS[c]?.[2];
+  let TZ = gTz();
+  if(FW){ TZ = fTz(FW.from) || TZ; } else if(FA){ const fin = finalOf(FA); TZ = fTz(fin.to) || TZ; } else if(LO){ TZ = fTz(LO.at) || TZ; }
+  const h = +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: TZ }).format(nowDate()) % 24; let [emo, txt, tone] = gMood(h, city);
+  const mv = gMoving();
+  if(FW){ const fin = finalOf(FW); city = tr('Aeropuerto de') + ' ' + (FW.fromName || FW.from); emo = '🛫'; txt = tr('Esperando para despegar hacia') + ' ' + (fin.toName || fin.to) + (fin !== FW && fin.no !== FW.no ? ' (' + tr('escala en') + ' ' + (FW.toName || FW.to) + ')' : '') + '.'; }
+  else if(FA){ const fin = finalOf(FA), esc_ = fin.no !== FA.no; city = tr('Volando a') + ' ' + (fin.toName || fin.to || ''); emo = '✈️'; txt = tr('Están en el aire') + (FA.arrT ? ' · ' + (esc_ ? tr('escala en') + ' ' + (FA.toName || FA.to) + ' ' + tr('en') + ' ' : tr('aterrizan en') + ' ') + fmtDur(Math.max(0, FA.arrT - nowDate().getTime())) : '') + '.'; }
+  else if(LO){ const fin = finalOf(LO.next); city = tr('Escala en') + ' ' + LO.name; emo = '🛬'; txt = tr('Siguiente vuelo hacia') + ' ' + (fin.toName || fin.to) + ' ' + tr('sale en') + ' ' + fmtDur(Math.max(0, LO.next.depT - nowDate().getTime())) + '.'; }
   else if(mv){ emo = ico(mv.kind); txt = tr('Ahora van en') + ' ' + tr(KIND_LABEL[mv.kind]?.split(' / ')[0] || 'Trayecto').toLowerCase() + (mv.to ? ' ' + tr('hacia') + ' ' + mv.to : '') + '.'; }
   else if(DS.before && here && there && here !== there) txt = '🧳 ' + tr('Hoy cambian de ciudad: salen hacia') + ' ' + there.name + ' ' + tr('a las') + ' ' + new Date(DS.first).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() }) + '.';
-  const diff = Math.round((tzOffsetMin(gTz(), nowDate()) + nowDate().getTimezoneOffset()) / 60);
+  const diff = Math.round((tzOffsetMin(TZ, nowDate()) + nowDate().getTimezoneOffset()) / 60);
   const ICON = { night: '🌙', morning: '☀️', noon: '🌤️', evening: '🌆' };
   return `<div class="gnowc t-${tone}"><div class="gsun">${ICON[tone]}</div>
     <div class="ey">${esc(tr('Ahora mismo'))} · ${esc(fmtDay(state.days[idx]?.day_date))}</div>
-    <div class="big">${FA ? '✈️' : '📍'} ${esc(city)}</div>
+    <div class="big">${FA ? '✈️' : FW ? '🛫' : '📍'} ${esc(city)}</div>
     <div class="mood"><span>${mv ? emo : esc(emo)}</span><span>${esc(txt)}</span></div>
-    <div class="row"><div><b>${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: gTz() })}</b>${esc(tr('hora allí'))}</div>
+    <div class="row"><div><b>${nowDate().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TZ })}</b>${esc(tr('hora allí'))}</div>
       ${diff ? `<div><b>${diff > 0 ? '+' : ''}${diff} h</b>${esc(tr(diff > 0 ? 'más que aquí' : 'menos que aquí'))}</div>` : ''}<div><b>${pct}%</b>${esc(tr('del viaje'))}</div></div></div>`;
 }
 const gCityEmoji = n => { const t = String(n || '').toLowerCase();
@@ -11953,7 +11964,9 @@ function gFlightNow(){
   // sin despegue confirmado no se da por «en el aire» a la hora prevista: solo se supone tras 4 h sin datos (la señal real del avión llega en cuanto despega sobre Europa) o a ver el avión volando
   const GRACE = 4 * 3600e3, gnd = f => f.on_ground && f.seen_at && now - new Date(f.seen_at) < 20 * 60e3;
   const assumed = f => !f.took_off_at && now >= f.schedT + GRACE && !gnd(f) && now <= f.arrT;
-  const air = fl.find(f => !f.landed_at && now >= f.depT - 3600e3 && now <= f.arrT + 2 * 3600e3 && (f.took_off_at || assumed(f)));
+  // pasada la llegada estimada ya se da por aterrizado, salvo que la señal real siga viendo el avión volando
+  const flyingNow = f => f.seen_at && now - new Date(f.seen_at) < 20 * 60e3 && f.on_ground === false;
+  const air = fl.find(f => !f.landed_at && now >= f.depT - 3600e3 && (now <= f.arrT + 10 * 60e3 || (flyingNow(f) && now <= f.arrT + 2 * 3600e3)) && (f.took_off_at || assumed(f)));
   const wait = air ? null : fl.find(f => !f.took_off_at && !f.landed_at && now >= f.schedT - 90 * 60e3 && now >= f.schedT - 1 && now < f.arrT && !assumed(f)) || null;
   const landed = fl.filter(f => (f.landed_at || now > f.arrT) && now - (f.landed_at ? new Date(f.landed_at).getTime() : f.arrT) < 6 * 3600e3).pop();
   const next = fl.find(f => f.depT > now && !f.took_off_at);
