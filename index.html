@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.0';
+const APP_VERSION = '5.72.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.1', d: '2026-12-31', items: ['Invitados: si el avión aún no ha despegado sale «A punto de despegar» en vez de «En el aire»; con despegue real, la llegada se recalcula y se ve la posición en directo'] },
   { v: '5.72.0', d: '2026-12-31', items: ['Simulación de invitados: botón «Ahora» para ver lo que ven en este momento'] },
   { v: '5.71.2', d: '2026-12-31', items: ['Arreglado: sin conexión (modo avión), al cambiar de pestaña se quedaba en «Cargando…»; ahora se abre al momento con los datos guardados'] },
   { v: '5.71.1', d: '2026-12-30', items: ['«Actualizar todo» también descarga la última revisión del pronóstico oficial de turbulencia'] },
@@ -2053,6 +2054,7 @@ document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
 const I18N_ROWS = [
+['A punto de despegar','A punt d\'enlairar-se','About to take off'],['Salida prevista','Sortida prevista','Scheduled departure'],['Aún en tierra','Encara a terra','Still on the ground'],['En cuanto despegue, aquí verás dónde está el avión en directo','Tan bon punt s\'enlairi, aquí veuràs on és l\'avió en directe','As soon as it takes off, you\'ll see the plane live here'],
 ['Ahora mismo','Ara mateix','Right now'],['Ahora','Ara','Now'],
 ["Pronóstico oficial revisado","Pronòstic oficial revisat","Official forecast checked"],["Nada","Res","None"],["Ligera","Lleugera","Light"],["Moderada","Moderada","Moderate"],["Fuerte","Forta","Severe"],["Revisado en el pronóstico mundial de turbulencia (WAFS, aviationweather.gov) a altura de crucero el","Revisat al pronòstic mundial de turbulència (WAFS, aviationweather.gov) a altura de creuer el","Checked on the global turbulence forecast (WAFS, aviationweather.gov) at cruise altitude on"],["Horas del móvil. Es un pronóstico: puede cambiar.","Hores del mòbil. És un pronòstic: pot canviar.","Phone times. It is a forecast: it may change."],["Ver en la web oficial","Veure al web oficial","Open the official site"],
 ["Despegue","Enlairament","Take-off"],["Aterrizaje","Aterratge","Landing"],["previsto","previst","scheduled"],["estimado","estimat","estimated"],["dato real","dada real","actual"],["marcado a mano","marcat a mà","set by hand"],["detectado con el GPS","detectat amb el GPS","detected by GPS"],["Hemos despegado","Hem enlairat","We've taken off"],["Hemos aterrizado","Hem aterrat","We've landed"],["Deshacer","Desfés","Undo"],["Detectar con el GPS del móvil","Detectar amb el GPS del mòbil","Detect with the phone's GPS"],["Buscando señal…","Buscant senyal…","Looking for signal…"],["Funciona en modo avión, sin internet; mejor junto a la ventanilla. Si no hay señal, usa los botones.","Funciona en mode avió, sense internet; millor a la finestreta. Si no hi ha senyal, fes servir els botons.","Works in airplane mode, without internet; best by the window. If there is no signal, use the buttons."],["GPS con señal","GPS amb senyal","GPS signal"],["Despegue marcado: todo se recalcula desde ahora","Enlairament marcat: tot es recalcula des d'ara","Take-off set: everything is recalculated from now"],["Aterrizaje marcado","Aterratge marcat","Landing set"],["Hecho","Fet","Done"],["El GPS ha detectado el despegue: todo se recalcula","El GPS ha detectat l'enlairament: tot es recalcula","GPS detected take-off: everything is recalculated"],["El GPS ha detectado el aterrizaje","El GPS ha detectat l'aterratge","GPS detected the landing"],["Sin permiso de ubicación: actívalo en Ajustes o usa los botones","Sense permís d'ubicació: activa'l a Configuració o fes servir els botons","No location permission: turn it on in Settings or use the buttons"],["Sin señal GPS ahora mismo; usa los botones si hace falta","Sense senyal GPS ara mateix; fes servir els botons si cal","No GPS signal right now; use the buttons if needed"],["Estás aquí (GPS)","Ets aquí (GPS)","You are here (GPS)"],["Posición poco precisa (wifi o red): esperando señal GPS","Posició poc precisa (wifi o xarxa): esperant senyal GPS","Imprecise position (Wi-Fi or network): waiting for GPS"],
@@ -11923,11 +11925,17 @@ function nearestStopName(lat, lng){
 const GPLANE = rot => `<div style="transform:rotate(${(rot || 0) - 45}deg);width:34px;height:34px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))"><svg width="30" height="30" viewBox="0 0 24 24" fill="#4F46E5" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></div>`;
 function gFlightNow(){
   const now = nowDate().getTime();
-  const fl = (G.data?.flights_live || []).map(f => ({ ...f, depT: new Date(f.dep).getTime(), arrT: new Date(f.arr).getTime() }));
-  const air = fl.find(f => !f.landed_at && now >= f.depT - 3600e3 && now <= f.arrT + 2 * 3600e3 && (f.took_off_at || (now >= f.depT && now <= f.arrT)));
+  // con despegue real, la llegada se corre lo mismo que el retraso
+  const fl = (G.data?.flights_live || []).map(f => { const d0 = new Date(f.dep).getTime(), a0 = new Date(f.arr).getTime(), dT = f.took_off_at ? new Date(f.took_off_at).getTime() : d0;
+    return { ...f, depT: dT, arrT: f.landed_at ? new Date(f.landed_at).getTime() : f.took_off_at ? dT + (a0 - d0) : a0, schedT: d0 }; });
+  // sin despegue confirmado no se da por «en el aire» a la hora prevista: se espera 45 min (rodaje y retrasos) o a ver el avión volando
+  const GRACE = 45 * 60e3, gnd = f => f.on_ground && f.seen_at && now - new Date(f.seen_at) < 20 * 60e3;
+  const assumed = f => !f.took_off_at && now >= f.schedT + GRACE && !gnd(f) && now <= f.arrT;
+  const air = fl.find(f => !f.landed_at && now >= f.depT - 3600e3 && now <= f.arrT + 2 * 3600e3 && (f.took_off_at || assumed(f)));
+  const wait = air ? null : fl.find(f => !f.took_off_at && !f.landed_at && now >= f.schedT - 90 * 60e3 && now >= f.schedT - 1 && now < f.arrT && !assumed(f)) || null;
   const landed = fl.filter(f => (f.landed_at || now > f.arrT) && now - (f.landed_at ? new Date(f.landed_at).getTime() : f.arrT) < 6 * 3600e3).pop();
   const next = fl.find(f => f.depT > now && !f.took_off_at);
-  return { air, landed: air ? null : landed, next };
+  return { air, wait, landed: air || wait ? null : landed, next };
 }
 // escala: ya han aterrizado y el siguiente vuelo sale del mismo aeropuerto en menos de 24 h
 function gLayover(){
@@ -12193,10 +12201,16 @@ async function showLiveGuest(tok, quiet){
     flight = `<div class="gflight"><div class="ey"><span class="gdot"></span>${esc(tr('En el aire'))} · ${esc(f.no || '')}</div>
       <div class="rt"><div><b>${esc(f.from)}</b><span>${esc(f.fromName)}</span></div><div class="ln"></div>${ico('vuelo')}<div class="ln"></div><div style="text-align:right"><b>${esc(f.to)}</b><span>${esc(f.toName)}</span></div></div>
       <div class="gbar"><i style="width:${p}%"></i><em style="left:${p}%">${ico('vuelo')}</em></div>
-      <div class="gstats"><div><span>${esc(tr('Aterrizan en'))}</span><b>${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div><div><span>${esc(tr('Hora de llegada'))}</span><b>${hm(f.arr, tzOf(f.to))}</b><small>${esc(tr('hora local'))}</small></div>
+      <div class="gstats"><div><span>${esc(tr('Aterrizan en'))}</span><b>${left > 0 ? fmtDur(left) : esc(tr('nada'))}</b></div><div><span>${esc(tr('Hora de llegada'))}</span><b>${hm(f.arrT, tzOf(f.to))}</b><small>${esc(tr('hora local'))}</small></div>
         ${f.alt ? `<div><span>${esc(tr('Altitud'))}</span><b>${Math.round(f.alt).toLocaleString(LOCALE)} m</b></div>` : ''}${f.speed ? `<div><span>${esc(tr('Velocidad'))}</span><b>${f.speed} km/h</b></div>` : ''}</div>
       <div class="small" style="opacity:.85;margin-top:8px">${f.seen_at && now - new Date(f.seen_at) < 20 * 60e3 ? '📡 ' + esc(tr('Posición real del avión')) : '🕒 ' + esc(tr('Posición estimada según el horario (sobre el mar no siempre hay señal)'))}</div>
       ${SH.map ? `<button class="gfollow" id="g_follow" type="button">${ico('map')} ${esc(tr('Seguir el avión en el mapa'))}</button>` : ''}</div>`;
+  } else if(SH.flights && F.wait){
+    const f = F.wait;
+    flight = `<div class="gflight"><div class="ey">🛫 ${esc(tr('A punto de despegar'))} · ${esc(f.no || '')}</div>
+      <div class="rt"><div><b>${esc(f.from)}</b><span>${esc(f.fromName)}</span></div><div class="ln"></div>${ico('vuelo')}<div class="ln"></div><div style="text-align:right"><b>${esc(f.to)}</b><span>${esc(f.toName)}</span></div></div>
+      <div class="gstats"><div><span>${esc(tr('Salida prevista'))}</span><b>${hm(f.dep, tzOf(f.from))}</b><small>${esc(tr('hora local'))}</small></div><div><span>${esc(tr('Estado'))}</span><b style="font-size:17px">${esc(tr('Aún en tierra'))}</b><small>${esc(f.fromName)}</small></div></div>
+      <div class="small" style="opacity:.85;margin-top:8px">📡 ${esc(tr('En cuanto despegue, aquí verás dónde está el avión en directo'))}</div></div>`;
   } else if(SH.flights && gLayover()){
     const LO = gLayover(), wait = LO.next.depT - now;
     flight = `<div class="gflight landed" style="background:#4F46E5"><div class="ey">${ico('vuelo')} ${esc(tr('En escala'))}</div><div style="font-family:var(--hfont);font-size:26px;font-weight:800;margin-top:6px">${esc(LO.name)}</div>
