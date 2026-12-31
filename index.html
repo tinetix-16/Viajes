@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.71.1';
+const APP_VERSION = '5.71.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.71.2', d: '2026-12-31', items: ['Arreglado: sin conexión (modo avión), al cambiar de pestaña se quedaba en «Cargando…»; ahora se abre al momento con los datos guardados'] },
   { v: '5.71.1', d: '2026-12-30', items: ['«Actualizar todo» también descarga la última revisión del pronóstico oficial de turbulencia'] },
   { v: '5.71.0', d: '2026-12-30', items: ['Vuelos: nueva caja «Pronóstico oficial revisado» con la turbulencia por tramos según el pronóstico mundial oficial (aviationweather.gov), con la fecha de la revisión y un botón a la web; se guarda para verla sin conexión'] },
   { v: '5.70.1', d: '2026-12-30', items: ['Vuelos: si al actualizar el servidor no responde o le falta algún dato, se conserva la copia guardada en el móvil (nunca se borra lo que ya teníamos)'] },
@@ -3785,7 +3786,7 @@ async function render(){
     if(cur.length === 1){ location.hash = '#/viaje/' + cur[0].id; return; }
   }
   firstRender = false;
-  if(m && state.trip?.id === m[1] && !state.readOnly && state.loadedAt && Date.now() - state.loadedAt < 120000 && !sessionStorage.getItem('openAfter')){ closeSheet(); window.scrollTo(0, 0); drawTrip(); return; }
+  if(m && state.trip?.id === m[1] && !state.readOnly && state.loadedAt && (Date.now() - state.loadedAt < 120000 || !navigator.onLine || (state.offline && Date.now() - state.loadedAt < 600000)) && !sessionStorage.getItem('openAfter')){ closeSheet(); window.scrollTo(0, 0); drawTrip(); return; }
   if(m) await showTrip(m[1]); else await showTrips();
 }
 
@@ -3800,7 +3801,8 @@ function tripNames(acc, other){
   return [...new Set([...A, ...other.filter(n => n && n !== 'En común').map(map)])];
 }
 async function loadTrip(id){
-  const [{ data: trip, error }, { data: days }, { data: trs }, { data: atts }, { data: tasks }, { data: admin }, { data: places }, { data: docs }, { data: members0 }] = await Promise.all([
+  // sin conexión no se espera a la red (en modo avión el iPhone puede dejar las peticiones colgadas): se usa la copia guardada
+  let __res; try{ __res = await Promise.race([Promise.all([
     sb.from('trips').select('*').eq('id', id).single(),
     sb.from('trip_days').select('*').eq('trip_id', id).order('position').order('day_date'),
     sb.from('trip_transports').select('*').eq('trip_id', id).order('position'),
@@ -3810,7 +3812,9 @@ async function loadTrip(id){
     sb.from('trip_places').select('*').eq('trip_id', id).order('position'),
     sb.from('trip_docs').select('id,kind,person,expires,title').eq('trip_id', id),
     sb.rpc('trip_member_list', { tid: id }),
-  ]);
+  ]), new Promise((_, rej) => { if(!navigator.onLine && LS.get('cache:trip:' + id)) rej(new Error('network offline')); else setTimeout(() => rej(new Error('network timeout')), 12000); })]); }
+  catch(e){ if(!LS.get('cache:trip:' + id)) throw e; __res = [{ data: null, error: e }, {}, {}, {}, {}, {}, {}, {}, {}]; }
+  const [{ data: trip, error }, { data: days }, { data: trs }, { data: atts }, { data: tasks }, { data: admin }, { data: places }, { data: docs }, { data: members0 }] = __res;
   let members = members0;
   if(error){
     const c = LS.get('cache:trip:'+id);
