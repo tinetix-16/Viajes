@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.3';
+const APP_VERSION = '5.72.4';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.4', d: '2026-12-31', items: ['Vuelo: con conexión ya no se da por despegado sin el dato real, el botón o el GPS; sin conexión, a los 90 min. Invitados: margen de 2 h'] },
   { v: '5.72.3', d: '2026-12-31', items: ['Vuelo: la barra de tiempo, el avión del gráfico y el mapa se quedan en el origen hasta el despegue real; después cuentan desde el despegue real'] },
   { v: '5.72.2', d: '2026-12-31', items: ['Transportes: el vuelo no sale «En el aire» a la hora prevista; espera al despegue real, al botón «Hemos despegado» o al GPS (o 45 min sin datos)'] },
   { v: '5.72.1', d: '2026-12-31', items: ['Invitados: si el avión aún no ha despegado sale «A punto de despegar» en vez de «En el aire»; con despegue real, la llegada se recalcula y se ve la posición en directo'] },
@@ -5092,8 +5093,8 @@ const flRec = (f, list) => { const r = (list || []).find(y => y.no === f.no && M
   if(!m || r?.took_off_at && (r?.landed_at || !m.landed_at)) return r;
   return { ...(r || { no: f.no, dep: f.depAt.toISOString() }), took_off_at: r?.took_off_at || m.took_off_at || null, landed_at: r?.landed_at || m.landed_at || null, man: m.src || 'manual' }; };
 const flEff = (f, list) => { const r = flRec(f, list), dep = r?.took_off_at ? new Date(r.took_off_at) : f.depAt, arr = r?.landed_at ? new Date(r.landed_at) : new Date(+dep + (f.arrAt - f.depAt)); const now = +nowDate(), gnd = r?.on_ground && r?.seen_at && Date.now() - new Date(r.seen_at) < 20 * 60e3;
-  // sin despegue real ni marcado: a la hora prevista aún no se da por despegado (45 min de margen o mientras el avión se vea en tierra)
-  const waiting = !r?.took_off_at && !r?.landed_at && now >= +f.depAt && now < +arr && (now < +f.depAt + 45 * 60e3 || !!gnd);
+  // sin despegue real ni marcado no se da por despegado: con conexión se espera al dato real; sin conexión, 90 min de margen (o el botón / GPS)
+  const waiting = !r?.took_off_at && !r?.landed_at && now >= +f.depAt && now < +arr && (navigator.onLine || now < +f.depAt + 90 * 60e3 || !!gnd);
   return { dep, arr, real: !!r?.took_off_at, landed: !!r?.landed_at, waiting }; };
 const flSt = (f, list) => { const now = nowDate(), e = flEff(f, list || LS.get('flReal:' + state.trip?.id)); return e.landed || now > e.arr ? 'done' : e.waiting ? 'wait' : now >= e.dep ? 'air' : 'next'; };
 const flRealOf = (f, list) => { const r = (list || []).find(y => y.no === f.no && Math.abs(new Date(y.dep) - f.depAt) < 12 * 3600e3); return r && r.lat != null && r.seen_at && Date.now() - new Date(r.seen_at) < 20 * 60e3 && !r.landed_at ? r : null; };
@@ -11935,8 +11936,8 @@ function gFlightNow(){
   // con despegue real, la llegada se corre lo mismo que el retraso
   const fl = (G.data?.flights_live || []).map(f => { const d0 = new Date(f.dep).getTime(), a0 = new Date(f.arr).getTime(), dT = f.took_off_at ? new Date(f.took_off_at).getTime() : d0;
     return { ...f, depT: dT, arrT: f.landed_at ? new Date(f.landed_at).getTime() : f.took_off_at ? dT + (a0 - d0) : a0, schedT: d0 }; });
-  // sin despegue confirmado no se da por «en el aire» a la hora prevista: se espera 45 min (rodaje y retrasos) o a ver el avión volando
-  const GRACE = 45 * 60e3, gnd = f => f.on_ground && f.seen_at && now - new Date(f.seen_at) < 20 * 60e3;
+  // sin despegue confirmado no se da por «en el aire» a la hora prevista: se esperan 2 h (rodaje y retrasos) o a ver el avión volando
+  const GRACE = 120 * 60e3, gnd = f => f.on_ground && f.seen_at && now - new Date(f.seen_at) < 20 * 60e3;
   const assumed = f => !f.took_off_at && now >= f.schedT + GRACE && !gnd(f) && now <= f.arrT;
   const air = fl.find(f => !f.landed_at && now >= f.depT - 3600e3 && now <= f.arrT + 2 * 3600e3 && (f.took_off_at || assumed(f)));
   const wait = air ? null : fl.find(f => !f.took_off_at && !f.landed_at && now >= f.schedT - 90 * 60e3 && now >= f.schedT - 1 && now < f.arrT && !assumed(f)) || null;
