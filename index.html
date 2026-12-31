@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.4';
+const APP_VERSION = '5.72.5';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.72.5', d: '2026-12-31', items: ['Turbulencias: con retraso, la previsión se calcula para la hora real de paso del avión (despegue real o, mientras se espera, desde ahora)'] },
   { v: '5.72.4', d: '2026-12-31', items: ['Vuelo: con conexión ya no se da por despegado sin el dato real, el botón o el GPS; sin conexión, a los 90 min. Invitados: margen de 2 h'] },
   { v: '5.72.3', d: '2026-12-31', items: ['Vuelo: la barra de tiempo, el avión del gráfico y el mapa se quedan en el origen hasta el despegue real; después cuentan desde el despegue real'] },
   { v: '5.72.2', d: '2026-12-31', items: ['Transportes: el vuelo no sale «En el aire» a la hora prevista; espera al despegue real, al botón «Hemos despegado» o al GPS (o 45 min sin datos)'] },
@@ -4946,14 +4947,17 @@ const TB_LV = [['Calma', '#22C55E'], ['Ligeras', '#EAB308'], ['Moderadas', '#F97
 const TB_WIND = w => w < 90 ? '#38BDF8' : w < 180 ? '#3B82F6' : w < 270 ? '#7C3AED' : '#C026D3';
 const TB_CAPE = c => c < 100 ? '#94A3B8' : c < 500 ? '#EAB308' : c < 1500 ? '#F97316' : '#DC2626';
 const tbKey = f => `tb4:${f.no || ''}:${f.from.code}${f.to.code}:${f.depAt.toISOString().slice(0, 13)}`;
+const flShift = f => { try{ const L0 = LS.get('flReal:' + state.trip?.id), E0 = flEff(f, L0), now = +nowDate(); const d = E0.real ? E0.dep - f.depAt : E0.waiting ? now - f.depAt : 0; return Math.max(0, Math.min(12 * 3600e3, Math.round(d / 9e5) * 9e5)); }catch(_){ return 0; } };
+// el tiempo se consulta a la hora real de paso: si el vuelo sale con retraso, se vuelve a pedir (con conexión)
+const shStale = (c, sh) => c && Math.abs((c.sh || 0) - sh) >= 30 * 60e3 && navigator.onLine;
 async function turbFetch(f, force){
-  const k = tbKey(f), c = LS.get(k);
-  if(c && !force && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
+  const k = tbKey(f), c = LS.get(k), sh = flShift(f);
+  if(c && !force && !shStale(c, sh) && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
   if(!navigator.onLine) return c || null;
   const days = (f.depAt - Date.now()) / 864e5; if(days > 15.5 || f.arrAt < Date.now() - 3600e3) return c || null;
   const km = flKm(f), n = Math.max(6, Math.min(60, Math.round(km / 200)));
   const P = [...Array(n + 1)].map((_, i) => { const [lat, lng] = flPt(f, i / n); return { lat: +lat.toFixed(2), lng: +((lng + 540) % 360 - 180).toFixed(2), frac: i / n, t: +f.depAt + (f.arrAt - f.depAt) * i / n }; });
-  const d0 = new Date(+f.depAt - 3600e3).toISOString().slice(0, 10), d1 = new Date(+f.arrAt + 3600e3).toISOString().slice(0, 10);
+  const d0 = new Date(+f.depAt - 3600e3).toISOString().slice(0, 10), d1 = new Date(+f.arrAt + sh + 3600e3).toISOString().slice(0, 10);
   const V = TB_VARS;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${P.map(x => x.lat).join(',')}&longitude=${P.map(x => x.lng).join(',')}&hourly=${V.join(',')}&wind_speed_unit=kn&timezone=GMT&start_date=${d0}&end_date=${d1}`;
   let j; try{ const r = await fetch(url); if(!r.ok) throw new Error(r.status); j = await r.json(); }catch(_){ return c || null; }
@@ -4961,7 +4965,7 @@ async function turbFetch(f, force){
   const uv = (s, d) => { const a = (d || 0) * Math.PI / 180; return [-s * Math.sin(a), -s * Math.cos(a)]; };
   const pts = P.map((x, i) => {
     const h = arr[i]?.hourly; if(!h) return null;
-    const hh = new Date(Math.round(x.t / 3600e3) * 3600e3).toISOString().slice(0, 13) + ':00', k2 = h.time.indexOf(hh); if(k2 < 0) return null;
+    const hh = new Date(Math.round((x.t + sh) / 3600e3) * 3600e3).toISOString().slice(0, 13) + ':00', k2 = h.time.indexOf(hh); if(k2 < 0) return null;
     const g = v => h[v]?.[k2];
     const a = uv(g('wind_speed_200hPa'), g('wind_direction_200hPa')), b = uv(g('wind_speed_300hPa'), g('wind_direction_300hPa'));
     const dz = Math.max(1000, (g('geopotential_height_200hPa') - g('geopotential_height_300hPa')) || 2600) * 3.281 / 1000;
@@ -4979,14 +4983,14 @@ async function turbFetch(f, force){
     return { ...x, vws: +vws.toFixed(1), ws: Math.round(ws), wd, tail: Math.round(tail), tc: g('temperature_250hPa'), cape: Math.round(cape), lv: Math.max(lv, lc), lvLo: lvOf(vLo * .8), lvHi: lvOf(vHi * .8) };
   });
   if(pts.filter(Boolean).length < 3) return c || null;
-  const out = { at: Date.now(), pts: pts.filter(Boolean) };
+  const out = { at: Date.now(), sh, pts: pts.filter(Boolean) };
   LS.set(k, out); return out;
 }
 const TB_VARS = ['wind_speed_200hPa', 'wind_direction_200hPa', 'wind_speed_250hPa', 'wind_direction_250hPa', 'wind_speed_300hPa', 'wind_direction_300hPa', 'geopotential_height_200hPa', 'geopotential_height_250hPa', 'geopotential_height_300hPa', 'temperature_250hPa', 'cape'];
 // previsión de toda la zona alrededor de la ruta, hora a hora durante el vuelo (para pintar el mapa completo)
 async function zoneFetch(f, force){
-  const k = 'tz4:' + tbKey(f).slice(4), c = LS.get(k);
-  if(c && !force && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
+  const k = 'tz4:' + tbKey(f).slice(4), c = LS.get(k), sh = flShift(f);
+  if(c && !force && !shStale(c, sh) && (Date.now() - c.at < 3 * 3600e3 || !navigator.onLine)) return c;
   if(!navigator.onLine || (f.depAt - Date.now()) / 864e5 > 15.5 || f.arrAt < Date.now() - 3600e3) return c || null;
   const km = flKm(f), R = [...Array(41)].map((_, i) => { const [a, b] = flPt(f, i / 40); return { lat: a, lng: (b + 540) % 360 - 180 }; });
   const rad = Math.max(300, Math.min(900, km * .12));
@@ -5000,8 +5004,8 @@ async function zoneFetch(f, force){
     }
     if(cells.length <= 320) break; step *= 1.25;
   }
-  const d0 = new Date(+f.depAt - 3600e3).toISOString().slice(0, 10), d1 = new Date(+f.arrAt + 3600e3).toISOString().slice(0, 10);
-  const h0 = Math.floor(+f.depAt / 3600e3), h1 = Math.ceil(+f.arrAt / 3600e3), hours = []; for(let h = h0; h <= h1; h++) hours.push(h * 3600e3);
+  const d0 = new Date(+f.depAt - 3600e3).toISOString().slice(0, 10), d1 = new Date(+f.arrAt + sh + 3600e3).toISOString().slice(0, 10);
+  const h0 = Math.floor((+f.depAt + sh) / 3600e3), h1 = Math.ceil((+f.arrAt + sh) / 3600e3), hours = []; for(let h = h0; h <= h1; h++) hours.push(h * 3600e3);
   const uv = (sp, dr) => { const a = (dr || 0) * Math.PI / 180; return [-sp * Math.sin(a), -sp * Math.cos(a)]; };
   const out = [];
   for(let o = 0; o < cells.length; o += 100){
@@ -5025,7 +5029,7 @@ async function zoneFetch(f, force){
     });
   }
   if(!out.length) return c || null;
-  const z = { at: Date.now(), step, hours, cells: out };
+  const z = { at: Date.now(), sh, step, hours, cells: out };
   try{ LS.set(k, z); }catch(_){ }
   return z;
 }
@@ -5728,7 +5732,7 @@ async function flightPage(i){
     const now = nowDate(), s = flSt(f, flReal), path = flPathLL(f), t = tSel ?? defT(), lyM = ly === 'alt' ? 'none' : ly, E = flEff(f, flReal), live = s === 'air' && (tSel == null || Math.abs(tSel - now) < 120e3);
     const frac = Math.min(1, Math.max(0, live ? (now - E.dep) / (E.arr - E.dep) : (t - f.depAt) / dur));
     if(zn && s !== 'done' && lyM !== 'none'){
-      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
+      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t + (zn.sh || 0) - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
       zn.cells.forEach(c => { const box = [[c.la - st2, c.lo - st2], [c.la + st2, c.lo + st2]];
         if(lyM === 'turb'){ const l = c.lv[hi]; if(l) Lf.rectangle(box, { stroke: false, fillColor: TB_LV[l][1], fillOpacity: .2 + .14 * l, interactive: false }).addTo(layer); }
         else if(lyM === 'wind'){ const w = c.ws[hi]; Lf.rectangle(box, { stroke: false, fillColor: TB_WIND(w), fillOpacity: Math.min(.55, w / 600), interactive: false }).addTo(layer); }
@@ -5785,7 +5789,7 @@ async function flightPage(i){
     // zonas de la capa elegida
     const t = tSel ?? defT(), s = flSt(f, flReal), lyM = ly === 'alt' ? 'none' : ly;
     if(zn && s !== 'done' && lyM !== 'none'){
-      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
+      const hi = Math.max(0, Math.min(zn.hours.length - 1, Math.round((t + (zn.sh || 0) - zn.hours[0]) / 3600e3))), st2 = zn.step / 2;
       zn.cells.forEach(cl => { let col = null, a = 0;
         if(lyM === 'turb'){ const l = cl.lv[hi]; if(l){ col = TB_LV[l][1]; a = .2 + .14 * l; } }
         else if(lyM === 'wind'){ const w = cl.ws[hi]; col = TB_WIND(w); a = Math.min(.55, w / 600); }
