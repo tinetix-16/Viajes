@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.72.8';
+const APP_VERSION = '5.73.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.73.0', d: '2027-01-01', items: ['Mapas con los nombres también en letras latinas (p. ej. 烏來區 / Wulai). Sin conexión, si aún no está descargado el nuevo, se usa el mapa guardado de antes'] },
   { v: '5.72.8', d: '2026-12-31', items: ['Invitados: «Ahora mismo» muestra dónde estáis de verdad: aeropuerto de salida con su hora, «Volando a» el destino final (con la escala) y en la escala; al pasar la llegada estimada ya no sigue «en el aire»'] },
   { v: '5.72.7', d: '2026-12-31', items: ['Hoy y «Seguir el vuelo» usan el estado real del vuelo: «A punto de despegar» hasta el despegue real, y la llegada se cuenta desde el despegue real'] },
   { v: '5.72.6', d: '2026-12-31', items: ['Vuelos con mucho retraso: invitados y Transportes siguen en «A punto de despegar» hasta el despegue real (solo se supone tras 4 h sin datos)'] },
@@ -2060,6 +2061,8 @@ let LOCALE = LOCALES[LANG];
 document.documentElement.lang = LANG;
 
 /* [castellano, català, English] */
+// Mapa: estilo alemán de OpenStreetMap, con los nombres también en letras latinas (p. ej. 烏來區 / Wulai)
+const TILE_URL = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
 const I18N_ROWS = [
 ['Aeropuerto de','Aeroport de','Airport of'],['Esperando para despegar hacia','Esperant per enlairar-se cap a','Waiting to take off for'],['escala en','escala a','stopover in'],['Siguiente vuelo hacia','Següent vol cap a','Next flight to'],
 ['aún en tierra','encara a terra','still on the ground'],
@@ -4062,7 +4065,7 @@ function hotelThumb(s, big){
   const z = 15, N = 2 ** z, fx = (s.lng + 180) / 360 * N, la = s.lat * Math.PI / 180, fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * N;
   const T = 160, tx = Math.floor(fx) - 1, ty = Math.floor(fy) - 1, px = (fx - tx) * T, py = (fy - ty) * T;
   let im = '';
-  for(let a = 0; a < 3; a++) for(let b = 0; b < 3; b++) im += `<img alt="" loading="lazy" src="https://tile.openstreetmap.org/${z}/${tx + a}/${ty + b}.png" style="left:${a * T}px;top:${b * T}px">`;
+  for(let a = 0; a < 3; a++) for(let b = 0; b < 3; b++) im += `<img alt="" loading="lazy" src="https://tile.openstreetmap.de/${z}/${tx + a}/${ty + b}.png" style="left:${a * T}px;top:${b * T}px">`;
   return `<span class="hth${big ? ' big' : ''}"><span class="hthm" style="left:calc(50% - ${px.toFixed(1)}px);top:calc(50% - ${py.toFixed(1)}px)">${im}</span><span class="hpin"></span>${lbl}</span>`;
 }
 function hotelChips(s, today){
@@ -4251,7 +4254,7 @@ function wireEditPlaces(sh, d){
     const el = box.querySelector('#ed_map'); if(!el) return; let L; try{ L = await loadLeaflet(); }catch(_){ el.remove(); return; }
     if(!el.isConnected) return;
     mm = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OSM' }).addTo(mm);
+    L.tileLayer(TILE_URL, { maxZoom: 18, attribution: '© OSM' }).addTo(mm);
     const all = dayPlaces(d), hc = hd?.hotel_lat != null ? [+hd.hotel_lat, +hd.hotel_lng] : null, ll = [...(hc ? [hc] : []), ...geo.map(p => [+p.lat, +p.lng])];
     if(ll.length > 1) L.polyline(ll, { color: '#0f6e6e', weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(mm);
     if(hc) L.marker(hc, { interactive: false, icon: L.divIcon({ className: 'plpin hotel', html: `<span>${dckSvg('hotel')}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(mm);
@@ -5270,7 +5273,7 @@ async function flPrep(chain, ui){
     [g.from, g.to].forEach(a => [9, 10, 11].forEach(z => tilesAround(a.lat, a.lng, z, z === 11 ? 8 : 20).forEach(t => list.add(t))));
   });
   const T = [...list].filter(t => { const [z, x, y] = t.split('/').map(Number); return x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z; }).slice(0, 1500); let k = 0, ok = 0;
-  const worker = async () => { while(k < T.length){ const t = T[k++]; try{ const r = await fetch(`https://tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque') ok++; }catch(_){} step(`${tr('Mapa de la ruta')} ${Math.min(k, T.length)}/${T.length}…`, 30 + 70 * k / T.length); } };
+  const worker = async () => { while(k < T.length){ const t = T[k++]; try{ const r = await fetch(`https://tile.openstreetmap.de/${t}.png`); if(r.ok || r.type === 'opaque') ok++; }catch(_){} step(`${tr('Mapa de la ruta')} ${Math.min(k, T.length)}/${T.length}…`, 30 + 70 * k / T.length); } };
   await Promise.all([worker(), worker()]);   // como mucho dos descargas a la vez (normas de OpenStreetMap)
   const res = { at: Date.now(), tiles: ok, of: T.length, fc: fcOk, legs: live.length };
   LS.set('flprep:' + state.trip.id + ':' + chain[0].t.id, res);
@@ -5888,7 +5891,7 @@ async function flightPage(i){
   if(!document.body.contains(root)) return;
   if(Lf){
     map = Lf.map(root.querySelector('#fp_map'), { zoomControl: false, worldCopyJump: true, attributionControl: true });
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+    Lf.tileLayer(TILE_URL, { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
     layer = Lf.layerGroup().addTo(map); fit(); drawMap();
   } else root.querySelector('#fp_map').innerHTML = `<div class="empty" style="padding-top:40vh">${esc(tr('Sin conexión'))}</div>`;
   root.querySelector('#fp_zi').onclick = () => view === 'globe' ? (GL.k = Math.min(4, GL.k * 1.4), drawGlobe()) : map?.zoomIn();
@@ -6028,7 +6031,7 @@ async function mapSheet(){
   let L;
   try{ L = await loadLeaflet(); }catch(e){ msg.textContent = e.message; return; }
   const map = L.map(sh.querySelector('#map'), { zoomControl: true, attributionControl: true });
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  L.tileLayer(TILE_URL, { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.setView([20, 0], 2);
   MAPDAY = { map, L, layer: null, el: sh.querySelector('#map'), segs: [] };
   const rsw = sh.querySelector('#m_rsw'), rswSet = () => { const v = LS.get('mapRoute') || 'real'; rsw.querySelectorAll('[data-rv]').forEach(b => b.classList.toggle('on', b.dataset.rv === v)); const live = new Set((MAPDAY.segs || []).map(o => o.ln)); map.eachLayer(l => { if(l._seg && !live.has(l)) map.removeLayer(l); }); (MAPDAY.segs || []).forEach(o => { const r = v === 'real' && o.sp; o.ln.setLatLngs(r ? o.sp.path : o.straight); o.ln.setStyle(r ? o.realSt : { ...o.style, dashArray: o.style.dashArray || null, lineCap: 'round' }); }); };
@@ -7654,7 +7657,7 @@ async function drawMiniMaps(){
     el._done = true; const d = state.days.find(x => x.id === el.dataset.plmap); if(!d) continue;
     const ps = dayPlaces(d).filter(p => p.lat != null); if(!ps.length){ el.remove(); continue; }
     const m = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false, attributionControl: true });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OSM' }).addTo(m);
+    L.tileLayer(TILE_URL, { maxZoom: 18, attribution: '© OSM' }).addTo(m);
     const ll = ps.map(p => [+p.lat, +p.lng]);
     if(ll.length > 1) L.polyline(ll, { color: '#0f6e6e', weight: 3, dashArray: '6 6', opacity: .9 }).addTo(m);
     ps.forEach((p, k) => { const all = dayPlaces(d); const n = all.indexOf(p) + 1; const c = PK_COLOR[p.kind] || PK_COLOR.otro;
@@ -7781,7 +7784,7 @@ async function offlineRun(ui, auto){
     let tiles = 0, k = 0; P.tn = list.length;
     const sub = ['a', 'b', 'c'];
     // 2 conexiones a la vez como máximo: es lo que permite el servidor de mapas de OpenStreetMap
-    const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://${sub[k % 3]}.tile.openstreetmap.org/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; dTiles.add(t); bytes += 15000; } }catch(_){} P.t = k; if(k % 10 === 0) paint(); } };
+    const worker = async () => { while(k < list.length){ const t = list[k++]; try{ const r = await fetch(`https://tile.openstreetmap.de/${t}.png`); if(r.ok || r.type === 'opaque'){ tiles++; dTiles.add(t); bytes += 15000; } }catch(_){} P.t = k; if(k % 10 === 0) paint(); } };
     const tilesJob = Promise.all([worker(), worker()]);
     // 4) la información (ⓘ) de cada sitio, para leerla sin datos (en automático no: gasta cupo de la IA) · 2 días a la vez
     let infos = 0;
@@ -9173,7 +9176,7 @@ async function flightView(sh, f, sim){
   let map, plane;
   if(L){
     map = L.map(sh.querySelector('#lv_map'), { zoomControl: true, worldCopyJump: true });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer(TILE_URL, { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
     const path = flPathLL(f);
     L.polyline(path, { color:'#0f6e6e', weight:3, opacity:.5, dashArray:'6 7' }).addTo(map);
     var done = L.polyline([], { color:'#e8611e', weight:4 }).addTo(map);
@@ -9234,7 +9237,7 @@ async function groundView(sh, flights){
   sh.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => { try{ stopGps(); liveSheet({ sim: flights[+b.dataset.sim] }); }catch(e){ logClientError(e.message, e.stack, 'sim-click'); toast('Error: ' + e.message); } });
   const L = await loadLeaflet().catch(()=>null); if(!L) return;
   const map = L.map(sh.querySelector('#lv_map'));
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  L.tileLayer(TILE_URL, { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   const seq = buildRoute();
   if(seq.length) L.polyline(seq.map(s=>[s.lat,s.lng]), { color:'#0f6e6e', weight:3, opacity:.45, dashArray:'6 7' }).addTo(map);
   const todays = day ? (day.map_stops?.stops||[]) : [];
@@ -11223,7 +11226,7 @@ async function drawMiniMap(el){
   const box = document.createElement('div'); box.className = 'tk-mmc'; el.prepend(box);
   const lab = document.createElement('span'); lab.className = 'tk-mmk'; lab.textContent = tr('Abrir en Google Maps'); el.appendChild(lab);
   const m = L.map(box, { zoomSnap: 0.1, zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false });
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17 }).addTo(m);
+  L.tileLayer(TILE_URL, { subdomains: 'abc', maxZoom: 17 }).addTo(m);
   // vuelos: arco; el resto: línea recta o, en modo preciso, el recorrido real por carretera
   let path = [A, B];
   const precise = (state.trip?.features || {}).trmap_mode === 'precise' && !['vuelo', 'ferry'].includes(t.kind);
@@ -11730,7 +11733,7 @@ async function dayPlanSheet(d, opts = {}){
     const urls = gmapsRouteUrls(d, all, mode(), sh.querySelector('#dp_hotel')?.checked);
     sh.querySelector('#dp_go').innerHTML = urls.length ? urls.map((u, k) => `<a class="btn block gmbtn" href="${esc(u)}" target="_blank" rel="noopener">${esc(tr('Abrir en Google Maps'))}${urls.length > 1 ? ` · ${tr('tramo')} ${k + 1}/${urls.length}` : ''}</a>`).join('') : `<div class="small muted">${esc(tr('Añade sitios a tu ruta para verla en el mapa y abrirla en Google Maps.'))}</div>`;
     if(!L){ try{ L = await loadLeaflet(); }catch(_){ sh.querySelector('#dp_map').innerHTML = `<div class="empty">${esc(tr('Sin conexión'))}</div>`; return; } }
-    if(!map){ map = L.map(sh.querySelector('#dp_map'), { zoomControl: false }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
+    if(!map){ map = L.map(sh.querySelector('#dp_map'), { zoomControl: false }); L.tileLayer(TILE_URL, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
     layer.clearLayers();
     if(hc) L.marker([hc.lat, hc.lng], { icon: L.divIcon({ className: 'plpin big hotel', html: `<span>${dckSvg('hotel')}</span>`, iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(layer).bindPopup(`<b>🏨 ${esc(hd.hotel_name)}</b><br><span style="font-size:12px">${esc(tr('Salida de la ruta'))}</span>`);
     if(line.length > 1) L.polyline(line.map(p => [p.lat, p.lng]), { color: '#0f6e6e', weight: 4, opacity: .9, dashArray: mode() === 'walking' ? '2 9' : null, lineCap: 'round' }).addTo(layer);
@@ -11998,7 +12001,7 @@ async function gDrawMap(){
   G.L = L;
   if(!G.map || !document.body.contains(G.map.getContainer())){
     G.map = L.map(el, { zoomControl: false, attributionControl: true, scrollWheelZoom: false }); G.map.attributionControl.setPrefix(false);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(G.map);
+    L.tileLayer(TILE_URL, { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(G.map);
     G.layers = L.layerGroup().addTo(G.map); G.fitted = false;
   }
   G.layers.clearLayers();
