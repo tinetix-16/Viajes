@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.74.1';
+const APP_VERSION = '5.74.2';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.74.2', d: '2027-01-01', items: ['Turbulencias oficiales: en vuelos ya terminados se avisa de que los avisos de ahora no sirven para ese vuelo (antes salía «Calma»)'] },
   { v: '5.74.1', d: '2027-01-01', items: ['Turbulencias oficiales (beta): mismo aspecto que el pronóstico del vuelo, con mapa de zonas de aviso, gráfico por altitudes y datos clave'] },
   { v: '5.74.0', d: '2027-01-01', items: ['Nuevo (beta, solo administrador): Turbulencias oficiales — avisos SIGMET y reportes de pilotos que cruzan la ruta del vuelo, a su altitud y hora de paso'] },
   { v: '5.73.0', d: '2027-01-01', items: ['Mapas con los nombres también en letras latinas (p. ej. 烏來區 / Wulai). Sin conexión, si aún no está descargado el nuevo, se usa el mapa guardado de antes'] },
@@ -10130,6 +10131,8 @@ function otPts(f){
 function otHTML(f, r){
   if(!r) return `<p class="muted small" style="margin:8px 0 0">${esc(tr('Aún no consultado.'))}</p>`;
   if(r.error) return `<div class="box small" style="margin-top:8px">⚠️ ${esc(r.error)}</div>`;
+  // vuelo ya terminado cuando se consultó: los avisos y reportes son los de ese momento, no los del vuelo
+  if(r.dep && r.dur && r.at > r.dep + r.dur) return `<div class="box small" style="margin-top:8px">🕒 ${esc(tr('Este vuelo ya había terminado cuando se consultó. Los avisos oficiales solo están vigentes unas horas y los reportes son de las últimas 3 h, así que no muestran lo que pasó durante vuestro vuelo. Consulta antes de volar y durante el vuelo si tienes conexión.'))}</div>`;
   // mismo aspecto e información que el «Pronóstico del vuelo»: nivel, frase, franja por tramos, leyenda y datos clave
   const dur = (r.dur || (+f.arrAt - +f.depAt)) / 60e3, S = r.sigmets || [], Pp = r.pireps || [], n = r.n || 121, nowT = Date.now(), ph = phoneTz();
   const fmtD = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -10208,7 +10211,7 @@ function oturbSheet(){
   const list = [...fl.filter(f => +f.arrAt > now - 6 * 3600e3), ...fl.filter(f => +f.arrAt <= now - 6 * 3600e3).reverse()];
   const card = (f, i) => { const st = flSt(f), c = LS.get(otKey(f));
     return `<details ${i === 0 ? 'open' : ''} style="margin:14px 2px 0"><summary style="cursor:pointer;font-size:15px"><b>${esc(f.no || '')} ${esc(f.from.code)} → ${esc(f.to.code)}</b> <span class="muted small">· ${esc(fmtDay(f.day.day_date))} ${esc(f.t.dep_time || '')}${st === 'done' ? ' · ' + esc(tr('hecho')) : st === 'air' ? ' · ' + esc(tr('en el aire')) : st === 'wait' ? ' · ' + esc(tr('a punto de despegar')) : ''}</span></summary>
-      <button type="button" class="btn small" data-otq="${i}" style="margin-top:8px">${ico('sync')} ${esc(tr('Consultar ahora'))}</button>
+      ${st === 'done' ? `<p class="small muted" style="margin:8px 0 0">${esc(tr('Vuelo terminado: los avisos oficiales de ahora no sirven para este vuelo.'))}</p>` : ''}<button type="button" class="btn small" data-otq="${i}" style="margin-top:8px${st === 'done' ? ';display:none' : ''}">${ico('sync')} ${esc(tr('Consultar ahora'))}</button>
       <div id="ot_${i}">${otHTML(f, c)}</div></details>`; };
   const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Turbulencias oficiales'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
     <div class="box small"><span class="simtag">BETA · SOLO ADMIN</span><p style="margin:6px 0 0">${esc(tr('Avisos oficiales SIGMET de los centros de control de cada país y reportes reales de otros aviones, los mismos que recibe la tripulación. Se cruzan con la ruta, la altitud y la hora de paso del avión (con el retraso si lo hay).'))}</p>
