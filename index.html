@@ -1727,9 +1727,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.73.0';
+const APP_VERSION = '5.74.0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.74.0', d: '2027-01-01', items: ['Nuevo (beta, solo administrador): Turbulencias oficiales — avisos SIGMET y reportes de pilotos que cruzan la ruta del vuelo, a su altitud y hora de paso'] },
   { v: '5.73.0', d: '2027-01-01', items: ['Mapas con los nombres también en letras latinas (p. ej. 烏來區 / Wulai). Sin conexión, si aún no está descargado el nuevo, se usa el mapa guardado de antes'] },
   { v: '5.72.8', d: '2026-12-31', items: ['Invitados: «Ahora mismo» muestra dónde estáis de verdad: aeropuerto de salida con su hora, «Volando a» el destino final (con la escala) y en la escala; al pasar la llegada estimada ya no sigue «en el aire»'] },
   { v: '5.72.7', d: '2026-12-31', items: ['Hoy y «Seguir el vuelo» usan el estado real del vuelo: «A punto de despegar» hasta el despegue real, y la llegada se cuenta desde el despegue real'] },
@@ -10102,13 +10103,74 @@ const TRIP_ACTIONS = {
   map: () => { location.hash = '#/viaje/' + state.trip.id + '/mapa'; }, fly: () => { location.hash = '#/viaje/' + state.trip.id + '/vuelos'; }, import: () => importSheet({ all: true }), live: () => liveSheet(), review: () => reviewSheet(), cancel: () => cancelSheet(),
   hotels: () => hotelsSheet(), pack: () => packingSheet(), docs: () => docsSheet(), budget: () => budgetSheet(), tasks: () => tasksSheet(), exp: () => expensesSheet(),
   fx: () => fxSheet(), phrases: () => phrasesSheet(), share: () => shareSheet(), cal: () => calendarSheet(), offline: () => offlineSheet(),
-  settings: () => tripHub(state.trip), journal: () => journalSheet(), addres: () => importHubSheet(), planimp: () => planImportSheet(state.trip),
+  settings: () => tripHub(state.trip), journal: () => journalSheet(), oturb: () => oturbSheet(), addres: () => importHubSheet(), planimp: () => planImportSheet(state.trip),
 };
 function runOnTrip(key){
   const id = ctxTripId(); if(!id) return;
   if(state.trip?.id === id && !state.readOnly && document.querySelector('#tripRoot')) return TRIP_ACTIONS[key]?.();
   sessionStorage.setItem('openAfter', key);
   if(location.hash.startsWith('#/viaje/' + id)) render(); else location.hash = '#/viaje/' + id;
+}
+/* ---------- Turbulencias oficiales (beta, solo administrador): SIGMET y reportes de pilotos que cruzan la ruta ---------- */
+const OT_HZ = { TURB: 'Turbulencia', MTW: 'Onda de montaña', TS: 'Tormentas', TSGR: 'Tormentas con granizo', CB: 'Nubes de tormenta', ICE: 'Engelamiento' };
+const OT_Q = { SEV: 'fuerte', MOD: 'moderada', EXTM: 'extrema' };
+const OT_INT = { NEG: 'sin turbulencia', SMTH: 'sin turbulencia', LGT: 'ligera', 'LGT-MOD': 'ligera a moderada', MOD: 'moderada', 'MOD-SEV': 'moderada a fuerte', SEV: 'fuerte', 'SEV-EXTM': 'fuerte a extrema', EXTM: 'extrema' };
+const otLv = int => /EXTM|SEV/.test(int) ? 3 : /MOD/.test(int) ? 2 : /LGT/.test(int) ? 1 : 0;
+const otKey = f => 'oturb:' + (f.no || '') + ':' + (+f.depAt);
+function otPts(f){
+  const LR = LS.get('flReal:' + state.trip?.id), E = flEff(f, LR), st = flSt(f, LR), now = +nowDate();
+  // salida: despegue real; si aún no ha despegado y ya es la hora, desde ahora (con el retraso)
+  const dep = E.real ? +E.dep : st === 'wait' ? Math.max(now, +f.depAt) : +f.depAt, dur = +f.arrAt - +f.depAt, n = 120, out = [];
+  for(let i = 0; i <= n; i++){ const k = i / n, p = flPt(f, k), t = dep + dur * k, m = dur * k / 60e3, mr = dur * (1 - k) / 60e3;
+    const alt = Math.round(Math.min(36000, m < 25 ? 36000 * m / 25 : 36000, mr < 30 ? 36000 * mr / 30 : 36000));
+    out.push([+p[0].toFixed(3), +p[1].toFixed(3), t, alt]); }
+  return { pts: out, dep, dur };
+}
+function otHTML(f, r){
+  if(!r) return `<p class="muted small" style="margin:8px 0 0">${esc(tr('Aún no consultado.'))}</p>`;
+  if(r.error) return `<div class="box small" style="margin-top:8px">⚠️ ${esc(r.error)}</div>`;
+  const dur = r.dur || (+f.arrAt - +f.depAt), atH = t => fmtDur(Math.max(0, t - r.dep)), nowT = Date.now();
+  const S = r.sigmets || [], Pp = r.pireps || [];
+  const sevOn = S.some(x => x.timeOk && x.qual === 'SEV' && /TURB|MTW/.test(x.hazard)), modOn = S.some(x => x.timeOk) || Pp.some(x => otLv(x.int) >= 2);
+  const head = sevOn ? ['⚠️', 'Aviso oficial de turbulencia fuerte en la ruta', '#B91C1C'] : modOn ? ['🟠', 'Hay avisos o reportes de turbulencia en la ruta', '#B45309'] : ['✅', S.length || Pp.length ? 'Nada relevante a la hora de paso' : 'Sin avisos oficiales en la ruta', '#047857'];
+  const n = r.n || 121, pc = i => (i / (n - 1) * 100).toFixed(2);
+  const bar = `<div style="position:relative;height:18px;border-radius:9px;background:#10B98133;margin:10px 0 4px;overflow:hidden">${S.map(x => `<span style="position:absolute;top:0;bottom:0;left:${pc(x.i0)}%;width:${Math.max(1.2, pc(x.i1) - pc(x.i0))}%;background:${x.qual === 'SEV' ? '#DC2626' : '#F59E0B'};opacity:${x.timeOk ? .9 : .35}"></span>`).join('')}${Pp.map(x => `<span title="${esc(x.int)}" style="position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid #fff;left:${pc(x.i)}%;background:${['#10B981', '#FACC15', '#F97316', '#DC2626'][otLv(x.int)]}"></span>`).join('')}</div>
+    <div class="muted small" style="display:flex;justify-content:space-between"><span>${esc(f.from.code)} · 0 h</span><span>${fmtDur(dur / 2)}</span><span>${fmtDur(dur)} · ${esc(f.to.code)}</span></div>`;
+  const fl = ft => ft == null ? '' : ft <= 0 ? 'SFC' : 'FL' + String(Math.round(ft / 100)).padStart(3, '0');
+  const hh = t => new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  const sig = S.map(x => `<div class="box small" style="margin:8px 0 0;border-left:4px solid ${x.qual === 'SEV' ? '#DC2626' : '#F59E0B'}">
+      <b>${esc(tr(OT_HZ[x.hazard] || x.hazard))}${x.qual ? ' ' + esc(tr(OT_Q[x.qual] || x.qual)) : ''}</b> · ${esc(x.fir || '')}<br>
+      ${esc(fl(x.base))}–${esc(fl(x.top))} · ${esc(tr('válido'))} ${hh(x.from)}–${hh(x.to)}${x.mov ? ' · ' + esc(tr('se mueve')) + ' ' + esc(x.mov) : ''}<br>
+      ${esc(tr('En la ruta de'))} ${atH(x.t0)} ${esc(tr('a'))} ${atH(x.t1)} ${esc(tr('de vuelo'))}${x.timeOk ? '' : ` · <i>${esc(tr(x.t0 > x.to ? 'caduca antes de que paséis: se renovará o desaparecerá' : 'fuera de su horario de validez'))}</i>`}
+      <details style="margin-top:4px"><summary class="muted">${esc(tr('Texto oficial'))}</summary><pre style="white-space:pre-wrap;font-size:11px;margin:4px 0 0">${esc(x.raw)}</pre></details></div>`).join('');
+  const pir = Pp.map(x => `<div class="small" style="padding:6px 0;border-top:1px solid var(--line)">✈️ <b>${esc(tr(OT_INT[x.int] || x.int || 'ráfagas'))}</b> · ${esc(x.ac || '')} · ${esc(fl(x.fl * 100))} · ${esc(tr('hace'))} ${fmtDur(Math.max(0, nowT - x.obs))} · ${x.km} km ${esc(tr('de la ruta'))} (${esc(tr('a'))} ${fmtDur(dur * x.i / (n - 1))} ${esc(tr('de vuelo'))})</div>`).join('');
+  return `<div style="margin-top:8px;font-weight:700;color:${head[2]}">${head[0]} ${esc(tr(head[1]))}</div>${bar}
+    <h4 style="margin:12px 0 0">${esc(tr('Avisos oficiales (SIGMET)'))} · ${S.length}</h4>${sig || `<p class="muted small" style="margin:4px 0 0">${esc(tr('Ningún SIGMET vigente cruza la ruta a la altitud del avión.'))}</p>`}
+    <h4 style="margin:12px 0 0">${esc(tr('Reportes de otros aviones (últimas 3 h)'))} · ${Pp.length}</h4>${pir || `<p class="muted small" style="margin:4px 0 0">${esc(tr('Ninguno cerca de la ruta. Sobre Asia y Siberia casi no hay reportes públicos.'))}</p>`}
+    <p class="muted small" style="margin:10px 0 0">${esc(tr('Consultado a las'))} ${hh(r.at)} · ${esc(tr('salida usada'))} ${hh(r.dep)} · aviationweather.gov (NOAA)</p>`;
+}
+function oturbSheet(){
+  if(!state.admin) return;
+  const fl = allFlights(), now = +nowDate();
+  const list = [...fl.filter(f => +f.arrAt > now - 6 * 3600e3), ...fl.filter(f => +f.arrAt <= now - 6 * 3600e3).reverse()];
+  const card = (f, i) => { const st = flSt(f), c = LS.get(otKey(f));
+    return `<details class="box" ${i === 0 ? 'open' : ''} style="margin:10px 0 0"><summary style="cursor:pointer"><b>${esc(f.no || '')} ${esc(f.from.code)} → ${esc(f.to.code)}</b> <span class="muted small">· ${esc(fmtDay(f.day.day_date))} ${esc(f.t.dep_time || '')}${st === 'done' ? ' · ' + esc(tr('hecho')) : st === 'air' ? ' · ' + esc(tr('en el aire')) : st === 'wait' ? ' · ' + esc(tr('a punto de despegar')) : ''}</span></summary>
+      <button type="button" class="btn small" data-otq="${i}" style="margin-top:8px">${ico('sync')} ${esc(tr('Consultar ahora'))}</button>
+      <div id="ot_${i}">${otHTML(f, c)}</div></details>`; };
+  const sh = openSheet(`<div class="sheethead"><span></span><b>${esc(tr('Turbulencias oficiales'))}</b><button class="link" data-close>${esc(tr('Cerrar'))}</button></div>
+    <div class="box small"><span class="simtag">BETA · SOLO ADMIN</span><p style="margin:6px 0 0">${esc(tr('Avisos oficiales SIGMET de los centros de control de cada país y reportes reales de otros aviones, los mismos que recibe la tripulación. Se cruzan con la ruta, la altitud y la hora de paso del avión (con el retraso si lo hay).'))}</p>
+      <p class="muted" style="margin:6px 0 0">${esc(tr('Un SIGMET dura 4–6 h: consulta el día del vuelo, unas horas antes de salir y justo antes de embarcar.'))} <a href="https://aviationweather.gov/wafs/" target="_blank" rel="noopener">${esc(tr('Mapa oficial WAFS'))} ›</a></p></div>
+    ${list.length ? list.map(card).join('') : `<div class="box muted small">${esc(tr('No hay vuelos en este viaje.'))}</div>`}`);
+  sh.querySelectorAll('[data-otq]').forEach(b => b.onclick = async () => {
+    const f = list[+b.dataset.otq], box = sh.querySelector('#ot_' + b.dataset.otq);
+    if(!navigator.onLine){ toast(tr('Necesitas conexión')); return; }
+    b.disabled = true; box.innerHTML = `<p class="muted small" style="margin:8px 0 0">${esc(tr('Consultando los avisos oficiales…'))}</p>`;
+    let r;
+    try{ const { pts, dep, dur } = otPts(f); const { data, error } = await sb.functions.invoke('official-turb', { body: { pts } });
+      r = error ? { error: tr('No se ha podido consultar. Prueba en un momento.') } : { ...data, dep, dur }; if(!error) LS.set(otKey(f), r); }
+    catch(_){ r = { error: tr('No se ha podido consultar. Prueba en un momento.') }; }
+    box.innerHTML = otHTML(f, r); b.disabled = false;
+  });
 }
 function moreSheet(){
   if(!navMode || !$('#sheetRoot')._popping){ navMode = true; navStack = []; navAnim = ''; const r = $('#sheetRoot'); if(r){ r.innerHTML = ''; r._back = null; } }
@@ -10126,7 +10188,7 @@ function moreSheet(){
     ['Preparar el viaje', [['addres', 'aidoc', 'Añadir reservas', 'c-teal', '', 'leer ia importar google maps reserva billete correo captura pdf'], ['review', 'review', 'Revisar', 'c-coral', B(r.n), 'revisar problemas fallos'], ['tasks', 'tasks', 'Tareas', 'c-sky', B(nt), 'pendientes lista'],
       ['pack', 'pack', 'Equipaje', 'c-violet', B(pk), 'maleta ropa'], ['docs', 'shield', 'Documentos', 'c-coral', B(dI), 'pasaporte pin cifrado visado seguro'], ['cancel', 'unlock', 'Cancelables', 'c-amber', B(nc), 'cancelar cancelacion gratis']]],
     ['Durante el viaje', [['live', 'live', 'En vivo', 'c-indigo', '', 'vuelo tiempo real donde esta'], ['journal', 'book', 'Diario', 'c-pink', '', 'fotos postal'], ['phrases', 'translate', 'Traducir', 'c-violet', '', 'frases chino idioma foto voz taxi'],
-      ['fx', 'fx', 'Cambio', 'c-yellow', '', 'moneda divisa euros'], ['offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '', 'sin conexion offline mapas descargar']]],
+      ['fx', 'fx', 'Cambio', 'c-yellow', '', 'moneda divisa euros'], ['offline', 'offline', 'Sin red', 'c-gray', off ? '<span class="n ok">✓</span>' : '', 'sin conexion offline mapas descargar'], ...(state.admin ? [['oturb', 'vuelo', 'Turbulencias oficiales', 'c-indigo', '<span class="n">β</span>', 'sigmet pirep pilotos avisos oficiales beta admin']] : [])]],
     ['Dinero', [['budget', 'budget', 'Presupuesto', 'c-green', '', 'coste total'], ...(exp ? [['exp', 'wallet', 'Gastos', 'c-green', '', 'pagar cuentas quien debe']] : [])]],
     ['Compartir y exportar', [['planimp', 'aidoc', 'Importar', 'c-teal', '', 'importar actualizar excel word pdf planning archivo'], ['share', 'share', 'Exportar', 'c-sky', '', 'pdf enlace solo lectura compartir'], ['cal', 'cal', 'Calendario', 'c-pink', '', 'iphone google calendario']]]] : [];
   const T = ([k, icon, label, cls, badge, kw]) => `<button type="button" class="${cls}" data-act="${k}" data-kw="${esc((tr(label) + ' ' + kw).toLowerCase())}">${ico(icon)}<span>${esc(tr(label))}</span>${badge}</button>`;
