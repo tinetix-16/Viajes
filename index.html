@@ -1731,9 +1731,10 @@ const bootStep = l => { if(!BOOT.ui && BOOT.path.length < 14) BOOT.path.push(l +
 window.addEventListener('error', e => { if(!BOOT.err) BOOT.err = String(e.message || e).slice(0, 80); bootStep('error'); });
 window.addEventListener('unhandledrejection', e => { if(!BOOT.err) BOOT.err = String(e.reason?.message || e.reason || '').slice(0, 80); bootStep('rechazo'); });
 
-const APP_VERSION = '5.76.0';
+const APP_VERSION = '5.76.1';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  { v: '5.76.1', d: '2027-01-02', items: ['Invitados: el próximo vuelo solo aparece el día que sale'] },
   { v: '5.76.0', d: '2027-01-01', items: ['Pronóstico del vuelo combinado: modelo y avisos oficiales juntos, con selector de fuente, iconos de confianza, avisos en el gráfico de alturas y en el mapa, y guía «Cómo leer esta previsión»', 'Turbulencias oficiales: capas de viento y tormentas'] },
   { v: '5.75.0', d: '2027-01-01', items: ['Turbulencias oficiales (beta) disponible para todos los viajeros en Más → Durante el viaje'] },
   { v: '5.74.2', d: '2027-01-01', items: ['Turbulencias oficiales: en vuelos ya terminados se avisa de que los avisos de ahora no sirven para ese vuelo (antes salía «Calma»)'] },
@@ -12475,7 +12476,9 @@ async function showLiveGuest(tok, quiet){
     const f = F.landed;
     flight = `<div class="gflight landed"><div class="ey">🛬 ${esc(tr('Han aterrizado'))}</div><div style="font-family:var(--hfont);font-size:26px;font-weight:800;margin-top:6px">${esc(f.toName)}</div><div class="small" style="opacity:.9">${esc(f.no || '')} · ${hm(f.landed_at || f.arr, tzOf(f.to))} ${esc(tr('hora local'))}</div></div>`;
   }
-  if(SH.flights && !F.air && F.next && !gLayover()){
+  // el próximo vuelo solo se enseña si sale hoy (día local del aeropuerto de salida)
+  const gDay = (t, tz) => new Date(t).toLocaleDateString('en-CA', { timeZone: tz });
+  if(SH.flights && !F.air && F.next && !gLayover() && gDay(F.next.depT, tzOf(F.next.from)) === gDay(now, tzOf(F.next.from))){
     const f = F.next;
     flight += `<div class="card gnext">${kTile('vuelo')}<div class="grow"><div class="hdate">${esc(tr('Próximo vuelo'))}</div><b>${esc(f.no || '')} · ${esc(f.fromName)} → ${esc(f.toName)}</b>
       <div class="muted small">${new Date(f.dep).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tzOf(f.from) })} · ${hm(f.dep, tzOf(f.from))} (${esc(tr('hora local'))}) · ${esc(tr('sale en'))} ${fmtDur(f.depT - now)}</div></div></div>`;
